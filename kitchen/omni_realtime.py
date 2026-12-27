@@ -1014,6 +1014,23 @@ def switch_app(app_id: str) -> bool:
         return False
 
 
+AUDIO_FRAME_MS = 100
+
+
+def split_pcm_frames(pcm: bytes, sample_rate: int,
+                     frame_ms: int = AUDIO_FRAME_MS) -> list[bytes]:
+    """把任意长度 PCM16 切成 <= frame_ms 的帧（单一入口，防任何路径整块塞给 aplay）。"""
+    data = bytes(pcm or b"")
+    if not data:
+        return []
+    rate = max(1, int(sample_rate or 24000))
+    frame_bytes = max(2, int(rate * int(frame_ms) / 1000.0) * 2)
+    if len(data) <= frame_bytes:
+        return [data]
+    return [data[off:off + frame_bytes]
+            for off in range(0, len(data), frame_bytes)]
+
+
 class PacedSpeaker:
     """按真实时长节流地把 PCM 分片喂给板端 Speaker。
 
@@ -1031,6 +1048,7 @@ class PacedSpeaker:
         self._recorder = recorder
         self._q: queue.Queue = queue.Queue()
         self._stop = threading.Event()
+        self._wake = threading.Event()
         self._end_time = 0.0
         self._put_lock = threading.Lock()
         self._pending: deque = deque()
@@ -1041,18 +1059,19 @@ class PacedSpeaker:
         self._thread.start()
 
     def put(self, pcm: bytes, sample_rate: int = 24000, *, fast: bool = False) -> None:
+        """任意长度 PCM16 统一切片为 100ms 帧再排队（所有上游都经过这里）。"""
         if self._stop.is_set() or not pcm:
             return
-        data = bytes(pcm)
-        rate = int(sample_rate)
-        now = time.monotonic()
-        dur = (len(data) / 2.0) / max(1, rate)
-        with self._put_lock:
-            self._end_time = max(self._end_time, now) + max(dur, 0.001)
+        rate = int(sample_rate or 24000)
+        frames = split_pcm_frames(pcm, rate)
+        if not frames:
+            return
+        # 取代与入队放在同一把锁里，避免 flush() 插在中间把同批后半段混进新代。
         with self._pending_lock:
             gen = self._gen
-            self._pending.append((gen, data, rate, bool(fast)))
-        self._q.put((gen, data, rate, bool(fast)))
+            for frame in frames:
+                self._pending.append((gen, frame, rate, bool(fast)))
+                self._q.put((gen, frame, rate, bool(fast)))
 
     def playing(self) -> bool:
         """是否仍有音频在排队、预缓冲等待或正在播（给 barge-in 门控用）。"""
@@ -1086,14 +1105,18 @@ class PacedSpeaker:
                          or (last_feed > 0.0 and now - last_feed > 1.5))
             if new_burst:
                 delay = 0.0 if fast else self._prebuffer_s
-                if delay > 0 and self._stop.wait(delay):
-                    break
+                if delay > 0:
+                    # 可被 flush()/stop() 立即唤醒：否则打断发生在预缓冲窗时
+                    # 恢复音频要等旧帧睡满 1s 才轮到。
+                    self._wake.wait(delay)
+                    self._wake.clear()
                 if self._stop.is_set():
                     break
                 scheduled = time.monotonic()
             else:
-                if next_at > now and self._stop.wait(next_at - now):
-                    break
+                if next_at > now:
+                    self._wake.wait(next_at - now)
+                    self._wake.clear()
                 if self._stop.is_set():
                     break
                 scheduled = next_at
@@ -1126,6 +1149,10 @@ class PacedSpeaker:
             now = time.monotonic()
             last_feed = now
             dur = (len(pcm) / 2.0) / max(1, rate)
+            # 实际播放结束时刻按“真正喂设备的时间”算（含预缓冲），
+            # 否则预缓冲 1s 会让 playing() 在回答最后 1s 提前变 False。
+            with self._put_lock:
+                self._end_time = max(self._end_time, scheduled + max(dur, 0.001))
             # 网格锚定节奏：下一片目标 = 上一片目标 + 片时长，而不是“唤醒后的 now + 时长”。
             # 板端单次 wait 唤醒有 ~10–20ms 调度过冲，旧写法每片都把它累加进去：
             # 12-27 真板录音实测 100ms 帧实际 ~117ms 才喂一次，4.24s 音频拖成 5.15s，
@@ -1146,6 +1173,7 @@ class PacedSpeaker:
         """
         if self._stop.is_set():
             return []
+        self._wake.set()
         with self._pending_lock:
             self._gen += 1
             remaining = [(pcm, rate) for _gen, pcm, rate, _fast in self._pending]
@@ -1167,6 +1195,7 @@ class PacedSpeaker:
     def stop_and_collect(self, timeout: float = 1.0) -> list[tuple[bytes, int]]:
         """停止播放并返回尚未喂给设备的剩余分片（用于暂停/恢复）。"""
         self._stop.set()
+        self._wake.set()
         with self._put_lock:
             self._end_time = 0.0
         with self._pending_lock:
@@ -1314,11 +1343,9 @@ class InterruptiblePlayer:
                     rec.note("resume_empty", held=held, held_bytes=held_bytes)
             return 0
         for pcm, rate in chunks:
-            # 暂存的在途音频可能是服务端 1s+ 的大 chunk；恢复时重新切成 100ms 帧，
-            # 否则 PacedSpeaker 会一次 speaker.put 1.28s，造成「卡一下再猛播一段」（12-27 真板实录 61440B/帧）。
-            frame_bytes = max(2, int(int(rate) * 0.1) * 2)
-            for off in range(0, len(pcm), frame_bytes):
-                player.put(pcm[off:off + frame_bytes], rate, fast=True)
+            # PacedSpeaker.put 统一切 ≤100ms 帧（12-27 真板曾因整块 61440B
+            # 一次喂 aplay 出现「卡一下再猛播一段」，切片下沉后任何调用都安全）。
+            player.put(pcm, rate, fast=True)
         if rec is not None:
             with suppress(Exception):
                 rec.note("resume", chunks=len(chunks), held=held,
@@ -1769,9 +1796,8 @@ class RealtimeEngine:
                         self._speaking = True
                         self._emit("speaking", {"on": True})
                     try:
-                        # 与官方一致按 100ms 分片喂 aplay，stop() 可快速生效
-                        for off in range(0, len(pcm), 4800):
-                            speaker.put(pcm[off:off + 4800], 24000)
+                        # 分片统一由 PacedSpeaker.put 负责（≤100ms/帧），不在这里重复切
+                        speaker.put(pcm, 24000)
                     except Exception as e:  # noqa: BLE001
                         raise RuntimeError(f"播放失败：{type(e).__name__}: {e}") from e
             elif kind == "error":

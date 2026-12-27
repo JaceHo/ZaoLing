@@ -39,3 +39,20 @@ KITCHEN_ENV=qa KITCHEN_QA_BOARD_TEST=1 \
 - 产物：`scratch/qa_board_angles_audit/<run_id>/`
   - `SUMMARY.md/json`、`user_voice_log.jsonl`、`events.jsonl`；
   - `Q1..Q6/{audit.json,timeline.jsonl,board_trace.jsonl,inputs/*.wav}`。
+
+
+## QA 输出音频录制（`data/qa_audio/`）
+
+`KITCHEN_ENV=qa|prod`（qa_trace 已启用）或显式 `KITCHEN_QA_AUDIO_DIR=<dir>` 时，
+Omni 语音会话结束自动落盘（`KITCHEN_QA_AUDIO_RECORD=0` 关闭）：
+
+- `omni-<时间>-<pid>.recv.wav`：服务端下发转 24k S16 的原始音频（按服务端 chunk 记录）；
+- `omni-<时间>-<pid>.out.wav`：实际喂给板端 `Speaker` 的帧（应与 recv 字节一致）；
+- `omni-<时间>-<pid>.frames.jsonl`：每帧 `ts/mono/seq/stream/kind/bytes/dur_ms/rms/sha1/repeat_run/gap_ms/state`，
+  以及 `interrupt/resume/discard/stop` 控制事件、`pre_put/put_done` 耗时；
+- `omni-<时间>-<pid>.summary.json`：`events` + `streams.{recv,out}.{chunks,seconds,repeat_frames,stuck_runs,max_gap_ms,max_put_ms,put_stuck}`。
+
+排查真板输出卡顿：取最新 `summary.json` 看 `out.max_gap_ms`、`repeat_frames`、`put_stuck`，
+对照 `frames.jsonl` 里 `gap_ms>150` 的位置（chunk 边界欠载 / 假打断暂停），并与
+`qa_trace.jsonl` 的 `omni_interrupted / omni_resumed / omni_auto_return` 对齐。
+单测：`tests/test_qa_audio_record.py`。

@@ -177,3 +177,49 @@ def test_paced_speaker_prebuffer_delays_new_burst_and_fast_resume_is_immediate()
     t_fast = spk2.ts[0] - t1
     ps2.stop()
     assert t_fast < 0.1, f"打断恢复 fast 路径不应再等预缓冲，实际 {t_fast:.3f}s"
+
+
+def test_paced_speaker_put_central_slicing_any_large_chunk():
+    """防回归：任意调用方直接 put 1s+ 大 chunk，也必须在 _run 前统一成 ≤100ms 帧。"""
+    class Speaker:
+        def __init__(self):
+            self.sizes = []
+
+        def put(self, pcm, rate):
+            self.sizes.append(len(pcm))
+
+    spk = Speaker()
+    ps = PacedSpeaker(spk)
+    big = _tone(61440)  # 1.28s @24k
+    ps.put(big, 24000)
+    deadline = time.time() + 3.0
+    while sum(spk.sizes) < len(big) and time.time() < deadline:
+        time.sleep(0.03)
+    ps.stop()
+    assert sum(spk.sizes) == len(big)
+    assert max(spk.sizes) <= 4800 and len(spk.sizes) == 13, spk.sizes
+
+
+def test_flush_wakes_prebuffer_sleep_and_fast_resume_plays_immediately():
+    class Speaker:
+        def __init__(self):
+            self.ts = []
+
+        def put(self, pcm, rate):
+            self.ts.append((time.monotonic(), len(pcm)))
+
+    spk = Speaker()
+    ps = PacedSpeaker(spk, prebuffer_s=1.0)
+    ps.put(_tone(4800), 24000)
+    time.sleep(0.05)
+    assert spk.ts == []
+    assert ps.playing() is True  # 预缓冲等待期间必须仍算 playing
+    t0 = time.monotonic()
+    ps.flush()
+    ps.put(_tone(4800), 24000, fast=True)
+    deadline = time.time() + 0.5
+    while not spk.ts and time.time() < deadline:
+        time.sleep(0.01)
+    ps.stop()
+    assert spk.ts, "flush 应唤醒预缓冲等待，fast 恢复帧应立即播放"
+    assert spk.ts[0][0] - t0 < 0.25, f"flush 未能唤醒预缓冲等待：{spk.ts[0][0] - t0:.3f}s"

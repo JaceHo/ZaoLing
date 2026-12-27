@@ -23,15 +23,40 @@
 4. 协议：`session.queued/queue_done → session.init(system_prompt) → session.created`；
    输入 `input.append`：1 秒 16k mono float32 PCM + 最新一帧 JPEG（≤512KiB，`max_slice_nums=1`）；
    输出 `response.output.delta`：`listen` / 文本增量 / 24k float32 音频。
-5. 播放复用 `AudioIO`（subband AEC + `mic_duck=0.2`），经 `PacedSpeaker` 按 100ms（4800B）
-   分片**真实时长节流**喂 speaker（首片立即播出，stop 立即丢弃未播队列），避免 MAP 音频 delta
-   突发写入 aplay 管道导致 far 参考时钟领先/声学延迟超过 `max_delay_ms` 与打断拖尾。
+5. 播放复用 `AudioIO`（subband AEC + `mic_duck=0.2`），经 `InterruptiblePlayer → PacedSpeaker`：
+   - **统一切片**：任意上游 PCM 进入 `PacedSpeaker.put()` 都先切成 ≤100ms（24k 为 4800B）帧，
+     不允许任何路径把服务端 1s+ 大 chunk 直接塞给 aplay（曾导致 61440B 单帧“卡一下再猛播一段”）；
+   - **网格锚定节流**：下一帧目标时间 = 上一帧目标 + 帧时长（不累加 `wait()` 的 10–20ms 唤醒过冲）；
+   - **新回答预缓冲**：新 burst（首帧或空闲 >1.5s）首帧前等待 `KITCHEN_OMNI_PREBUFFER_MS`
+     （默认 1000ms），吸收 MAP 约 1.0–1.3s 才到一片 1s 音频的到达抖动，避免 chunk 边界 ~310ms
+     欠载空洞；打断恢复走 `fast=True` 不重复预缓冲；`flush()`/`stop()` 会立即唤醒预缓冲等待；
+   - **打断安全**：进入假打断确认窗前先置 `_await_false_check` 再 `interrupt()`，确认窗内在途旧
+     音频一律 `hold` 不播放；`flush()` 只清队列不重建 aplay；`playing()` 按真实喂设备时间计算到
+     帧尾（含预缓冲），不会在回答尾段提前变 False。
    `try_load_board_audio_factory` 在导入 AudioIO 前对预装 `subband_aec` 做两处运行时最小修补
    （不改官方磁盘文件，`KITCHEN_OMNI_AEC_FIX=0` 可关闭）：① `_env_xcorr` far 取样段回看
    `max_delay_ms`，让 near 窗包含完整未来回声；② `resync` 只补到 far 时钟，防止 near 被
    推成超前 far 后 `far_read` 全失败、AEC 整段直通。
    麦克风无数据/会话断开/超时都会结构化报错并清理音频。
 6. 语音模式 UI：左侧实时台面预览（与巡检/烹饪页一致），右侧栏 = 状态 + 识别文本「你问」 + 实时「灶灵回答」 + 可问提示 + 底部记忆摘要；顶栏三模式可直切，底部大按钮返回进入前的巡检/烹饪模式；问完空闲约 25s 自动返回。巡检、相机识别、语音队列在该模式下暂停/丢弃。
+
+### 输出音频卡顿专项（2026-12-27 真板闭环）
+
+真板录音定位到四类叠加问题，已全部修复并留回归测试：
+
+1. **恢复大 chunk 未切片**：`resume_suspended()` 曾把暂存 61440B（1.28s）整块一次 `speaker.put`；
+   现已把切片下沉到 `PacedSpeaker.put()` 单一入口，任何调用方都无法绕过。
+2. **预缓冲/唤醒**：`_run` 改用每帧 `next_at` 网格锚定；打断发生在预缓冲窗时 `flush()/stop()`
+   通过 `_wake` 立即唤醒，不等旧帧睡满。
+3. **服务端 1s chunk 到达抖动**：`KITCHEN_OMNI_PREBUFFER_MS=1000`（默认）让新回答先攒缓冲再起播，
+   真板 out 帧最大 gap 从 310ms/985ms 降到 ~118ms，且 out WAV 与 recv WAV 字节一致。
+4. **AEC 弱抑制回声假打断**：回放期真板 AEC `suppress_db` 实测仅 5–7dB；`barge_min_aec_suppress_db`
+   默认从 3dB 提到 **9dB**（低于门槛不信任近端 barge 触发），并修复 `await interrupt()` 期间旧音频
+   绕过 `hold` 乱序续播的竞态（`c9e3df5`）。内置麦“可随时打断”仍按下方限定口径，不因此升级承诺。
+
+QA 模式录音（`KITCHEN_ENV=qa` 或 `KITCHEN_QA_AUDIO_DIR`）自动落
+`data/qa_audio/omni-<时间>-<pid>.{recv.wav,out.wav,frames.jsonl,summary.json}`；排查命令见
+`docs/QA-TRACE.md`。相关单测：`tests/test_qa_audio_record.py`、`tests/test_omni_realtime.py`。
 
 ### P0 交接触发条件
 
@@ -121,6 +146,12 @@
 KITCHEN_NO_OMNI=1
 # 语音模式空闲自动返回秒数（默认 25；0 关闭自动返回）
 KITCHEN_OMNI_AUTO_RETURN_SEC=25
+# 新回答起播前的 jitter 预缓冲（毫秒，默认 1000；0 关闭）
+KITCHEN_OMNI_PREBUFFER_MS=1000
+# 近端 barge 信任门槛：AEC 抑制低于此 dB 不触发（默认 9.0）
+KITCHEN_OMNI_BARGE_MIN_AEC_SUPPRESS_DB=9.0
+# 固定声学延迟（毫秒，默认 160）
+KITCHEN_OMNI_AEC_FIXED_DELAY_MS=160
 # 强制重看一次首用三模式引导卡
 KITCHEN_FIRST_USE=1
 # 或用 --no-omni；或在 map.env 设置 KITCHEN_OMNI=off
