@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from kitchen import board_ui, cooking, omni_realtime  # noqa: E402
+from kitchen.voice_flow import classify_voice_mode_command  # noqa: E402
 from test_recipe_voice_sota_p0_p1 import (  # noqa: E402
     _base_kwargs, _events, _make_ui, _press,
 )
@@ -207,3 +208,112 @@ def test_voice_button_keeps_original_secondary_position_and_light_style():
     assert any(r[:4] == (w - 472, 4, 112, 44)
                and r[4] == board_ui.ACCENT for r in ui._canvas.rects)
     assert not any(t[2] == "ON" for t in ui._canvas.texts)
+
+
+def test_voice_mode_control_command_classifier_is_narrow():
+    assert classify_voice_mode_command("烹饪模式") == "recipe"
+    assert classify_voice_mode_command("切到烹饪模式") == "recipe"
+    assert classify_voice_mode_command("回到烹饪模式") == "recipe"
+    assert classify_voice_mode_command("小灵，烹饪模式") == "recipe"
+    assert classify_voice_mode_command("巡检模式") == "patrol"
+    assert classify_voice_mode_command("切换到巡检模式") == "patrol"
+    assert classify_voice_mode_command("结束烹饪模式") == "patrol"
+    assert classify_voice_mode_command("退出语音模式") == "exit"
+    assert classify_voice_mode_command("结束语音对话") == "exit"
+    # 自由问答不能被当成切页口令，否则语音模式里问菜会直接被踢回烹饪页
+    for q in ("今天吃点啥", "今天吃什么", "推荐一道菜", "烹饪模式里有什么菜",
+              "西红柿炒蛋要炒多久", "语音模式", "小灵", "今天天气怎么样"):
+        assert classify_voice_mode_command(q) is None, q
+
+
+def test_voice_mode_cooking_command_really_stops_omni_and_switches_ui(tmp_path):
+    ui, touch = _make_ui()
+    ui.omni_available = True
+    ui.page = "patrol"
+    ui.last_main_page = "patrol"
+    touch.events = _press(ui.button_rects()["voice_btn"])
+    stopped, spoken, started = [], [], []
+    state = {"t0": time.time()}
+
+    def start_fn(ctx):
+        started.append(dict(ctx))
+        sid = 61
+        ctx["on_event"](sid, "ready", {})
+        # 用户说的模式口令先经本地 ASR 上屏；即使模型随后嘴上说已切换，
+        # 也必须已停止 Omni 并真实切到烹饪页，模型短句不能再上屏/播报。
+        ctx["on_event"](sid, "user_text", {"text": "烹饪模式"})
+        ctx["on_event"](sid, "text", {"text": "好的，已经切换到烹饪模式。"})
+        return {"ok": True, "session_id": sid, "mode": "inline"}
+
+    def stop_fn():
+        stopped.append(ui.omni_state)
+
+    board_ui.run_ui_loop(
+        ui, lambda t: "", lambda p: {"normal": True},
+        need_exit=lambda: (ui.page == "recipe" and not ui.omni_state)
+                          or time.time() - state["t0"] > 6.0,
+        **_base_kwargs(
+            tmp_path, voice_mode_button=True, first_use_guide=False,
+            sinks={"voice_callout": spoken.append, "log_only": lambda m: None},
+            omni_start_fn=start_fn, omni_stop_fn=stop_fn,
+        ),
+    )
+    assert started and started[0]["page"] == "patrol"
+    assert stopped == ["active"], "模式口令必须停止 Omni 实时会话"
+    assert ui.page == "recipe" and ui.last_main_page == "recipe"
+    assert ui.omni_state == "" and ui.omni_question == "" and ui.omni_reply == ""
+    assert not any("已经切换" in s for s in spoken), spoken
+    ui.render()
+    texts = [t[2] for t in ui._canvas.texts]
+    assert "灶灵回答" not in texts, "切页后不应还停留在语音模式右栏"
+    ev = _events(tmp_path)
+    assert any(e.get("event") == "omni_mode_switch"
+               and e.get("text") == "烹饪模式" and e.get("target") == "recipe"
+               for e in ev), ev
+    assert any(e.get("event") == "voice_mode_switch"
+               and e.get("target") == "recipe" and e.get("source") == "omni"
+               for e in ev), ev
+    assert any(e.get("event") == "omni_stop"
+               and e.get("reason") == "mode_switch" for e in ev), ev
+    assert not any(e.get("event") == "omni_user_text"
+                   and e.get("text") == "烹饪模式" for e in ev), \
+        "模式口令应走 omni_mode_switch，不应被当作普通提问"
+
+
+def test_voice_mode_patrol_command_exits_overlay_to_patrol_page(tmp_path):
+    ui, touch = _make_ui()
+    ui.omni_available = True
+    ui.page = "recipe"
+    ui.last_main_page = "recipe"
+    touch.events = _press(ui.button_rects()["voice_btn"])
+    stopped = []
+    state = {"t0": time.time()}
+
+    def start_fn(ctx):
+        sid = 62
+        ctx["on_event"](sid, "ready", {})
+        ctx["on_event"](sid, "user_text", {"text": "巡检模式"})
+        return {"ok": True, "session_id": sid, "mode": "inline"}
+
+    def stop_fn():
+        stopped.append(ui.omni_state)
+
+    board_ui.run_ui_loop(
+        ui, lambda t: "", lambda p: {"normal": True},
+        need_exit=lambda: (ui.page == "patrol" and not ui.omni_state)
+                          or time.time() - state["t0"] > 6.0,
+        **_base_kwargs(
+            tmp_path, voice_mode_button=True, first_use_guide=False,
+            sinks={"voice_callout": lambda m: None, "log_only": lambda m: None},
+            omni_start_fn=start_fn, omni_stop_fn=stop_fn,
+        ),
+    )
+    assert stopped == ["active"]
+    assert ui.page == "patrol" and ui.last_main_page == "patrol"
+    assert ui.omni_state == ""
+    ev = _events(tmp_path)
+    assert any(e.get("event") == "omni_mode_switch"
+               and e.get("target") == "patrol" for e in ev), ev
+    assert any(e.get("event") == "voice_mode_switch"
+               and e.get("target") == "patrol" and e.get("source") == "omni"
+               for e in ev), ev

@@ -70,6 +70,7 @@ from .user_text import (friendly_live_error, friendly_notice,
                         friendly_recipe_text, friendly_spoken_text,
                         friendly_status, looks_technical)
 from .voice_flow import (classify_intent, classify_mode_command,
+                         classify_voice_mode_command,
                          classify_recipe_choice, format_substitute_reply,
                          is_change_dish_command, is_food_tendency,
                          is_similar_dish_command, parse_substitute_request)
@@ -3782,8 +3783,15 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
     def _return_from_voice_mode(reason: str, *, status_msg: str = "",
                                 call_stop: bool = True,
                                 target_page: str | None = None,
-                                quiet: bool = False) -> None:
-        """退出语音模式：清会话/旧事件/旧语音，自动回到进入前的主模式并提示。"""
+                                quiet: bool = False,
+                                apply_mode: bool = False,
+                                text: str = "",
+                                source: str = "omni") -> None:
+        """退出语音模式：清会话/旧事件/旧语音，自动回到进入前的主模式并提示。
+
+        apply_mode=True 用于语音模式内直接说「烹饪模式 / 巡检模式”：先停止 Omni
+        并恢复本地常驻语音，再走 _apply_voice_mode 完成真实切页与播报，屏幕必须同步变化。
+        """
         _clear_pending_omni_wake()
         was_omni = bool(ui.omni_state)
         if call_stop and omni_session["id"] is not None and callable(omni_stop_fn):
@@ -3808,11 +3816,19 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         ui.omni_reply = ""
         ui.omni_question = ""
         ui.omni_hints = []
-        ui.page = ret
-        ui.last_main_page = ret
         omni_session["return_page"] = ret
         if status_msg:
             ui.omni_status = status_msg
+        if apply_mode and ret in ("patrol", "recipe"):
+            if was_omni:
+                _append_ui_event(ui_log, "omni_stop", reason=reason, returned_to=ret)
+                _append_ui_event(ui_log, "voice_mode_return", returned_to=ret,
+                                 mode=ret, reason=reason)
+            # 保留旧 ui.page 让 _apply_voice_mode 识别 changed，写 page_view 并真正切页。
+            _apply_voice_mode(str(text or ""), ret, source)
+            return
+        ui.page = ret
+        ui.last_main_page = ret
         label = MODE_LABELS.get(ret, MODE_PATROL)
         if was_omni:
             if not quiet:
@@ -3917,6 +3933,40 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                     q_new = clean_voice_question(
                         str(payload.get("text") or ""))[:80]
                     if q_new:
+                        _cmd = classify_voice_mode_command(q_new)
+                        if _cmd:
+                            _page_before_switch = ui.page
+                            # 语音模式不是「只靠嘴答应切换」：停止 Omni、恢复本地监听，
+                            # 真正切页到目标模式（退出则回进入前模式）。之后要再用
+                            # 实时问答，需重新说「小灵 / 语音模式」或点语音按钮。
+                            if _cmd == "exit":
+                                _target = str(
+                                    omni_session.get("return_page")
+                                    or getattr(ui, "last_main_page", "patrol")
+                                    or "patrol")
+                                if _target not in ("patrol", "recipe"):
+                                    _target = "patrol"
+                                _append_ui_event(ui_log, "omni_mode_switch",
+                                                 text=q_new[:80], target=_target,
+                                                 kind="exit")
+                                _return_from_voice_mode(
+                                    "voice_exit", target_page=_target,
+                                    quiet=True, apply_mode=True,
+                                    text=q_new, source="omni")
+                            else:
+                                _append_ui_event(ui_log, "omni_mode_switch",
+                                                 text=q_new[:80], target=_cmd,
+                                                 kind="mode")
+                                _return_from_voice_mode(
+                                    "mode_switch", target_page=_cmd,
+                                    quiet=True, apply_mode=True,
+                                    text=q_new, source="omni")
+                            qa_trace.emit("flow.branch", branch="omni_mode_switch",
+                                          text=q_new, target=_cmd,
+                                          page_before=_page_before_switch,
+                                          page_after=ui.page)
+                            need_render = False
+                            break
                         ui.omni_question = q_new
                         ui.omni_reply = ""
                         ui.omni_status = "正在听你说…"

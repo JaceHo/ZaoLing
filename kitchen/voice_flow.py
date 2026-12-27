@@ -559,6 +559,64 @@ def classify_mode_command(text: str, *, ambient: bool = False) -> str | None:
     return target
 
 
+# 语音模式（Omni 实时问答）里用户说「烹饪模式 / 巡检模式 / 退出语音模式」时，
+# 界面必须真的退出 Omni 并切到目标页面，不能让模型嘴上说「已切换」而屏幕不动。
+# 模式切换沿用 classify_mode_command(ambient=True) 的严格收口；退出语音模式单独识别，
+# 因为 _classify_mode_raw 会把含「语音模式」的句子当成唤醒词而返回 None。
+_VOICE_MODE_EXIT_RE = re.compile(
+    r"^(?:我|我们|咱们)?(?:先|现在|暂时|这轮|不)?"
+    r"(?:退出|结束|关闭|关掉|停止|离开|返回|回去|退回|不聊了|不问了)"
+    r"(?:当前)?(?:语音模式|语音对话|语音问答|实时问答|实时对话|自由问答|语音助手|语音|对话|问答|模式)?$"
+)
+# 语音模式中的显式切页口令：必须整句就是模式名/切页句，不能把「今天吃点啥」
+# 「推荐一道菜」「烹饪模式里有什么菜」这类自由问答吞成切页。
+_VOICE_MODE_PREFIX = (
+    r"^(?:小灵|灶灵|语音模式|语音助手)?"
+    r"(?:(?:切换?到|切换到|换到|换成|回到|返回到?|退回到?|转到|改成|转为|"
+    r"进入|打开|去|回|开始)(?:到)?)?"
+)
+_VOICE_MODE_PATROL_RE = re.compile(
+    _VOICE_MODE_PREFIX
+    + r"(?:厨房)?(?:巡检|寻检|训检|巡护|巡视|看护|检查厨房|看厨房|看下厨房|"
+    r"看看厨房|监控厨房|监控下厨房|盯着厨房|厨房巡检|巡一下)(?:模式)?$"
+)
+_VOICE_MODE_RECIPE_RE = re.compile(
+    _VOICE_MODE_PREFIX
+    + r"(?:厨房)?(?:烹饪|菜谱|菜普|菜铺|菜埔|食谱|菜单|做菜|做饭|灶台私厨|私厨)"
+    r"(?:模式)?$"
+)
+_VOICE_MODE_COOK_EXIT_RE = re.compile(
+    r"^(?:我|我们|咱们)?(?:先|现在|暂时|这顿|今天)?"
+    r"(?:退出|结束|关闭|关掉|停止|取消|停掉|离开)"
+    r"(?:做菜|做饭|烹饪|菜谱|炒菜|煮饭|烹饪模式|菜谱模式|做菜模式|做饭模式)$"
+)
+
+
+def classify_voice_mode_command(text: str) -> str | None:
+    """语音模式用户话术里的控制口令：``patrol`` / ``recipe`` / ``exit`` / ``None``。
+
+    只在 Omni 语音模式的 user_text（本地 ASR 转写）里调用：
+    - 「烹饪模式 / 切到烹饪模式 / 回到烹饪模式」→ recipe；
+    - 「巡检模式 / 结束烹饪模式 / 回到巡检模式」→ patrol；
+    - 「退出语音模式 / 结束语音 / 返回」→ exit（回到进入语音模式前的页面）。
+    普通问答（「今天吃点啥」「推荐一道菜」「烹饪模式里有什么菜」等）必须返回 None。
+    """
+    raw = str(text or "").strip()
+    if not raw:
+        return None
+    t = _normalize(raw) or re.sub(r"[\s，。！？!?、,.]", "", raw)
+    if not t:
+        return None
+    if _VOICE_MODE_EXIT_RE.match(t):
+        return "exit"
+    if _VOICE_MODE_COOK_EXIT_RE.match(t):
+        return "patrol"
+    if _VOICE_MODE_PATROL_RE.match(t):
+        return "patrol"
+    if _VOICE_MODE_RECIPE_RE.match(t):
+        return "recipe"
+    return None
+
 # ---------------------------------------------------------------- 推荐/确认页语音决策
 # 供 UI 主循环复用：推荐列表已经展示但还没开做时，语音要能像点击一样选菜、
 # 换菜、拒绝、开做；食材池确认页语音也能当显式确认，延续「语音选菜→自动开做」。
