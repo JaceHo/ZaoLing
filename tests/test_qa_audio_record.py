@@ -250,15 +250,24 @@ def test_paced_speaker_stale_flush_does_not_skip_new_answer_prebuffer():
 
 def test_interruptible_player_drop_pending_does_not_record_interrupt_event(tmp_path):
     class Speaker:
+        def __init__(self):
+            self.puts = 0
+
         def put(self, pcm, rate):
-            pass
+            self.puts += 1
 
     class Audio:
         pass
 
     rec = qa_audio_record.OutputAudioRecorder(tmp_path, label="omni")
-    player = InterruptiblePlayer(Audio(), Speaker(), recorder=rec, prebuffer_s=0.0)
-    player.put(_tone(4800), 24000)
+    spk = Speaker()
+    player = InterruptiblePlayer(Audio(), spk, recorder=rec, prebuffer_s=0.0)
+    for _ in range(6):
+        player.put(_tone(4800), 24000)
+    deadline = time.time() + 1.0
+    while spk.puts < 1 and time.time() < deadline:
+        time.sleep(0.01)
+    assert spk.puts >= 1, "至少先喂一帧，让录制文件落盘"
     assert player.drop_pending() >= 1
     player.stop()
     rec.close()
