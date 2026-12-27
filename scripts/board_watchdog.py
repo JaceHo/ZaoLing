@@ -38,6 +38,29 @@ DEFAULT_BUSY_LOCK = "/maixapp/modelbest/run/busy"
 DEFAULT_APP_ID = "kitchen_agent"
 DEFAULT_APP_ENTRY = "/maixapp/apps/kitchen_agent/main.py"
 DEFAULT_RUN_APP_FILE = "/tmp/run_app.txt"
+DEFAULT_MEDIA_LOG = "/maixapp/tmp/last_run.log"
+
+
+def media_init_fault_recent(log_path: Path | str = DEFAULT_MEDIA_LOG,
+                            window_sec: float = 120.0) -> bool:
+    """最近一轮日志是否以媒体初始化失败告终（VO/VI/AudioIn）。
+
+    这种失败通常是 AX_POOL 已耗尽；继续每 5s 重启只会让驱动池泄漏更多
+    （实测池 id 从 0 涨到 63、load 5+，最终 SSH/8770 一起卡死）。
+    """
+    try:
+        p = Path(log_path)
+        st = p.stat()
+        if time.time() - st.st_mtime > window_sec:
+            return False
+        with p.open("rb") as f:
+            f.seek(max(0, st.st_size - 16000))
+            tail = f.read().decode("utf-8", "replace")
+        return ("VO init failed" in tail
+                or "AX_VIN_SetPoolAttr fail" in tail
+                or "initializing AudioIn failed" in tail)
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def _read(path: Path) -> str:
@@ -195,7 +218,9 @@ class Watchdog:
                  backoff_base: float = 5.0, backoff_max: float = 60.0,
                  app_pids_fn=None, launcher_active_fn=None, restart_fn=None,
                  clean_lock_fn=None, clock=time.time, sleep_fn=time.sleep,
-                 check_launcher: bool = True):
+                 check_launcher: bool = True, media_log: str | Path = DEFAULT_MEDIA_LOG,
+                 media_fault_fn=None, media_fault_window: float = 120.0,
+                 media_fault_cooldown: float = 300.0):
         self.out_path = out_path
         self.event_log = event_log
         self.app_pattern = app_pattern
@@ -219,6 +244,12 @@ class Watchdog:
         self.clock = clock
         self.sleep_fn = sleep_fn
         self.check_launcher = check_launcher
+        self.media_log = media_log
+        self.media_fault_window = float(media_fault_window)
+        self.media_fault_fn = media_fault_fn or (
+            lambda: media_init_fault_recent(self.media_log, self.media_fault_window))
+        self.media_fault_cooldown = max(30.0, float(media_fault_cooldown))
+        self.media_fault_skips = 0
         self.started_at = self.clock()
         self.checks = 0
         self.restarts = 0
@@ -245,6 +276,7 @@ class Watchdog:
             "backoff_sec": round(self.backoff_sec, 1),
             "next_attempt_in_sec": max(0.0, round(self.next_attempt_ts - self.clock(), 1)),
             "last_action": self.last_action,
+            "media_fault_skips": self.media_fault_skips,
             "last_check": self.last_check,
             "restart_history": self.history[-10:],
             "mode": "loop",
@@ -303,6 +335,19 @@ class Watchdog:
             state["action"] = self.last_action
             self.last_check = state
             self._persist()
+            return state
+        if self.media_fault_fn():
+            # 媒体池耗尽的崩溃循环：不要再拉起 App（每拉一次泄漏一组 AX_POOL，
+            # 最终 load 5+、8770/SSH 卡死）。冷却后最多再试一次；根治靠断电重启。
+            self.media_fault_skips += 1
+            self.next_attempt_ts = ts + self.media_fault_cooldown
+            self.last_action = "skip_media_fault"
+            state["action"] = self.last_action
+            state["retry_in_sec"] = round(self.media_fault_cooldown, 1)
+            state["media_fault"] = True
+            self.last_check = state
+            self._persist(event={"ts": ts, "event": self.last_action,
+                                 "retry_in_sec": round(self.media_fault_cooldown, 1)})
             return state
         if ts < self.next_attempt_ts:
             self.last_action = "skip_backoff"
@@ -374,6 +419,7 @@ def main(argv=None) -> int:
     ap.add_argument("--dead-threshold", type=int, default=1)
     ap.add_argument("--backoff-base", type=float, default=5.0)
     ap.add_argument("--backoff-max", type=float, default=60.0)
+    ap.add_argument("--media-log", default=DEFAULT_MEDIA_LOG)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--check-launcher", action="store_true", default=True)
     ap.add_argument("--ignore-launcher-state", action="store_true",
@@ -384,7 +430,8 @@ def main(argv=None) -> int:
                   busy_lock=Path(args.busy_lock), launcher_service=args.launcher_service,
                   dry_run=args.dry_run, dead_threshold=args.dead_threshold,
                   backoff_base=args.backoff_base, backoff_max=args.backoff_max,
-                  check_launcher=not args.ignore_launcher_state)
+                  check_launcher=not args.ignore_launcher_state,
+                  media_log=args.media_log)
     stop = {"flag": False}
 
     def _sig(_s, _f):
