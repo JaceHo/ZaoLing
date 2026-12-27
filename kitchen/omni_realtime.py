@@ -1026,7 +1026,7 @@ class PacedSpeaker:
     """
 
     def __init__(self, speaker, *, name: str = "kitchen-omni-play",
-                 recorder: Any | None = None):
+                 recorder: Any | None = None, prebuffer_s: float | None = None):
         self._speaker = speaker
         self._recorder = recorder
         self._q: queue.Queue = queue.Queue()
@@ -1036,10 +1036,11 @@ class PacedSpeaker:
         self._pending: deque = deque()
         self._pending_lock = threading.Lock()
         self._gen = 0
+        self._prebuffer_s = max(0.0, float(prebuffer_s or 0.0))
         self._thread = threading.Thread(target=self._run, name=name, daemon=True)
         self._thread.start()
 
-    def put(self, pcm: bytes, sample_rate: int = 24000) -> None:
+    def put(self, pcm: bytes, sample_rate: int = 24000, *, fast: bool = False) -> None:
         if self._stop.is_set() or not pcm:
             return
         data = bytes(pcm)
@@ -1050,20 +1051,24 @@ class PacedSpeaker:
             self._end_time = max(self._end_time, now) + max(dur, 0.001)
         with self._pending_lock:
             gen = self._gen
-            self._pending.append((gen, data, rate))
-        self._q.put((gen, data, rate))
+            self._pending.append((gen, data, rate, bool(fast)))
+        self._q.put((gen, data, rate, bool(fast)))
 
     def playing(self) -> bool:
-        """是否仍有音频在排队或正在播（给 barge-in 门控用）。"""
+        """是否仍有音频在排队、预缓冲等待或正在播（给 barge-in 门控用）。"""
         if self._stop.is_set():
             return False
         if not self._q.empty():
             return True
+        with self._pending_lock:
+            if self._pending:
+                return True
         with self._put_lock:
             return time.monotonic() < self._end_time + 0.12
 
     def _run(self) -> None:
         next_at = 0.0
+        last_feed = 0.0
         while not self._stop.is_set():
             try:
                 item = self._q.get(timeout=0.05)
@@ -1071,12 +1076,27 @@ class PacedSpeaker:
                 continue
             if item is None or self._stop.is_set():
                 break
-            gen, pcm, rate = item
+            gen, pcm, rate, fast = item
             now = time.monotonic()
-            if next_at > now and self._stop.wait(next_at - now):
-                break
-            if self._stop.is_set():
-                break
+            # 新一段（首包或空闲 >1.5s 后的新回答）先预缓冲，吸收 MAP 服务端
+            # 约 1.0–1.3s 才到一片 1s 音频的抖动；否则 100ms 帧按实时喂，
+            # 每片 1s 音频交界处必欠载 0.2–0.4s（12-27 真板录音实测 310ms）。
+            # 打断恢复/暂存重放传 fast=True，不重新预缓冲，避免二次停顿。
+            new_burst = (next_at <= 0.0
+                         or (last_feed > 0.0 and now - last_feed > 1.5))
+            if new_burst:
+                delay = 0.0 if fast else self._prebuffer_s
+                if delay > 0 and self._stop.wait(delay):
+                    break
+                if self._stop.is_set():
+                    break
+                scheduled = time.monotonic()
+            else:
+                if next_at > now and self._stop.wait(next_at - now):
+                    break
+                if self._stop.is_set():
+                    break
+                scheduled = next_at
             with self._pending_lock:
                 if self._stop.is_set():
                     break
@@ -1104,12 +1124,15 @@ class PacedSpeaker:
                 with suppress(Exception):
                     rec.put_done(len(pcm), put_ms, gen=gen)
             now = time.monotonic()
+            last_feed = now
             dur = (len(pcm) / 2.0) / max(1, rate)
             # 网格锚定节奏：下一片目标 = 上一片目标 + 片时长，而不是“唤醒后的 now + 时长”。
             # 板端单次 wait 唤醒有 ~10–20ms 调度过冲，旧写法每片都把它累加进去：
             # 12-27 真板录音实测 100ms 帧实际 ~117ms 才喂一次，4.24s 音频拖成 5.15s，
             # aplay 管道周期性欠载 → 听感像“卡在帧上/一顿一顿”。锚定后过冲被下一片吸收。
-            if next_at <= 0.0 or next_at < now - 0.25:
+            if new_burst:
+                next_at = scheduled + max(dur, 0.001)
+            elif next_at <= 0.0 or next_at < now - 0.25:
                 next_at = now + max(dur, 0.001)
             else:
                 next_at = next_at + max(dur, 0.001)
@@ -1125,7 +1148,7 @@ class PacedSpeaker:
             return []
         with self._pending_lock:
             self._gen += 1
-            remaining = [(pcm, rate) for _gen, pcm, rate in self._pending]
+            remaining = [(pcm, rate) for _gen, pcm, rate, _fast in self._pending]
             self._pending.clear()
         while True:
             try:
@@ -1148,7 +1171,7 @@ class PacedSpeaker:
             self._end_time = 0.0
         with self._pending_lock:
             self._gen += 1
-            remaining = [(pcm, rate) for _gen, pcm, rate in self._pending]
+            remaining = [(pcm, rate) for _gen, pcm, rate, _fast in self._pending]
             self._pending.clear()
         with suppress(Exception):
             self._q.put_nowait(None)
@@ -1170,12 +1193,14 @@ class InterruptiblePlayer:
     同一播放器续播；真打断则丢弃。
     """
 
-    def __init__(self, audio, speaker, *, recorder: Any | None = None):
+    def __init__(self, audio, speaker, *, recorder: Any | None = None,
+                 prebuffer_s: float = 0.0):
         self._audio = audio
         self._lock = threading.Lock()
         self._speaker = speaker
         self._recorder = recorder
-        self._player = PacedSpeaker(speaker, recorder=recorder)
+        self._player = PacedSpeaker(speaker, recorder=recorder,
+                                    prebuffer_s=prebuffer_s)
         self._suspended: list[tuple[bytes, int]] = []
         self._held: list[tuple[bytes, int]] = []
         self._held_bytes = 0
@@ -1293,7 +1318,7 @@ class InterruptiblePlayer:
             # 否则 PacedSpeaker 会一次 speaker.put 1.28s，造成「卡一下再猛播一段」（12-27 真板实录 61440B/帧）。
             frame_bytes = max(2, int(int(rate) * 0.1) * 2)
             for off in range(0, len(pcm), frame_bytes):
-                player.put(pcm[off:off + frame_bytes], rate)
+                player.put(pcm[off:off + frame_bytes], rate, fast=True)
         if rec is not None:
             with suppress(Exception):
                 rec.note("resume", chunks=len(chunks), held=held,
@@ -2248,7 +2273,13 @@ class RealtimeEngine:
                 self._barge_user_spoke = False
                 recorder = qa_audio_record.open_recorder("omni")
                 self._audio_recorder = recorder
-                player = InterruptiblePlayer(audio, speaker, recorder=recorder)
+                try:
+                    prebuffer_s = float(os.environ.get(
+                        "KITCHEN_OMNI_PREBUFFER_MS", "1000") or 0) / 1000.0
+                except Exception:  # noqa: BLE001
+                    prebuffer_s = 1.0
+                player = InterruptiblePlayer(audio, speaker, recorder=recorder,
+                                             prebuffer_s=max(0.0, prebuffer_s))
                 loop = asyncio.get_running_loop()
                 self._loop = loop
                 units: asyncio.Queue = asyncio.Queue(maxsize=8)

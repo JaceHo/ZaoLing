@@ -146,3 +146,34 @@ def test_paced_speaker_anchors_grid_no_cumulative_drift(tmp_path):
     assert len(spk.ts) == 12
     wall = spk.ts[-1] - spk.ts[0]
     assert 1.02 <= wall <= 1.20, f"12×100ms 帧应按 ~1.1s 网格喂完，实际 {wall:.3f}s"
+
+
+def test_paced_speaker_prebuffer_delays_new_burst_and_fast_resume_is_immediate():
+    class Speaker:
+        def __init__(self):
+            self.ts = []
+
+        def put(self, pcm, rate):
+            self.ts.append(time.monotonic())
+
+    spk = Speaker()
+    ps = PacedSpeaker(spk, prebuffer_s=0.15)
+    t0 = time.monotonic()
+    ps.put(_tone(4800), 24000)
+    deadline = time.time() + 1.0
+    while not spk.ts and time.time() < deadline:
+        time.sleep(0.01)
+    t_first = spk.ts[0] - t0
+    ps.stop()
+    assert t_first >= 0.12, f"新回答首帧应预缓冲 150ms，实际 {t_first:.3f}s"
+
+    spk2 = Speaker()
+    ps2 = PacedSpeaker(spk2, prebuffer_s=0.5)
+    t1 = time.monotonic()
+    ps2.put(_tone(4800), 24000, fast=True)
+    deadline = time.time() + 0.5
+    while not spk2.ts and time.time() < deadline:
+        time.sleep(0.01)
+    t_fast = spk2.ts[0] - t1
+    ps2.stop()
+    assert t_fast < 0.1, f"打断恢复 fast 路径不应再等预缓冲，实际 {t_fast:.3f}s"
