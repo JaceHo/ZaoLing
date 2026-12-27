@@ -175,3 +175,79 @@ def test_ui_manual_patrol_full_flow(tmp_path):
     st = box.status()
     assert st["patrol_result"] and st["patrol_result"]["risk"] == "safe"
     assert st["patrol_result"]["photos"] == 2
+
+
+def test_manual_photo_patrol_dual_stoves_same_image_and_sink_other_image(tmp_path):
+    """双灶同帧（燃气灶+电磁炉，两条隐患）+ 另一张水槽：都要进入同一份报告与摘要。"""
+    from kitchen.vision import PROMPT
+
+    photos = [str(tmp_path / "dual_stove.jpg"), str(tmp_path / "sink.jpg")]
+    alerts = []
+
+    def analyze(path):
+        if path.endswith("dual_stove.jpg"):
+            return {
+                "scene": "灶台", "normal": False, "confidence": "高",
+                "person_present": False,
+                "appliances": [
+                    {"name": "燃气灶", "state": "running", "confidence": "高",
+                     "evidence": "左炉头有明火"},
+                    {"name": "电磁炉", "state": "running", "confidence": "中",
+                     "evidence": "右炉头面板灯亮、锅冒蒸汽"},
+                ],
+                "hazards": [
+                    {"item": "燃气灶明火未关", "confidence": "高", "score": 0.95,
+                     "evidence": "左炉头蓝色火焰可见"},
+                    {"item": "电磁炉锅具干烧", "confidence": "高", "score": 0.9,
+                     "evidence": "右炉头锅冒大量蒸汽且无人看管"},
+                ],
+                "summary": "灶台双灶均有隐患。",
+            }
+        return {
+            "scene": "水槽", "normal": False, "confidence": "中",
+            "hazards": [{"item": "水槽积水未关", "confidence": "中", "score": 0.6,
+                         "evidence": "水槽内有积水且水龙头未关紧"}],
+            "summary": "水槽积水未关。",
+        }
+
+    rep = manual_photo_patrol(photos, analyze, {"screen_alert": lambda m: alerts.append(m)})
+    assert rep["points"] == 2
+    assert [d["target_label"] for d in rep["detail"]] == ["灶台", "水槽"]
+    assert rep["risk"] == "danger"
+    assert rep["abnormal"] == ["灶台", "水槽"]
+    assert rep["detail"][0]["normal"] is False
+    assert {a["name"] for a in rep["detail"][0]["appliances"]} == {"燃气灶", "电磁炉"}
+    # 同一张灶台图的两条隐患 + 水槽图的一条隐患，都必须写进摘要（旧实现只报每组第 1 条）
+    assert "燃气灶明火未关" in rep["summary"]
+    assert "电磁炉锅具干烧" in rep["summary"]
+    assert "水槽积水未关" in rep["summary"]
+    assert "3 处需要留意" in rep["summary"]
+    assert alerts and len(alerts) >= 2
+    # 提示词本身明确支持同帧多器具/多炉头与多条隐患
+    for token in ("煤气灶", "每个可见炉头/器具都要单独列一条", "不要只报第一个"):
+        assert token in PROMPT
+
+
+def test_manual_photo_patrol_three_images_two_stoves_and_sink(tmp_path):
+    """三张图分布在两个灶台 / 一个水槽：各自独立分析，标签区分同名灶台，风险取最高级。"""
+    photos = [str(tmp_path / "stove_a.jpg"), str(tmp_path / "stove_b.jpg"),
+              str(tmp_path / "sink.jpg")]
+    scenes = {photos[0]: "灶台", photos[1]: "灶台", photos[2]: "水槽"}
+
+    def analyze(path):
+        scene = scenes[path]
+        if path.endswith("stove_b.jpg"):
+            return {"scene": scene, "normal": False, "confidence": "中",
+                    "hazards": [{"item": "电磁炉未关", "confidence": "中", "score": 0.6,
+                                 "evidence": "面板灯亮"}],
+                    "summary": "电磁炉未关。"}
+        return {"scene": scene, "normal": True, "confidence": "高", "hazards": [],
+                "summary": "画面未见明确的厨房安全隐患。"}
+
+    rep = manual_photo_patrol(photos, analyze, {"screen_alert": lambda m: None})
+    assert rep["points"] == 3
+    assert [d["target_label"] for d in rep["detail"]] == ["灶台1", "灶台2", "水槽"]
+    assert rep["risk"] == "warn"
+    assert rep["abnormal"] == ["灶台2"]
+    assert "电磁炉未关" in rep["summary"]
+    assert "2 张" not in rep["summary"] and "一切正常" not in rep["summary"]

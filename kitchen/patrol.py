@@ -128,15 +128,20 @@ def summarize(verdicts: list[dict]) -> str:
     if not bad:
         return "今天家里一切正常。"
     parts = []
+    seen = set()
     for v in bad:
-        for h in _hazard_items(v.get("hazards"))[:1]:
+        for h in _hazard_items(v.get("hazards")):
             item = h.get("item", "") if isinstance(h, dict) else str(h)
-            parts.append(f"{v.get('target_label', '')}{item}".strip())
+            text = f"{v.get('target_label', '')}{item}".strip()
+            if not text or text in seen:
+                continue
+            seen.add(text)
+            parts.append(text)
     items = "、".join(parts).strip()
     if not items:
         # VLM 抖动：判异常但给不出条目（实测同帧两跑会翻转）——不伪造具体隐患，如实存疑
         items = "判定存疑（无具体条目，见事件链）"
-    return f"巡检发现 {len(bad)} 处需要留意：{items}。"
+    return f"巡检发现 {len(parts) or len(bad)} 处需要留意：{items}。"
 
 
 def _frame_cache_key(frame):
