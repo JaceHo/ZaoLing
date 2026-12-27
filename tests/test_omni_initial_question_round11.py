@@ -332,6 +332,7 @@ def _run_engine(cfg, ws, *, initial_question=QUESTION, initial_audio_fn=None,
                 reply_at=3, events=None):
     # 单测假服务端多数不发欢迎语：缩短「等首个输出」上限，避免每条用例空等 8s。
     cfg.initial_output_wait_s = 0.0
+    cfg.audio_prebuffer_s = 0.0   # 协议注入用例不等回答预缓冲，聚焦首问/音频链路
     stop = threading.Event()
     order: list[str] = []
     audio = FakeAudio(on_put=stop.set, order=order)

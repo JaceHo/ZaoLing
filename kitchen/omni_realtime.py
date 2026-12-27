@@ -281,7 +281,7 @@ class OmniConfig:
             audio_settle_s=max(0.0, _num("audio_settle_s", 0.25, float)),
             audio_prebuffer_s=max(0.0, min(2.0, _float_env(
                 "KITCHEN_OMNI_AUDIO_PREBUFFER_S",
-                _num("audio_prebuffer_s", 1.6, float)))),
+                _num("audio_prebuffer_s", 1.8, float)))),
             barge_probe_s=max(0.0, min(30.0, _float_env(
                 "KITCHEN_OMNI_BARGE_PROBE_S",
                 _num("barge_probe_s", 0.0, float)))),
@@ -1061,7 +1061,11 @@ class PacedSpeaker:
         dur = (len(data) / 2.0) / max(1, rate)
         with self._put_lock:
             if self._first_put_at <= 0.0:
+                # 新一轮回答：清掉上一轮 listen/flush 留下的放行标记，否则
+                # 预缓冲永久失效（上一轮 listen 把 _flush 置 True 后从未清除，
+                # 实测 1.8s 预缓冲形同 0，MAP 1s 块间隔 1.4s → 每轮都 380ms 断档）。
                 self._first_put_at = now
+                self._flush.clear()
             self._end_time = max(self._end_time, now) + max(dur, 0.001)
         with self._pending_lock:
             self._pending.append((data, rate))
@@ -1107,6 +1111,16 @@ class PacedSpeaker:
             try:
                 item = self._q.get(timeout=0.05)
             except queue.Empty:
+                # 本轮回答播完（队列空且时间轴走完）：结束 burst，下一轮重新
+                # 走预缓冲；否则 PacedSpeaker 整个会话只预缓冲第一轮。
+                if started and time.monotonic() >= next_at:
+                    with self._put_lock:
+                        if self._q.empty():
+                            started = self._prebuffer_s <= 0.0
+                            next_at = 0.0
+                            self._first_put_at = 0.0
+                            self._end_time = 0.0
+                            self._flush.clear()
                 continue
             if item is None or self._stop.is_set():
                 break
@@ -1547,7 +1561,8 @@ class RealtimeEngine:
                 if not text or self._stop.is_set():
                     return
                 cleaned = text.strip()
-                if len(cleaned) < 2:
+                # 单音节/标点/隐藏字符（SenseVoice 对噪声常见「그」「嗯」「。」）不算用户问题
+                if len(cleaned) < 2 or sum(ch.isalnum() for ch in cleaned) < 2:
                     return
                 now = time.time()
                 if (cleaned == self._user_last_text
