@@ -265,9 +265,18 @@ if [ "$RESTART_APP" = 1 ]; then
     systemctl stop '${WATCHDOG_SERVICE}' 2>/dev/null || true
     OLDS=\$(pgrep -f '^python3 /maixapp/apps/kitchen_agent/main.py' || true)
     if [ -n \"\$OLDS\" ]; then
-      # 只等待「旧 PID」退出：launcher 会在 App 正常退出后自动再拉起一个新
-      # PID，旧实现用 pgrep 判存活会把新 App 误判成旧 App 未退出并 kill -9。
-      kill -TERM \$OLDS 2>/dev/null || true
+      # Omni 语音模式会 fork 独立语音子进程；先只给父进程 SIGTERM，让它走完整
+      # 清理（停 Omni 子进程→相机→语音→AX 资源）。同时 TERM 子进程会打断父进程
+      # 清理，旧实测曾把 VO/VI/AudioIn 留在半释放状态，新 App 启动卡死。
+      # 只等待「旧 PID」退出：launcher 会在 App 退出后自动再拉起新 PID，
+      # 不能直接用 pgrep 判存活，否则会把新 App 误判成旧 App 未退出并 kill -9。
+      PARENT=''
+      for p in \$OLDS; do
+        PP=\$(awk '{print \$4}' /proc/\$p/stat 2>/dev/null || echo 0)
+        case \" \$OLDS \" in *\" \$PP \"*) ;; *) PARENT=\"\$p\"; break;; esac
+      done
+      [ -z \"\$PARENT\" ] && PARENT=\$(echo \$OLDS | awk '{print \$1}')
+      kill -TERM \"\$PARENT\" 2>/dev/null || true
       ALIVE=\"\$OLDS\"
       for i in \$(seq 1 20); do
         ALIVE=''
@@ -279,8 +288,17 @@ if [ "$RESTART_APP" = 1 ]; then
         sleep 1
       done
       if [ -n \"\$ALIVE\" ]; then
-        echo 'APP_STOP_TIMEOUT：SIGTERM 20s 未退出，强制结束并等待设备释放'
-        kill -9 \$ALIVE 2>/dev/null || true; sleep 5
+        kill -TERM \$ALIVE 2>/dev/null || true
+        sleep 3
+        STILL=''
+        for p in \$ALIVE; do
+          if kill -0 \"\$p\" 2>/dev/null; then STILL=\"\$STILL \$p\"; fi
+        done
+        STILL=\$(echo \$STILL)
+        if [ -n \"\$STILL\" ]; then
+          echo 'APP_STOP_TIMEOUT：SIGTERM 20s 未退出，强制结束并等待设备释放'
+          kill -9 \$STILL 2>/dev/null || true; sleep 5
+        fi
       fi
       sleep 2
     fi

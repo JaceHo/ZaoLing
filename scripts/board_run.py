@@ -378,6 +378,7 @@ def _run(args) -> int:
         voice_queue: queue.Queue = queue.Queue()
         preview_ready = False
         run_result = None
+        omni_ctrl = None
         try:
             if args.live_interval > 0:
                 # 首帧预览前置：ASR 首次 warmup ~15s，若先等 ASR 再开相机，屏上要空 18s。
@@ -657,8 +658,15 @@ def _run(args) -> int:
         finally:
             if exit_event.is_set():
                 print("[kitchen] 收到退出信号，释放相机/语音资源…", flush=True)
-            # 先停相机（释放 VI/VO/ISP 资源），再关语音（恢复 npu/ai_isp 并停常驻线程）：
-            # 避免相机仍打开时恢复 AI ISP 导致退出卡死/资源告警（启动时相机先开、ASR 后加载已验证可共存）。
+            # 先停 Omni（独立语音子进程 + 音频设备），再停相机（VI/VO/ISP），
+            # 最后关语音（恢复 npu/ai_isp 并停常驻线程）。旧实现 SIGTERM 抛
+            # SystemExit 跳过 UI 循环尾部 omni_stop_fn，子进程残留会拖慢部署，
+            # 超时被杀后曾导致新 App VO/VI/AudioIn 初始化失败。
+            if omni_ctrl is not None:
+                try:
+                    omni_ctrl.stop()
+                except Exception:  # noqa: BLE001
+                    pass
             if realtime_cam is not None:
                 realtime_cam.stop()
             if voice_input is not None:
