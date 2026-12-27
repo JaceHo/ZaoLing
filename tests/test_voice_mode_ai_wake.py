@@ -39,6 +39,10 @@ def test_voice_mode_units_not_recipe_and_recognized():
 
 def test_xiaoling_more_asr_homophones_and_guard():
     for phrase, rest in (
+        ("小宁", ""),
+        ("小宁，排骨焯水用什么水", "排骨焯水用什么水"),
+        ("晓宁，现在怎么做", "现在怎么做"),
+        ("你好小宁，帮我看看火候", "帮我看看火候"),
         ("小琳", ""),
         ("晓琳，排骨焯水用什么水", "排骨焯水用什么水"),
         ("小霖", ""),
@@ -131,6 +135,9 @@ def test_ambient_voice_mode_enters_omni_in_recipe_and_patrol(tmp_path):
         ("recipe", "语音模式", "", "语音模式"),
         ("patrol", "语音模式，为什么先炒鸡蛋", "为什么先炒鸡蛋", "语音模式"),
         ("patrol", "小琳，为什么先炒鸡蛋", "为什么先炒鸡蛋", "小灵"),
+        ("patrol", "小宁，为什么先炒鸡蛋", "为什么先炒鸡蛋", "小灵"),
+        ("recipe", "晓宁，这个要炒多久", "这个要炒多久", "小灵"),
+        ("recipe", "小宁", "", "小灵"),
     )
     for idx, (page, phrase, expect_q, wake_label) in enumerate(cases):
         sub = tmp_path / f"ambient_{idx}"
@@ -150,7 +157,7 @@ def test_ambient_voice_mode_enters_omni_in_recipe_and_patrol(tmp_path):
 
 def test_sleeping_board_voice_mode_wakes_and_enters_omni(tmp_path):
     from test_power_sleep import _make_ui as _power_make_ui
-    for idx, phrase in enumerate(("语音模式", "小琳，为什么先炒鸡蛋")):
+    for idx, phrase in enumerate(("语音模式", "小琳，为什么先炒鸡蛋", "小宁，为什么先炒鸡蛋")):
         sub = tmp_path / f"sleep_{idx}"
         sub.mkdir()
         ui, _disp, _touch = _power_make_ui()
@@ -190,3 +197,16 @@ def test_sleeping_board_voice_mode_wakes_and_enters_omni(tmp_path):
         assert any(e["event"] == "power_wake" and e.get("reason") == "voice" for e in evs)
         assert not any(e["event"] == "voice_heard" and e.get("asleep")
                        for e in evs if "语音模式" in str(e.get("text", "")))
+
+def test_manual_voice_button_xiaoning_enters_omni(tmp_path):
+    ui, started, evs = _manual_case(tmp_path, "小宁，排骨焯水用什么水")
+    assert started, "手动语音说「小宁」应进入 Omni"
+    assert started[0]["trigger"] == "wake"
+    assert started[0]["initial_question"] == "排骨焯水用什么水"
+    assert any(e["event"] == "omni_start" and e.get("trigger") == "voice_wake"
+               for e in evs)
+
+
+def test_xiaoning_prefix_cleaned_from_display_question():
+    assert board_ui.clean_voice_question("小宁，排骨焯水用什么水") == "排骨焯水用什么水"
+    assert board_ui.clean_voice_question("晓宁，现在怎么做") == "现在怎么做"

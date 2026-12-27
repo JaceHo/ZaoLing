@@ -115,7 +115,7 @@ MODE_COOKING = "烹饪模式"
 MODE_VOICE = "语音模式"
 MODE_LABELS = {"patrol": MODE_PATROL, "recipe": MODE_COOKING, "audit": "记录", "voice": MODE_VOICE}
 _OMNI_Q_PREFIX_RE = re.compile(
-    r"^(?:小灵|问\s*ai|教学模式|实时对话|语音模式)[，,。.:：\s]*", re.I)
+    r"^(?:小灵|小宁|晓宁|问\s*ai|教学模式|实时对话|语音模式)[，,。.:：\s]*", re.I)
 
 
 def clean_voice_question(text: str) -> str:
