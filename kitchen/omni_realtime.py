@@ -2572,7 +2572,7 @@ def _isolated_http_user_asr(pcm: bytes) -> str:
                           "http://127.0.0.1:12347").rstrip("/")
     try:
         req = urllib.request.Request(
-            base + "/asr_pcm", data=bytes(pcm), method="POST",
+            base + "/asr_pcm?language=zh", data=bytes(pcm), method="POST",
             headers={"Content-Type": "application/octet-stream"})
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         with opener.open(req, timeout=15.0) as resp:

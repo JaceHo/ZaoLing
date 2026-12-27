@@ -300,7 +300,7 @@ def test_transcribe_pcm_parses_list_response(monkeypatch):
     v = board.BoardVoiceInput(preload=False)
     v._asr = object()
     assert v._transcribe_pcm(b"\1\0" * 3200) == "小灵"
-    assert op.req.full_url.endswith("/asr_pcm")
+    assert op.req.full_url.endswith("/asr_pcm?language=zh")
     assert op.req.data == b"\1\0" * 3200
     assert op.req.headers.get("Content-type") == "application/octet-stream"
 

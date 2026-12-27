@@ -1432,7 +1432,7 @@ class BoardVoiceInput:
         实测 watch 线程 17% user CPU 的主要来源）。服务端旧版无此端点时由
         transcribe 捕获 404 并自动回退 asr.refer。"""
         req = urllib.request.Request(
-            self._asr_url + "/asr_pcm", data=pcm, method="POST",
+            self._asr_url + "/asr_pcm?language=zh", data=pcm, method="POST",
             headers={"Content-Type": "application/octet-stream"})
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         with opener.open(req, timeout=15.0) as resp:

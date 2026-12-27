@@ -16,15 +16,20 @@ import sys
 import tempfile
 from pathlib import Path
 
-MARKER = "# KITCHEN_ASR_PCM_ENDPOINT_V1"
+MARKER = "# KITCHEN_ASR_PCM_ENDPOINT_V2"
+LEGACY_MARKER_V1 = "# KITCHEN_ASR_PCM_ENDPOINT_V1"
 DEFAULT_SERVER = "/root/models/sensevoice-maixcam2/server.py"
 
 ENDPOINT = f'''
 
 {MARKER}
 @app.post("/asr_pcm")
-async def recognize_speech_pcm(request: Request):
-    """Raw 16k/16bit mono PCM in, JSON text out (avoids float-list JSON)."""
+async def recognize_speech_pcm(request: Request, language: str = "zh"):
+    """Raw 16k/16bit mono PCM in, JSON text out (avoids float-list JSON).
+
+    language 默认 zh：板载 SenseVoice 的 auto 语言检测在短口令/噪声上会把中文
+    「立即巡检」误判成韩语（真机出现「그.」），固定中文识别避免此类幻觉。
+    """
     try:
         if asr_model is None:
             raise HTTPException(status_code=503, detail="ASR model not loaded")
@@ -32,7 +37,10 @@ async def recognize_speech_pcm(request: Request):
         if not pcm_bytes or len(pcm_bytes) % 2:
             raise HTTPException(status_code=400, detail="Expected 16-bit mono PCM bytes")
         np_audio = np.frombuffer(pcm_bytes, dtype=np.int16).astype(np.float32) / 32768.0
-        result = asr_model.infer_waveform(np_audio, "auto")
+        lang = str(language or "zh").strip().lower()
+        if lang not in ("auto", "zh", "en", "yue", "ja", "ko"):
+            lang = "zh"
+        result = asr_model.infer_waveform(np_audio, lang)
         return JSONResponse(content={{"text": result}})
     except HTTPException:
         raise
@@ -70,8 +78,14 @@ def patch_text(src: str) -> str:
     else:
         src = "from fastapi import Request\n" + src
     m = re.search(r'if\s+__name__\s*==\s*[\'"]__main__[\'"]\s*:', src)
-    if m:
-        src = src[:m.start()] + ENDPOINT + "\n\n" + src[m.start():]
+    main_at = m.start() if m else len(src)
+    legacy_at = src.find(LEGACY_MARKER_V1)
+    if 0 <= legacy_at < main_at:
+        # 升级旧 V1 端点：原地替换，不能重复定义 /asr_pcm
+        src = (src[:legacy_at].rstrip() + "\n\n\n"
+               + ENDPOINT.strip("\n") + "\n\n\n" + src[main_at:].lstrip("\n"))
+    elif m:
+        src = src[:main_at] + ENDPOINT + "\n\n" + src[main_at:]
     else:
         src = src + ENDPOINT
     return src
