@@ -90,7 +90,7 @@ def test_unified_admin_and_independent_phone_capture_page(tmp_path):
 
         # 管理台品牌与单入口；页头不再放手机补拍按钮
         assert "<title>灶灵 ZaoLing · 管理台</title>" in html
-        assert 'class="logo"><img id="brandLogo" src="data:image/png;base64,' in html
+        assert 'class="logo"><img id="brandLogo" src="data:image/gif;base64,' in html
         assert "<h1>灶灵 ZaoLing <span>管理台</span></h1>" in html
         assert "巡检模式（灶台哨兵）+ 烹饪模式（灶台私厨）+ 语音模式（自由问答） & 后台 / 接口 / 数据 / 多端页面（手机补拍）· 同一个入口" in html
         assert "家庭站" not in html and "离开厨房也盯着灶台" not in html
@@ -158,8 +158,8 @@ def test_unified_admin_and_independent_phone_capture_page(tmp_path):
 
         # 手机补拍独立页：同品牌、同上传界面语言、同源 API，但不含管理台导航/看板/食材本管理
         assert "<title>灶灵 ZaoLing · 手机补拍</title>" in cap_html
-        assert 'class="logo"><img id="brandLogo" src="data:image/png;base64,' in cap_html
-        assert "<h1>灶灵 ZaoLing <span>手机补拍</span></h1>" in cap_html
+        assert 'class="logo"><img id="brandLogo" src="data:image/gif;base64,' in cap_html
+        assert "<h1>灶灵 ZaoLing <span id=\"capTag\">手机补拍</span></h1>" in cap_html
         assert 'name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"' in cap_html
         assert "max-width:600px" in cap_html
         for absent in ("tab-btn", 'role="tablist"', 'id="tab-recipes"', 'id="pantryPanel"',
