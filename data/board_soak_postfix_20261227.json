@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-27T20:24:46+08:00",
+  "host": "maixcam2-943c",
+  "hostkind": "board",
+  "ok": false,
+  "verdict": "WARN",
+  "reasons": [
+    "stale_audit_samples=3"
+  ],
+  "samples": 13,
+  "duration_sec": 361.95,
+  "start_ts": 1798373896.298,
+  "end_ts": 1798374258.244,
+  "app": {
+    "alive_samples": 13,
+    "distinct_pids": [
+      18465
+    ],
+    "restarts": 0,
+    "rss_mb": {
+      "min": 94.8,
+      "p50": 101.7,
+      "max": 118.9
+    },
+    "hwm_mb_max": 121.9
+  },
+  "memory": {
+    "mem_avail_mb": {
+      "min": 94.2,
+      "p50": 101.1,
+      "max": 104.1
+    },
+    "mem_floor_mb": 50.0
+  },
+  "thermal_c_max": 53.35,
+  "console": {
+    "probed": true,
+    "failures": 0,
+    "latency_ms": {
+      "p50": 34.7,
+      "max": 321.3
+    }
+  },
+  "audit": {
+    "stale_samples": 3,
+    "stale_sec": 180.0,
+    "audit_bytes_growth_kb": 0.41,
+    "events_bytes_growth_kb": 0.0,
+    "first_age_sec": 5.3,
+    "last_age_sec": 248.7,
+    "last_risk": null
+  }
+}

@@ -85,8 +85,8 @@ def collect_tests_count() -> dict:
     cmds = []
     exe = shutil.which("pytest")
     if exe:
-        cmds.append([exe, "--collect-only", "-q"])
-    cmds.append([sys.executable, "-m", "pytest", "--collect-only", "-q"])
+        cmds.append([exe, "--collect-only", "-q", "tests"])
+    cmds.append([sys.executable, "-m", "pytest", "--collect-only", "-q", "tests"])
     last_note = ""
     for cmd in cmds:
         try:
@@ -98,12 +98,12 @@ def collect_tests_count() -> dict:
                 m = re.search(r"collected\s+(\d+)\s+items?", out)
             if m:
                 return {"collected": int(m.group(1)),
-                        "command": "pytest --collect-only -q",
+                        "command": "pytest --collect-only -q tests",
                         "ok": True}
             last_note = f"{cmd[0]} rc={p.returncode}: {out.strip()[-120:]}"
         except Exception as e:  # noqa: BLE001
             last_note = f"{cmd[0]}: {type(e).__name__}: {e}"
-    return {"collected": None, "command": "pytest --collect-only -q",
+    return {"collected": None, "command": "pytest --collect-only -q tests",
             "ok": False, "note": f"未能从 pytest 输出解析收集数（{last_note[:160]}）"}
 
 
