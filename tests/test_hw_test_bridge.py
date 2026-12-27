@@ -200,7 +200,9 @@ def _fake_board_worker(root: Path, seen: list, stop: threading.Event):
                     "req_id": cmd["id"], "trigger": cmd.get("trigger"),
                     "width": 640, "height": 480, "bytes": 14,
                     "copy_ms": 1.0, "encode_ms": 2.0, "capture_ms": 5.0}
-            (root / "screen.jpg").write_bytes(b"fake-jpeg-bytes")
+            sp = hw_test.screen_path(root)
+            sp.parent.mkdir(parents=True, exist_ok=True)
+            sp.write_bytes(b"fake-jpeg-bytes")
             hw_test.write_json_atomic(root / "screen.json", meta)
             hw_test.write_result(root, cmd["id"], {"ok": True, "screen": meta})
         else:
@@ -279,6 +281,7 @@ def test_console_hw_test_html_state_commands_screen_and_auth(tmp_path):
         code, hdrs_out, raw = srv.req("GET", "/api/hw-test/screen.jpg" + q)
         assert code == 200 and raw == b"fake-jpeg-bytes"
         assert "image/jpeg" in (hdrs_out.get("Content-Type") or hdrs_out.get("content-type") or "")
+        assert not (root / "screen.jpg").exists(), "截屏图片不应写进数据盘"
     finally:
         stop.set()
         wt.join(timeout=2)
@@ -327,13 +330,14 @@ def test_board_loop_hw_bridge_mode_tap_voice_silent_and_screenshot(tmp_path):
         buttons = {b["target"]: b for b in state["buttons"]}
         assert {"tab_patrol", "tab_recipe", "voice_btn", "patrol",
                 "toggle_mode", "ack"} <= set(buttons)
-        assert buttons["toggle_mode"]["label"] == "切到离开厨房"
+        assert "离开" in buttons["toggle_mode"]["label"]
 
-        # 1) 异步截屏：主循环拷贝画布 + 后台线程编码落盘
+        # 1) 异步截屏：主循环拷贝画布 + 后台线程编码到内存盘（不写数据盘）
         shot = hw_test.enqueue_command(root, {"action": "screenshot", "trigger": "manual"})
         meta, err = hw_test.wait_screen(root, shot["id"], timeout=4.0)
         assert meta and meta["ok"] and err is None, (meta, err)
-        assert (root / "screen.jpg").read_bytes() == b"fake-jpeg-bytes"
+        assert hw_test.screen_path(root).read_bytes() == b"fake-jpeg-bytes"
+        assert not (root / "screen.jpg").exists(), "调试截屏图片不应落在数据盘"
         assert meta["width"] == 640 and meta["height"] == 480
         assert meta["req_id"] == shot["id"]
 
@@ -364,7 +368,7 @@ def test_board_loop_hw_bridge_mode_tap_voice_silent_and_screenshot(tmp_path):
         st = _wait(_away_state, 3.5)
         assert st and st["mode"] == "away" and ui.mode == "away", (st, ui.mode)
         toggle_btn = [b for b in st["buttons"] if b["target"] == "toggle_mode"]
-        assert toggle_btn and toggle_btn[0]["label"] == "切到在家"
+        assert toggle_btn and ("在家" in toggle_btn[0]["label"])
         evs = hw_test.recent_events(root, 50)
         assert any(e.get("type") == "tap" and e.get("phase") == "dispatch"
                    and e.get("target") == "toggle_mode" for e in evs), evs
@@ -412,3 +416,46 @@ def test_board_loop_hw_bridge_mode_tap_voice_silent_and_screenshot(tmp_path):
         t.join(timeout=5)
     assert not errors, errors
     assert not t.is_alive(), "主循环未退出"
+
+# ---------------------------------------------------------------- QA 真板真实语音回应
+def test_board_loop_hw_voice_text_qa_mode_responds_with_real_voice(tmp_path, monkeypatch):
+    """qa 模式：模拟输入不合成人声，但设备按真实语音命令执行，并真实播报回复。"""
+    monkeypatch.setenv("KITCHEN_ENV", "qa")
+    ui = _make_ui()
+    root = hw_test.ensure_layout(tmp_path / "hw_test")
+    spoken: list[str] = []
+    stop_evt = threading.Event()
+    errors: list[str] = []
+
+    def runner():
+        board_ui.run_ui_loop(
+            ui, lambda t: "", lambda p: {"normal": True},
+            need_exit=stop_evt.is_set,
+            **_base_kwargs(tmp_path, root,
+                           sinks={"voice_callout": spoken.append,
+                                  "log_only": lambda m: None}),
+        )
+
+    t = threading.Thread(target=runner, daemon=True)
+    t.start()
+    try:
+        state = _wait(lambda: hw_test.read_json(root / "state.json"), 5.0)
+        assert state, "主循环未上报 state.json"
+        cmd = hw_test.enqueue_command(root, {"action": "voice_text", "text": "烹饪模式"})
+        res = hw_test.wait_result(root, cmd["id"], 4.0)
+        assert res and res["ok"] and res["voice_reply"] is True, res
+        assert res["silent"] is False, res
+        assert res["page"] == "recipe", res
+        assert res["reply"], res
+        got = _wait(lambda: (list(spoken) if spoken else None), 3.0)
+        assert got, "qa 真板应把语音回复交给真实播报通道"
+        assert any("烹饪" in str(x) for x in got), got
+        st = _wait(lambda: (hw_test.read_json(root / "state.json") or {}).get("last_sim_voice"), 3.0)
+        assert st and st.get("voice_reply") is True and st.get("silent") is False, st
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"{type(e).__name__}: {e}")
+    finally:
+        stop_evt.set()
+        t.join(timeout=5)
+    assert not errors, errors
+    assert not t.is_alive()

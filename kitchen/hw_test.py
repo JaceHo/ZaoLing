@@ -11,14 +11,18 @@
   inbox/<id>.json       管理台 → 板端 命令
   results/<id>.json     板端 → 管理台 命令结果
   state.json            板端最新 UI 状态 + 当前屏幕可点按钮
-  screen.jpg            最近一次截屏
   screen.json           最近一次截屏元数据
   events.jsonl          追加式调试日志（板端写，管理台读）
+
+调试截屏图片不写数据盘：真板存 /dev/shm（tmpfs 内存盘），管理台按需读取；
+进程重启/断电即消失，不占 SD 卡、不留历史图片。
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import tempfile
 import time
 import uuid
 from pathlib import Path
@@ -40,7 +44,8 @@ BUTTON_LABELS = {
     "tab_audit": "记录",
     "exit": "退出",
     "omni_stop": "返回",
-    "patrol": "立即巡检",
+    "patrol": "自动巡检",
+    "patrol_manual": "手动巡检",
     "toggle_mode": "切换在家/离开厨房",
     "ack": "我在这里",
     "audit_prev": "更早",
@@ -64,6 +69,7 @@ BUTTON_GROUPS = {
     "tab_audit": "顶栏",
     "exit": "顶栏",
     "patrol": "底部菜单",
+    "patrol_manual": "底部菜单",
     "toggle_mode": "底部菜单",
     "ack": "底部菜单",
     "omni_stop": "底部菜单",
@@ -93,10 +99,52 @@ def root_dir(data_dir: str | Path) -> Path:
     return Path(data_dir) / "hw_test"
 
 
+def screen_dir(root: str | Path | None = None) -> Path:
+    """调试截屏图片目录（不写数据盘）。
+
+    真板 Linux 优先 /dev/shm（tmpfs，纯内存）；Mac/无 tmpfs 时退回系统临时目录。
+    目录名带 root 路径指纹，保证板端 App 与管理台两个进程拿到同一个文件，
+    又不会让不同数据目录/测试互相串图。
+    """
+    override = str(os.environ.get("KITCHEN_HW_SCREEN_DIR") or "").strip()
+    if override:
+        d = Path(override)
+    else:
+        key = (hashlib.sha1(str(Path(root).resolve()).encode("utf-8"))
+               .hexdigest()[:10]) if root else "default"
+        shm = Path("/dev/shm")
+        if shm.is_dir() and os.access(str(shm), os.W_OK):
+            d = shm / f"zaoling_hw_test_{key}"
+        else:
+            d = Path(tempfile.gettempdir()) / f"zaoling_hw_test_{key}"
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
+    return d
+
+
+def screen_path(root: str | Path | None = None) -> Path:
+    """最近一次调试截屏图片路径（真板在 tmpfs 内存盘，不在数据盘）。"""
+    return screen_dir(root) / "screen.jpg"
+
+
 def ensure_layout(root: str | Path) -> Path:
     root = Path(root)
     (root / "inbox").mkdir(parents=True, exist_ok=True)
     (root / "results").mkdir(parents=True, exist_ok=True)
+    # 清理旧版本落在数据盘的截屏图片（新版只存内存盘）
+    try:
+        legacy = root / "screen.jpg"
+        if legacy.is_file():
+            legacy.unlink()
+        for tmp in root.glob(".screen.*.tmp.jpg"):
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
+    except OSError:
+        pass
     return root
 
 
