@@ -28,6 +28,17 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+try:
+    # 原生扩展（AX/DRM/audio）崩溃是 SIGSEGV，无 Python traceback；faulthandler
+    # 会把崩溃时所有线程的 Python 栈写盘，便于定位语音退出等路径的野指针。
+    import faulthandler as _faulthandler
+    _fault_log = os.environ.get("KITCHEN_FAULT_LOG", "/maixapp/tmp/faulthandler.log")
+    if Path(_fault_log).parent.exists():
+        _fh = open(_fault_log, "a", buffering=1)
+        _faulthandler.enable(file=_fh)
+except Exception:  # noqa: BLE001
+    pass
+
 from kitchen import board, local_cv, omni_realtime, settings, social, vision, visual_verify  # noqa: E402
 from kitchen import household_presets, state as state_mod  # noqa: E402
 from kitchen.patrol import KITCHEN_TARGETS, patrol  # noqa: E402

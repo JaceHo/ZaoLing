@@ -3795,12 +3795,16 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         """
         _clear_pending_omni_wake()
         was_omni = bool(ui.omni_state)
+        print(f"[kitchen] voice_return begin reason={reason} stop={call_stop}",
+              file=__import__("sys").stderr, flush=True)
         if call_stop and omni_session["id"] is not None and callable(omni_stop_fn):
             try:
                 omni_stop_fn()
             except Exception as e:  # noqa: BLE001 — 结束失败不崩 UI
                 print(f"[kitchen] 结束语音模式失败：{type(e).__name__}: {e}",
                       file=__import__("sys").stderr)
+        print("[kitchen] voice_return omni_stopped",
+              file=__import__("sys").stderr, flush=True)
         omni_session["id"] = None
         omni_session["trigger"] = ""
         _flush_voice_queue()
