@@ -2110,29 +2110,38 @@ class RealtimeEngine:
                 # 首问，否则剩余尾句会在 suppress 刚解除后漏成“回答”，实测只剩
                 # 后半句“里一切正常，有什么可以帮你的吗？”。
                 if self._greeting_active:
-                    # 2026-12-27 真板：MAP 是全双工流式——欢迎语输出会随输入帧推进，
-                    # 停喂时输出会冻结（等不到 listen）；干等 6s 再发首问，只会收到
-                    # 被截断的欢迎语尾片“吗？”。这里直接发一个 force_listen 静音帧
-                    # 打断欢迎回合，等 listen 回来后再送首问（与开场打断欢迎语同一机制）。
+                    # 2026-12-27 真板：MAP 全双工下欢迎语输出随输入帧推进，停喂会冻结
+                    # 在半句（后续只漏出尾片“吗？”）；force_listen 只是让服务端先回
+                    # listen，不会丢弃已生成的欢迎语，下一帧仍会续播残句。正确做法是
+                    # 在 suppress 期间继续按 1s 节奏喂静音帧，把整段欢迎语“推完”并
+                    # 等到服务端回到 listen，再送首问（输出全部被 suppress 丢弃）。
                     if os.path.exists("/tmp/zaoling_omni_debug"):
-                        print("[omni-debug] interrupt greeting t=%.3f" % time.monotonic(),
+                        print("[omni-debug] drain greeting t=%.3f" % time.monotonic(),
                               file=sys.stderr, flush=True)
-                    self._drop_until_listen = True
                     evt = self._barge_listen_evt
-                    if evt is not None:
-                        evt.clear()
-                    jpeg = self._latest_jpeg() or jpeg
-                    async with self._send_lock:
-                        await self._send_input_locked(session, silence, jpeg,
-                                                      force_listen=True)
-                    if evt is not None:
-                        wait_s = max(0.6, float(getattr(
-                            self.config, "barge_listen_wait_s", 0.45)))
-                        try:
-                            await asyncio.wait_for(evt.wait(), timeout=wait_s)
-                        except asyncio.TimeoutError:
-                            pass
-                    self._drop_until_listen = False
+                    for _gi in range(6):
+                        if (not self._greeting_active or self._stop.is_set()
+                                or recv_task.done()):
+                            break
+                        if evt is not None:
+                            evt.clear()
+                        jpeg = self._latest_jpeg() or jpeg
+                        async with self._send_lock:
+                            await self._send_input_locked(session, silence, jpeg)
+                        if os.path.exists("/tmp/zaoling_omni_debug"):
+                            print(f"[omni-debug] drain greeting silence={_gi + 1}/6 "
+                                  f"t={time.monotonic():.3f}", file=sys.stderr,
+                                  flush=True)
+                        _wstay = max(0.25, float(pace or 0.0))
+                        _wuntil = time.monotonic() + _wstay
+                        if evt is not None:
+                            try:
+                                await asyncio.wait_for(evt.wait(), timeout=_wstay)
+                            except asyncio.TimeoutError:
+                                pass
+                        while (self._greeting_active and not self._stop.is_set()
+                               and time.monotonic() < _wuntil):
+                            await asyncio.sleep(0.02)
                     self._greeting_active = False
                     if recv_task.done():
                         await recv_task
