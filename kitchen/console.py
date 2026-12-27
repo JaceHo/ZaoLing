@@ -46,6 +46,7 @@ from kitchen import audit_log as audit_mod  # noqa: E402
 from kitchen import brand as brand_mod  # noqa: E402
 from kitchen import feedback as feedback_mod  # noqa: E402
 from kitchen import household_presets as presets_mod  # noqa: E402
+from kitchen import hw_test as hw_test_mod  # noqa: E402
 from kitchen import pantry_store  # noqa: E402
 from kitchen import state as state_mod  # noqa: E402
 from kitchen import voice_profiles as voice_profiles_mod  # noqa: E402
@@ -57,6 +58,7 @@ DEFAULT_PORT = 8770
 DEFAULT_HOST = "127.0.0.1"
 MAX_BODY = 64 * 1024
 HEARTBEAT_FRESH_SEC = 90.0     # board_state / audit / ui_events 任一心跳在该窗口内 → 板端在线
+HW_TEST_ONLINE_SEC = 5.0       # 真板硬件测试桥 state.json 心跳窗口（约每 0.4s 刷新）
 LOGO_PATH = ROOT / "board_app" / "icon.png"
 VOICE_PREVIEW_TEXT = "你好，我是小灵，你的厨房助理。"
 VOICE_PREVIEW_TIMEOUT_SEC = 45.0
@@ -2172,6 +2174,97 @@ class ConsoleApp:
     def sim_query(self) -> dict:
         return self.simulator.query()
 
+    # ---- 真板硬件测试（管理台「模拟灶灵」→ 文件 IPC 到板端 App） ----
+    def hw_test_state(self) -> dict:
+        root = hw_test_mod.root_dir(self.data_dir)
+        now = time.time()
+        board = hw_test_mod.read_json(root / "state.json")
+        screen = hw_test_mod.read_json(root / "screen.json")
+        age = None
+        if board:
+            try:
+                age = round(now - float(board.get("ts") or 0), 2)
+            except (TypeError, ValueError):
+                age = None
+        online = bool(board and age is not None and 0 <= age <= HW_TEST_ONLINE_SEC)
+        events = hw_test_mod.recent_events(root, limit=30)
+        events.reverse()
+        return {
+            "ok": True,
+            "online": online,
+            "age": age,
+            "board": board or {},
+            "screen": screen or {},
+            "events": events,
+            "server_ts": now,
+            "online_window_sec": HW_TEST_ONLINE_SEC,
+        }
+
+    def hw_test_command(self, body: dict) -> dict:
+        root = hw_test_mod.root_dir(self.data_dir)
+        cmd = hw_test_mod.build_command(body)  # 参数错先在落盘前抛 HwTestError
+        board = hw_test_mod.read_json(root / "state.json")
+        try:
+            age = time.time() - float((board or {}).get("ts") or 0)
+        except (TypeError, ValueError):
+            age = 999.0
+        if not board or age > HW_TEST_ONLINE_SEC:
+            return {
+                "ok": False, "offline": True, "action": cmd["action"],
+                "error": ("真板硬件测试桥离线：板端 App 未运行，或部署的版本还不支持"
+                          "（state.json 超过 5 秒未刷新）"),
+            }
+        queued = hw_test_mod.enqueue_command(root, cmd)
+        cid = queued["id"]
+        action = queued["action"]
+        if action == "screenshot":
+            screen, err_res = hw_test_mod.wait_screen(root, cid, timeout=2.8)
+            if screen is not None:
+                ok = bool(screen.get("ok"))
+                out = {"ok": ok, "queued": True, "id": cid,
+                       "action": action, "screen": screen}
+                if not ok:
+                    out["error"] = screen.get("error") or "板端截屏失败"
+                return out
+            if err_res is not None:
+                return {"ok": False, "queued": True, "id": cid,
+                        "action": action,
+                        "error": err_res.get("error") or "板端截屏失败"}
+            return {"ok": False, "pending": True, "queued": True, "id": cid,
+                    "action": action,
+                    "error": "截屏已排队，板端 2.8 秒内未返回（主循环可能正忙），稍后会自动更新"}
+        if action in ("tap", "mode"):
+            res = hw_test_mod.wait_result(root, cid, timeout=1.2)
+            if res is not None:
+                out = {
+                    "ok": bool(res.get("ok")),
+                    "queued": bool(res.get("queued")),
+                    "id": cid,
+                    "action": action,
+                    "result": res,
+                }
+                if res.get("message"):
+                    out["message"] = res["message"]
+                if not res.get("ok"):
+                    out["error"] = res.get("error") or "板端执行失败"
+                return out
+            return {"ok": True, "queued": True, "id": cid, "action": action}
+        return {"ok": True, "queued": True, "id": cid, "action": action,
+                "message": "已发送，板端静默处理中"}
+
+    def hw_test_screen_bytes(self) -> bytes | None:
+        root = hw_test_mod.root_dir(self.data_dir)
+        meta = hw_test_mod.read_json(root / "screen.json")
+        if isinstance(meta, dict) and meta.get("ok") is False:
+            return None
+        p = root / "screen.jpg"
+        try:
+            if not p.is_file() or p.stat().st_size <= 0 or p.stat().st_size > 4 * 1024 * 1024:
+                return None
+            return p.read_bytes()
+        except OSError:
+            return None
+
     def authorize(self, path: str, headers) -> bool:
         if not self.token:
             return True
@@ -2402,6 +2495,29 @@ tr:last-child td{border-bottom:0}
 .sim-log{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:270px;overflow:auto}
 .sim-log .lrow{font-size:12px;border-bottom:1px dashed rgba(29,77,72,.7);padding:6px 0;color:var(--muted)}
 .sim-log .lrow b{color:var(--text);font-weight:650}
+.hwtest-card{margin-top:10px}
+.hwtest-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:12px;margin-top:10px}
+@media (max-width:820px){.hwtest-grid{grid-template-columns:1fr}}
+.hwtest-block{background:rgba(7,28,27,.35);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+.hwtest-grid .hwtest-block{margin-top:0}
+.hwtest-block h3{margin:0 0 6px;font-size:13.5px;color:var(--orange2)}
+.hwtest-block h3 small{font-weight:500;color:var(--muted);font-size:11.5px;margin-left:4px}
+.hwtest-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:6px}
+@media (max-width:520px){.hwtest-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hwtest-modes .btn{min-height:42px}
+.hwtest-modes .btn.active{border-color:var(--orange);background:rgba(242,154,74,.16);color:var(--orange2)}
+.hwtest-menu{display:flex;flex-direction:column;gap:7px;min-height:48px}
+.hwtest-menu .hwgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hwtest-menu .hwgroup .hwg{font-size:11px;color:var(--muted);min-width:52px}
+.hwtest-menu .btn{min-height:36px;padding:7px 10px;font-size:12.5px}
+.hwtest-menu .btn.hwdanger{border-color:rgba(238,92,100,.45);color:#ff9aa0}
+.hwtest-check{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.hwtest-screenbox{margin-top:8px;min-height:150px;display:flex;align-items:center;justify-content:center;background:rgba(3,12,11,.5);border:1px solid var(--line);border-radius:10px;padding:8px;overflow:hidden}
+.hwtest-screenbox img{display:block;max-width:100%;max-height:360px;border-radius:6px;border:1px solid var(--line2);background:#000}
+.hwtest-screenbox .empty{border:0;padding:18px 10px}
+.hwtest-log{max-height:240px}
+.hwtest-log .lrow.err{color:#ff9aa0}
+.hwtest-log .lrow.ok b{color:#7fe8d6}
 .notice{font-size:12px;color:var(--muted);background:rgba(7,28,27,.5);border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-top:10px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,18px);background:#123a36;border:1px solid var(--orange);color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90vw;box-shadow:var(--shadow)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -2783,6 +2899,50 @@ footer{margin-top:22px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
         <div class="sim-log" id="simLog"></div>
       </div>
     </div>
+
+    <h2 class="sec">真板硬件测试 <small>真板 640×480 · 指令与截屏异步执行，不影响主程序</small></h2>
+    <div class="card hwtest-card" id="hwTestCard">
+      <div class="row spread">
+        <div class="sim-status" id="hwTestStatus"></div>
+        <span class="chip muted" id="hwTestLink">等待连接</span>
+      </div>
+      <div class="hwtest-grid">
+        <div class="hwtest-block">
+          <h3>1. 模式切换</h3>
+          <div class="hwtest-modes" id="hwTestModes"></div>
+          <h3>2. 菜单点击 <small>当前模式下屏幕上的全部按钮</small></h3>
+          <div class="hwtest-menu" id="hwTestMenu"></div>
+          <div class="notice" id="hwTestActionNote">切换模式后，这里会列出该模式当前屏幕上的全部菜单按钮。</div>
+        </div>
+        <div class="hwtest-block">
+          <h3>3. 板端截屏 <small>非实时预览；只显示最近一次截屏</small></h3>
+          <div class="row">
+            <button type="button" class="btn sm primary" id="btnHwShot">手动截屏</button>
+            <label class="hwtest-check"><input type="checkbox" id="chkHwShotTimer"> 定时截屏（每 5 秒）</label>
+            <span class="chip muted" id="hwTestShotState">尚未截屏</span>
+          </div>
+          <div class="hwtest-screenbox">
+            <img id="hwTestScreen" alt="板端最近一次截屏" style="display:none">
+            <div class="empty" id="hwTestNoShot">点「手动截屏」或开启定时截屏后，这里显示板端当前画面</div>
+          </div>
+          <div class="tip" id="hwTestShotMeta"></div>
+        </div>
+      </div>
+      <div class="hwtest-block">
+        <h3>4. 模拟语音命令 <small>输入文字直接走语音命令处理链，不发声</small></h3>
+        <div class="searchrow">
+          <input type="text" id="hwTestVoiceText" maxlength="400" placeholder="例如：今晚吃什么 / 小灵，西红柿炒鸡蛋要炒多久 / 下一步" aria-label="模拟语音命令文字">
+          <button type="button" class="btn primary" id="btnHwVoiceSend">发送模拟语音</button>
+          <button type="button" class="btn sm ghost" id="btnHwVoiceClear">清空</button>
+        </div>
+        <div class="sim-reply" id="hwTestVoiceReply">尚未发送模拟语音</div>
+        <div class="notice" id="hwTestVoiceNote">文字直接走语音命令处理链；板端静默处理（不播本地 TTS、不响提示音），结果看日志/截屏。若口令进入语音模式，实时问答由 Omni 接管。</div>
+      </div>
+      <div class="hwtest-block">
+        <h3>调试日志 <small>最近 30 条 · 真板写入 data/hw_test/events.jsonl</small></h3>
+        <div class="sim-log hwtest-log" id="hwTestLog"></div>
+      </div>
+    </div>
   </section>
 
   <footer>
@@ -2902,13 +3062,14 @@ function setTab(name, opts){
     if(on && b.scrollIntoView){ try{ b.scrollIntoView({block:'nearest', inline:'center'}); }catch(e){} }
   });
   document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
+  if(name !== 'sim' && typeof hwStopTimer === 'function') hwStopTimer();
   if(!opts || !opts.noUrl){ try{ history.replaceState(null, '', tabUrl(name)); }catch(e){} }
   if(name === 'dashboard') loadDashboard();
   else if(name === 'audit') loadAudit(false);
   else if(name === 'recipes'){ loadRecipes(); loadPantry(); loadPhotoStatus(); loadPhotoHistory(); }
   else if(name === 'presets') loadPresets();
   else if(name === 'notify') loadNotify();
-  else if(name === 'sim') loadSim();
+  else if(name === 'sim'){ loadSim(); if(typeof hwTestInit === 'function') hwTestInit(); }
 }
 function initialTab(){
   const q = new URLSearchParams(location.search).get('tab');
@@ -3791,6 +3952,305 @@ async function simSend(action, payload){
   }catch(err){ toast('模拟失败：' + err.message); }
 }
 
+/* ---------- 真板硬件测试（模拟灶灵 Tab 内）：模式/菜单/截屏/文字模拟语音 ---------- */
+const HW = {state:null, initialShot:false, shotBusy:false, timer:null, timerOn:false, lastScreenKey:'', pollBusy:false};
+function hwEl(id){ return document.getElementById(id); }
+function fmtHwTime(ts){
+  if(!ts) return '--:--:--';
+  const d = new Date(Number(ts) * 1000);
+  if(isNaN(d.getTime())) return '--:--:--';
+  const p = n => ('0' + n).slice(-2);
+  return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+function hwTestNote(msg, isErr){
+  const el = hwEl('hwTestActionNote');
+  if(!el) return;
+  el.textContent = msg || '';
+  el.style.color = isErr ? '#ff9aa0' : '';
+}
+function renderHwScreen(screen, online){
+  const img = hwEl('hwTestScreen'), no = hwEl('hwTestNoShot');
+  const stateEl = hwEl('hwTestShotState'), metaEl = hwEl('hwTestShotMeta');
+  if(!img || !no) return;
+  if(screen && screen.ok && screen.seq){
+    const key = String(screen.seq) + ':' + String(screen.ts);
+    if(HW.lastScreenKey !== key){
+      HW.lastScreenKey = key;
+      img.onload = () => { img.style.display = 'block'; no.style.display = 'none'; };
+      img.onerror = () => {
+        img.style.display = 'none'; no.style.display = 'block';
+        no.textContent = '截屏图加载失败（可能鉴权失败或文件被清理），点「手动截屏」重试';
+      };
+      img.src = apiUrl('/api/hw-test/screen.jpg?seq=' + encodeURIComponent(screen.seq) + '&t=' + encodeURIComponent(screen.ts));
+    }
+    if(stateEl) stateEl.textContent = screen.trigger === 'timer' ? '定时截屏'
+      : screen.trigger === 'init' ? '初始截屏'
+      : screen.trigger === 'manual' ? '手动截屏' : '已截屏';
+    if(metaEl) metaEl.textContent = '最近截屏 ' + fmtHwTime(screen.ts) + ' · ' + (screen.width || '?') + '×' + (screen.height || '?')
+      + ' · ' + Math.round((screen.bytes || 0) / 1024) + 'KB'
+      + ' · 拷贝 ' + (screen.copy_ms != null ? screen.copy_ms : '?') + 'ms / 编码 ' + (screen.encode_ms != null ? screen.encode_ms : '?') + 'ms';
+  } else if(screen && screen.ok === false && screen.ts){
+    if(stateEl) stateEl.textContent = '截屏失败';
+    if(metaEl) metaEl.textContent = '最近一次截屏失败（' + fmtHwTime(screen.ts) + '）：' + (screen.error || '未知错误');
+  } else {
+    if(stateEl) stateEl.textContent = online ? '尚未截屏' : '离线';
+    if(metaEl) metaEl.textContent = '';
+  }
+}
+function renderHwTest(st){
+  st = st || {};
+  HW.state = st;
+  const b = st.board || {};
+  const online = !!st.online;
+  const link = hwEl('hwTestLink');
+  if(link){
+    if(online){
+      link.textContent = '在线' + (st.age != null ? ' · ' + Number(st.age).toFixed(1) + 's 前' : '');
+      link.className = 'chip';
+    } else {
+      link.textContent = '离线' + (b.ts ? ' · 上次 ' + fmtHwTime(b.ts) : '');
+      link.className = 'chip amber';
+    }
+  }
+  const statusEl = hwEl('hwTestStatus');
+  if(statusEl){
+    if(!online){
+      statusEl.innerHTML = '<span class="chip amber">真板未连接</span><span class="chip muted">启动板端 App 或部署新版本后自动连接</span>';
+    } else {
+      const modeLabels = {patrol:'巡检模式', recipe:'烹饪模式', voice:'语音模式', audit:'记录'};
+      const parts = [];
+      parts.push('<span class="chip blue">' + esc(modeLabels[b.mode_id] || b.page || '未知') + '</span>');
+      if(b.omni_state) parts.push('<span class="chip orange">Omni ' + esc(b.omni_state) + '</span>');
+      if(b.power_state && b.power_state !== 'active') parts.push('<span class="chip amber">' + (b.power_state === 'sleep' ? '熄屏' : '降亮') + '</span>');
+      if(b.cook_active) parts.push('<span class="chip">' + esc(b.cook_done ? '已做完' : '做菜中') + (b.dish_name ? ' · ' + esc(b.dish_name) : (b.cook_step ? ' · ' + esc(b.cook_step) : '')) + '</span>');
+      else if(b.dish_name) parts.push('<span class="chip">推荐：' + esc(b.dish_name) + '</span>');
+      if(b.pool && b.pool.length) parts.push('<span class="chip muted">食材 ' + b.pool.length + ' 样</span>');
+      if(b.risk && b.risk !== 'safe') parts.push('<span class="chip ' + (b.risk === 'danger' ? 'red' : 'amber') + '">风险 ' + esc(b.risk) + '</span>');
+      statusEl.innerHTML = parts.join('');
+    }
+  }
+  const modesEl = hwEl('hwTestModes');
+  if(modesEl){
+    const modes = (b.modes && b.modes.length) ? b.modes : [
+      {id:'patrol', label:'巡检模式'}, {id:'recipe', label:'烹饪模式'},
+      {id:'voice', label:'语音模式'}, {id:'audit', label:'记录'}
+    ];
+    modesEl.innerHTML = modes.map(m => {
+      const dis = !online || m.available === false;
+      return '<button type="button" class="btn sm' + (m.active ? ' active' : '') + '" data-hw-mode="' + esc(m.id) + '"'
+        + (dis ? ' disabled' : '') + '>' + esc(m.label || m.id) + '</button>';
+    }).join('');
+  }
+  const menuEl = hwEl('hwTestMenu');
+  if(menuEl){
+    if(!online){
+      menuEl.innerHTML = '<div class="empty">真板离线：启动板端 App（或部署支持硬件测试桥的版本）后自动显示各模式菜单</div>';
+    } else {
+      const btns = Array.isArray(b.buttons) ? b.buttons : [];
+      if(!btns.length){
+        menuEl.innerHTML = '<div class="empty">当前屏幕没有可点击菜单</div>';
+      } else {
+        const groups = {}, order = [];
+        btns.forEach(x => {
+          const g = x.group || '菜单';
+          if(!groups[g]){ groups[g] = []; order.push(g); }
+          groups[g].push(x);
+        });
+        menuEl.innerHTML = order.map(g =>
+          '<div class="hwgroup"><span class="hwg">' + esc(g) + '</span>' +
+          groups[g].map(x => '<button type="button" class="btn sm' + (x.confirm ? ' hwdanger' : '') + '" data-hw-tap="' + esc(x.target) + '"'
+            + (x.confirm ? ' data-hw-confirm="1"' : '') + '>' + esc(x.label || x.target) + '</button>').join('') +
+          '</div>'
+        ).join('');
+      }
+    }
+  }
+  renderHwScreen(st.screen || {}, online);
+  const replyEl = hwEl('hwTestVoiceReply');
+  if(replyEl){
+    const lv = b.last_sim_voice;
+    if(lv && lv.text){
+      replyEl.innerHTML = '<b>模拟语音：</b>' + esc(lv.text) +
+        '<br><b>结果：</b>' + esc(lv.outcome || '') +
+        (lv.reply ? '<br><b>灶灵（静默）：</b>' + esc(lv.reply) : '') +
+        (lv.error ? '<br><b>错误：</b>' + esc(lv.error) : '') +
+        '<br><span style="color:var(--muted);font-size:11.5px">' + esc(lv.ms != null ? lv.ms + ' ms' : '') +
+        ' · ' + esc(lv.page || '') + (lv.omni_state ? ' · omni ' + esc(lv.omni_state) : '') + '</span>';
+    } else if(online){
+      replyEl.textContent = '尚未发送模拟语音';
+    }
+  }
+  const logEl = hwEl('hwTestLog');
+  if(logEl){
+    const evs = Array.isArray(st.events) ? st.events : [];
+    logEl.innerHTML = evs.length ? evs.map(e => {
+      const t = e.ts ? fmtHwTime(e.ts) : '--:--:--';
+      const cls = (e.ok === false ? ' err' : (e.ok === true ? ' ok' : ''));
+      let text = '';
+      if(e.type === 'screenshot'){
+        text = '截屏(' + (e.trigger || '') + ') ' + (e.ok ? '成功' : '失败')
+          + (e.bytes ? ' · ' + Math.round(e.bytes / 1024) + 'KB' : '')
+          + (e.copy_ms != null ? ' · 拷贝 ' + e.copy_ms + 'ms' : '')
+          + (e.encode_ms != null ? ' / 编码 ' + e.encode_ms + 'ms' : '')
+          + (e.error ? ' · ' + e.error : '');
+      } else if(e.type === 'mode'){
+        text = '切模式 → ' + (e.mode || '') + ' · ' + (e.message || (e.ok ? '成功' : '失败'))
+          + (e.page ? ' · page=' + e.page : '') + (e.omni_state ? ' · omni=' + e.omni_state : '');
+      } else if(e.type === 'tap'){
+        text = '点击 ' + (e.target || '') + ' · ' + (e.phase || '')
+          + (e.ok === false ? ' 失败' : '')
+          + (e.latency_ms != null ? ' · ' + e.latency_ms + 'ms' : '')
+          + (e.error ? ' · ' + e.error : '');
+      } else if(e.type === 'voice_text'){
+        text = '模拟语音「' + (e.text || '') + '」→ ' + (e.outcome || '')
+          + (e.reply ? ' · 回复：' + e.reply : '')
+          + (e.silent ? ' · 静默' : '')
+          + (e.ms != null ? ' · ' + e.ms + 'ms' : '')
+          + (e.error ? ' · ' + e.error : '');
+      } else {
+        text = JSON.stringify(e);
+      }
+      return '<div class="lrow' + cls + '"><b>' + esc(t) + '</b> ' + esc(text) + '</div>';
+    }).join('') : '<div class="empty">还没有硬件测试记录</div>';
+  }
+}
+async function hwTestPoll(){
+  if(HW.pollBusy) return;
+  HW.pollBusy = true;
+  try{
+    const st = await api('/api/hw-test/state', undefined, 6000);
+    renderHwTest(st);
+    if(st && st.online && !HW.initialShot && S.tab === 'sim'){
+      HW.initialShot = true;
+      hwTestScreenshot('init', true);
+    }
+  }catch(err){
+    renderHwTest({online:false, board:{}, screen:{}, events:[]});
+  }finally{
+    HW.pollBusy = false;
+  }
+}
+async function hwTestInit(){ await hwTestPoll(); }
+function hwStopTimer(){
+  if(HW.timer){ clearInterval(HW.timer); HW.timer = null; }
+  HW.timerOn = false;
+  const chk = hwEl('chkHwShotTimer');
+  if(chk) chk.checked = false;
+}
+function hwSetTimer(on){
+  if(HW.timer){ clearInterval(HW.timer); HW.timer = null; }
+  HW.timerOn = !!on;
+  const chk = hwEl('chkHwShotTimer');
+  if(chk) chk.checked = HW.timerOn;
+  if(!HW.timerOn) return;
+  hwTestScreenshot('timer', true);
+  HW.timer = setInterval(() => {
+    if(S.tab !== 'sim'){ hwStopTimer(); return; }
+    if(!HW.shotBusy) hwTestScreenshot('timer', true);
+  }, 5000);
+}
+async function hwTestScreenshot(trigger, silent){
+  if(HW.shotBusy) return null;
+  HW.shotBusy = true;
+  const stateEl = hwEl('hwTestShotState');
+  if(stateEl && !silent) stateEl.textContent = '截屏中…';
+  try{
+    const r = await api('/api/hw-test/command', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({action:'screenshot', trigger: trigger || 'manual'})
+    }, 5000);
+    if(r && r.screen){ renderHwScreen(r.screen, true); }
+    if(r && r.ok){
+      if(!silent) hwTestNote('已截屏：' + fmtHwTime(r.screen && r.screen.ts), false);
+    } else {
+      const msg = (r && (r.error || r.message)) || '截屏失败';
+      if(!silent) hwTestNote(msg, true);
+      else if(trigger !== 'timer' && trigger !== 'init') hwTestNote(msg, true);
+    }
+    return r;
+  }catch(err){
+    if(!silent) hwTestNote('截屏失败：' + err.message, true);
+    return null;
+  }finally{
+    HW.shotBusy = false;
+    setTimeout(hwTestPoll, 350);
+  }
+}
+async function hwTestCommand(payload, okNote){
+  try{
+    const r = await api('/api/hw-test/command', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    }, 5000);
+    if(r && r.ok){
+      if(okNote) hwTestNote(okNote + (r.message ? ' · ' + r.message : ''), false);
+    } else {
+      hwTestNote((r && (r.error || r.message)) || '命令未执行', true);
+    }
+    return r;
+  }catch(err){
+    hwTestNote('发送失败：' + err.message, true);
+    return null;
+  }
+}
+async function hwModeClick(mode, label){
+  hwTestNote('切换模式：' + (label || mode) + ' …', false);
+  const r = await hwTestCommand({action:'mode', mode}, '');
+  if(r && r.ok && r.message) hwTestNote(r.message, false);
+  setTimeout(hwTestPoll, 250); setTimeout(hwTestPoll, 800);
+}
+async function hwTapClick(target, needConfirm, label){
+  if(needConfirm && !window.confirm('将按板端真实按钮「' + (label || target) + '」执行（退出会返回 launcher）。确定发送？')) return;
+  hwTestNote('点击菜单：' + (label || target) + ' …', false);
+  const r = await hwTestCommand({action:'tap', target}, '');
+  if(r && r.ok){
+    hwTestNote('已发送点击：' + (label || target) + (r.result && r.result.queued ? '（看截屏/日志确认结果）' : ''), false);
+  }
+  setTimeout(hwTestPoll, 250); setTimeout(hwTestPoll, 700); setTimeout(hwTestPoll, 1500);
+}
+async function hwVoiceSend(){
+  const inp = hwEl('hwTestVoiceText');
+  const text = ((inp && inp.value) || '').trim();
+  if(!text){ toast('请输入要模拟的语音文字'); if(inp) inp.focus(); return; }
+  const btn = hwEl('btnHwVoiceSend');
+  if(btn) btn.disabled = true;
+  const replyEl = hwEl('hwTestVoiceReply');
+  if(replyEl) replyEl.textContent = '已发送，板端静默处理中…';
+  try{
+    const r = await hwTestCommand({action:'voice_text', text}, '已发送模拟语音，板端静默处理中');
+    if(r && r.ok){
+      setTimeout(hwTestPoll, 250); setTimeout(hwTestPoll, 900);
+      setTimeout(hwTestPoll, 1800); setTimeout(hwTestPoll, 3200);
+    }
+  }finally{
+    if(btn) btn.disabled = false;
+  }
+}
+(function bindHwTest(){
+  const modes = hwEl('hwTestModes');
+  if(modes) modes.addEventListener('click', e => {
+    const b = e.target.closest('[data-hw-mode]');
+    if(!b || b.disabled) return;
+    hwModeClick(b.dataset.hwMode, b.textContent);
+  });
+  const menu = hwEl('hwTestMenu');
+  if(menu) menu.addEventListener('click', e => {
+    const b = e.target.closest('[data-hw-tap]');
+    if(!b || b.disabled) return;
+    hwTapClick(b.dataset.hwTap, b.dataset.hwConfirm === '1', b.textContent);
+  });
+  const shotBtn = hwEl('btnHwShot');
+  if(shotBtn) shotBtn.addEventListener('click', () => hwTestScreenshot('manual', false));
+  const chk = hwEl('chkHwShotTimer');
+  if(chk) chk.addEventListener('change', () => hwSetTimer(!!chk.checked));
+  const voiceBtn = hwEl('btnHwVoiceSend');
+  if(voiceBtn) voiceBtn.addEventListener('click', hwVoiceSend);
+  const clearBtn = hwEl('btnHwVoiceClear');
+  if(clearBtn) clearBtn.addEventListener('click', () => { const inp = hwEl('hwTestVoiceText'); if(inp){ inp.value = ''; inp.focus(); } });
+  const inp = hwEl('hwTestVoiceText');
+  if(inp) inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); hwVoiceSend(); } });
+})();
+
 /* ---------- 统一站：手机补拍（同一页面 / 同一鉴权 / 同一品牌） ---------- */
 let photoChosen=null, photoPreviewUrl=null, photoPickSeq=0;
 const PHOTO_MAX_EDGE=1600, PHOTO_COMPRESS_OVER=2500000, PHOTO_LIMIT=12000000;
@@ -4111,6 +4571,7 @@ setInterval(refreshStatus, 2000);
 setInterval(renderConnectionPill, 1000);
 setInterval(() => { if(S.tab === 'dashboard') loadDashboard(); }, 12000);
 setInterval(() => { if(S.tab === 'recipes'){ loadPhotoStatus(); loadPhotoHistory(); } }, 6000);
+setInterval(() => { if(S.tab === 'sim' && typeof hwTestPoll === 'function') hwTestPoll(); }, 1200);
 </script>
 </body>
 </html>
@@ -4830,6 +5291,14 @@ class ConsoleHandler(BaseHTTPRequestHandler):
                         f'inline; filename="{out["mode"]}_{out["voice_id"]}.wav"',
                     "X-Voice-Preview-Cache": "hit" if out.get("cached") else "miss",
                 })
+            elif path == "/api/hw-test/state":
+                self._json(200, self.app.hw_test_state())
+            elif path == "/api/hw-test/screen.jpg":
+                raw = self.app.hw_test_screen_bytes()
+                if raw is None:
+                    self._err(404, "还没有板端截屏")
+                else:
+                    self._send(200, raw, "image/jpeg", {"Cache-Control": "no-store"})
             elif path == "/api/sim":
                 self._json(200, self.app.sim_query())
             elif path == "/api/report/daily.md":
@@ -4905,6 +5374,12 @@ class ConsoleHandler(BaseHTTPRequestHandler):
                     out = self.app.save_hardware_settings(body)
                 except (ValueError, KeyError) as e:
                     self._err(400, _safe_error_message(e, "参数没通过校验，请检查后再试")); return
+                self._json(200, out)
+            elif path == "/api/hw-test/command":
+                try:
+                    out = self.app.hw_test_command(body)
+                except hw_test_mod.HwTestError as e:
+                    self._err(400, str(e)); return
                 self._json(200, out)
             elif path == "/api/sim/action":
                 action = str(body.get("action") or "")

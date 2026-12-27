@@ -550,6 +550,7 @@ def _run(args) -> int:
                 upload_kwargs.update({
                     "request_upload_fn": _request,
                     "collect_upload_fn": lambda ing: pi.merge_uploads(box, ing),
+                    "photo_inbox": box,
                 })
             if voice_input is not None:
                 upload_kwargs["listen_fn"] = voice_input.listen
@@ -654,6 +655,9 @@ def _run(args) -> int:
                     on_state=(lambda st: save_state(args.state_file, st)) if args.state_file else None,
                     need_exit=need_exit,
                     snapshot_path=args.snapshot or None,
+                    hw_test_dir=(str(Path(log_path).with_name("hw_test"))
+                                 if log_path and os.environ.get("KITCHEN_HW_TEST", "1") != "0"
+                                 else None),
                     resume_path=args.resume_file or None,
                     local_probe_fn=local_probe_fn,
                     prefilter=prefilter,

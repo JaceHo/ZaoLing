@@ -1,0 +1,414 @@
+#!/usr/bin/env python3
+"""真板硬件测试桥回归：管理台「模拟灶灵 → 真板硬件测试」。
+
+覆盖：
+- 命令校验/文件队列；
+- 管理台 API：state/命令/截屏图/鉴权/离线/参数错误/HTML section；
+- 板端主循环真实接入：模式切换、菜单合成点击、静默语音文字、异步截屏、状态上报，
+  且不产生任何扬声器播报（voice_callout 空）。
+"""
+from __future__ import annotations
+
+import json
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from kitchen import board_ui, console, hw_test  # noqa: E402
+from kitchen.state import KitchenState  # noqa: E402
+
+
+# ---------------------------------------------------------------- fake maix
+class _Color:
+    @staticmethod
+    def from_rgb(*rgb):
+        return rgb
+
+
+class _Canvas:
+    def __init__(self, w, h, bg=None):
+        self.w, self.h = w, h
+        self.texts = []
+
+    def draw_rect(self, *a, **k):
+        pass
+
+    def draw_string(self, x, y, text, color, scale=1):
+        self.texts.append((x, y, str(text), color, scale))
+
+    def draw_image(self, *a, **k):
+        pass
+
+    def save(self, path):
+        Path(path).write_bytes(b"fake-jpeg-bytes")
+
+
+class _ImageMod:
+    Color = _Color
+    Image = _Canvas
+
+    @staticmethod
+    def load_font(name, path, size=22):
+        return None
+
+    @staticmethod
+    def set_default_font(name):
+        return None
+
+    @staticmethod
+    def load(path):
+        return None
+
+
+class _Disp:
+    def width(self):
+        return 640
+
+    def height(self):
+        return 480
+
+    def show(self, c):
+        pass
+
+
+class _Touch:
+    def __init__(self):
+        self.events = []
+
+    def read(self):
+        if self.events:
+            return self.events.pop(0)
+        return (0, 0, False)
+
+
+def _make_ui():
+    disp, touch = _Disp(), _Touch()
+
+    class Display:
+        @staticmethod
+        def Display():
+            return disp
+
+    class Touchscreen:
+        @staticmethod
+        def TouchScreen():
+            return touch
+
+    ui = board_ui.KitchenUI(_maix=(Display, _ImageMod, Touchscreen, None))
+    ui._ensure()
+    ui._touch = touch
+    return ui
+
+
+def _wait(pred, timeout=5.0, step=0.03):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        v = pred()
+        if v:
+            return v
+        time.sleep(step)
+    return pred()
+
+
+# ---------------------------------------------------------------- helpers
+def test_build_command_validation_and_queue(tmp_path):
+    with pytest.raises(hw_test.HwTestError):
+        hw_test.build_command({"action": "nope"})
+    with pytest.raises(hw_test.HwTestError):
+        hw_test.build_command({"action": "tap", "target": ""})
+    with pytest.raises(hw_test.HwTestError):
+        hw_test.build_command({"action": "mode", "mode": "bad"})
+    with pytest.raises(hw_test.HwTestError):
+        hw_test.build_command({"action": "voice_text", "text": "  "})
+
+    root = hw_test.ensure_layout(tmp_path / "hw_test")
+    cmd = hw_test.enqueue_command(root, {"action": "tap", "target": "tab_recipe"})
+    got = hw_test.take_one_command(root)
+    assert got and got["id"] == cmd["id"] and got["target"] == "tab_recipe"
+    assert hw_test.take_one_command(root) is None
+
+    hw_test.write_result(root, "id1", {"ok": True, "message": "好的"})
+    assert hw_test.wait_result(root, "id1", 0.2)["message"] == "好的"
+    hw_test.write_json_atomic(root / "screen.json",
+                              {"ok": True, "req_id": "shot1", "ts": 1.0})
+    meta, err = hw_test.wait_screen(root, "shot1", 0.2)
+    assert meta and meta["req_id"] == "shot1" and err is None
+
+
+# ---------------------------------------------------------------- console API
+class _ConsoleServer:
+    def __init__(self, data_dir: Path, *, token: str = ""):
+        self.srv = console.make_server(
+            "127.0.0.1", 0, data_dir=data_dir,
+            recipes_path=ROOT / "kitchen" / "recipes.json",
+            now_fn=lambda: 1766380000.0, token=token)
+        self.port = self.srv.server_address[1]
+        self.thread = threading.Thread(target=self.srv.serve_forever, daemon=True)
+        self.thread.start()
+
+    def url(self, path: str) -> str:
+        return f"http://127.0.0.1:{self.port}{path}"
+
+    def req(self, method: str, path: str, body: dict | None = None,
+            headers: dict | None = None):
+        raw = None if body is None else json.dumps(body).encode("utf-8")
+        h = dict(headers or {})
+        if raw is not None:
+            h["Content-Type"] = "application/json"
+        r = urllib.request.Request(self.url(path), data=raw, headers=h, method=method)
+        try:
+            with urllib.request.urlopen(r, timeout=10) as resp:
+                return resp.status, dict(resp.headers), resp.read()
+        except urllib.error.HTTPError as e:
+            return e.code, dict(e.headers), e.read()
+
+    def close(self):
+        self.srv.shutdown()
+        self.srv.server_close()
+
+
+def _fresh_board(root: Path):
+    hw_test.ensure_layout(root)
+    hw_test.write_json_atomic(root / "state.json", {
+        "ts": time.time(), "seq": 1, "page": "patrol", "mode_id": "patrol",
+        "omni_state": "", "omni_available": False, "power_state": "active",
+        "modes": hw_test.modes_payload("patrol", "", omni_available=False),
+        "buttons": [{"target": "toggle_mode", "label": "切到离开厨房",
+                     "group": "底部菜单", "rect": [0, 0, 10, 10], "confirm": False}],
+        "last_sim_voice": None,
+    })
+
+
+def _fake_board_worker(root: Path, seen: list, stop: threading.Event):
+    """模拟板端：读 inbox 写 result/screen。"""
+    while not stop.is_set():
+        cmd = hw_test.take_one_command(root)
+        if not cmd:
+            time.sleep(0.02)
+            continue
+        seen.append(cmd)
+        if cmd["action"] == "screenshot":
+            meta = {"ts": time.time(), "seq": len(seen), "ok": True,
+                    "req_id": cmd["id"], "trigger": cmd.get("trigger"),
+                    "width": 640, "height": 480, "bytes": 14,
+                    "copy_ms": 1.0, "encode_ms": 2.0, "capture_ms": 5.0}
+            (root / "screen.jpg").write_bytes(b"fake-jpeg-bytes")
+            hw_test.write_json_atomic(root / "screen.json", meta)
+            hw_test.write_result(root, cmd["id"], {"ok": True, "screen": meta})
+        else:
+            msg = "已切到烹饪模式" if cmd["action"] == "mode" else ""
+            hw_test.write_result(root, cmd["id"], {
+                "ok": True, "queued": True, "message": msg})
+        hw_test.append_event(root, {"type": cmd["action"], "id": cmd["id"], "ok": True})
+
+
+def test_console_hw_test_html_state_commands_screen_and_auth(tmp_path):
+    html = console.PAGE_HTML
+    for needle in ("真板硬件测试", "hwTestModes", "hwTestMenu", "btnHwShot",
+                   "chkHwShotTimer", "hwTestVoiceText", "btnHwVoiceSend",
+                   "/api/hw-test/state", "/api/hw-test/command"):
+        assert needle in html
+
+    data_dir = tmp_path / "data"
+    root = hw_test.root_dir(data_dir)
+    _fresh_board(root)
+
+    # 离线：state 不新鲜 → 直说离线，不排假队列
+    hw_test.write_json_atomic(root / "state.json", {"ts": time.time() - 60})
+    srv = _ConsoleServer(data_dir)
+    try:
+        code, _, raw = srv.req("GET", "/api/hw-test/state")
+        assert code == 200
+        st = json.loads(raw)
+        assert st["ok"] and st["online"] is False
+        code, _, raw = srv.req("POST", "/api/hw-test/command",
+                               {"action": "tap", "target": "toggle_mode"})
+        out = json.loads(raw)
+        assert code == 200 and out["ok"] is False and out["offline"] is True
+        code, _, _ = srv.req("POST", "/api/hw-test/command", {"action": "bad"})
+        assert code == 400
+    finally:
+        srv.close()
+
+    # 在线：真实队列 + 截屏图 + 事件
+    _fresh_board(root)
+    hw_test.append_event(root, {"type": "mode", "mode": "recipe",
+                                "message": "已切到烹饪模式", "ok": True})
+    seen: list = []
+    stop = threading.Event()
+    wt = threading.Thread(target=_fake_board_worker,
+                          args=(root, seen, stop), daemon=True)
+    wt.start()
+    srv = _ConsoleServer(data_dir, token="secret")
+    try:
+        code, _, _ = srv.req("GET", "/api/hw-test/state")
+        assert code == 401
+        q = "?token=secret"
+        code, _, raw = srv.req("GET", "/api/hw-test/state" + q)
+        st = json.loads(raw)
+        assert code == 200 and st["online"] is True
+        assert st["board"]["page"] == "patrol"
+        assert st["events"] and st["events"][0]["type"] == "mode"
+
+        hdrs = {"X-Console-Token": "secret"}
+        code, _, raw = srv.req("POST", "/api/hw-test/command",
+                               {"action": "mode", "mode": "recipe"}, hdrs)
+        out = json.loads(raw)
+        assert code == 200 and out["ok"] is True and out["message"] == "已切到烹饪模式"
+
+        code, _, raw = srv.req("POST", "/api/hw-test/command",
+                               {"action": "voice_text", "text": "今晚吃什么"}, hdrs)
+        out = json.loads(raw)
+        assert code == 200 and out["ok"] is True and out["queued"] is True
+        assert _wait(lambda: any(c["action"] == "voice_text" for c in seen), 2.0)
+
+        code, _, raw = srv.req("POST", "/api/hw-test/command",
+                               {"action": "screenshot", "trigger": "manual"}, hdrs)
+        out = json.loads(raw)
+        assert code == 200 and out["ok"] is True
+        assert out["screen"]["ok"] is True and out["screen"]["trigger"] == "manual"
+
+        code, hdrs_out, raw = srv.req("GET", "/api/hw-test/screen.jpg" + q)
+        assert code == 200 and raw == b"fake-jpeg-bytes"
+        assert "image/jpeg" in (hdrs_out.get("Content-Type") or hdrs_out.get("content-type") or "")
+    finally:
+        stop.set()
+        wt.join(timeout=2)
+        srv.close()
+
+
+# ---------------------------------------------------------------- board loop
+def _base_kwargs(tmp_path, root, **extra):
+    kw = dict(
+        log_path=str(tmp_path / "events.jsonl"),
+        hw_test_dir=str(root),
+        state=KitchenState(mode="home"), mode="home", interval=999, rounds=0,
+        targets=[{"id": "stove", "label": "灶台"}],
+        sinks={"log_only": lambda m: None},
+        live_interval=0.01, live_frame_fn=lambda: None,
+        harness_enabled=False, background_patrol=False, first_use_guide=False,
+        omni_auto_return_sec=0.0,
+    )
+    kw.update(extra)
+    return kw
+
+
+def test_board_loop_hw_bridge_mode_tap_voice_silent_and_screenshot(tmp_path):
+    ui = _make_ui()
+    root = hw_test.ensure_layout(tmp_path / "hw_test")
+    spoken: list[str] = []
+    stop_evt = threading.Event()
+    errors: list[str] = []
+
+    def runner():
+        board_ui.run_ui_loop(
+            ui, lambda t: "", lambda p: {"normal": True},
+            need_exit=stop_evt.is_set,
+            **_base_kwargs(tmp_path, root,
+                           sinks={"voice_callout": spoken.append,
+                                  "log_only": lambda m: None}),
+        )
+
+    t = threading.Thread(target=runner, daemon=True)
+    t.start()
+    try:
+        state = _wait(lambda: (hw_test.read_json(root / "state.json")
+                               if hw_test.read_json(root / "state.json") else None), 5.0)
+        assert state, "主循环未上报 state.json"
+        assert state["mode_id"] == "patrol"
+        buttons = {b["target"]: b for b in state["buttons"]}
+        assert {"tab_patrol", "tab_recipe", "voice_btn", "patrol",
+                "toggle_mode", "ack"} <= set(buttons)
+        assert buttons["toggle_mode"]["label"] == "切到离开厨房"
+
+        # 1) 异步截屏：主循环拷贝画布 + 后台线程编码落盘
+        shot = hw_test.enqueue_command(root, {"action": "screenshot", "trigger": "manual"})
+        meta, err = hw_test.wait_screen(root, shot["id"], timeout=4.0)
+        assert meta and meta["ok"] and err is None, (meta, err)
+        assert (root / "screen.jpg").read_bytes() == b"fake-jpeg-bytes"
+        assert meta["width"] == 640 and meta["height"] == 480
+        assert meta["req_id"] == shot["id"]
+
+        # 2) 模式切换：巡检 → 烹饪 → 巡检
+        cmd = hw_test.enqueue_command(root, {"action": "mode", "mode": "recipe"})
+        res = hw_test.wait_result(root, cmd["id"], 3.0)
+        assert res and res["ok"] and res["page"] == "recipe", res
+        st = _wait(lambda: (hw_test.read_json(root / "state.json")
+                            if (hw_test.read_json(root / "state.json") or {}).get("page") == "recipe"
+                            else None), 3.0)
+        assert st and st["mode_id"] == "recipe"
+        targets = {b["target"] for b in st["buttons"]}
+        assert {"recipe_upload_btn", "recipe_voice_btn"} <= targets
+        labels = " ".join(b["label"] for b in st["buttons"])
+        assert "手机补图" in labels and "随口说" in labels
+
+        cmd = hw_test.enqueue_command(root, {"action": "mode", "mode": "patrol"})
+        res = hw_test.wait_result(root, cmd["id"], 3.0)
+        assert res and res["ok"] and res["page"] == "patrol", res
+
+        # 3) 菜单合成点击：走真实 hit/分发路径，切换在家/离开厨房
+        cmd = hw_test.enqueue_command(root, {"action": "tap", "target": "toggle_mode"})
+        res = hw_test.wait_result(root, cmd["id"], 2.0)
+        assert res and res["ok"] and res["queued"] is True
+        def _away_state():
+            s = hw_test.read_json(root / "state.json") or {}
+            return s if s.get("mode") == "away" else None
+        st = _wait(_away_state, 3.5)
+        assert st and st["mode"] == "away" and ui.mode == "away", (st, ui.mode)
+        toggle_btn = [b for b in st["buttons"] if b["target"] == "toggle_mode"]
+        assert toggle_btn and toggle_btn[0]["label"] == "切到在家"
+        evs = hw_test.recent_events(root, 50)
+        assert any(e.get("type") == "tap" and e.get("phase") == "dispatch"
+                   and e.get("target") == "toggle_mode" for e in evs), evs
+
+        # 4) 菜单不存在 → 明确失败（不静默吞掉）
+        cmd = hw_test.enqueue_command(root, {"action": "tap", "target": "recipe_confirm"})
+        res = hw_test.wait_result(root, cmd["id"], 2.0)
+        assert res and res["ok"] is False and "没有按钮" in (res.get("error") or "")
+
+        # 5) 文字模拟语音：直接走语音命令链，不发声（TTS 静默，记录本来会说的回复）
+        # 菜单点击（toggle_mode）走真实按钮路径会正常播报，先清空再验证模拟语音不产生任何播报。
+        _wait(lambda: len(spoken) >= 1, 2.0)
+        spoken.clear()
+        cmd = hw_test.enqueue_command(root, {"action": "voice_text", "text": "烹饪模式"})
+        res = hw_test.wait_result(root, cmd["id"], 4.0)
+        assert res and res["ok"] and res["silent"] is True, res
+        assert res["reply"], res
+        assert res["page"] == "recipe", res
+        assert spoken == [], f"模拟语音不应播报 TTS：{spoken}"
+        st = _wait(lambda: (hw_test.read_json(root / "state.json")
+                            if (hw_test.read_json(root / "state.json") or {}).get("last_sim_voice")
+                            else None), 3.0)
+        assert st and st["last_sim_voice"]["text"] == "烹饪模式"
+        assert "烹饪" in st["last_sim_voice"]["reply"]
+
+        # 6) 语音模式在未配置 Omni 时明确报错，不卡死主循环
+        cmd = hw_test.enqueue_command(root, {"action": "mode", "mode": "voice"})
+        res = hw_test.wait_result(root, cmd["id"], 2.0)
+        assert res and res["ok"] is False and "语音模式" in (res.get("error") or "")
+
+        # 7) 定时截屏（第二次截屏）仍正常，序号递增
+        shot2 = hw_test.enqueue_command(root, {"action": "screenshot", "trigger": "timer"})
+        meta2, err2 = hw_test.wait_screen(root, shot2["id"], timeout=4.0)
+        assert meta2 and meta2["ok"] and err2 is None
+        assert meta2["seq"] > meta["seq"]
+        assert meta2["trigger"] == "timer"
+
+        evs = hw_test.recent_events(root, 80)
+        types = [e.get("type") for e in evs]
+        assert "mode" in types and "voice_text" in types and "screenshot" in types
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"{type(e).__name__}: {e}")
+    finally:
+        stop_evt.set()
+        t.join(timeout=5)
+    assert not errors, errors
+    assert not t.is_alive(), "主循环未退出"

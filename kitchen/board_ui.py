@@ -52,6 +52,7 @@ from . import log_health
 from . import notifier
 from . import feedback as feedback_mod
 from . import household_presets
+from . import hw_test as hw_test_mod
 from . import hw_key as hw_key_mod
 from . import pantry_store
 from . import qa_trace
@@ -524,11 +525,12 @@ class KitchenUI:
         self.feedback_events.append(event)
         self.feedback_events = self.feedback_events[-40:]
         if not self.power_sleeping:
+            quiet = bool(getattr(self, "_sim_quiet", False))
             self.feedback_active = event
             self.feedback_until = now + max(0.3, cue.screen_ms / 1000.0)
-            if pulse_light:
+            if pulse_light and not quiet:
                 self._pulse_aux_light(cue)
-            if play_sound:
+            if play_sound and not quiet:
                 self._play_feedback_sound(cue)
         return event
 
@@ -2648,6 +2650,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 recommend_fn: Callable[[list], dict] | None = None,
                 request_upload_fn: Callable[[str, list], object] | None = None,
                 collect_upload_fn: Callable[[list], dict] | None = None,
+                photo_inbox=None,
                 listen_fn: Callable[..., object] | None = None,
                 live_interval: float = 0.0,
                 live_frame_fn: Callable[[], str] | None = None,
@@ -2685,7 +2688,8 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 visual_verify_async: bool = True,
                 step_verify_min_interval: float = 45.0,
                 harness_enabled: bool = True,
-                background_patrol: bool = True) -> dict:
+                background_patrol: bool = True,
+                hw_test_dir: str | None = None) -> dict:
     """前台交互主循环（巡检页 + 烹饪页；统一食材池 + 用户确认 + 按压反馈）。
 
     烹饪页统一食材池闭环（本轮新增，替代旧的「扫完直接推荐 + 弱盘点询问态」）：
@@ -3182,6 +3186,10 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 break
         return n
 
+    # 管理台「模拟语音命令（文字直通，不发声）」：处理期间只记录“本来会说的话”，
+    # 不往 voice_out_q 入队，因此板端喇叭完全静音；结果回写硬件测试日志。
+    sim_voice = {"mute": False, "replies": [], "last": None}
+
     def _speak(msg: str, mode: str | None = None, *, record: bool = True) -> None:
         text = friendly_spoken_text(str(msg or "").strip())
         if not text:
@@ -3190,6 +3198,9 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         # 队列异步播报期间页面再变也不会串音色。
         resolved = mode if mode is not None else (
             "recipe" if getattr(ui, "page", "patrol") == "recipe" else "patrol")
+        if sim_voice["mute"]:
+            sim_voice["replies"].append({"mode": resolved, "text": text})
+            return
         if record:
             ledger.remember(text, source="tts", mode=resolved)
         if callable(voice_callout):
@@ -7105,6 +7116,519 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             _set_power("sleep", "key")
             _append_ui_event(ui_log, "hw_key_toggle", action="sleep", page=page)
 
+    # ── 真板硬件测试桥（管理台「模拟灶灵 → 真板硬件测试」）────────────────
+    # 管理台与板端 App 共享 data 目录；这里只做文件队列/状态/截屏，不监听网络端口。
+    hw_root = Path(hw_test_dir) if hw_test_dir else None
+    hw_shot_q: queue.Queue = queue.Queue()
+    hw_shots = {"seq": 0}
+    hw_tap_box = {"pending": None}
+    hw_state_meta = {"ts": 0.0, "seq": 0}
+
+    def _hw_log(event: dict) -> None:
+        if hw_root is not None:
+            hw_test_mod.append_event(hw_root, event)
+
+    def _hw_shot_worker() -> None:
+        while True:
+            item = hw_shot_q.get()
+            if item is None:
+                return
+            img, meta = item
+            seq = int(hw_shots["seq"]) + 1
+            hw_shots["seq"] = seq
+            req_id = str(meta.get("req_id") or "")
+            trigger = str(meta.get("trigger") or "manual")
+            t0 = time.time()
+            ok = False
+            err = ""
+            tmp_p = hw_root / f".screen.{os.getpid()}.{seq}.tmp.jpg"
+            try:
+                try:
+                    img.save(str(tmp_p), quality=85)
+                except TypeError:
+                    img.save(str(tmp_p))
+                if not tmp_p.exists() or tmp_p.stat().st_size <= 0:
+                    raise RuntimeError("截屏文件为空")
+                os.replace(tmp_p, hw_root / "screen.jpg")
+                ok = True
+            except Exception as e:  # noqa: BLE001 — 截屏失败不能影响主循环
+                err = f"{type(e).__name__}: {e}"
+                try:
+                    tmp_p.unlink()
+                except OSError:
+                    pass
+            encode_ms = round((time.time() - t0) * 1000.0, 1)
+            try:
+                size = (hw_root / "screen.jpg").stat().st_size if ok else 0
+            except OSError:
+                size = 0
+            screen_meta = {
+                "ts": time.time(),
+                "seq": seq,
+                "ok": ok,
+                "req_id": req_id,
+                "trigger": trigger,
+                "width": int(getattr(ui, "w", 0) or 0),
+                "height": int(getattr(ui, "h", 0) or 0),
+                "bytes": size,
+                "copy_ms": meta.get("copy_ms"),
+                "encode_ms": encode_ms,
+                "capture_ms": round((time.time() - float(meta.get("queued_ts") or time.time())) * 1000.0, 1),
+                "file": "screen.jpg",
+                "error": err,
+            }
+            try:
+                hw_test_mod.write_json_atomic(hw_root / "screen.json", screen_meta)
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                hw_test_mod.write_result(hw_root, req_id, {
+                    "ok": ok,
+                    "action": "screenshot",
+                    "trigger": trigger,
+                    "screen": screen_meta,
+                    "error": err,
+                })
+            except Exception:  # noqa: BLE001
+                pass
+            _hw_log({
+                "type": "screenshot",
+                "ok": ok,
+                "req_id": req_id,
+                "trigger": trigger,
+                "seq": seq,
+                "bytes": size,
+                "copy_ms": meta.get("copy_ms"),
+                "encode_ms": encode_ms,
+                "capture_ms": screen_meta["capture_ms"],
+                "error": err,
+            })
+
+    if hw_root is not None:
+        try:
+            hw_test_mod.ensure_layout(hw_root)
+            # 清掉上次进程残留命令，避免 App 重启后回放旧点击/旧语音
+            for _ent in os.scandir(hw_root / "inbox"):
+                if _ent.is_file():
+                    try:
+                        os.unlink(_ent.path)
+                    except OSError:
+                        pass
+        except Exception:  # noqa: BLE001
+            hw_root = None
+        if hw_root is not None:
+            threading.Thread(target=_hw_shot_worker, name="hw-test-shot",
+                             daemon=True).start()
+
+    def _hw_label(key: str) -> str:
+        if key == "omni_stop":
+            ret = str(getattr(ui, "omni_return_page", "")
+                      or getattr(ui, "last_main_page", "patrol") or "patrol")
+            return f"返回{'巡检' if ret == 'patrol' else '烹饪'}"
+        if key == "toggle_mode":
+            return "切到离开厨房" if getattr(ui, "mode", "home") != "away" else "切到在家"
+        if key == "recipe_step":
+            cook = getattr(ui, "cook", None)
+            if cook is not None and getattr(ui, "cook_step", ""):
+                return "再做一遍" if getattr(cook, "done", False) else "下一步"
+            return "开始教学"
+        if key == "recipe_next_dish":
+            dishes = list(getattr(ui, "dishes", None) or [])
+            if dishes:
+                idx = int(getattr(ui, "dish_idx", 0) or 0)
+                return f"换一道 {idx + 1}/{len(dishes)}"
+            return "换一道"
+        if key == "recipe_confirm":
+            try:
+                active = bool(ui.pool.active_names())
+            except Exception:  # noqa: BLE001
+                active = True
+            return "确认看推荐" if active else "至少留1样"
+        if key == "recipe_upload_btn":
+            return "收补图" if getattr(ui, "upload_waiting", False) else "手机补图"
+        if key == "audit_filter":
+            flt = str(getattr(ui, "audit_filter", "all") or "all")
+            return f"筛选：{AUDIT_FILTER_LABELS.get(flt, '全部')}"
+        return hw_test_mod.BUTTON_LABELS.get(key, key)
+
+    def _hw_buttons() -> list[dict]:
+        items: list[dict] = []
+
+        def _add(target: str, label: str, group: str, rect, *,
+                 confirm: bool = False) -> None:
+            try:
+                r = [int(rect[0]), int(rect[1]), int(rect[2]), int(rect[3])]
+            except Exception:  # noqa: BLE001
+                r = [0, 0, 0, 0]
+            items.append({
+                "target": target,
+                "label": label,
+                "group": group,
+                "rect": r,
+                "confirm": bool(confirm),
+            })
+
+        try:
+            rects = dict(ui.button_rects() or {})
+        except Exception:  # noqa: BLE001
+            rects = {}
+        for key, rect in rects.items():
+            key_s = str(key)
+            _add(key_s, _hw_label(key_s),
+                 hw_test_mod.BUTTON_GROUPS.get(key_s, "菜单"), rect,
+                 confirm=(key_s in hw_test_mod.DANGER_BUTTONS))
+        if not getattr(ui, "omni_state", ""):
+            try:
+                chips = dict(ui.pool_chip_rects() or {})
+            except Exception:  # noqa: BLE001
+                chips = {}
+            for name, rect in chips.items():
+                _add(f"pool_chip:{name}", f"食材 · {name}", "食材池", rect)
+            try:
+                rows = dict(ui.audit_row_rects() or {})
+            except Exception:  # noqa: BLE001
+                rows = {}
+            for idx, rect in rows.items():
+                lbl = (f"记录 {int(idx) + 1}" if str(idx).isdigit()
+                       else f"记录 {idx}")
+                _add(f"audit_row:{idx}", lbl, "记录", rect)
+        return items
+
+    def _hw_state_payload() -> dict:
+        pool_names: list[str] = []
+        try:
+            pool_names = [str(x) for x in ui.pool.active_names()[:16]]
+        except Exception:  # noqa: BLE001
+            pass
+        dishes = []
+        try:
+            dishes = [str(d.get("name") or "") for d in (ui.dishes or [])
+                      if isinstance(d, dict) and d.get("name")]
+        except Exception:  # noqa: BLE001
+            pass
+        cook = getattr(ui, "cook", None)
+        cook_active = bool(cook is not None and getattr(ui, "cook_step", ""))
+        cook_done = bool(getattr(cook, "done", False)) if cook is not None else False
+        dish_name = ""
+        try:
+            if cook is not None and isinstance(getattr(cook, "dish", None), dict):
+                dish_name = str(cook.dish.get("name") or "")
+        except Exception:  # noqa: BLE001
+            pass
+        if not dish_name:
+            try:
+                didx = int(getattr(ui, "dish_idx", 0) or 0)
+                if 0 <= didx < len(dishes):
+                    dish_name = dishes[didx]
+            except Exception:  # noqa: BLE001
+                pass
+        omni_ready = bool(getattr(ui, "omni_state", "")) or (
+            bool(getattr(ui, "omni_available", False))
+            and callable(omni_start_fn))
+        return {
+            "ts": time.time(),
+            "seq": int(hw_state_meta["seq"]) + 1,
+            "page": str(getattr(ui, "page", "") or ""),
+            "mode_id": hw_test_mod.mode_id_for_state(
+                str(getattr(ui, "page", "") or ""),
+                str(getattr(ui, "omni_state", "") or "")),
+            "omni_state": str(getattr(ui, "omni_state", "") or ""),
+            "omni_available": omni_ready,
+            "voice_state": str(getattr(ui, "voice_state", "") or ""),
+            "power_state": str(power_state or ""),
+            "mode": str(getattr(ui, "mode", "") or ""),
+            "risk": str(getattr(ui, "risk", "") or ""),
+            "status": friendly_status(str(getattr(ui, "status", "") or "")),
+            "recipe_status": friendly_status(
+                str(getattr(ui, "recipe_status", "") or "")),
+            "first_use_visible": bool(getattr(ui, "first_use_visible", False)),
+            "cook_active": cook_active,
+            "cook_done": cook_done,
+            "cook_step": str(getattr(ui, "cook_step", "") or "")[:80],
+            "dish_name": dish_name,
+            "pool_confirm": bool(getattr(ui, "pool_confirm", False)),
+            "pool": pool_names,
+            "dishes": dishes[:8],
+            "dish_idx": int(getattr(ui, "dish_idx", 0) or 0),
+            "modes": hw_test_mod.modes_payload(
+                str(getattr(ui, "page", "") or ""),
+                str(getattr(ui, "omni_state", "") or ""),
+                omni_available=omni_ready),
+            "buttons": _hw_buttons(),
+            "last_sim_voice": sim_voice.get("last"),
+        }
+
+    def _hw_publish_state(force: bool = False) -> None:
+        if hw_root is None:
+            return
+        now = time.time()
+        if not force and now - float(hw_state_meta["ts"]) < 0.4:
+            return
+        try:
+            payload = _hw_state_payload()
+            hw_state_meta["seq"] = int(payload.get("seq") or 0)
+            hw_state_meta["ts"] = now
+            hw_test_mod.write_json_atomic(hw_root / "state.json", payload)
+        except Exception:  # noqa: BLE001 — 调试状态上报失败不能影响主 UI
+            pass
+
+    def _hw_target_point(target: str):
+        try:
+            if target.startswith("pool_chip:"):
+                name = target.split(":", 1)[1]
+                rect = (ui.pool_chip_rects() or {}).get(name)
+            elif target.startswith("audit_row:"):
+                idx_s = target.split(":", 1)[1]
+                rows = ui.audit_row_rects() or {}
+                rect = rows.get(idx_s) or rows.get(
+                    int(idx_s) if idx_s.isdigit() else idx_s)
+            else:
+                rect = (ui.button_rects() or {}).get(target)
+        except Exception:  # noqa: BLE001
+            rect = None
+        if not rect:
+            return None
+        try:
+            return (int(rect[0] + rect[2] // 2), int(rect[1] + rect[3] // 2))
+        except Exception:  # noqa: BLE001
+            return None
+
+    def _hw_apply_mode(mode: str) -> tuple[bool, str]:
+        nonlocal next_live
+        _user_activity("admin_hw_mode")
+        if getattr(ui, "first_use_visible", False):
+            _mark_first_use_seen("admin_hw_mode")
+            ui.render()
+        if mode == "voice":
+            if getattr(ui, "omni_state", ""):
+                return True, "已在语音模式"
+            if getattr(ui, "voice_state", ""):
+                return False, "语音输入进行中，稍后再切换"
+            if not callable(omni_start_fn):
+                return False, "语音模式未配置（omni_start_fn 缺失）"
+            if not getattr(ui, "omni_available", False):
+                return False, "语音模式当前不可用"
+            ok = _start_omni_session("voice", "")
+            if not ok:
+                msg = str(getattr(ui, "recipe_status", "")
+                          or getattr(ui, "status", "") or "进入语音模式失败")
+                return False, msg
+            return True, "已进入语音模式"
+        if mode in ("patrol", "recipe"):
+            if getattr(ui, "voice_state", "") and not getattr(ui, "omni_state", ""):
+                return False, "语音输入进行中，稍后再切换"
+            if getattr(ui, "omni_state", ""):
+                _return_from_voice_mode("admin_hw_mode", target_page=mode,
+                                        call_stop=True, quiet=True)
+            old_page = ui.page
+            changed = old_page != mode
+            ui.page = mode
+            ui.last_main_page = mode
+            if mode == "recipe":
+                last_cam_sig["sig"] = None
+                last_cam_sig["frame"] = None
+                cam_worker["next_at"] = 0.0
+                cam_worker["empty_streak"] = 0
+                next_live = 0.0
+                try:
+                    _sync_pantry_from_file("admin_hw_mode")
+                except Exception:  # noqa: BLE001
+                    pass
+            if changed:
+                _append_ui_event(ui_log, "page_view", page=mode,
+                                 source="admin_hw_mode", layout=LAYOUT_VERSION)
+            ui.render()
+            return True, ("已切到巡检模式" if mode == "patrol" else "已切到烹饪模式")
+        if mode == "audit":
+            if getattr(ui, "voice_state", "") and not getattr(ui, "omni_state", ""):
+                return False, "语音输入进行中，稍后再切换"
+            if getattr(ui, "omni_state", ""):
+                _return_from_voice_mode("admin_hw_mode", target_page="patrol",
+                                        call_stop=True, quiet=True)
+            ui.page = "audit"
+            try:
+                ui.reload_audit()
+            except Exception:  # noqa: BLE001
+                pass
+            _append_ui_event(ui_log, "page_view", page="audit",
+                             source="admin_hw_mode", layout=LAYOUT_VERSION)
+            ui.render()
+            return True, "已切到记录"
+        return False, f"不支持的模式：{mode}"
+
+    def _hw_process_command(cmd: dict) -> None:
+        if hw_root is None:
+            return
+        cmd_id = str(cmd.get("id") or hw_test_mod.new_command_id())
+        action = str(cmd.get("action") or "").strip().lower()
+        if action == "tap":
+            target = str(cmd.get("target") or "")
+            if hw_tap_box["pending"] is not None:
+                res = {"ok": False, "action": "tap", "target": target,
+                       "error": "上一条点击尚未执行完，请稍后再点"}
+                hw_test_mod.write_result(hw_root, cmd_id, res)
+                _hw_log({"type": "tap", "phase": "error", "id": cmd_id,
+                         "target": target, "ok": False, "error": res["error"]})
+                return
+            point = _hw_target_point(target)
+            hit = None
+            if point is not None:
+                try:
+                    hit = ui.hit(point)
+                except Exception:  # noqa: BLE001
+                    hit = None
+            if point is None or hit != target:
+                err = f"当前屏幕没有按钮「{target}」"
+                res = {"ok": False, "action": "tap", "target": target, "error": err}
+                hw_test_mod.write_result(hw_root, cmd_id, res)
+                _hw_log({"type": "tap", "phase": "error", "id": cmd_id,
+                         "target": target, "ok": False, "error": err})
+                return
+            _user_activity("admin_hw_tap")
+            hw_tap_box["pending"] = {
+                "id": cmd_id, "target": target, "pt": point,
+                "queued_ts": time.time(),
+            }
+            hw_test_mod.write_result(hw_root, cmd_id, {
+                "ok": True, "action": "tap", "target": target, "queued": True,
+            })
+            _hw_log({"type": "tap", "phase": "queued", "id": cmd_id,
+                     "target": target, "ok": True})
+            return
+        if action == "mode":
+            mode = str(cmd.get("mode") or "").strip().lower()
+            t0 = time.time()
+            try:
+                ok, msg = _hw_apply_mode(mode)
+            except Exception as e:  # noqa: BLE001
+                ok, msg = False, f"{type(e).__name__}: {e}"
+            res = {
+                "ok": bool(ok), "action": "mode", "mode": mode,
+                "message": msg, "page": str(getattr(ui, "page", "") or ""),
+                "omni_state": str(getattr(ui, "omni_state", "") or ""),
+                "ms": round((time.time() - t0) * 1000.0, 1),
+            }
+            if not ok:
+                res["error"] = msg
+            hw_test_mod.write_result(hw_root, cmd_id, res)
+            _hw_log({"type": "mode", "id": cmd_id, "ok": bool(ok),
+                     "mode": mode, "message": msg,
+                     "page": res["page"], "omni_state": res["omni_state"]})
+            _hw_publish_state(force=True)
+            return
+        if action == "voice_text":
+            text = str(cmd.get("text") or "")
+            if not text.strip():
+                hw_test_mod.write_result(hw_root, cmd_id, {
+                    "ok": False, "action": "voice_text", "error": "模拟语音文字为空"})
+                _hw_log({"type": "voice_text", "id": cmd_id, "ok": False,
+                         "error": "模拟语音文字为空"})
+                return
+            _user_activity("admin_hw_voice_text")
+            if getattr(ui, "first_use_visible", False):
+                _mark_first_use_seen("admin_hw_voice_text")
+                ui.render()
+            t0 = time.time()
+            outcome = ""
+            err = ""
+            sim_voice["mute"] = True
+            sim_voice["replies"].clear()
+            prev_quiet = bool(getattr(ui, "_sim_quiet", False))
+            ui._sim_quiet = True
+            try:
+                outcome = _handle_manual_text(
+                    {"text": text, "confidence": 1.0}, "admin_hw_test")
+            except Exception as e:  # noqa: BLE001
+                outcome = "error"
+                err = f"{type(e).__name__}: {e}"
+            finally:
+                sim_voice["mute"] = False
+                ui._sim_quiet = prev_quiet
+            replies = list(sim_voice["replies"])
+            reply_text = " / ".join(
+                str(r.get("text") or "") for r in replies if r.get("text"))
+            try:
+                ui.render()
+            except Exception:  # noqa: BLE001
+                pass
+            ms = round((time.time() - t0) * 1000.0, 1)
+            last = {
+                "ts": time.time(),
+                "text": text,
+                "outcome": str(outcome),
+                "reply": reply_text[:400],
+                "replies": replies[:5],
+                "error": err,
+                "ms": ms,
+                "page": str(getattr(ui, "page", "") or ""),
+                "omni_state": str(getattr(ui, "omni_state", "") or ""),
+                "status": friendly_status(str(getattr(ui, "status", "") or "")),
+                "recipe_status": friendly_status(
+                    str(getattr(ui, "recipe_status", "") or "")),
+            }
+            sim_voice["last"] = last
+            res = {
+                "ok": not err, "action": "voice_text", "text": text,
+                "outcome": str(outcome), "reply": reply_text[:400],
+                "silent": True, "ms": ms, "page": last["page"],
+                "omni_state": last["omni_state"],
+            }
+            if err:
+                res["error"] = err
+            hw_test_mod.write_result(hw_root, cmd_id, res)
+            _hw_log({"type": "voice_text", "id": cmd_id, "ok": not err,
+                     "text": text, "outcome": str(outcome),
+                     "reply": reply_text[:300], "silent": True, "ms": ms,
+                     "page": last["page"], "omni_state": last["omni_state"],
+                     "error": err})
+            _hw_publish_state(force=True)
+            return
+        if action == "screenshot":
+            req_id = cmd_id
+            trigger = str(cmd.get("trigger") or "manual").strip().lower()
+            if trigger not in ("manual", "timer", "init"):
+                trigger = "manual"
+            try:
+                canvas = getattr(ui, "_canvas", None)
+                if canvas is None:
+                    ensure_fn = getattr(ui, "_ensure", None)
+                    if callable(ensure_fn):
+                        ensure_fn()
+                    canvas = getattr(ui, "_canvas", None)
+                if canvas is None:
+                    raise RuntimeError("板端画布尚未初始化")
+                t0 = time.time()
+                copy_fn = getattr(canvas, "copy", None)
+                img = copy_fn() if callable(copy_fn) else canvas
+                copy_ms = round((time.time() - t0) * 1000.0, 2)
+            except Exception as e:  # noqa: BLE001
+                err = f"{type(e).__name__}: {e}"
+                hw_test_mod.write_result(hw_root, req_id, {
+                    "ok": False, "action": "screenshot", "trigger": trigger,
+                    "error": err})
+                _hw_log({"type": "screenshot", "id": req_id, "req_id": req_id,
+                         "ok": False, "trigger": trigger, "error": err})
+                return
+            hw_shot_q.put((img, {
+                "req_id": req_id, "trigger": trigger,
+                "copy_ms": copy_ms, "queued_ts": time.time(),
+            }))
+            # 结果由后台编码线程写 results/<id>.json + screen.json
+            return
+        res = {"ok": False, "action": action, "error": f"未知动作：{action}"}
+        hw_test_mod.write_result(hw_root, cmd_id, res)
+        _hw_log({"type": "command", "id": cmd_id, "ok": False,
+                 "action": action, "error": res["error"]})
+
+    def _hw_poll_commands() -> None:
+        if hw_root is None or hw_tap_box["pending"] is not None:
+            return
+        cmd = hw_test_mod.take_one_command(hw_root)
+        if cmd is None:
+            return
+        _hw_process_command(cmd)
+
+
     while not need_exit() and (rounds == 0 or done < rounds):
         _persist_continuity()
         if hw_key_pending["presses"]:
@@ -7132,6 +7656,8 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         _drain_voice_queue()
         _tick_pending_omni_wake()
         _drain_omni_events()
+        _hw_poll_commands()
+        _hw_publish_state()
         if (ui.omni_state and omni_session["id"] is not None
                 and ui.omni_auto_return_sec > 0 and not handoff_req["app"]):
             _idle_s = time.time() - float(omni_session.get("last_activity")
@@ -7161,6 +7687,21 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         # 先取触摸：有输入时跳过本轮巡检派发/实时预览整屏重绘，按压反馈直接落地，
         # 不再等 0.5s 预览节拍（板端按钮响应从 ~250–370ms 降到约 100–160ms）。
         pt = ui.consume_touch()
+        _hw_tap = None
+        if pt is None and hw_tap_box["pending"] is not None:
+            # 管理台「菜单点击」：合成触摸坐标走与真触摸完全相同的 hit/分发路径，
+            # 不复制一套动作逻辑；先亮屏并清掉首用引导，保证一次点击真正落到目标。
+            _hwp = hw_tap_box["pending"]
+            hw_tap_box["pending"] = None
+            _user_activity("admin_hw_tap")
+            if getattr(ui, "first_use_visible", False):
+                _mark_first_use_seen("admin_hw_tap")
+                ui.render()
+            pt = _hwp["pt"]
+            _hw_tap = _hwp
+            _hw_log({"type": "tap", "phase": "dispatch", "id": _hwp["id"],
+                     "target": _hwp["target"], "ok": True,
+                     "latency_ms": round((time.time() - float(_hwp.get("queued_ts") or time.time())) * 1000.0, 1)})
         if pt:
             _clear_pending_omni_wake()
         if pt and power_state != "active":
@@ -7520,8 +8061,16 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 else:
                     continue
             if act is None:
+                if _hw_tap is not None:
+                    _hw_log({"type": "tap", "phase": "miss", "id": _hw_tap["id"],
+                             "target": _hw_tap["target"], "ok": False,
+                             "error": "hit 未命中目标"})
                 continue
-            act_source = "voice" if _voice_tap is not None else "button"
+            if _hw_tap is not None and act != _hw_tap["target"]:
+                _hw_log({"type": "tap", "phase": "mismatch", "id": _hw_tap["id"],
+                         "target": _hw_tap["target"], "act": act, "ok": False})
+            act_source = ("voice" if _voice_tap is not None
+                          else ("admin_hw_test" if _hw_tap is not None else "button"))
             # 按压反馈：先画按下态 80ms 再执行动作
             ui.pressed = act
             ui.render()
