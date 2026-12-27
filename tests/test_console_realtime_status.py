@@ -41,9 +41,9 @@ def test_console_logo_is_real_brand_icon_and_realtime_link_markup(tmp_path):
         # 页头使用官方透明底灶灵图标（base64 内嵌，无外链），不是橙色方块「灶」字占位
         assert '<div class="logo" aria-hidden="true">灶</div>' not in html
         assert 'class="logo"><img id="brandLogo" src="data:image/gif;base64,' in html
-        # 顶部胶囊为实时连接状态 + 2s 轮询；设备卡由实时心跳数据渲染
-        assert "实时在线" in html and "/api/status" in html
-        assert "setInterval(refreshStatus, 2000)" in html
+        # 顶部胶囊与设备卡共用同一份板端心跳状态 + 2s 轮询，不再把“管理台 API 已连接”误写成“实时在线”
+        assert "板端在线" in html and "板端离线" in html and "远程控制桥未同步" in html
+        assert "/api/status" in html and "setInterval(refreshStatus, 2000)" in html
         assert "deviceCardHtml" in html and "deviceMetric" in html
         # favicon 也是真实品牌 PNG（不再是 204 空图标）
         st, headers, fav = srv.get("/favicon.ico")
@@ -111,5 +111,48 @@ def test_console_device_status_is_realtime_heartbeat_not_stale_power_label(tmp_p
         assert dev["online"] is False and dev["state"] == "offline"
         assert dev["label"] == "离线" and "未连接" not in dev["label"]
         assert dev["heartbeat_time"] != "-" and dev["heartbeat_age_sec"] >= 499
+    finally:
+        srv.close()
+
+
+def test_device_online_and_remote_bridge_status_share_board_truth(tmp_path):
+    now = 1766380000.0
+    srv = _Server(tmp_path, now_fn=lambda: now)
+    try:
+        # 只有板端主心跳（15s 前）：管理台/设备卡显示在线；远程桥未上报时明确说“桥未同步”，不误报板端离线
+        (tmp_path / "board_state.json").write_text(json.dumps({
+            "mode": "home", "updated_ts": now - 15.0,
+        }), encoding="utf-8")
+        st, _, body = srv.get("/api/status")
+        assert json.loads(body)["device"]["online"] is True
+        st, _, body = srv.get("/api/hw-test/state")
+        hw = json.loads(body)
+        assert hw["online"] is False and hw["bridge_online"] is False
+        assert hw["device_online"] is True and hw["device_state"] == "online"
+
+        # 新鲜的远程桥 state.json 也进入统一板端心跳：两路判在线一致
+        (tmp_path / "hw_test").mkdir(exist_ok=True)
+        (tmp_path / "hw_test" / "state.json").write_text(json.dumps({
+            "ts": now - 0.5, "page": "patrol",
+        }), encoding="utf-8")
+        st, _, body = srv.get("/api/hw-test/state")
+        hw = json.loads(body)
+        assert hw["online"] is True and hw["device_online"] is True
+        (tmp_path / "board_state.json").write_text(json.dumps({
+            "mode": "home", "updated_ts": now - 500.0,
+        }), encoding="utf-8")
+        st, _, body = srv.get("/api/status")
+        dev = json.loads(body)["device"]
+        assert dev["online"] is True and dev["heartbeat_source"] == "hw_test"
+
+        # 两路心跳都过期：管理台与远程控制一致显示离线
+        (tmp_path / "hw_test" / "state.json").write_text(json.dumps({
+            "ts": now - 500.0,
+        }), encoding="utf-8")
+        st, _, body = srv.get("/api/status")
+        assert json.loads(body)["device"]["online"] is False
+        st, _, body = srv.get("/api/hw-test/state")
+        hw = json.loads(body)
+        assert hw["online"] is False and hw["device_online"] is False
     finally:
         srv.close()

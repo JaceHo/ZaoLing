@@ -1167,6 +1167,13 @@ class ConsoleApp:
             bs_ts = 0.0
         if bs_ts > 0:
             hb.append((bs_ts, "board_state"))
+        try:
+            hw_state_obj = _read_json(self.data_dir / "hw_test" / "state.json") or {}
+            hw_ts = float(hw_state_obj.get("ts") or 0)
+        except (TypeError, ValueError):
+            hw_ts = 0.0
+        if hw_ts > 0:
+            hb.append((hw_ts, "hw_test"))
         audit_ts = 0.0
         for e in reversed(_read_jsonl(self.audit_path(), limit=5)):
             try:
@@ -2259,7 +2266,7 @@ class ConsoleApp:
     # ---- 真板硬件测试（管理台「模拟灶灵」→ 文件 IPC 到板端 App） ----
     def hw_test_state(self) -> dict:
         root = hw_test_mod.root_dir(self.data_dir)
-        now = time.time()
+        now = _now(self.now_fn)
         board = hw_test_mod.read_json(root / "state.json")
         screen = hw_test_mod.read_json(root / "screen.json")
         age = None
@@ -2269,12 +2276,20 @@ class ConsoleApp:
             except (TypeError, ValueError):
                 age = None
         online = bool(board and age is not None and 0 <= age <= HW_TEST_ONLINE_SEC)
+        device = self._device_status(now)
         events = hw_test_mod.recent_interaction_events(root, limit=30)
         events.reverse()
         remote = hw_test_mod.remote_state(root)
         return {
             "ok": True,
             "online": online,
+            "bridge_online": online,
+            "device_online": device.get("online"),
+            "device_label": device.get("label"),
+            "device_state": device.get("state"),
+            "device_heartbeat_age_sec": device.get("heartbeat_age_sec"),
+            "device_heartbeat_time": device.get("heartbeat_time"),
+            "device_online_window_sec": HEARTBEAT_FRESH_SEC,
             "age": age,
             "board": board or {},
             "screen": screen or {},
@@ -3303,9 +3318,34 @@ function renderConnectionPill(){
   }
   const age = Math.max(0, Math.round((Date.now() - S.link.syncedAt) / 1000));
   const stale = age > 15;
-  pill.className = 'pill ' + (stale ? 'warn' : 'live');
-  pill.innerHTML = '<i></i><span>' + (stale ? '同步延迟 ' + age + 's' : '实时在线') + ' · ' + fmtClock() + ' · ' + S.link.rtt + 'ms</span>';
-  pill.title = '管理台 API 实时连接：最近同步 ' + fmtClock(S.link.syncedAt) + '，往返 ' + S.link.rtt + 'ms（每 2 秒自动刷新）';
+  if(stale){
+    pill.className = 'pill warn';
+    pill.innerHTML = '<i></i><span>同步延迟 ' + age + 's</span>';
+    pill.title = '管理台 API 最近同步 ' + fmtClock(S.link.syncedAt) + '（每 2 秒自动刷新）';
+    return;
+  }
+  const dev = (S.status && S.status.device) || (S.dashboard && S.dashboard.device) || null;
+  if(dev){
+    if(dev.online === true){
+      pill.className = 'pill live';
+      pill.innerHTML = '<i></i><span>板端在线 · ' + fmtClock() + ' · ' + S.link.rtt + 'ms</span>';
+      pill.title = '板端在线（' + (dev.label || '心跳正常') + '）· 最近心跳 ' + (dev.heartbeat_time || fmtClock(S.link.syncedAt)) + ' · 管理台往返 ' + S.link.rtt + 'ms';
+      return;
+    }
+    if(dev.online === false){
+      pill.className = 'pill bad';
+      pill.innerHTML = '<i></i><span>板端离线' + (dev.heartbeat_time && dev.heartbeat_time !== '-' ? ' · 最后心跳 ' + dev.heartbeat_time : '') + '</span>';
+      pill.title = '板端心跳超时（超过 ' + Math.round(dev.fresh_window_sec || 90) + ' 秒）' + (dev.heartbeat_age_sec != null ? '，最后心跳 ' + Math.round(dev.heartbeat_age_sec) + ' 秒前' : '');
+      return;
+    }
+    pill.className = 'pill warn';
+    pill.innerHTML = '<i></i><span>等待板端心跳</span>';
+    pill.title = '管理台已连接（' + S.link.rtt + 'ms），尚未收到板端心跳';
+    return;
+  }
+  pill.className = 'pill';
+  pill.innerHTML = '<i></i><span>管理台已连接 · ' + fmtClock() + ' · ' + S.link.rtt + 'ms</span>';
+  pill.title = '管理台 API 已连接；等待 /api/status 设备心跳';
 }
 function deviceCardHtml(st){
   st = st || {};
@@ -4151,6 +4191,8 @@ function renderHwTest(st){
   HW.state = st;
   const b = st.board || {};
   const online = !!st.online;
+  const deviceOnline = (st.device_online == null) ? online : (st.device_online === true);
+  const bridgeStale = !online && deviceOnline;
   const remoteOn = hwRemoteOn();
   const rcChip = hwEl('rcRemoteChip'), rcBtn = hwEl('btnRemoteToggle');
   if(rcChip){
@@ -4169,6 +4211,9 @@ function renderHwTest(st){
     if(online){
       link.textContent = '在线' + (st.age != null ? ' · ' + Number(st.age).toFixed(1) + 's 前' : '');
       link.className = 'chip';
+    } else if(bridgeStale){
+      link.textContent = '板端在线 · 远程桥未同步' + (b.ts ? ' · 上次 ' + fmtHwTime(b.ts) : '');
+      link.className = 'chip amber';
     } else {
       link.textContent = '离线' + (b.ts ? ' · 上次 ' + fmtHwTime(b.ts) : '');
       link.className = 'chip amber';
@@ -4177,7 +4222,11 @@ function renderHwTest(st){
   const statusEl = hwEl('hwTestStatus');
   if(statusEl){
     if(!online){
-      statusEl.innerHTML = '<span class="chip amber">真板未连接</span><span class="chip muted">启动板端 App 或部署新版本后自动连接</span>';
+      if(bridgeStale){
+        statusEl.innerHTML = '<span class="chip amber">远程控制桥未同步</span><span class="chip muted">板端在线（心跳 ' + esc(st.device_heartbeat_age_sec != null ? Math.round(st.device_heartbeat_age_sec) + 's 前' : '正常') + '），远程桥超过 ' + Math.round(st.online_window_sec || 12) + ' 秒未刷新，等待自动重连</span>';
+      } else {
+        statusEl.innerHTML = '<span class="chip amber">真板未连接</span><span class="chip muted">启动板端 App 或部署新版本后自动连接</span>';
+      }
     } else {
       const modeLabels = {patrol:'巡检模式', recipe:'烹饪模式', voice:'语音模式', audit:'记录'};
       const parts = [];
@@ -4207,7 +4256,9 @@ function renderHwTest(st){
   const menuEl = hwEl('hwTestMenu');
   if(menuEl){
     if(!online){
-      menuEl.innerHTML = '<div class="empty">真板离线：启动板端 App（或部署支持远程控制的版本）后自动显示菜单</div>';
+      menuEl.innerHTML = bridgeStale
+        ? '<div class="empty">板端在线，但远程控制桥未同步：等待桥心跳恢复（或板端 App 版本较旧）后自动显示菜单</div>'
+        : '<div class="empty">真板离线：启动板端 App（或部署支持远程控制的版本）后自动显示菜单</div>';
     } else if(!remoteOn){
       menuEl.innerHTML = '<div class="empty">远程控制已关闭：板端只保留最小心跳；点右上角「开启远程控制」恢复</div>';
     } else {
