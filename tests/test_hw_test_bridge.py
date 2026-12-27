@@ -22,7 +22,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from kitchen import board_ui, console, hw_test  # noqa: E402
+from kitchen import audit_log, board_ui, console, hw_test  # noqa: E402
 from kitchen.state import KitchenState  # noqa: E402
 
 
@@ -214,7 +214,7 @@ def _fake_board_worker(root: Path, seen: list, stop: threading.Event):
 
 def test_console_hw_test_html_state_commands_screen_and_auth(tmp_path):
     html = console.PAGE_HTML
-    for needle in ("真板硬件测试", "hwTestModes", "hwTestMenu", "btnHwShot",
+    for needle in ("远程控制", "hwTestModes", "hwTestMenu", "btnHwShot",
                    "chkHwShotTimer", "hwTestVoiceText", "btnHwVoiceSend",
                    "/api/hw-test/state", "/api/hw-test/command"):
         assert needle in html
@@ -546,6 +546,205 @@ def test_board_loop_tap_at_hit_miss_and_remote_heartbeat(tmp_path):
                               and s.get("buttons") else None)(
             hw_test.read_json(root / "state.json")), 3.5)
         assert full and any(b["target"] == "patrol" for b in full["buttons"])
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"{type(e).__name__}: {e}")
+    finally:
+        stop_evt.set()
+        t.join(timeout=5)
+    assert not errors, errors
+    assert not t.is_alive(), "主循环未退出"
+
+
+def test_control_route_lan_guard_and_remote_settings_audit(tmp_path):
+    # 访问边界：只允许私网/回环（含 Tailscale CGNAT），公网来源拒绝
+    assert console.is_lan_client("127.0.0.1")
+    assert console.is_lan_client("192.168.31.20")
+    assert console.is_lan_client("10.1.2.3")
+    assert console.is_lan_client("100.100.1.2")
+    assert not console.is_lan_client("8.8.8.8")
+    assert not console.is_lan_client("172.32.0.1")
+    assert not console.is_lan_client("not-an-ip")
+
+    data_dir = tmp_path / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    srv = _ConsoleServer(data_dir, token="t0k")
+    try:
+        # /control 与 / 返回同一套远程控制组件，入口页含自动关闭/安全边界/局域网提示
+        code, _, raw = srv.req("GET", "/control?token=t0k")
+        html = raw.decode("utf-8")
+        assert code == 200 and 'id="tab-sim"' in html
+        assert "无操作 5 分钟自动关闭" in html
+        assert "安全边界" in html and "仅局域网访问" in html
+        assert "function rcPauseForHidden" in html and "function hwAutoCloseNow" not in html
+        # 页面隐藏暂停时胶囊优先显示暂停态，不继续显示倒计时
+        assert "if(HW.autoPaused){" in html and "页面隐藏：已自动暂停（最小心跳）" in html
+
+        hdrs = {"X-Console-Token": "t0k"}
+        # 远程开关：reason 入库 + 写哈希审计链
+        code, _, raw = srv.req("POST", "/api/hw-test/remote",
+                               {"enabled": False, "reason": "page_hidden"}, hdrs)
+        out = json.loads(raw)
+        assert code == 200 and out["remote_enabled"] is False
+        assert out["remote"]["reason"] == "page_hidden"
+        code, _, raw = srv.req("POST", "/api/hw-test/remote",
+                               {"enabled": True, "reason": "page_visible"}, hdrs)
+        assert code == 200 and json.loads(raw)["remote_enabled"] is True
+
+        # 设置保存：写事件流 + 哈希审计（actor=remote_console）
+        code, _, raw = srv.req("POST", "/api/hardware/settings", {
+            "safety": {"stove_hot_threshold": 0.55,
+                       "person_grace_sec": 30,
+                       "away_return_grace_sec": 15,
+                       "ack_sec": 90},
+            "power": {"idle_dim_sec": 15, "idle_sleep_sec": 45},
+        }, hdrs)
+        out = json.loads(raw)
+        assert code == 200 and out["ok"] is not False, out
+        audit_path = data_dir / "audit.jsonl"
+        rows = audit_log.read_audit(audit_path)
+        actions = [e.get("action") for e in rows]
+        assert "remote_toggle" in actions and "remote_settings" in actions
+        st_entry = next(e for e in rows if e.get("action") == "remote_settings")
+        assert st_entry["meta"]["actor"] == "remote_console"
+        assert st_entry["meta"]["remote"] is True
+        assert audit_log.verify_audit_chain(audit_path)["ok"] is True
+        events = hw_test.recent_events(hw_test.root_dir(data_dir), 20)
+        assert any(e.get("type") == "settings" and e.get("ok") is True for e in events)
+        code, _, raw = srv.req("GET", "/api/hw-test/state?token=t0k")
+        st = json.loads(raw)
+        assert any(e.get("type") == "settings" for e in st["events"])
+    finally:
+        srv.close()
+
+
+def test_hw_state_events_filter_screenshot_noise_keep_failures(tmp_path):
+    root = hw_test.ensure_layout(tmp_path / "hw")
+    for i in range(20):
+        hw_test.append_event(root, {"type": "screenshot", "ok": True,
+                                    "trigger": "timer", "bytes": 1000 + i})
+    hw_test.append_event(root, {"type": "mode", "ok": True, "mode": "recipe"})
+    hw_test.append_event(root, {"type": "screenshot", "ok": False,
+                                "error": "板端画布尚未初始化"})
+    hw_test.append_event(root, {"type": "voice_text", "ok": True, "text": "今晚吃什么"})
+    evs = hw_test.recent_interaction_events(root, limit=30)
+    types = [e.get("type") for e in evs]
+    assert "mode" in types and "voice_text" in types
+    assert types.count("screenshot") == 1  # 只保留失败的截屏，不冲掉交互流
+    assert evs[-1]["type"] == "voice_text"
+
+
+def test_board_remote_blocks_safety_actions_and_audits(tmp_path):
+    ui = _make_ui()
+    ui.set_report({"ts": time.time(), "risk": "danger",
+                   "summary": "灶台明火离人，请立即查看", "detail": []})
+    ui.alert_sink("灶台明火离人，请立即查看")
+    ui.render()
+    root = hw_test.ensure_layout(tmp_path / "hw_test")
+    stop_evt = threading.Event()
+    errors: list[str] = []
+
+    def runner():
+        board_ui.run_ui_loop(
+            ui, lambda t: "", lambda p: {"normal": True},
+            need_exit=stop_evt.is_set,
+            **_base_kwargs(tmp_path, root,
+                           sinks={"log_only": lambda m: None}),
+        )
+
+    t = threading.Thread(target=runner, daemon=True)
+    t.start()
+    try:
+        st = _wait(lambda: (lambda s: s if s and any(
+            b.get("target") == "ack" for b in (s.get("buttons") or []))
+            else None)(hw_test.read_json(root / "state.json")), 5.0)
+        assert st, "异常未确认时应出现确认在场按钮"
+        ack_btn = next(b for b in st["buttons"] if b["target"] == "ack")
+        assert ack_btn.get("remote_safety") is True
+        x, y, w, h = ack_btn["rect"]
+
+        # 1) 按目标点击 ack：拦截 + 审计
+        cmd1 = hw_test.enqueue_command(root, {"action": "tap", "target": "ack"})
+        r1 = hw_test.wait_result(root, cmd1["id"], 2.5)
+        assert r1 and r1["ok"] is False and r1.get("remote_safety") is True
+
+        # 2) 点画面坐标命中 ack：同样拦截
+        cmd2 = hw_test.enqueue_command(root, {
+            "action": "tap_at", "x": int(x + w // 2), "y": int(y + h // 2)})
+        r2 = hw_test.wait_result(root, cmd2["id"], 2.5)
+        assert r2 and r2["ok"] is False and r2.get("remote_safety") is True
+        assert "安全边界" in (r2.get("error") or "")
+
+        # 3) 远程模拟语音「我在这里」：拦截（不能远程假装有人在家）
+        cmd3 = hw_test.enqueue_command(root, {"action": "voice_text", "text": "我在这里"})
+        r3 = hw_test.wait_result(root, cmd3["id"], 2.5)
+        assert r3 and r3["ok"] is False and r3.get("remote_safety") is True
+        assert ui.acknowledged is not True
+
+        # 4) 普通菜单远程点击仍可用，且写入 remote_tap + mode_toggle 审计
+        toggle = next(b for b in st["buttons"] if b["target"] == "toggle_mode")
+        tx, ty, tw, th = toggle["rect"]
+        cmd4 = hw_test.enqueue_command(root, {
+            "action": "tap_at", "x": int(tx + tw // 2), "y": int(ty + th // 2)})
+        r4 = hw_test.wait_result(root, cmd4["id"], 2.5)
+        assert r4 and r4["ok"] and r4["target"] == "toggle_mode"
+        _wait(lambda: ui.mode == "away", 3.0)
+        assert ui.mode == "away"
+
+        evs = hw_test.recent_events(root, 80)
+        assert any(e.get("type") == "tap" and e.get("phase") == "blocked"
+                   and e.get("remote_safety") for e in evs)
+        audit_path = tmp_path / "audit.jsonl"
+        rows = audit_log.read_audit(audit_path)
+        acts = [e.get("action") for e in rows]
+        assert acts.count("remote_blocked") >= 3
+        assert "remote_tap" in acts
+        mt = [e for e in rows if e.get("action") == "mode_toggle"
+              and e.get("meta", {}).get("source") == "remote_console"]
+        assert mt and mt[-1]["meta"].get("actor") == "remote_console"
+        blocked = [e for e in rows if e.get("action") == "remote_blocked"]
+        assert all(e["meta"].get("actor") == "remote_console" and e["meta"].get("remote")
+                   for e in blocked)
+        assert audit_log.verify_audit_chain(audit_path)["ok"] is True
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"{type(e).__name__}: {e}")
+    finally:
+        stop_evt.set()
+        t.join(timeout=5)
+    assert not errors, errors
+    assert not t.is_alive(), "主循环未退出"
+
+
+def test_board_remote_off_does_not_poll_commands(tmp_path):
+    ui = _make_ui()
+    root = hw_test.ensure_layout(tmp_path / "hw_test")
+    hw_test.set_remote_enabled(root, False, reason="page_hidden")
+    stop_evt = threading.Event()
+    errors: list[str] = []
+
+    def runner():
+        board_ui.run_ui_loop(
+            ui, lambda t: "", lambda p: {"normal": True},
+            need_exit=stop_evt.is_set,
+            **_base_kwargs(tmp_path, root,
+                           sinks={"log_only": lambda m: None}),
+        )
+
+    t = threading.Thread(target=runner, daemon=True)
+    t.start()
+    try:
+        hb = _wait(lambda: (lambda s: s if s and s.get("minimal")
+                            and s.get("remote_enabled") is False else None)(
+            hw_test.read_json(root / "state.json")), 5.0)
+        assert hb and hb.get("heartbeat") is True and hb.get("buttons") == []
+        # 关闭态塞一条命令：板端不应扫描 inbox，结果文件不会出现
+        cmd = hw_test.enqueue_command(root, {"action": "mode", "mode": "recipe"})
+        time.sleep(0.8)
+        assert not (root / "results" / f"{cmd['id']}.json").exists()
+        assert ui.page == "patrol"
+        # 重新开启后命令才会被处理，证明只是关闭态不轮询
+        hw_test.set_remote_enabled(root, True, reason="manual_on")
+        res = hw_test.wait_result(root, cmd["id"], 3.0)
+        assert res and res.get("ok") is True
     except Exception as e:  # noqa: BLE001
         errors.append(f"{type(e).__name__}: {e}")
     finally:

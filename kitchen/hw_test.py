@@ -89,6 +89,9 @@ BUTTON_GROUPS = {
 }
 
 DANGER_BUTTONS = {"exit"}
+# 安全边界：这些按钮代表「有人在场 / 解除安全告警」，远程点击必须拦截并记审计，
+# 只能由人在板端现场确认——远程操作不得假装“有人在家”。
+REMOTE_SAFETY_TARGETS = frozenset({"ack"})
 VALID_ACTIONS = ("tap", "mode", "voice_text", "screenshot", "tap_at")
 
 # 远程控制关闭后，板端只保留最小状态心跳（只写几十字节 JSON，不截屏、不刷全量按钮）
@@ -240,6 +243,7 @@ def remote_state(root: str | Path) -> dict:
         "enabled": bool(obj.get("enabled", True)),
         "ts": obj.get("ts"),
         "heartbeat_sec": REMOTE_HEARTBEAT_SEC,
+        "reason": str(obj.get("reason") or ""),
     }
 
 
@@ -247,13 +251,15 @@ def remote_enabled(root: str | Path) -> bool:
     return bool(remote_state(root)["enabled"])
 
 
-def set_remote_enabled(root: str | Path, enabled: bool) -> dict:
+def set_remote_enabled(root: str | Path, enabled: bool, reason: str = "") -> dict:
     root = ensure_layout(root)
     enabled = bool(enabled)
-    obj = {"enabled": enabled, "ts": time.time()}
+    obj = {"enabled": enabled, "ts": time.time(),
+           "reason": str(reason or "")[:80]}
     write_json_atomic(root / REMOTE_FILE, obj)
     return {"enabled": enabled, "ts": obj["ts"],
-            "heartbeat_sec": REMOTE_HEARTBEAT_SEC}
+            "heartbeat_sec": REMOTE_HEARTBEAT_SEC,
+            "reason": obj["reason"]}
 
 
 def enqueue_command(root: str | Path, payload: dict) -> dict:
@@ -394,6 +400,19 @@ def recent_events(root: str | Path, limit: int = 30) -> list[dict]:
         return rows
     except Exception:  # noqa: BLE001
         return []
+
+
+def recent_interaction_events(root: str | Path, limit: int = 30) -> list[dict]:
+    """实时交互流：只保留模式/点击/语音/开关/设置/失败原因等交互事件。
+
+    成功截屏每 1.5 秒一条，会把最近 30 条冲掉；这里从最近 240 条里过滤掉
+    成功的 screenshot 事件（保留失败原因），仍只返回最近 limit 条。
+    """
+    limit = max(1, int(limit))
+    rows = recent_events(root, max(120, limit * 8))
+    keep = [e for e in rows
+            if not (e.get("type") == "screenshot" and e.get("ok") is not False)]
+    return keep[-limit:]
 
 
 def mode_id_for_state(page: str, omni_state: str) -> str:

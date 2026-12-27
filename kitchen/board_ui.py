@@ -7372,6 +7372,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 "group": group,
                 "rect": r,
                 "confirm": bool(confirm),
+                "remote_safety": bool(target in hw_test_mod.REMOTE_SAFETY_TARGETS),
             })
 
         try:
@@ -7545,11 +7546,11 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         except Exception:  # noqa: BLE001
             return None
 
-    def _hw_apply_mode(mode: str) -> tuple[bool, str]:
+    def _hw_apply_mode(mode: str, source: str = "admin_hw_mode") -> tuple[bool, str]:
         nonlocal next_live
-        _user_activity("admin_hw_mode")
+        _user_activity(source)
         if getattr(ui, "first_use_visible", False):
-            _mark_first_use_seen("admin_hw_mode")
+            _mark_first_use_seen(source)
             ui.render()
         if mode == "voice":
             if getattr(ui, "omni_state", ""):
@@ -7570,7 +7571,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             if getattr(ui, "voice_state", "") and not getattr(ui, "omni_state", ""):
                 return False, "语音输入进行中，稍后再切换"
             if getattr(ui, "omni_state", ""):
-                _return_from_voice_mode("admin_hw_mode", target_page=mode,
+                _return_from_voice_mode(source, target_page=mode,
                                         call_stop=True, quiet=True)
             old_page = ui.page
             changed = old_page != mode
@@ -7588,14 +7589,14 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                     pass
             if changed:
                 _append_ui_event(ui_log, "page_view", page=mode,
-                                 source="admin_hw_mode", layout=LAYOUT_VERSION)
+                                 source=source, layout=LAYOUT_VERSION)
             ui.render()
             return True, ("已切到巡检模式" if mode == "patrol" else "已切到烹饪模式")
         if mode == "audit":
             if getattr(ui, "voice_state", "") and not getattr(ui, "omni_state", ""):
                 return False, "语音输入进行中，稍后再切换"
             if getattr(ui, "omni_state", ""):
-                _return_from_voice_mode("admin_hw_mode", target_page="patrol",
+                _return_from_voice_mode(source, target_page="patrol",
                                         call_stop=True, quiet=True)
             ui.page = "audit"
             try:
@@ -7603,7 +7604,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             except Exception:  # noqa: BLE001
                 pass
             _append_ui_event(ui_log, "page_view", page="audit",
-                             source="admin_hw_mode", layout=LAYOUT_VERSION)
+                             source=source, layout=LAYOUT_VERSION)
             ui.render()
             return True, "已切到记录"
         return False, f"不支持的模式：{mode}"
@@ -7613,6 +7614,46 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             return
         cmd_id = str(cmd.get("id") or hw_test_mod.new_command_id())
         action = str(cmd.get("action") or "").strip().lower()
+
+        def _remote_audit(act: str, title: str, summary: str = "",
+                          meta: dict | None = None) -> None:
+            """关键远程动作写入哈希审计链（actor=remote_console, remote=True）。"""
+            payload = {"actor": "remote_console", "remote": True,
+                       "command_id": cmd_id, "action": action}
+            if isinstance(meta, dict):
+                payload.update(meta)
+            _record_audit("patrol", act, title=title, summary=summary,
+                          meta=payload, capture_photo=False)
+
+        def _remote_block(target: str, label: str, *, x=None, y=None,
+                          text: str = "") -> None:
+            msg = (f"安全边界：远程不能「{label or target}」——确认在场 / 解除安全告警"
+                   "必须在板端现场操作（远程点击已拦截并记入审计）")
+            res = {"ok": False, "action": action, "target": target,
+                   "label": label, "remote_safety": True, "blocked": True,
+                   "error": msg, "message": msg}
+            if x is not None and y is not None:
+                res["x"] = x; res["y"] = y
+            if text:
+                res["text"] = text
+            hw_test_mod.write_result(hw_root, cmd_id, res)
+            _hw_log({"type": "tap" if action in ("tap", "tap_at") else "voice_text",
+                     "phase": "blocked", "id": cmd_id, "action": action,
+                     "ok": False, "target": target, "label": label,
+                     "remote_safety": True, "message": msg, "error": msg,
+                     **({"x": x, "y": y} if x is not None and y is not None else {}),
+                     **({"text": text} if text else {})})
+            _remote_audit("remote_blocked", f"远程安全操作被拦截：{label or target}",
+                          summary=msg, meta={"target": target, "label": label,
+                                             "reason": "safety_boundary",
+                                             "x": x, "y": y, "text": text})
+
+        def _remote_tap_audit(target: str, label: str, *, x=None, y=None) -> None:
+            summary = (f"板端坐标 ({x}, {y}) → {label}" if x is not None
+                       else f"按钮 {label}")
+            _remote_audit("remote_tap", f"远程点击：{label}", summary=summary,
+                          meta={"target": target, "label": label,
+                                "x": x, "y": y, "source": action})
         if action == "tap":
             target = str(cmd.get("target") or "")
             if hw_tap_box["pending"] is not None:
@@ -7621,6 +7662,9 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 hw_test_mod.write_result(hw_root, cmd_id, res)
                 _hw_log({"type": "tap", "phase": "error", "id": cmd_id,
                          "target": target, "ok": False, "error": res["error"]})
+                return
+            if target in hw_test_mod.REMOTE_SAFETY_TARGETS:
+                _remote_block(target, _hw_label(target))
                 return
             point = _hw_target_point(target)
             hit = None
@@ -7646,6 +7690,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             })
             _hw_log({"type": "tap", "phase": "queued", "id": cmd_id,
                      "target": target, "ok": True})
+            _remote_tap_audit(target, _hw_label(target))
             return
         if action == "tap_at":
             try:
@@ -7685,6 +7730,9 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 return
             target = str(hit)
             label = _hw_label(target)
+            if target in hw_test_mod.REMOTE_SAFETY_TARGETS:
+                _remote_block(target, label, x=x, y=y)
+                return
             _user_activity("admin_hw_tap")
             hw_tap_box["pending"] = {
                 "id": cmd_id, "target": target, "pt": point,
@@ -7698,12 +7746,13 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             _hw_log({"type": "tap", "phase": "queued", "id": cmd_id,
                      "action": "tap_at", "x": x, "y": y,
                      "target": target, "ok": True, "message": msg})
+            _remote_tap_audit(target, label, x=x, y=y)
             return
         if action == "mode":
             mode = str(cmd.get("mode") or "").strip().lower()
             t0 = time.time()
             try:
-                ok, msg = _hw_apply_mode(mode)
+                ok, msg = _hw_apply_mode(mode, source="remote_console")
             except Exception as e:  # noqa: BLE001
                 ok, msg = False, f"{type(e).__name__}: {e}"
             res = {
@@ -7718,6 +7767,10 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             _hw_log({"type": "mode", "id": cmd_id, "ok": bool(ok),
                      "mode": mode, "message": msg,
                      "page": res["page"], "omni_state": res["omni_state"]})
+            _remote_audit("remote_mode", f"远程切模式：{mode}",
+                          summary=msg, meta={"mode": mode, "ok": bool(ok),
+                                             "page": res["page"],
+                                             "error": "" if ok else msg})
             _hw_publish_state(force=True)
             return
         if action == "voice_text":
@@ -7727,6 +7780,13 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                     "ok": False, "action": "voice_text", "error": "模拟语音文字为空"})
                 _hw_log({"type": "voice_text", "id": cmd_id, "ok": False,
                          "error": "模拟语音文字为空"})
+                return
+            try:
+                _ui_cmd = classify_ui_command(text)
+            except Exception:  # noqa: BLE001
+                _ui_cmd = None
+            if _ui_cmd and _ui_cmd[0] == "ack":
+                _remote_block("ack", "确认在场", text=text)
                 return
             _user_activity("admin_hw_voice_text")
             if getattr(ui, "first_use_visible", False):
@@ -7797,6 +7857,15 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                      "voice_reply": bool(qa_voice_real), "ms": ms,
                      "page": last["page"], "omni_state": last["omni_state"],
                      "error": err})
+            _remote_audit("remote_voice", "远程模拟语音",
+                          summary=f"「{text[:80]}」→ {outcome}",
+                          meta={"text": text[:200], "outcome": str(outcome),
+                                "reply": reply_text[:300], "ok": not err,
+                                "page": last["page"],
+                                "omni_state": last["omni_state"],
+                                "silent": bool(not qa_voice_real),
+                                "voice_reply": bool(qa_voice_real),
+                                "error": err})
             _hw_publish_state(force=True)
             return
         if action == "screenshot":
@@ -8411,7 +8480,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 _hw_log({"type": "tap", "phase": "mismatch", "id": _hw_tap["id"],
                          "target": _hw_tap["target"], "act": act, "ok": False})
             act_source = ("voice" if _voice_tap is not None
-                          else ("admin_hw_test" if _hw_tap is not None else "button"))
+                          else ("remote_console" if _hw_tap is not None else "button"))
             # 按压反馈：先画按下态 80ms 再执行动作
             ui.pressed = act
             ui.render()
@@ -8589,16 +8658,20 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                     _cue_key = "mode_home"
                 ui.set_status(f"已切到{MODE_TEXT[mode]}")
                 ui.set_notice(_notice, seconds=4.0)
-                ui.emit_feedback(_cue_key, source="button", voice=_msg)
+                _mt_src = act_source if act_source in ("voice", "remote_console") else "button"
+                ui.emit_feedback(_cue_key, source=_mt_src, voice=_msg)
                 _speak(_msg, "patrol")
                 _append_ui_event(ui_log, "mode_toggle", mode=mode,
-                                 feedback=_cue_key)
+                                 feedback=_cue_key, source=_mt_src)
                 _record_audit("patrol", "mode_toggle",
                               title=f"切到{MODE_TEXT[mode]}",
-                              summary=f"手动切换：{MODE_TEXT[mode]}",
-                              meta={"mode": mode,
+                              summary=("远程切换：" if _mt_src == "remote_console"
+                                       else "手动切换：") + MODE_TEXT[mode],
+                              meta={"mode": mode, "source": _mt_src,
+                                    "actor": "remote_console" if _mt_src == "remote_console" else "",
+                                    "remote": _mt_src == "remote_console",
                                     "feedback": ui.feedback_meta(
-                                        _cue_key, source="button", voice=_msg)},
+                                        _cue_key, source=_mt_src, voice=_msg)},
                               recipe_photo=True)
                 ui.render()
             elif act == "ack":

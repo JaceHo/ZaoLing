@@ -3019,10 +3019,11 @@ footer{margin-top:22px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
     <div class="row spread" style="align-items:flex-start;gap:10px;flex-wrap:wrap">
       <div>
         <h2 class="sec" style="margin:0">远程控制 <small>大屏实时画面 · 点画面=点板端真实菜单 · 可随时关闭，板端只留 5 秒最小心跳</small></h2>
-        <div class="tip">真板硬件测试桥（同一套文件 IPC）· 控制时开启：状态约 0.4 秒上报、画面按所选秒数刷新；不控制时关闭：不截屏、不刷菜单、不轮询指令，板端仅 5 秒最小心跳。板端熄屏/降亮但 App 还在时也能远程唤醒与操作（熄屏时第一下只点亮，再点一次才触发）。</div>
+        <div class="tip">边缘设备的按需远程运维通道（仅局域网访问，不暴露公网）· 控制时开启：板端约 0.4 秒上报、页面约 0.5 秒轮询、画面按所选秒数刷新；不控制时关闭：不截屏、不刷菜单、不拉指令，板端仅 5 秒最小心跳。离开页面 / 手机锁屏 / 标签隐藏自动暂停并回到最小心跳，无操作 5 分钟自动关闭；截屏只用于实时显示、仅存内存不落盘。安全边界：确认在场 / 解除安全告警必须在板端现场确认，远程点击会被拦截并记入审计。</div>
       </div>
       <div class="row">
         <span class="chip muted" id="rcRemoteChip">读取中…</span>
+        <span class="chip muted" id="rcIdleChip">无操作 5 分钟自动关闭</span>
         <button type="button" class="btn primary" id="btnRemoteToggle">关闭远程控制</button>
       </div>
     </div>
@@ -3055,7 +3056,7 @@ footer{margin-top:22px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
             <div class="rc-offmask" id="rcOffMask" style="display:none">远程控制已关闭<br><small>板端仅保留每 5 秒最小心跳（不截屏、不刷菜单、不轮询指令），点右上角「开启远程控制」可随时恢复</small></div>
           </div>
           <div class="tip" id="hwTestShotMeta"></div>
-          <div class="notice" id="hwTestActionNote">直接点画面上的按钮位置：自动缩放到板端 640×480 坐标并真实点击；点到空白处会提示 miss，不会影响板端。</div>
+          <div class="notice" id="hwTestActionNote">直接点画面上的按钮位置：自动缩放到板端 640×480 坐标并真实点击；点到空白处会提示 miss，不会影响板端。安全边界：「确认在场」只能板端现场确认，远程点击会被拦截并记入哈希审计链。</div>
         </div>
         <div class="rc-side">
           <div class="hwtest-block">
@@ -3066,7 +3067,7 @@ footer{margin-top:22px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
           </div>
           <div class="hwtest-block rc-load-note">
             <h3>低功耗与刷新节拍</h3>
-            <div class="tip" id="rcLoadNote">开启：状态 0.4 秒 / 画面按上方所选秒数；关闭：板端仅 5 秒最小心跳，不截屏、不扫指令；离开页面或手机锁屏时自动暂停。</div>
+            <div class="tip" id="rcLoadNote">开启：板端 0.4 秒上报、页面 0.5 秒轮询、画面按上方所选秒数；关闭：板端仅 5 秒最小心跳，不截屏、不扫指令、不拉指令；离开页面 / 锁屏 / 标签隐藏自动暂停，无操作 5 分钟自动关闭。</div>
           </div>
         </div>
       </div>
@@ -3089,7 +3090,7 @@ footer{margin-top:22px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
           </div>
         </div>
         <div class="hwtest-block">
-          <h3>实时日志 <small id="rcLogCount">最近 30 条 · 模式 / 点击 / 语音 / 开关</small></h3>
+          <h3>实时交互流 <small id="rcLogCount">最近 30 条 · 模式 / 点击 / 语音 / 报警开关 / 设置 / 失败原因</small></h3>
           <div class="sim-log hwtest-log" id="hwTestLog"></div>
         </div>
       </div>
@@ -3159,7 +3160,13 @@ function apiUrl(path){
 function tokenQuery(){ const t = token(); return t ? ('?token=' + encodeURIComponent(t)) : ''; }
 function captureUrl(){ return location.origin + '/capture' + tokenQuery(); }
 function tabUrl(name){
-  return '/' + tokenQuery();
+  const t = token();
+  const q = new URLSearchParams();
+  if(name === 'sim'){ if(t) q.set('token', t); const u = q.toString(); return '/control' + (u ? '?' + u : ''); }
+  if(name) q.set('tab', name);
+  if(t) q.set('token', t);
+  const qs = q.toString();
+  return '/' + (qs ? '?' + qs : '');
 }
 function esc(v){
   return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3237,6 +3244,7 @@ function setTab(name, opts){
   else if(name === 'sim'){ if(typeof hwTestInit === 'function') hwTestInit(); }
 }
 function initialTab(){
+  if(location.pathname === '/control' || location.pathname === '/control/') return 'sim';
   const q = new URLSearchParams(location.search).get('tab');
   return ['dashboard','audit','recipes','presets','notify','sim'].includes(q) ? q : 'dashboard';
 }
@@ -4078,7 +4086,9 @@ async function sendNotifyTest(){
 }
 
 /* ---------- 远程控制（大屏实时画面 + 点画面=点板端菜单 + 可收起调试） ---------- */
-const HW = {state:null, shotBusy:false, pollBusy:false, timer:null, timerOn:true, lastScreenKey:'', lastShotAt:0, debug:false};
+const HW = {state:null, shotBusy:false, pollBusy:false, timer:null, timerOn:true, lastScreenKey:'', lastShotAt:0, debug:false,
+  lastActivity:0, autoPaused:false, hiddenAt:0, idleAutoClosed:false, idleAutoClosing:false, pollTimer:null, pollLoopOn:false};
+const RC_IDLE_CLOSE_MS = 5 * 60 * 1000;
 function hwEl(id){ return document.getElementById(id); }
 function fmtHwTime(ts){
   if(!ts) return '--:--:--';
@@ -4214,7 +4224,8 @@ function renderHwTest(st){
         menuEl.innerHTML = order.map(g =>
           '<div class="hwgroup"><span class="hwg">' + esc(g) + '</span>' +
           groups[g].map(x => '<button type="button" class="btn sm' + (x.confirm ? ' hwdanger' : '') + '" data-hw-tap="' + esc(x.target) + '"'
-            + (x.confirm ? ' data-hw-confirm="1"' : '') + '>' + esc(x.label || x.target) + '</button>').join('') +
+            + (x.confirm ? ' data-hw-confirm="1"' : '') + (x.remote_safety ? ' data-hw-safety="1" title="安全边界：只能板端现场确认，远程点击会被拦截并记审计"' : '')
+            + '>' + esc(x.label || x.target) + (x.remote_safety ? '（仅现场）' : '') + '</button>').join('') +
           '</div>'
         ).join('');
       }
@@ -4254,6 +4265,7 @@ function renderHwTest(st){
       } else if(e.type === 'tap'){
         text = (e.action === 'tap_at' ? '画面点 (' + (e.x != null ? e.x : '?') + ',' + (e.y != null ? e.y : '?') + ') ' : '点击 ')
           + (e.target ? (e.target + ' · ') : '') + (e.phase || '') + (e.miss ? ' miss' : '')
+          + (e.remote_safety ? ' · 安全边界拦截（仅现场可确认）' : '')
           + (e.message && e.phase !== 'queued' ? ' · ' + e.message : '')
           + (e.ok === false ? ' 失败' : '')
           + (e.latency_ms != null ? ' · ' + e.latency_ms + 'ms' : '')
@@ -4266,12 +4278,17 @@ function renderHwTest(st){
           + (e.error ? ' · ' + e.error : '');
       } else if(e.type === 'remote'){
         text = '远程控制 → ' + (e.enabled ? '开启' : '关闭') + (e.message ? ' · ' + e.message : '');
+      } else if(e.type === 'settings'){
+        text = '远程设置 → ' + (e.ok === false ? '保存失败 · ' : '已保存 · ') + (e.message || e.error || '');
       } else {
         text = JSON.stringify(e);
       }
       return '<div class="lrow' + cls + '"><b>' + esc(t) + '</b> ' + esc(text) + '</div>';
-    }).join('') : '<div class="empty">还没有调试记录</div>';
+    }).join('') : '<div class="empty">还没有交互记录</div>';
   }
+  const logCount = hwEl('rcLogCount');
+  if(logCount) logCount.textContent = '最近 ' + Math.min(30, Array.isArray(st.events) ? st.events.length : 0) + ' 条 · 模式 / 点击 / 语音 / 报警开关 / 设置 / 失败原因';
+  if(typeof hwUpdateIdleChip === 'function') hwUpdateIdleChip();
   hwEnsureTimer();
 }
 function hwEnsureTimer(){
@@ -4299,9 +4316,11 @@ async function hwTestPoll(){
   }
 }
 async function hwTestInit(){
+  HW.lastActivity = HW.lastActivity || Date.now();
   const chk = hwEl('chkHwShotTimer');
   if(chk) HW.timerOn = !!chk.checked;
   if(typeof rcLoadSettings === 'function') rcLoadSettings();
+  hwEnsurePollLoop();
   await hwTestPoll();
   hwEnsureTimer();
   if(HW.state && HW.state.online && HW.state.remote_enabled !== false && HW.timerOn){
@@ -4323,6 +4342,7 @@ function hwSetTimer(on){
 }
 async function hwTestScreenshot(trigger, silent){
   if(HW.shotBusy) return null;
+  if(trigger === 'manual') hwMarkActivity();
   if(trigger === 'timer' && (!HW.state || !HW.state.online || HW.state.remote_enabled === false)) return null;
   HW.shotBusy = true;
   HW.lastShotAt = Date.now();
@@ -4350,6 +4370,7 @@ async function hwTestScreenshot(trigger, silent){
   }
 }
 async function hwTestCommand(payload, okNote){
+  hwMarkActivity();
   try{
     const r = await api('/api/hw-test/command', {
       method:'POST', headers:{'Content-Type':'application/json'},
@@ -4366,16 +4387,119 @@ async function hwTestCommand(payload, okNote){
     return null;
   }
 }
+function hwMarkActivity(){
+  if(S.tab !== 'sim') return;
+  HW.lastActivity = Date.now();
+}
+function hwUpdateIdleChip(){
+  const chip = hwEl('rcIdleChip');
+  if(!chip) return;
+  if(HW.autoPaused){
+    chip.textContent = '页面隐藏：已自动暂停（最小心跳）';
+    chip.className = 'chip muted';
+    return;
+  }
+  if(!hwRemoteOn()){
+    chip.textContent = HW.idleAutoClosed ? '已自动关闭（无操作 5 分钟）' : '远程已关闭 · 5 秒最小心跳';
+    chip.className = 'chip muted';
+    return;
+  }
+  const idle = HW.lastActivity ? (Date.now() - HW.lastActivity) : 0;
+  const rem = Math.max(0, RC_IDLE_CLOSE_MS - idle);
+  const sec = Math.ceil(rem / 1000);
+  const mm = Math.floor(sec / 60), ss = ('0' + (sec % 60)).slice(-2);
+  chip.textContent = '无操作 ' + (mm > 0 ? (mm + ':' + ss) : (sec + 's')) + ' 后自动关闭';
+  chip.className = 'chip ' + (rem <= 60000 ? 'amber' : 'muted');
+}
+function hwEnsurePollLoop(){
+  if(HW.pollLoopOn) return;
+  HW.pollLoopOn = true;
+  const tick = async () => {
+    HW.pollTimer = null;
+    if(S.tab === 'sim' && !document.hidden && !HW.autoPaused){
+      if(typeof hwTestPoll === 'function'){ try{ await hwTestPoll(); }catch(e){} }
+      if(typeof hwAutoCloseTick === 'function') hwAutoCloseTick();
+    }
+    const on = !!(HW.state && HW.state.remote_enabled !== false && !HW.autoPaused);
+    const delay = (S.tab === 'sim' && !document.hidden && on) ? 500 : 3000;
+    HW.pollTimer = setTimeout(tick, delay);
+  };
+  tick();
+}
+async function hwSetRemote(enabled, reason, keepalive){
+  const headers = {'Accept':'application/json', 'Content-Type':'application/json'};
+  const t = token(); if(t) headers['X-Console-Token'] = t;
+  const r = await fetch(apiUrl('/api/hw-test/remote'), {
+    method:'POST', headers,
+    body: JSON.stringify({enabled: !!enabled, reason: reason || 'manual'}),
+    cache:'no-store', keepalive: !!keepalive
+  });
+  let data = null;
+  try{ data = await r.json(); }catch(e){}
+  if(!r.ok) throw new Error((data && data.error) || '切换远程控制失败');
+  return data;
+}
+async function hwAutoCloseTick(){
+  if(S.tab !== 'sim' || document.hidden || HW.autoPaused) return;
+  if(!HW.state || HW.state.remote_enabled === false){ hwUpdateIdleChip(); return; }
+  if(!HW.lastActivity) HW.lastActivity = Date.now();
+  if(Date.now() - HW.lastActivity >= RC_IDLE_CLOSE_MS && !HW.idleAutoClosing){
+    HW.idleAutoClosing = true;
+    try{
+      await hwSetRemote(false, 'idle_auto_close', false);
+      HW.idleAutoClosed = true;
+      hwStopTimer();
+      hwTestNote('无操作 5 分钟，远程控制已自动关闭（板端仅保留 5 秒最小心跳）', false);
+      toast('无操作 5 分钟，远程控制已自动关闭');
+      await hwTestPoll();
+    }catch(e){}
+    finally{ HW.idleAutoClosing = false; }
+  }
+  hwUpdateIdleChip();
+}
+async function rcPauseForHidden(){
+  if(S.tab !== 'sim' || !document.hidden) return;
+  if(!HW.state || HW.state.remote_enabled === false || HW.autoPaused) return;
+  HW.autoPaused = true;
+  HW.hiddenAt = Date.now();
+  if(!HW.lastActivity) HW.lastActivity = HW.hiddenAt;
+  hwStopTimer();
+  try{ await hwSetRemote(false, 'page_hidden', true); }catch(e){}
+  hwUpdateIdleChip();
+}
+async function rcResumeFromVisible(){
+  if(!HW.autoPaused) return;
+  HW.autoPaused = false;
+  const away = Date.now() - (HW.hiddenAt || Date.now());
+  HW.hiddenAt = 0;
+  if(S.tab !== 'sim') return;
+  if(away >= RC_IDLE_CLOSE_MS){
+    HW.idleAutoClosed = true;
+    HW.lastActivity = Date.now();
+    try{ await hwSetRemote(false, 'idle_auto_close', false); }catch(e){}
+    toast('离开超过 5 分钟，远程控制保持关闭');
+    await hwTestPoll();
+    return;
+  }
+  try{
+    await hwSetRemote(true, 'page_visible', false);
+    HW.lastShotAt = 0;
+    HW.lastActivity = Date.now();
+    await hwTestPoll();
+    if(HW.state && HW.state.online){ await hwTestScreenshot('init', true); }
+  }catch(e){
+    await hwTestPoll();
+  }
+}
 async function rcToggleRemote(){
   const btn = hwEl('btnRemoteToggle');
   if(btn && btn.disabled) return;
   const want = !hwRemoteOn();
   if(btn) btn.disabled = true;
   try{
-    const r = await api('/api/hw-test/remote', {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({enabled: want})
-    }, 5000);
+    const r = await hwSetRemote(want, want ? 'manual_on' : 'manual_off', false);
+    HW.autoPaused = false; HW.hiddenAt = 0; HW.idleAutoClosed = false;
+    hwMarkActivity();
     const msg = (r && r.message) || (want ? '远程控制已开启' : '远程控制已关闭');
     hwTestNote(msg, false);
     toast(msg);
@@ -4426,7 +4550,9 @@ async function rcScreenClick(e){
     hwTestNote(msg, false);
     toast(msg);
   } else {
-    hwTestNote(r.error || r.message || '板端拒绝点击', true);
+    const errMsg = r.error || r.message || '板端拒绝点击';
+    hwTestNote(errMsg, true);
+    toast(res.remote_safety || r.remote_safety ? ('安全边界：' + errMsg) : errMsg);
   }
   setTimeout(hwTestPoll, 250); setTimeout(hwTestScreenshot, 500, 'timer', true);
   setTimeout(hwTestPoll, 1000); setTimeout(hwTestScreenshot, 1300, 'timer', true);
@@ -4445,6 +4571,9 @@ async function hwTapClick(target, needConfirm, label){
   const r = await hwTestCommand({action:'tap', target}, '');
   if(r && r.ok){
     hwTestNote('已发送点击：' + (label || target) + (r.result && r.result.queued ? '（看画面/日志确认结果）' : ''), false);
+  } else if(r){
+    const errMsg = r.error || r.message || '板端拒绝点击';
+    toast(r.remote_safety || (r.result && r.result.remote_safety) ? ('安全边界：' + errMsg) : errMsg);
   }
   setTimeout(hwTestPoll, 250); setTimeout(hwTestScreenshot, 500, 'timer', true);
   setTimeout(hwTestPoll, 800); setTimeout(hwTestScreenshot, 1100, 'timer', true);
@@ -4493,6 +4622,7 @@ function rcFillSettings(n){
   setVal('rcIdleSleep', pw.idle_sleep_sec);
 }
 async function rcLoadSettings(){
+  hwMarkActivity();
   rcSettingsState('读取中…', false);
   try{
     const n = await api('/api/notify');
@@ -4504,6 +4634,7 @@ async function rcLoadSettings(){
   }
 }
 async function rcSaveSettings(){
+  hwMarkActivity();
   const btn = hwEl('btnRcSaveSettings');
   if(btn && btn.disabled) return;
   if(btn) btn.disabled = true;
@@ -4893,8 +5024,15 @@ setInterval(refreshStatus, 2000);
 setInterval(renderConnectionPill, 1000);
 setInterval(() => { if(S.tab === 'dashboard') loadDashboard(); }, 12000);
 setInterval(() => { if(S.tab === 'recipes'){ loadPhotoStatus(); loadPhotoHistory(); } }, 6000);
-setInterval(() => { if(S.tab === 'sim' && !document.hidden && typeof hwTestPoll === 'function') hwTestPoll(); }, 1200);
-document.addEventListener('visibilitychange', () => { if(!document.hidden && S.tab === 'sim'){ try{ HW.lastShotAt = 0; }catch(e){} if(typeof hwTestPoll === 'function') hwTestPoll(); } });
+document.addEventListener('visibilitychange', () => {
+  if(S.tab !== 'sim' || typeof rcPauseForHidden !== 'function') return;
+  if(document.hidden){ rcPauseForHidden(); }
+  else { rcResumeFromVisible().then(() => { if(typeof hwTestPoll === 'function') hwTestPoll(); }); }
+});
+['pointerdown','keydown','wheel','input','change','touchstart'].forEach(ev => {
+  document.addEventListener(ev, () => { if(S.tab === 'sim' && typeof hwMarkActivity === 'function') hwMarkActivity(); }, {capture:true, passive:true});
+});
+setInterval(() => { if(S.tab === 'sim' && !document.hidden && typeof hwAutoCloseTick === 'function') hwAutoCloseTick(); }, 1000);
 </script>
 </body>
 </html>

@@ -1,0 +1,345 @@
+{
+  "meta": {
+    "base": "http://192.168.31.186:8770",
+    "ssh_host": "root@192.168.31.186",
+    "seconds": 60.0,
+    "measured_at": "2026-12-27 19:04:12 CST",
+    "soak": {
+      "sampler": {},
+      "client": {
+        "state_polls": 2832,
+        "state_poll_avg_ms": 104.5,
+        "state_poll_p95_ms": 219.3,
+        "state_poll_errors": [
+          "TimeoutError: timed out"
+        ],
+        "screenshots": 975,
+        "screenshot_ok": 720,
+        "screenshot_wall_ms_avg": 175.6,
+        "screenshot_copy_ms_avg": 1.01,
+        "screenshot_encode_ms_avg": 23.96,
+        "screenshot_img_ms_avg": 72.6,
+        "screenshot_img_bytes_avg": 52242.0,
+        "screenshot_errors": [
+          "远程控制已关闭：请在管理台「远程控制」页点「开启远程控制」后再操作",
+          "远程控制已关闭：请在管理台「远程控制」页点「开启远程控制」后再操作",
+          "远程控制已关闭：请在管理台「远程控制」页点「开启远程控制」后再操作",
+          "远程控制已关闭：请在管理台「远程控制」页点「开启远程控制」后再操作",
+          "远程控制已关闭：请在管理台「远程控制」页点「开启远程控制」后再操作"
+        ]
+      },
+      "after_state": {
+        "error": "HTTPError: HTTP Error 502: Bad Gateway"
+      }
+    },
+    "soak_minutes": 30.0,
+    "soak_measured_at": "2026-12-27 19:38:13 CST",
+    "soak_status": "failed_board_unreachable"
+  },
+  "results": [
+    {
+      "state": "remote_off",
+      "enabled": false,
+      "simulated_hidden_auto_pause": false,
+      "duration_sec": 60.0,
+      "remote_reason_requested": "bench_off",
+      "sampler_error": "",
+      "sampler": {
+        "duration_sec": 60.47,
+        "pids": {
+          "console": 81978,
+          "app": 82416
+        },
+        "cpu_pct": {
+          "console": 1.389,
+          "app": 45.197
+        },
+        "rss_kb": {
+          "console": {
+            "start": 62104,
+            "end": 62104,
+            "min": 62104,
+            "max": 62108,
+            "growth": 0
+          },
+          "app": {
+            "start": 93052,
+            "end": 90724,
+            "min": 85376,
+            "max": 95020,
+            "growth": -2328
+          }
+        },
+        "state_updates": 12,
+        "state_update_interval_sec": 5.04,
+        "screen_updates": 0,
+        "screen_update_interval_sec": null,
+        "net_rx_kb": 73912.2,
+        "net_tx_kb": 246871.0,
+        "net_delta_kb": {
+          "eth0": {
+            "rx": 0.0,
+            "tx": 0.0
+          },
+          "sit0": {
+            "rx": 0.0,
+            "tx": 0.0
+          },
+          "usb0": {
+            "rx": 0.0,
+            "tx": 0.0
+          },
+          "usb1": {
+            "rx": 0.0,
+            "tx": 0.0
+          },
+          "wlan0": {
+            "rx": 59.4,
+            "tx": 189.2
+          }
+        },
+        "net_delta_total_kb": {
+          "rx": 59.4,
+          "tx": 189.2
+        }
+      },
+      "client": {
+        "state_polls": 0,
+        "state_poll_avg_ms": null,
+        "state_poll_p95_ms": null,
+        "state_poll_errors": [],
+        "screenshots": 0,
+        "screenshot_ok": 0,
+        "screenshot_wall_ms_avg": null,
+        "screenshot_copy_ms_avg": null,
+        "screenshot_encode_ms_avg": null,
+        "screenshot_img_ms_avg": null,
+        "screenshot_img_bytes_avg": 0,
+        "screenshot_errors": []
+      },
+      "after_state": {
+        "online": true,
+        "remote_enabled": false,
+        "board_minimal": true,
+        "board_remote_enabled": false
+      }
+    },
+    {
+      "state": "page_hidden_paused",
+      "enabled": false,
+      "simulated_hidden_auto_pause": true,
+      "duration_sec": 60.0,
+      "remote_reason_requested": "page_hidden_bench",
+      "sampler_error": "",
+      "sampler": {
+        "duration_sec": 60.47,
+        "pids": {
+          "console": 81978,
+          "app": 82416
+        },
+        "cpu_pct": {
+          "console": 1.389,
+          "app": 45.045
+        },
+        "rss_kb": {
+          "console": {
+            "start": 63880,
+            "end": 63916,
+            "min": 63876,
+            "max": 63920,
+            "growth": 36
+          },
+          "app": {
+            "start": 91748,
+            "end": 92248,
+            "min": 84788,
+            "max": 93296,
+            "growth": 500
+          }
+        },
+        "state_updates": 12,
+        "state_update_interval_sec": 5.04,
+        "screen_updates": 0,
+        "screen_update_interval_sec": null,
+        "net_rx_kb": 73978.6,
+        "net_tx_kb": 247247.7,
+        "net_delta_kb": {
+          "eth0": {
+            "rx": 0.0,
+            "tx": 0.0
+          },
+          "sit0": {
+            "rx": 0.0,
+            "tx": 0.0
+          },
+          "usb0": {
+            "rx": 0.0,
+            "tx": 0.0
+          },
+          "usb1": {
+            "rx": 0.0,
+            "tx": 0.0
+          },
+          "wlan0": {
+            "rx": 49.5,
+            "tx": 249.9
+          }
+        },
+        "net_delta_total_kb": {
+          "rx": 49.5,
+          "tx": 249.9
+        }
+      },
+      "client": {
+        "state_polls": 0,
+        "state_poll_avg_ms": null,
+        "state_poll_p95_ms": null,
+        "state_poll_errors": [],
+        "screenshots": 0,
+        "screenshot_ok": 0,
+        "screenshot_wall_ms_avg": null,
+        "screenshot_copy_ms_avg": null,
+        "screenshot_encode_ms_avg": null,
+        "screenshot_img_ms_avg": null,
+        "screenshot_img_bytes_avg": 0,
+        "screenshot_errors": []
+      },
+      "after_state": {
+        "online": true,
+        "remote_enabled": false,
+        "board_minimal": true,
+        "board_remote_enabled": false
+      }
+    },
+    {
+      "state": "remote_on",
+      "enabled": true,
+      "simulated_hidden_auto_pause": false,
+      "duration_sec": 60.0,
+      "remote_reason_requested": "bench_on",
+      "sampler_error": "",
+      "sampler": {
+        "duration_sec": 60.46,
+        "pids": {
+          "console": 81978,
+          "app": 82416
+        },
+        "cpu_pct": {
+          "console": 14.538,
+          "app": 61.759
+        },
+        "rss_kb": {
+          "console": {
+            "start": 63912,
+            "end": 63836,
+            "min": 63832,
+            "max": 63916,
+            "growth": -76
+          },
+          "app": {
+            "start": 88816,
+            "end": 96352,
+            "min": 88816,
+            "max": 103184,
+            "growth": 7536
+          }
+        },
+        "state_updates": 133,
+        "state_update_interval_sec": 0.45,
+        "screen_updates": 67,
+        "screen_update_interval_sec": 0.9,
+        "net_rx_kb": 77359.2,
+        "net_tx_kb": 255772.0,
+        "net_delta_kb": {
+          "eth0": {
+            "rx": 0.0,
+            "tx": 0.0
+          },
+          "sit0": {
+            "rx": 0.0,
+            "tx": 0.0
+          },
+          "usb0": {
+            "rx": 0.0,
+            "tx": 0.0
+          },
+          "usb1": {
+            "rx": 0.0,
+            "tx": 0.0
+          },
+          "wlan0": {
+            "rx": 3351.0,
+            "tx": 8256.5
+          }
+        },
+        "net_delta_total_kb": {
+          "rx": 3351.0,
+          "tx": 8256.5
+        }
+      },
+      "client": {
+        "state_polls": 116,
+        "state_poll_avg_ms": 74.9,
+        "state_poll_p95_ms": 129.1,
+        "state_poll_errors": [],
+        "screenshots": 40,
+        "screenshot_ok": 40,
+        "screenshot_wall_ms_avg": 222.6,
+        "screenshot_copy_ms_avg": 1.09,
+        "screenshot_encode_ms_avg": 25.26,
+        "screenshot_img_ms_avg": 58.0,
+        "screenshot_img_bytes_avg": 55557.0,
+        "screenshot_errors": []
+      },
+      "after_state": {
+        "online": true,
+        "remote_enabled": true,
+        "board_minimal": false,
+        "board_remote_enabled": true
+      }
+    },
+    {
+      "state": "soak_remote_on_failed",
+      "enabled": true,
+      "simulated_hidden_auto_pause": false,
+      "duration_sec": 1800.0,
+      "remote_reason_requested": "bench_on",
+      "sampler_error": "RuntimeError: remote sampler timeout: ",
+      "sampler": {},
+      "client": {
+        "state_polls": 2832,
+        "state_poll_avg_ms": 104.5,
+        "state_poll_p95_ms": 219.3,
+        "state_poll_errors": [
+          "TimeoutError: timed out"
+        ],
+        "screenshots": 975,
+        "screenshot_ok": 720,
+        "screenshot_wall_ms_avg": 175.6,
+        "screenshot_copy_ms_avg": 1.01,
+        "screenshot_encode_ms_avg": 23.96,
+        "screenshot_img_ms_avg": 72.6,
+        "screenshot_img_bytes_avg": 52242.0,
+        "screenshot_errors": [
+          "远程控制已关闭：请在管理台「远程控制」页点「开启远程控制」后再操作",
+          "远程控制已关闭：请在管理台「远程控制」页点「开启远程控制」后再操作",
+          "远程控制已关闭：请在管理台「远程控制」页点「开启远程控制」后再操作",
+          "远程控制已关闭：请在管理台「远程控制」页点「开启远程控制」后再操作",
+          "远程控制已关闭：请在管理台「远程控制」页点「开启远程控制」后再操作"
+        ]
+      },
+      "after_state": {
+        "error": "HTTPError: HTTP Error 502: Bad Gateway"
+      },
+      "minutes": 30.0,
+      "passed": false,
+      "failure_summary": "30 分钟开启态长稳未通过：约第 18 分钟后截屏开始返回“远程控制已关闭”，约第 24 分钟管理台出现 HTTP 502/超时，随后板端 WiFi 192.168.31.186 与 USB 10.8.161.1 均不可达（需断电重启恢复）。",
+      "recovery_to_check": [
+        "cat /maixapp/zaoling/data/hw_test/remote.json（看 reason：是否 idle_auto_close/page_hidden/其他）",
+        "journalctl -u zaoling-console.service --since ...（看 502 前异常/重启时间）",
+        "dmesg / free -m（看是否 OOM 或内核异常）",
+        "确认是否有人手/浏览器在期间关闭远程控制或给板子断电"
+      ]
+    }
+  ]
+}
