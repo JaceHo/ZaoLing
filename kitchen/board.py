@@ -1799,22 +1799,28 @@ class RealtimeCamera:
     常驻循环 cam.read()，UI 直接展示最新帧。不要每帧重开相机——MaixCAM2
     重开一次要预热约 2s，且并发开相机会触发 AX_POOL / engine init failed。
 
-    - 后台线程持续 read()；每 save_interval 秒把最新帧原子写盘（a/b 两槽轮换，
-      路径变化避免 image.load 缓存旧图）；
+    - 后台线程持续 read()；预览帧缩到 UI 台面尺寸后放进内存（preview_interval
+      默认 0.12s ≈8fps），UI 直接 draw_image，不再每帧 JPEG 编码→写盘→读回解码；
+    - 每 save_interval 秒仍把最新帧原子写盘（a/b 两槽轮换）供巡检/识别/审计/
+      Omni 复用（路径变化避免 image.load 缓存旧图）；
     - 启动后连续读帧 warmup_sec 秒（跳过刚开相机过曝的前几帧），再发布；
       2026-12-21 松果CAM 实测：open≈0.26s，连续读帧 0.1~0.2s 后过曝结束
       （首帧 JPEG 5.7KB → 第 3~4 帧 19~26KB），默认 0.5s 足够，不再空等 1.8s；
     - capture(out_path) 把当前内存帧写到巡检/识别用的证据路径，不二次开相机；
-    - pause()/resume() 供语音模型加载前让出 AX 资源（模型加载完自动恢复）。
+    - pause()/resume() 供语音模型加载前让出 AX 资源（模型加载完自动恢复）；
+    - set_power_eco(True) 用于降亮态：预览降到约 2fps 仍持续更新，不再冻结；
+      set_power_sleep(True) 用于熄屏态：降到每 3s 一帧省 CPU/eMMC。
     """
 
     def __init__(self, width: int = 640, height: int = 480,
                  jpeg_quality: int = 80, *, warmup_sec: float = 0.5,
-                 save_interval: float = 0.5, frame_sleep: float = 0.25,
+                 save_interval: float = 0.5, preview_interval: float = 0.12,
+                 frame_sleep: float = 0.02,
                  capture_timeout: float = 8.0, out_dir: str | Path | None = None,
                  should_run: Callable[[], bool] | None = None, preopen: bool = False,
-                 warm_small_first: bool = False, eco_interval: float = 3.0,
-                 eco_frame_sleep: float = 2.0, fps: int = 5, _maix=None):
+                 warm_small_first: bool = False, eco_interval: float = 0.5,
+                 eco_frame_sleep: float = 0.25, sleep_interval: float = 3.0,
+                 sleep_frame_sleep: float = 2.0, fps: int = 8, _maix=None):
         self.preopen = bool(preopen)
         self.warm_small_first = bool(warm_small_first)
         self.width = int(width)
@@ -1831,16 +1837,22 @@ class RealtimeCamera:
         self.fps = max(1, int(env_fps or fps))
         self.warmup_sec = max(0.0, float(warmup_sec))
         self.save_interval = max(0.02, float(save_interval))
-        # 读帧节流：640×480 RGB888 每读一帧都要走 ISP 拷贝/格式化，旧默认
-        # 0.12s 约 4–8fps 空转（板端 ISP_RUN_0 长期 25% CPU）；0.25s 读帧
-        # 约 3fps，仍覆盖 0.5s 预览/巡检快照，同时降低 ISP/内存带宽。
+        # 内存预览节拍（真·实时台面）：不落盘、不 JPEG 解码，UI 直接画新帧。
+        # 8fps 在 2 核弱 CPU 上兼顾「移动镜头不卡」与传感器/ISP 负载。
+        self.preview_interval = max(0.02, float(preview_interval))
+        self.preview_width = 368
+        self.preview_height = 276
+        # 读帧节流：640×480 RGB888 每读一帧都要走 ISP 拷贝/格式化；默认
+        # 0.02s yield，由 sensor fps(8) 控制真实读帧率。
         self.frame_sleep = max(0.0, float(frame_sleep))
-        # 闲时省电：预览发布降到 ~0.33fps、读帧约 0.5fps；巡检与轻量环境采样
-        # 仍复用最新帧做安全判定/画面变化唤醒（唤醒时 set_power_eco(False) 立即
-        # 打断等待并恢复 0.5s 预览，不牺牲交互响应）。
-        self.eco_interval = max(self.save_interval, float(eco_interval))
-        self.eco_frame_sleep = max(float(frame_sleep), float(eco_frame_sleep))
+        # 降亮态(dim)：预览 2fps 持续刷新（旧实现与熄屏共用 eco=3s，并且 UI
+        # 在 dim 完全停刷导致移动镜头像卡死）；熄屏态用独立 sleep 档 3s/2s。
+        self.eco_interval = max(0.02, float(eco_interval))
+        self.eco_frame_sleep = max(0.0, float(eco_frame_sleep))
+        self.sleep_interval = max(0.02, float(sleep_interval))
+        self.sleep_frame_sleep = max(0.0, float(sleep_frame_sleep))
         self._eco = False
+        self._sleep = False
         self.capture_timeout = max(0.1, float(capture_timeout))
         self.should_run = should_run or (lambda: True)
         self._maix = _maix
@@ -1852,9 +1864,13 @@ class RealtimeCamera:
         self._ts = 0.0
         self._error = ""
         self._seq = 0
+        self._preview_seq = 0
+        self._preview_img = None
+        self._preview_ts = 0.0
         self._cam = None
         self._opened_at = 0.0
         self._next_save = 0.0
+        self._next_preview = 0.0
         self._lock = threading.RLock()
         self._cv = threading.Condition(self._lock)
         self._stop_ev = threading.Event()
@@ -1891,6 +1907,7 @@ class RealtimeCamera:
                 self._cam.read(True)
                 self._opened_at = time.time()
                 self._next_save = self._opened_at + self.warmup_sec
+                self._next_preview = self._opened_at + self.warmup_sec
                 self._error = ""
             except Exception as e:  # noqa: BLE001
                 self._error = f"{type(e).__name__}: {e}"
@@ -1926,6 +1943,7 @@ class RealtimeCamera:
                 self._cam.read(True)
                 self._opened_at = time.time()
                 self._next_save = self._opened_at + self.warmup_sec
+                self._next_preview = self._opened_at + self.warmup_sec
                 self._error = ""
             except Exception as e:  # noqa: BLE001
                 self._error = f"{type(e).__name__}: {e}"
@@ -1967,6 +1985,20 @@ class RealtimeCamera:
             except Exception:  # noqa: BLE001
                 pass
 
+    def _publish_preview(self, img) -> None:
+        """把当前相机帧缩到 UI 台面尺寸后放内存（不编码/不写盘/不读盘）。"""
+        pimg = img
+        resize = getattr(img, "resize", None)
+        if callable(resize):
+            try:
+                pimg = resize(self.preview_width, self.preview_height)
+            except Exception:  # noqa: BLE001 — fake/驱动不支持时退回原图
+                pimg = img
+        with self._lock:
+            self._preview_seq += 1
+            self._preview_img = pimg
+            self._preview_ts = time.time()
+
     def _publish(self, data: bytes) -> None:
         with self._lock:
             self._seq += 1
@@ -2004,17 +2036,38 @@ class RealtimeCamera:
                         self._cam = self._open_cam()
                         self._opened_at = time.time()
                         self._next_save = self._opened_at + self.warmup_sec
+                        self._next_preview = self._opened_at + self.warmup_sec
                     eco = self._eco
+                    asleep = self._sleep
                     img = self._cam.read(True)
                     now = time.time()
+                    if now >= self._next_preview:
+                        self._publish_preview(img)
+                        if asleep:
+                            preview_int = self.sleep_interval
+                        elif eco:
+                            preview_int = self.eco_interval
+                        else:
+                            preview_int = self.preview_interval
+                        self._next_preview = now + preview_int
                     if now >= self._next_save:
                         jpg = img.to_jpeg(self.jpeg_quality)
                         data = bytes(jpg.to_bytes()) if hasattr(jpg, "to_bytes") else bytes(jpg)
                         if data:
                             self._publish(data)
-                        interval = self.eco_interval if eco else self.save_interval
-                        self._next_save = now + interval
-                    frame_sleep = self.eco_frame_sleep if eco else self.frame_sleep
+                        if asleep:
+                            save_int = max(self.save_interval, self.sleep_interval)
+                        elif eco:
+                            save_int = max(self.save_interval, self.eco_interval)
+                        else:
+                            save_int = self.save_interval
+                        self._next_save = now + save_int
+                    if asleep:
+                        frame_sleep = self.sleep_frame_sleep
+                    elif eco:
+                        frame_sleep = self.eco_frame_sleep
+                    else:
+                        frame_sleep = self.frame_sleep
                     if frame_sleep > 0:
                         # 用可唤醒等待替代 time.sleep：eco→active 时事件立即
                         # 打断长睡眠，避免唤醒后预览恢复多等 0.8s；超时自然轮询。
@@ -2034,9 +2087,9 @@ class RealtimeCamera:
             self._idle_ev.set()
 
     def set_power_eco(self, enabled: bool) -> None:
-        """闲时省电开关（主线程调用，只改标志；线程下一轮生效）。
+        """降亮/省电开关（主线程调用，只改标志；线程下一轮生效）。
 
-        True：预览发布间隔拉到 eco_interval（默认 3s）、读帧 sleep 加大；
+        True：预览降到 eco_interval（默认 0.5s ≈2fps），仍持续刷新不冻结；
         False（唤醒）：立刻允许发布下一帧并唤醒等待中的相机线程，缩短恢复延迟。
         """
         enabled = bool(enabled)
@@ -2045,14 +2098,41 @@ class RealtimeCamera:
                 return
             self._eco = enabled
             if not enabled:
-                self._next_save = min(self._next_save, time.time())
+                now = time.time()
+                self._next_save = min(self._next_save, now)
+                self._next_preview = min(self._next_preview, now)
+            self._wake_ev.set()
+
+    def set_power_sleep(self, enabled: bool) -> None:
+        """熄屏深度省电：预览/快照都降到 sleep_interval（默认 3s）。"""
+        enabled = bool(enabled)
+        with self._lock:
+            if self._sleep == enabled:
+                return
+            self._sleep = enabled
+            if not enabled:
+                now = time.time()
+                self._next_save = min(self._next_save, now)
+                self._next_preview = min(self._next_preview, now)
             self._wake_ev.set()
 
     def power_state(self) -> dict:
         with self._lock:
-            return {"eco": bool(self._eco),
-                    "interval": self.eco_interval if self._eco else self.save_interval,
-                    "seq": self._seq}
+            interval = (self.sleep_interval if self._sleep
+                        else self.eco_interval if self._eco
+                        else self.preview_interval)
+            return {"eco": bool(self._eco or self._sleep),
+                    "sleep": bool(self._sleep),
+                    "interval": interval,
+                    "seq": self._seq,
+                    "preview_seq": self._preview_seq}
+
+    def latest_preview(self) -> tuple[int, object] | None:
+        """最新内存预览帧 (seq, maix.image.Image)；无帧返回 None。"""
+        with self._lock:
+            if self._preview_img is None:
+                return None
+            return self._preview_seq, self._preview_img
 
     def latest(self) -> str | None:
         with self._lock:
@@ -2090,4 +2170,6 @@ class RealtimeCamera:
     def status(self) -> dict:
         with self._lock:
             return {"latest": self._latest, "ts": self._ts,
-                    "error": self._error, "seq": self._seq, "eco": bool(self._eco)}
+                    "error": self._error, "seq": self._seq, "eco": bool(self._eco),
+                    "sleep": bool(self._sleep), "preview_seq": self._preview_seq,
+                    "preview_ts": self._preview_ts}

@@ -522,7 +522,9 @@ def _run(args) -> int:
                 upload_kwargs.update({
                     "live_interval": args.live_interval,
                     "live_frame_fn": realtime_cam.latest,
+                    "live_preview_fn": realtime_cam.latest_preview,
                     "eco_preview_fn": realtime_cam.set_power_eco,
+                    "sleep_preview_fn": realtime_cam.set_power_sleep,
                 })
             # 按需视觉验证：只在步骤切换/用户说完成/风险状态变化时后台单飞调用本地 VLM，
             # 不阻塞 640×480 UI；可用 KITCHEN_VISUAL_VERIFY=0 关闭（默认开）。

@@ -191,6 +191,12 @@ class KitchenUI:
         self.live_frame: str | None = None
         self.live_frame_ts: float = 0.0
         self.live_error: str = ""
+        # 内存实时预览帧（RealtimeCamera.latest_preview，368×276）：UI 直接画，
+        # 不走 JPEG 落盘/读回解码；live_frame 路径仍保留给识别/审计/Omni。
+        self.live_preview_img = None
+        self.live_preview_seq: int = 0
+        self.live_preview_ts: float = 0.0
+        self._partial_live_valid: bool = False
         self.ingredients: list[str] = []
         self.dishes: list[dict] = []
         self.dish_idx = 0
@@ -712,6 +718,29 @@ class KitchenUI:
             self.live_error = ""
         else:
             self.live_error = str(error or "画面暂不可用")
+
+    def set_live_preview_image(self, img, *, seq: int | None = None,
+                               now: float | None = None) -> None:
+        """更新内存实时预览帧（新帧直接由相机线程缩放好，不落盘）。"""
+        import time as _t
+        was_empty = self.live_preview_img is None
+        self.live_preview_img = img
+        if seq is not None:
+            self.live_preview_seq = int(seq)
+        self.live_preview_ts = _t.time() if now is None else float(now)
+        if was_empty:
+            # 首次拿到预览图：布局可能从「无实时画面」切到有图（如做菜页），
+            # 先整屏重绘一次建立静态骨架，之后才能安全走局部刷新。
+            self._partial_live_valid = False
+
+    def has_live_view(self) -> bool:
+        """当前是否有可显示的实时台面（内存预览帧或落盘中的 live_frame）。"""
+        if self.live_preview_img is not None:
+            return True
+        try:
+            return bool(self.live_frame and Path(self.live_frame).exists())
+        except OSError:
+            return False
 
     # ------------------------------------------------------------ 统一食材池
     def bind_pantry(self, path: str | None) -> None:
@@ -1368,8 +1397,21 @@ class KitchenUI:
                 cache.pop(old_key, None)
         return resized
 
-    def _draw_preview(self, c, image, x, y, w, h, frame: str | None, placeholder: str):
+    def _draw_preview(self, c, image, x, y, w, h, frame: str | None,
+                      placeholder: str, *, live: bool = False):
         c.draw_rect(x, y, w, h, self._color(image, CARD), thickness=-1)
+        if live and self.live_preview_img is not None:
+            try:
+                img = self.live_preview_img
+                # 相机线程已缩到 368×276；与目标尺寸一致直接画，不重复 resize。
+                if (int(w), int(h)) != (368, 276):
+                    rs = getattr(img, "resize", None)
+                    if callable(rs):
+                        img = rs(int(w), int(h))
+                c.draw_image(x, y, img)
+                return
+            except Exception:  # noqa: BLE001 — 内存帧异常时退回落盘帧
+                pass
         if frame and Path(frame).exists() and hasattr(image, "load"):
             try:
                 img = self._preview_resized(image, frame, w, h)
@@ -1575,9 +1617,75 @@ class KitchenUI:
                           FG if has_newer else MUTED, scale=0.78)
 
     # ------------------------------------------------------------ 渲染
+    def _can_partial_live(self) -> bool:
+        """当前画面是否允许只刷新左侧实时台面区域（不重画整屏静态 UI）。"""
+        if self.power_sleeping or self._disp is None:
+            return False
+        if self.live_preview_img is None:
+            return False
+        if self.voice_state or self.first_use_visible or self.exit_confirm:
+            return False
+        if self.omni_state:
+            return True
+        return self.page in ("patrol", "recipe")
+
+    def render_live_preview(self) -> bool:
+        """快通道：仅重绘左侧 368×276 台面 + 实时徽标，再推送显示。
+
+        只在完整 render() 建立当前页静态骨架后启用（_partial_live_valid），
+        避免覆盖语音听写/首次引导/退出确认/审计页等整屏内容。
+        """
+        if not self._partial_live_valid or not self._can_partial_live():
+            return False
+        image = self._modules()[1]
+        c = self._canvas
+        w, h = self.w, self.h
+        top = 58
+        btn_y = h - 98
+        band_y = btn_y - 40
+        content_bottom = band_y - 8
+        rect, _right_x, _right_w = self._recipe_columns(w, top, content_bottom)
+        px, py, pw, ph = rect
+        if self.omni_state:
+            placeholder = "等待画面…"
+        elif self.page == "patrol":
+            placeholder = "等待第一张实拍画面…"
+        elif (self.cook is not None and bool(self.cook_step)) or (
+                self.pool_confirm and bool(self.pool.all_names())):
+            placeholder = "实时台面…"
+        else:
+            placeholder = "把食材放到镜头下…"
+        self._draw_preview(c, image, px, py, pw, ph, self.live_frame,
+                           placeholder, live=True)
+        if self.has_live_view():
+            self._draw_live_badge(c, image, px, py)
+        elif self.live_error:
+            c.draw_string(px + 12, py + ph - 28,
+                          f"台面：{friendly_live_error(self.live_error)}",
+                          self._color(image, MUTED), scale=0.54)
+        # 菜谱首页在台面底部叠了营养条/当前食材行：局部重绘必须同步补画，
+        # 否则新帧会把这两条覆盖掉（其它页面的叠加元素在右栏/底部，不占台面）。
+        if self.page == "recipe" and not self.omni_state:
+            _cooked = self.cook is not None and bool(self.cook_step)
+            _in_pool = self.pool_confirm and bool(self.pool.all_names())
+            if not _cooked and not _in_pool:
+                if isinstance(self.diet_summary, dict) and self.diet_summary.get("meals"):
+                    txt = nutrition.format_summary(self.diet_summary, compact=True)
+                    self._draw_diet_strip(c, image, px, py + ph - 58,
+                                          pw - 16, txt)
+                if self.ingredients:
+                    ing_txt = "食材：" + "、".join(self.ingredients)
+                    c.draw_rect(px, py + ph - 30, pw, 30,
+                                self._color(image, BG), thickness=-1)
+                    c.draw_string(px + 10, py + ph - 24, ing_txt[:27],
+                                  self._color(image, FG), scale=0.6)
+        self._disp.show(c)
+        return True
+
     def render(self):
         # 休眠时跳过整套画布绘制（640×480 软件渲染约耗 CPU）；唤醒时由主循环立即重绘。
         if self.power_sleeping:
+            self._partial_live_valid = False
             return
         if self._disp is None:
             self._ensure()
@@ -1602,6 +1710,7 @@ class KitchenUI:
             self._render_first_use(c, image, w, h)
         self._draw_feedback_border(c, image, w, h)
         self._disp.show(c)
+        self._partial_live_valid = self._can_partial_live()
 
     def _draw_global_alert(self, c, image, w: int, h: int) -> None:
         band_y = h - 138
@@ -1689,8 +1798,8 @@ class KitchenUI:
         rect, right_x, right_w = self._recipe_columns(w, top, content_bottom)
         px, py, pw, ph = rect
         preview = self.live_frame or self.frame_path
-        self._draw_preview(c, image, px, py, pw, ph, preview, "等待画面…")
-        if self.live_frame and Path(self.live_frame).exists():
+        self._draw_preview(c, image, px, py, pw, ph, preview, "等待画面…", live=True)
+        if self.has_live_view():
             self._draw_live_badge(c, image, px, py)
         elif self.live_error:
             c.draw_string(px + 12, py + ph - 28,
@@ -1867,8 +1976,8 @@ class KitchenUI:
 
         preview = self.live_frame or self.frame_path
         self._draw_preview(c, image, px, py, pw, ph, preview,
-                           "等待第一张实拍画面…")
-        if self.live_frame and Path(self.live_frame).exists():
+                           "等待第一张实拍画面…", live=True)
+        if self.has_live_view():
             self._draw_live_badge(c, image, px, py)
         elif self.live_error:
             c.draw_string(px + 12, py + ph - 28,
@@ -2028,8 +2137,8 @@ class KitchenUI:
         rect, right_x, right_w = self._recipe_columns(w, top, content_bottom)
         px, py, pw, ph = rect
         preview = self.live_frame or self.recipe_frame or self.frame_path
-        self._draw_preview(c, image, px, py, pw, ph, preview, "实时台面…")
-        if self.live_frame:
+        self._draw_preview(c, image, px, py, pw, ph, preview, "实时台面…", live=True)
+        if self.has_live_view():
             self._draw_live_badge(c, image, px, py)
         elif self.live_error:
             c.draw_string(px + 12, py + ph - 28,
@@ -2073,7 +2182,7 @@ class KitchenUI:
         missing = dish.get("missing") or []
         meta = (f"约{mins}分钟 · " + (f"缺：{'、'.join(map(str, missing))}" if missing else "食材齐")
                 + f" · 共 {self.cook_total} 步")
-        live_on = bool(self.live_frame and Path(self.live_frame).exists())
+        live_on = self.has_live_view()
         total = max(1, int(self.cook_total or 1))
         done_n = max(0, min(int(self.cook_idx or 0), total))
         done = bool(self.cook and self.cook.done)
@@ -2082,7 +2191,8 @@ class KitchenUI:
         if live_on:
             rect, right_x, right_w = self._recipe_columns(w, top, content_bottom)
             px, py, pw, ph = rect
-            self._draw_preview(c, image, px, py, pw, ph, self.live_frame, "实时台面…")
+            self._draw_preview(c, image, px, py, pw, ph, self.live_frame,
+                               "实时台面…", live=True)
             self._draw_live_badge(c, image, px, py)
             if self.live_error:
                 c.draw_string(px + 12, py + ph - 28,
@@ -2152,8 +2262,9 @@ class KitchenUI:
         px, py, pw, ph = rect
 
         preview = self.live_frame or self.recipe_frame or self.frame_path
-        self._draw_preview(c, image, px, py, pw, ph, preview, "把食材放到镜头下…")
-        if self.live_frame and Path(self.live_frame).exists():
+        self._draw_preview(c, image, px, py, pw, ph, preview,
+                           "把食材放到镜头下…", live=True)
+        if self.has_live_view():
             self._draw_live_badge(c, image, px, py)
         elif self.live_error:
             c.draw_string(px + 12, py + ph - 28,
@@ -2512,6 +2623,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 listen_fn: Callable[..., object] | None = None,
                 live_interval: float = 0.0,
                 live_frame_fn: Callable[[], str] | None = None,
+                live_preview_fn: Callable[[], tuple[int, object] | None] | None = None,
                 frame_diff_threshold: float = 8.0,
                 voice_queue: "queue.Queue | None" = None,
                 watch_pause_fn: Callable[[], None] | None = None,
@@ -2537,6 +2649,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 night_end: str = patrol_cadence.DEFAULT_NIGHT_END,
                 dark_luma_threshold: float = patrol_cadence.DEFAULT_DARK_LUMA_THRESHOLD,
                 eco_preview_fn: Callable[[bool], None] | None = None,
+                sleep_preview_fn: Callable[[bool], None] | None = None,
                 diet_path: str | None = None,
                 experience_path: str | None = None,
                 visual_verify_fn: Callable[[str, dict], dict] | None = None,
@@ -2589,6 +2702,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
     next_due = 0.0
     manual_patrol_pending = False
     next_live = 0.0
+    last_live_preview_seq = -1
     next_omni_render = 0.0
     ui_log = str(Path(log_path).with_name("ui_events.jsonl")) if log_path else None
     # 三种模式：顶栏「语音」在板端可直接进入语音模式；问完自动回原主模式。
@@ -3101,7 +3215,12 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 backlight=ui.backlight_current, eco=True)
         elif new_state == "sleep":
             ui.enter_sleep_screen()
-            if callable(eco_preview_fn):
+            if callable(sleep_preview_fn):
+                try:
+                    sleep_preview_fn(True)
+                except Exception:
+                    pass
+            elif callable(eco_preview_fn):
                 try:
                     eco_preview_fn(True)
                 except Exception:
@@ -3125,6 +3244,11 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         elif new_state == "active":
             ui.wake_screen()
             if old_state in ("dim", "sleep"):
+                if callable(sleep_preview_fn):
+                    try:
+                        sleep_preview_fn(False)
+                    except Exception:
+                        pass
                 if callable(eco_preview_fn):
                     try:
                         eco_preview_fn(False)
@@ -3180,7 +3304,10 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         if not (sleep_patrol_sec > 0 or night_patrol_sec > 0 or dark_patrol_sec > 0):
             return
         now_t = time.time()
-        if now_t - float(ambient_last["ts"]) < 4.0:
+        # 降亮态屏幕仍显示实时台面：1.2s 采样一次，移动镜头能尽快唤醒提亮；
+        # 熄屏态保持 4s 一次避免空耗。
+        _ambient_gap = 1.2 if power_state == "dim" else 4.0
+        if now_t - float(ambient_last["ts"]) < _ambient_gap:
             return
         ambient_last["ts"] = now_t
         try:
@@ -6891,10 +7018,35 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             th = threading.Thread(target=_run_patrol, name="kitchen-patrol", daemon=True)
             patrol_job["thread"] = th
             th.start()
-        # 实时台面预览：巡检页与烹饪页都刷新（不再只在烹饪页）；
+        # 实时台面预览（快通道）：RealtimeCamera 一有新内存帧就画，不等 0.5s
+        # 落盘/JPEG 解码节拍；已建立整屏骨架时只重绘左侧 368×276 台面。
+        if (pt is None and live_preview_fn is not None
+                and power_state != "sleep" and ui.page != "audit"
+                and not ui.voice_state and not ui.first_use_visible
+                and not ui.exit_confirm):
+            try:
+                pv = live_preview_fn()
+            except Exception as e:  # noqa: BLE001 — 预览失败不打断主循环
+                pv = None
+                print(f"[kitchen] 实时预览取帧失败：{type(e).__name__}: {e}",
+                      file=__import__("sys").stderr)
+            if pv:
+                _pseq, _pimg = pv
+                if _pimg is not None and int(_pseq) != int(last_live_preview_seq):
+                    last_live_preview_seq = int(_pseq)
+                    ui.set_live_preview_image(_pimg, seq=_pseq, now=time.time())
+                    if ui._partial_live_valid and ui.render_live_preview():
+                        pass
+                    else:
+                        ui.render()
+                    if snapshot_path:
+                        ui.snapshot(snapshot_path)
+
+        # 实时台面元数据/识别：仍按 live_interval 刷新 live_frame 路径（供审计、
+        # 识别、Omni 复用）；降亮态也保持刷新，只有熄屏才停。
         # 烹饪页画面变化时才在后台识别并入食材池，巡检页只预览不烧模型。
         if (pt is None and live_interval > 0 and time.time() >= next_live
-                and power_state == "active" and ui.page != "audit"):
+                and power_state != "sleep" and ui.page != "audit"):
             try:
                 frame = _live_grab()
                 if frame:
@@ -6917,7 +7069,10 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             # 抓帧/装帧期间如果用户已点屏，优先处理触摸，跳过本轮整屏重绘。
             if pt is None:
                 pt = ui.consume_touch()
-            if pt is None:
+            # 内存预览快通道已接管画面刷新时，元数据 tick 不再整屏重画；
+            # 纯路径模式/尚无内存预览时保持旧的整屏 render 行为。
+            if pt is None and (live_preview_fn is None
+                               or ui.live_preview_img is None):
                 ui.render()
                 if snapshot_path:
                     ui.snapshot(snapshot_path)

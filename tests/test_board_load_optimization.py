@@ -180,11 +180,18 @@ def test_audit_tail_incremental_and_reload_does_not_reparse_old(tmp_path):
     assert [e["title"] for e in entries3] == ["二"] and off3 > off
 
 
-def test_realtime_camera_defaults_throttle_isp_and_eco():
+def test_realtime_camera_defaults_balance_realtime_and_eco():
+    """实时台面要顺滑（内存预览 ~8fps），降亮仍刷新、熄屏才深度省电。"""
     cam = board.RealtimeCamera()
-    assert cam.frame_sleep >= 0.25
-    assert cam.eco_interval >= 1.5
-    assert cam.eco_frame_sleep >= 0.6
+    assert cam.fps == 8
+    assert cam.preview_interval <= 0.15
+    assert cam.frame_sleep <= 0.05
+    assert cam.preview_interval < cam.eco_interval <= 0.6
+    assert cam.eco_frame_sleep <= 0.3
+    # 熄屏深度省电沿用旧的低频档，避免整夜空转 ISP/eMMC
+    assert cam.sleep_interval >= 2.0
+    assert cam.sleep_frame_sleep >= 1.5
+    assert cam.save_interval >= 0.4
 
 
 def test_realtime_camera_requests_low_fps_and_falls_back():
