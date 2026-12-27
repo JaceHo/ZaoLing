@@ -890,8 +890,10 @@ class _LeftMonoStdout:
     2026-12-27 真板实测：AX630C 的 plughw:0,0 即使传 -c 1 也仍输出
     2 声道交错帧（64KB/s；L 声道有 440Hz 测试音，R 恒 0），按单声道读会把
     1 秒语音拉成 2 秒、音高减半——SenseVoice 勉强能认，但转发给 Omni 的
-    首问 PCM 会变成慢放鬼声、服务端答非所问/抢答。这里显式 -c 2 并在
-    用户态只取 L 声道，输出真 16k 单声道 PCM。
+    首问 PCM 会变成慢放鬼声、服务端答非所问/抢答。这里保持 -c 1（实测
+    64KB/s 实时）并在用户态每 4 字节帧只取 L 声道，输出真 16k 单声道 PCM。
+    注意：不要改成 -c 2，实测 plughw 会再翻倍成 ~128KB/s（4 声道布局），
+    反而错位。
     """
 
     def __init__(self, raw):
@@ -948,15 +950,13 @@ def _open_pcm_recorder():
     即使驱动异常也只影响该子进程，不会打死相机/实时预览/UI/巡检。
     """
     dev = os.environ.get("ZAOLING_ALSA_CAPTURE_DEV", _ARECORD_DEVICE)
-    channels = os.environ.get("ZAOLING_ALSA_CAPTURE_CHANNELS", "2")
+    channels = os.environ.get("ZAOLING_ALSA_CAPTURE_CHANNELS", "1")
     proc = subprocess.Popen(
         ["arecord", "-q", "-D", dev, "-f", "S16_LE", "-r", "16000",
          "-c", str(channels), "-t", "raw"],
         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-    if str(channels).strip() == "2":
-        wrapped = _ArecordMonoProc(proc)
-    else:
-        wrapped = proc
+    # 板端 plughw 实际输出恒为 2ch 交错（L=mic，R=0）：读口统一取 L 声道。
+    wrapped = _ArecordMonoProc(proc)
     try:
         yield wrapped
     finally:
