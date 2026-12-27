@@ -587,24 +587,53 @@ def build_scene_clip(scene: dict, idx: int, tmp: Path, use_voice: bool) -> Path:
     return clip
 
 
+SHOT_OVERRIDE_LABELS = {
+    "01": "✅ 真实素材已接入 `video/shots/01.mp4` · 厨房全景 + 真板实拍（2026-12-27 原片剪辑）",
+    "07": "✅ 真实素材已接入 `video/shots/07.mp4` · 管理台核对/推荐/unknown + 真板完成态（2026-12-27 原片剪辑）",
+    "09": "✅ 真实素材已接入 `video/shots/09.mp4` · 真实灶台 B-roll + outro（2026-12-27 原片剪辑）",
+}
+
+
+def _scene_status(scene: dict) -> str:
+    """Status shown in SHOTLIST: reflect actual overrides on disk, not a stale label."""
+    sid = str(scene["id"])
+    whole = _shot_override(sid)
+    if whole is not None:
+        label = SHOT_OVERRIDE_LABELS.get(sid, f"✅ 已接入真实素材 `video/shots/{whole.name}`")
+        return f"{label} · 仍标 DRAFT，待补其他镜头后导出终稿"
+    if scene.get("segments"):
+        got = []
+        for j, seg in enumerate(scene["segments"]):
+            key = str(seg.get("override_key") or f"{sid}_{j}")
+            p = _shot_override(key)
+            if p is not None:
+                got.append(f"`{p.name}`")
+        if got:
+            return f"部分段已接入真实素材 {'、'.join(got)}；其余段自动分镜/架构图（仍 DRAFT）"
+    return str(scene.get("status", ""))
+
+
 def write_docs() -> None:
     lines = [
         "# 《灶灵 ZaoLing》演示视频分镜草稿",
         "",
-        "> 当前产物：`video/zaoling_demo_animatic_draft.mp4`（170s ≤ 3min）。",
-        "> **这是分镜草稿，不是真板实拍成片**：画面由真实界面截图/分镜卡 + 合成配音组成；",
-        "> 真板实拍镜头到位后，按编号替换 `video/shots/` 并重跑脚本导出成片。",
+        "> 当前产物：`video/zaoling_demo_animatic_draft.mp4`（约 170s ≤ 3min）+ 原声真实素材预剪 `video/zaoling_real_footage_preview_draft_20261227.mp4`（约 66s）。",
+        "> **两份都仍是 DRAFT，不是真板实拍成片**：动画草稿由分镜卡 + 已接入的真实素材镜头 + 合成配音组成；",
+        "> 真实素材预剪保留原声与听写字幕，但安全告警 / 设备旁确认 / 语音模式等 P0 镜头仍缺。",
+        "> 真板实拍镜头到位后，按编号替换 `video/shots/` 并重跑脚本导出终稿。",
         "",
         "## 分镜表（与 `docs/DEMO-SCRIPT.md` 170s 版一致）",
         "",
-        "| # | 时长 | 画面 | 口径要点 | 当前素材状态 |",
+        "| # | 时长 | 画面 | 口径要点 | 当前素材状态（脚本自动检测） |",
         "|---|---|---|---|---|",
     ]
     for s in SCENES:
         lines.append(
-            f"| {s['id']} | {s['duration']}s | {s['title']} | {s['caption']} | {s['status']} |")
+            f"| {s['id']} | {s['duration']}s | {s['title']} | {s['caption']} | {_scene_status(s)} |")
     lines += [
         "",
+        "> **已接入真实素材（2026-12-27）**：`01.mp4`、`07.mp4`、`09.mp4`（由 `scripts/ingest_desktop_media.py` 从 Desktop 真板/手机原片裁剪并加证据栏，见 `data/desktop_media_ingest_20261227.json`）；`docs/DESKTOP-MEDIA-INGEST-2026-12-27.md` 记录来源、裁剪与隐私排除。",
+        "> 仍缺：`02.mp4`、`04a_danger_board.mp4`、`04b_phone_push.mp4`、`05.mp4`（P0）、`03.mp4`、`06_usb_barge.mp4`、`07c_suspend_resume.mp4`、`08_a.mp4`（P1）。",
         "> **08 分段说明**：前 8s 管理台事件链 + 动作验证；后 10s 自动插入 `assets/demo/architecture_one_pager.png`（由 `scripts/make_architecture_onepager.py` 从 `docs/MODEL-CONTRIBUTION.md` + `docs/LOCAL-MODEL.md` 生成，**无需用户提供**）；可只给 `video/shots/08_a.mp4` 替换前 8s 证据镜头、保留后 10s 架构一页图；给 `08.mp4` 则整段 18s 替换。",
         "> 完整素材缺口审计与拍摄清单（P0/P1/P2 + 验收口径）：`docs/VIDEO-SHOT-PROVIDE-AUDIT-2026-12-27.md`。",
         "",
@@ -617,25 +646,79 @@ def write_docs() -> None:
         "/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/make_demo_animatic.py",
         "```",
         "",
-        "- 视频镜头会自动缩放/裁切到 1920×1080 并按分镜时长截断；",
+        "- 视频镜头会自动缩放/裁切到 1920×1080 并按分镜时长截断（循环补齐）；",
         "- 图片镜头会作为该段画面（不加版式叠字，适合已经录好的界面/实拍帧）；",
+        "- `storyboard_contact_sheet.png` 按最终 MP4 各场景中点抽帧生成，反映实际接入的素材；",
         "- 配音脚本在 `scripts/make_demo_animatic.py` 的 `SCENES` 中，可逐段改；",
         "- 严格口径：手机远程确认标「规划中」；真机内置麦声学打断不写成已通过；",
         "  只拍已验证的 QA USB 近端路径或顺序多轮。",
         "",
     ]
     (VIDEO_DIR / "SHOTLIST.md").write_text("\n".join(lines), encoding="utf-8")
+    active = []
+    for sid in ("01", "02", "03", "04", "05", "06", "07", "08", "09"):
+        p = _shot_override(sid)
+        if p is not None:
+            active.append(f"`{p.name}`")
+    active_txt = "、".join(active) if active else "（暂无）"
     (SHOTS_DIR / "README.md").write_text(
         "# 真拍镜头替换目录\n\n"
         "按分镜编号放入 `01.mp4` … `09.mp4`（或同编号图片）后，运行：\n\n"
         "```bash\n"
         "/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/make_demo_animatic.py\n"
         "```\n\n"
+        f"当前已自动检测到的整段替换：{active_txt}。\n"
         "未放入的段继续使用 `video/slides/` 的自动分镜卡。\n"
         "08 默认分段：前 8s 管理台事件链 + 后 10s 自动生成的架构一页图（`assets/demo/architecture_one_pager.png`，无需提供）；放入 `08_a.mp4` 可只替换前 8s 证据镜头，放入 `08.mp4` 可整段 18s 替换。\n"
-        "完整素材缺口与验收口径见 `docs/VIDEO-SHOT-PROVIDE-AUDIT-2026-12-27.md`。\n"
+        "2026-12-27 真实素材来源/裁剪/隐私排除见 `docs/DESKTOP-MEDIA-INGEST-2026-12-27.md`；素材缺口与验收口径见 `docs/VIDEO-SHOT-PROVIDE-AUDIT-2026-12-27.md`。\n"
         "注意：`docs/DEMO-SCRIPT.md` 约束手机远程确认=规划中、真机内置麦声学打断=2026-12-27 复测未通过。\n",
         encoding="utf-8")
+
+
+def build_contact_sheet(mp4: Path, tmp: Path) -> None:
+    """3x3 review sheet sampled from the *final* MP4 midpoints (reflects real overrides)."""
+    thumbs = []
+    offset = 0.0
+    for i, s in enumerate(SCENES):
+        dur = float(s["duration"])
+        mid = offset + dur / 2.0
+        offset += dur
+        jpg = tmp / f"sheet_{s['id']}.jpg"
+        im = None
+        try:
+            subprocess.run([
+                "ffmpeg", "-y", "-loglevel", "error", "-ss", f"{mid:.3f}",
+                "-i", str(mp4), "-frames:v", "1", "-vf", "scale=640:360", str(jpg),
+            ], check=True)
+            if jpg.exists():
+                im = Image.open(jpg).convert("RGB")
+        except Exception:
+            im = None
+        if im is None:
+            slide = SLIDES_DIR / f"{s['id']}.png"
+            if slide.exists():
+                im = Image.open(slide).convert("RGB")
+                im.thumbnail((640, 360), Image.LANCZOS)
+        if im is not None:
+            thumbs.append((s, im))
+    sheet = Image.new("RGB", (1920, 1080), BG)
+    sd = ImageDraw.Draw(sheet)
+    lf = font(18)
+    for i, (s, im) in enumerate(thumbs):
+        row, col = divmod(i, 3)
+        x = col * 640
+        y = row * 360
+        sheet.paste(im, (x, y))
+        sd.rectangle((x, y, x + 639, y + 359), outline=LINE, width=2)
+        label = f"{s['id']} · {s['title']}"
+        try:
+            tw = int(sd.textlength(label, font=lf))
+        except Exception:
+            tw = len(label) * 14
+        sd.rounded_rectangle((x + 10, y + 322, x + 22 + tw + 10, y + 354),
+                             radius=8, fill=(8, 16, 18))
+        sd.text((x + 18, y + 327), label, font=lf, fill=FG)
+    sheet.save(VIDEO_DIR / "storyboard_contact_sheet.png")
 
 
 def main() -> int:
@@ -664,24 +747,7 @@ def main() -> int:
             "-i", str(list_file), "-c", "copy", "-movflags", "+faststart",
             str(OUT_MP4),
         ], check=True)
-
-    # contact sheet 3x3
-    thumbs = []
-    for i, s in enumerate(SCENES):
-        slide = SLIDES_DIR / f"{s['id']}.png"
-        if slide.exists():
-            im = Image.open(slide).convert("RGB")
-            im.thumbnail((640, 360), Image.LANCZOS)
-            thumbs.append((s, im))
-    sheet = Image.new("RGB", (1920, 1080), BG)
-    sd = ImageDraw.Draw(sheet)
-    for i, (s, im) in enumerate(thumbs):
-        row, col = divmod(i, 3)
-        x = col * 640
-        y = row * 360
-        sheet.paste(im, (x, y))
-        sd.rectangle((x, y, x + 639, y + 359), outline=LINE, width=2)
-    sheet.save(VIDEO_DIR / "storyboard_contact_sheet.png")
+        build_contact_sheet(OUT_MP4, tmp)
 
     duration = 0.0
     if shutil.which("ffprobe"):

@@ -2,7 +2,7 @@
   "schema": 1,
   "git": {
     "branch": "main",
-    "commit": "d661f14",
+    "commit": "179bb92",
     "dirty": true
   },
   "recipes": {
@@ -268,10 +268,10 @@
     "spec_doc": "docs/FEEDBACK-SPEC.md"
   },
   "tests": {
-    "collected": 2258,
+    "collected": 2266,
     "command": "pytest --collect-only -q tests",
     "ok": true
   },
-  "generated_at": "2026-12-27T20:27:51+0800",
+  "generated_at": "2026-12-27T22:55:28+0800",
   "recompute": "python3 scripts/metrics_report.py"
 }

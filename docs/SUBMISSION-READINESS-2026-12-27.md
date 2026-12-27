@@ -1,5 +1,7 @@
 # 灶灵 ZaoLing · 投稿淘汰阶段复审与全量总表（2026-12-27 复审）
 
+> **2026-12-27 晚 R2 更新**：Desktop 真素材已摄入（`video/shots/01/07/09.mp4`、7 张派生图、66.2s 原声预剪 DRAFT、170s 动画 v3），最新复审与全量表见 `docs/SUBMISSION-READINESS-2026-12-27-R2.md`；本文件保留早间快照。
+
 > 对象：`/Users/jace/code/zaoling`（品牌 **灶灵 ZaoLing**；公开仓库 `JaceHo/ZaoLing`，原 `JaceHo/kitchen-agent`；默认分支 `main`）。
 > 本文件按「形式审查 → 初审 F1–F6 → 终评 W1–W6 → 获奖/传播」逐层复审，并给出全量材料、脚本、代码库总览。
 > 原则：写得出证据的才写通过；未测/未通过如实标注，不拿草稿或未验证能力冒充终稿。本文件是 `SUBMISSION-READINESS-2026-12-23.md` 的 12-27 后续版本。
