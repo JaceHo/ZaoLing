@@ -55,8 +55,14 @@ MAX_OUTPUT_AUDIO = 24000 * 4 * 5
 INITIAL_AUDIO_MAX_SEC = 20.0   # 首问合成音频上限（防异常长文本拖垮会话）
 INITIAL_TRAILING_SILENCE_SEC = 1.0  # 首问后补 1s 静音，让双工模型判定用户说完
 # MAP 云端与本地同源 llama-omni-server，但会忽略 session.init.config.force_listen_count，
-# 默认前 3 个 input 仍强制吞成 listen。首问注入前先送 3 个静音单元消耗这段热身。
-MAP_FORCE_LISTEN_WARMUP_UNITS = 3
+# 默认前 3 个 input 仍强制吞成 listen。首问前先发 1 个 force_listen 静音帧（算第 1 个），
+# 再补 2 个热身静音（第 2/3 个）——不要多喂：第 4 个纯静音会被当成真实 turn，
+# 模型时不时会对着空灶台自说欢迎语（“你好呀，今天家里一切正常…”）。
+MAP_FORCE_LISTEN_WARMUP_UNITS = 2
+# MAP 每结束一轮助手发言（例如欢迎语 listen）会重置 3 个强制 listen：此时必须再喂满
+# 3 个静音单元再把首问送进去，否则首问的语音单元会被新一轮热身整段吞掉（真板实测：
+# 欢迎语后首问 4 个单元全回 listen，模型像没听见一样直到 25s 自动退出）。
+MAP_POST_GREETING_WARMUP_UNITS = 3
 # 首问音频注入必须按 1s 单元 / 真实时间 1:1 限速：MAP 2026-12-26 对突发 input.append
 # 返回 input_rate_exceeded 并断开会话（观感就是只闪文字、没声音、退回主页）。
 # 多留 5% 余量，防止网络抖动/时钟误差仍被判超速；可用环境变量覆盖（测试设 0）。
@@ -2054,6 +2060,64 @@ class RealtimeEngine:
             warmup = 0 if session.is_local else MAP_FORCE_LISTEN_WARMUP_UNITS
             silence = b"\x00" * MAX_AUDIO
             pace = _initial_input_pace_s()
+            warmup_sent = 0
+            debug_on = os.path.exists("/tmp/zaoling_omni_debug")
+
+            async def _send_silence_warmup(count: int, label: str) -> bool:
+                nonlocal jpeg, warmup_sent
+                for idx in range(count):
+                    if self._stop.is_set():
+                        return False
+                    if recv_task.done():
+                        await recv_task
+                        return False
+                    jpeg = self._latest_jpeg() or jpeg
+                    async with self._send_lock:
+                        await self._send_input_locked(session, silence, jpeg)
+                    warmup_sent += 1
+                    if debug_on:
+                        print(f"[omni-debug] send {label} idx={idx}/{count} "
+                              f"t={time.monotonic():.3f}", file=sys.stderr, flush=True)
+                    if pace > 0 and idx < count - 1:
+                        await asyncio.sleep(pace)
+                if pace > 0:
+                    await asyncio.sleep(pace)
+                return True
+
+            async def _drain_greeting() -> bool:
+                """按 1s 节奏喂静音把 MAP 全双工欢迎语推完，直到服务端回到 listen。"""
+                nonlocal jpeg
+                if debug_on:
+                    print("[omni-debug] drain greeting t=%.3f" % time.monotonic(),
+                          file=sys.stderr, flush=True)
+                evt = self._barge_listen_evt
+                for _gi in range(6):
+                    if (not self._greeting_active or self._stop.is_set()
+                            or recv_task.done()):
+                        break
+                    if evt is not None:
+                        evt.clear()
+                    jpeg = self._latest_jpeg() or jpeg
+                    async with self._send_lock:
+                        await self._send_input_locked(session, silence, jpeg)
+                    if debug_on:
+                        print(f"[omni-debug] drain greeting silence={_gi + 1}/6 "
+                              f"t={time.monotonic():.3f}", file=sys.stderr, flush=True)
+                    _wstay = max(0.25, float(pace or 0.0))
+                    _wuntil = time.monotonic() + _wstay
+                    if evt is not None:
+                        try:
+                            await asyncio.wait_for(evt.wait(), timeout=_wstay)
+                        except asyncio.TimeoutError:
+                            pass
+                    while (self._greeting_active and not self._stop.is_set()
+                           and time.monotonic() < _wuntil):
+                        await asyncio.sleep(0.02)
+                if recv_task.done():
+                    await recv_task
+                    return False
+                return True
+
             try:
                 if not session.is_local:
                     # 2026-12-26 真板实测：MAP session.created 后 1.5–8.4s 会自发一段
@@ -2081,73 +2145,37 @@ class RealtimeEngine:
                     if pace > 0:
                         await asyncio.sleep(pace)
                 if warmup:
-                    # MAP 忽略 force_listen_count：先喂 3 个静音单元让服务端消耗完
-                    # 强制 listen 热身，再送首问（否则首问 2-3 单元会被整段吞掉）。
-                    # 每个 1s 单元之间按真实时间限速，不能 0.12s 连发（会触发
-                    # input_rate_exceeded 断线）。
-                    for idx in range(warmup):
-                        if self._stop.is_set():
-                            return
-                        if recv_task.done():
-                            await recv_task
-                            return
-                        jpeg = self._latest_jpeg() or jpeg
-                        async with self._send_lock:
-                            await self._send_input_locked(session, silence, jpeg)
-                        try:
-                            if os.path.exists("/tmp/zaoling_omni_debug"):
-                                print(f"[omni-debug] send warmup idx={idx}/{warmup} "
-                                      f"t={time.monotonic():.3f}", file=sys.stderr, flush=True)
-                        except Exception:
-                            pass
-                        if pace > 0 and idx < warmup - 1:
-                            await asyncio.sleep(pace)
-                    if pace > 0:
-                        await asyncio.sleep(pace)  # 最后一个热身静音到首问音频之间
-                # 热身静音有时会被 MAP 当成一轮输入，触发模型自说欢迎语
+                    # 上面的 force_listen 帧已消耗第 1 个强制 listen；这里补 2 个热身
+                    # 静音正好凑满 3 个，随后立即送首问——不再往“真实输入”里塞纯静音，
+                    # 避免模型对着静音自说欢迎语。每个 1s 单元按真实时间限速，防
+                    # input_rate_exceeded 断线。
+                    if not await _send_silence_warmup(warmup, "warmup"):
+                        return
+                # 热身静音有时仍会被 MAP 当成一轮输入，触发模型自说欢迎语
                 # （“你好呀，今天家里一切正常，有什么可以帮你的吗？”）。这部分
                 # 输出在 suppress 期间已被丢弃；必须等它彻底结束（listen）再送
                 # 首问，否则剩余尾句会在 suppress 刚解除后漏成“回答”，实测只剩
                 # 后半句“里一切正常，有什么可以帮你的吗？”。
+                # 2026-12-27 真板：MAP 全双工下欢迎语输出随输入帧推进，停喂会冻结
+                # 在半句（后续只漏出尾片“吗？”）；force_listen 只是让服务端先回
+                # listen，不会丢弃已生成的欢迎语，下一帧仍会续播残句。正确做法是
+                # 在 suppress 期间继续按 1s 节奏喂静音帧，把整段欢迎语“推完”并
+                # 等到服务端回到 listen，输出全部被 suppress 丢弃。
+                # 更关键：MAP 在助手发言结束后会重置 3 个强制 listen，所以欢迎语
+                # 推完后必须再喂一轮 3 个静音热身，首问才不会被吞成空回 listen。
+                for _round in range(3):
+                    if not self._greeting_active:
+                        break
+                    if not await _drain_greeting():
+                        return
+                    post = 0 if session.is_local else MAP_POST_GREETING_WARMUP_UNITS
+                    if post and not await _send_silence_warmup(post, "post-greeting"):
+                        return
                 if self._greeting_active:
-                    # 2026-12-27 真板：MAP 全双工下欢迎语输出随输入帧推进，停喂会冻结
-                    # 在半句（后续只漏出尾片“吗？”）；force_listen 只是让服务端先回
-                    # listen，不会丢弃已生成的欢迎语，下一帧仍会续播残句。正确做法是
-                    # 在 suppress 期间继续按 1s 节奏喂静音帧，把整段欢迎语“推完”并
-                    # 等到服务端回到 listen，再送首问（输出全部被 suppress 丢弃）。
-                    if os.path.exists("/tmp/zaoling_omni_debug"):
-                        print("[omni-debug] drain greeting t=%.3f" % time.monotonic(),
-                              file=sys.stderr, flush=True)
-                    evt = self._barge_listen_evt
-                    for _gi in range(6):
-                        if (not self._greeting_active or self._stop.is_set()
-                                or recv_task.done()):
-                            break
-                        if evt is not None:
-                            evt.clear()
-                        jpeg = self._latest_jpeg() or jpeg
-                        async with self._send_lock:
-                            await self._send_input_locked(session, silence, jpeg)
-                        if os.path.exists("/tmp/zaoling_omni_debug"):
-                            print(f"[omni-debug] drain greeting silence={_gi + 1}/6 "
-                                  f"t={time.monotonic():.3f}", file=sys.stderr,
-                                  flush=True)
-                        _wstay = max(0.25, float(pace or 0.0))
-                        _wuntil = time.monotonic() + _wstay
-                        if evt is not None:
-                            try:
-                                await asyncio.wait_for(evt.wait(), timeout=_wstay)
-                            except asyncio.TimeoutError:
-                                pass
-                        while (self._greeting_active and not self._stop.is_set()
-                               and time.monotonic() < _wuntil):
-                            await asyncio.sleep(0.02)
                     self._greeting_active = False
                     if recv_task.done():
                         await recv_task
                         return
-                    if pace > 0:
-                        await asyncio.sleep(pace)
                 for idx, unit in enumerate(units):
                     if idx > 0 and self._initial_reply_seen:
                         # 服务端已对前 1-2 个单元开始作答（短问题说完）：剩余
@@ -2178,7 +2206,7 @@ class RealtimeEngine:
                             "ok": True, "source": self._initial_audio_source,
                             "chars": len(self.initial_question),
                             "units": len(units),
-                            "warmup_units": warmup,
+                            "warmup_units": warmup_sent,
                             "seconds": round(len(pcm) / (4.0 * 16000.0), 2),
                         })
                     if pace > 0 and idx < len(units) - 1:

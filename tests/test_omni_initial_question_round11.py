@@ -541,7 +541,7 @@ def test_omni_mode_passes_initial_question_and_audio_fn():
         protocol="map", api_key="k", ready_timeout_s=1.0, poll_s=0.01,
         audio_settle_s=0.0, initial_tts_timeout_s=2.0,
         initial_output_wait_s=0.0)
-    ws = RecWS(reply_at=6)                  # MAP：3 热身 + 首问 2 单元 + 麦克风第 6 单元
+    ws = RecWS(reply_at=5)                  # MAP：2 热身 + 首问 2 单元 + 麦克风第 5 单元
     stop = threading.Event()
     events: list[tuple[int, str, dict]] = []
     seen_q: list[str] = []
@@ -569,7 +569,7 @@ def test_omni_mode_passes_initial_question_and_audio_fn():
     assert seen_q == [QUESTION]
     inputs = [m for m in ws.sent if m.get("type") == "input.append"]
     assert any(m["input"].get("force_listen") for m in inputs)
-    assert len([m for m in inputs if not m["input"].get("force_listen")]) == 6
+    assert len([m for m in inputs if not m["input"].get("force_listen")]) == 5
     kinds = [k for _, k, _ in events]
     assert "error" not in kinds and "ready" in kinds and "text" in kinds
     iq = [p for _, k, p in events if k == "initial_question"][0]
@@ -756,18 +756,21 @@ def test_engine_paces_map_warmup_and_initial_units(monkeypatch):
     audio, ws, events, order = _run_engine(
         cfg, ws, initial_audio_fn=lambda q: _f32_pcm(1), reply_at=reply_at)
     elapsed = time.monotonic() - t0
-    # 3 个热身静音 + 2 个首问单元：热身间 2 次 + 热身后 1 次 + 首问间 1 次 = 4 个间隔
-    assert elapsed >= 0.18, elapsed
+    # force_listen 后 2 个热身静音 + 2 个首问单元：热身间 1 次 + 热身后 1 次 +
+    # 首问间 1 次 = 3 个间隔
+    assert elapsed >= 0.12, elapsed
     iq = [p for k, p in events if k == "initial_question"]
     assert iq and iq[0]["ok"] is True and iq[0]["units"] == 2
     assert audio.speaker.puts
 
 
 def test_engine_drains_duplex_greeting_before_sending_initial_question(monkeypatch):
-    """真板 2026-12-27：MAP 全双工欢迎语随输入推进；必须喂完静音推完欢迎语再送首问。
+    """真板 2026-12-27：欢迎语随输入推进，推完还须补一轮热身，否则首问被吞成空 listen。
 
-    模拟：第 3 个热身静音触发欢迎语第 1 片，之后每喂 1 个静音多出 1 片，第 5 个
-    输入才回到 listen。若停喂干等/force_listen，后续首问会只收到欢迎语残片。
+    模拟：第 2 个热身静音触发欢迎语第 1 片，之后喂 2 个静音把欢迎语推完并回到
+    listen（第 4 个输入）；MAP 在助手发言结束后会重置 3 个强制 listen，所以必须
+    再喂 3 个静音热身（第 5–7 个输入），第 8–9 个输入才是首问并得到回答。
+    若欢迎语后直接送首问，真板实测 4 个首问单元全部只回 listen，直到 25s 超时。
     """
     monkeypatch.setenv("KITCHEN_OMNI_INITIAL_PACE_S", "0.12")
 
@@ -787,10 +790,10 @@ def test_engine_drains_duplex_greeting_before_sending_initial_question(monkeypat
                 return
             self.inputs += 1
             self.input_times.append(time.monotonic())
-            if self.inputs in (1, 2):
+            if self.inputs in (1, 5, 6, 7, 8):
                 await self.incoming.put(json.dumps({
                     "type": "response.output.delta", "kind": "listen"}))
-            elif self.inputs == 3:
+            elif self.inputs == 2:
                 await self.incoming.put(json.dumps({
                     "type": "response.output.delta", "kind": "text",
                     "text": "你好呀，今天家"}, ensure_ascii=False))
@@ -798,17 +801,17 @@ def test_engine_drains_duplex_greeting_before_sending_initial_question(monkeypat
                     "type": "response.output.delta", "kind": "audio",
                     "audio": base64.b64encode(struct.pack("<4f", 0.2, 0.1, 0.0, 0.0))
                     .decode("ascii")}))
-            elif self.inputs == 4:
+            elif self.inputs == 3:
                 await self.incoming.put(json.dumps({
                     "type": "response.output.delta", "kind": "text",
                     "text": "里一切正常，"}, ensure_ascii=False))
-            elif self.inputs == 5:
+            elif self.inputs == 4:
                 await self.incoming.put(json.dumps({
                     "type": "response.output.delta", "kind": "text",
                     "text": "有什么想聊的吗？"}, ensure_ascii=False))
                 await self.incoming.put(json.dumps({
                     "type": "response.output.delta", "kind": "listen"}))
-            elif self.inputs == 6:
+            elif self.inputs == 9:
                 await self.incoming.put(json.dumps({
                     "type": "response.output.delta", "kind": "text",
                     "text": self.text}, ensure_ascii=False))
@@ -828,6 +831,6 @@ def test_engine_drains_duplex_greeting_before_sending_initial_question(monkeypat
     assert not any("你好呀" in (t or "") or "想聊" in (t or "") for t in texts)
     iq = [p for k, p in events if k == "initial_question"]
     assert len(iq) == 1 and iq[0]["ok"] is True
-    # 3 warmup + 2 drain silences + 1 首问（收到回答后剩余尾静音不再发）
-    assert ws.inputs == 6, ws.inputs
+    # 2 warmup + 2 drain silences + 3 post-greeting warmups + 2 首问单元
+    assert ws.inputs == 9, ws.inputs
     assert audio.speaker.puts, "真正回答音频应播放"
