@@ -142,7 +142,7 @@ class OmniConfig:
     poll_s: float = 0.2
     input_pace_s: float = 0.0       # 实时 input.append 最小间隔；from_settings 默认 1.02
     audio_settle_s: float = 0.25
-    audio_prebuffer_s: float = 0.7  # 回答首片前预缓冲时长，抹平流式 TTS 分句到达抖动
+    audio_prebuffer_s: float = 0.9  # 回答首片前预缓冲时长，抹平流式 TTS 分句到达抖动
     barge_probe_s: float = 0.0      # >0 才发射 barge_probe 调试事件（默认关，防刷盘/拖慢主循环）
     initial_audio: bool = True     # 首问 TTS 合成后作为首轮 audio 注入
     initial_tts_timeout_s: float = 45.0
@@ -280,7 +280,7 @@ class OmniConfig:
             audio_settle_s=max(0.0, _num("audio_settle_s", 0.25, float)),
             audio_prebuffer_s=max(0.0, min(2.0, _float_env(
                 "KITCHEN_OMNI_AUDIO_PREBUFFER_S",
-                _num("audio_prebuffer_s", 0.7, float)))),
+                _num("audio_prebuffer_s", 0.9, float)))),
             barge_probe_s=max(0.0, min(30.0, _float_env(
                 "KITCHEN_OMNI_BARGE_PROBE_S",
                 _num("barge_probe_s", 0.0, float)))),
@@ -1084,6 +1084,11 @@ class PacedSpeaker:
             return time.monotonic() < self._end_time + 0.12
 
     def _run(self) -> None:
+        # 与 AudioIO mic/speaker 线程同档：弱 2 核板上少被 UI/预览线程挤占。
+        try:
+            os.nice(-5)
+        except Exception:  # noqa: BLE001
+            pass
         next_at = 0.0
         started = self._prebuffer_s <= 0.0
         while not self._stop.is_set():
@@ -1121,7 +1126,13 @@ class PacedSpeaker:
                 break
             now = time.monotonic()
             dur = (len(pcm) / 2.0) / max(1, rate)
-            next_at = max(next_at, now) + max(dur, 0.001)
+            if next_at <= 0.0:
+                next_at = now + max(dur, 0.001)
+            else:
+                # 保持理想播放时间轴：线程被 GIL 拖慢 0.2–0.5s 后，允许下一轮
+                # 最多补发 ~0.25s 音频追平，而不是 max(next_at, now) 把时间轴
+                # 永久推到当下（旧的 clamp 会让每次卡顿都变成一次播放断档）。
+                next_at = max(next_at, now - 0.25) + max(dur, 0.001)
 
     def stop_and_collect(self, timeout: float = 1.0) -> list[tuple[bytes, int]]:
         """停止播放并返回尚未喂给设备的剩余分片（用于暂停/恢复）。"""
@@ -2316,18 +2327,23 @@ class RealtimeEngine:
                     def _on_live(pre, post, deep=False, raw=None, _vad=vad, _ring=ring,
                                  _player=player, _units=units):
                         now = time.monotonic()
-                        # 重放用 post-AEC/pre-duck：post 在播放期被 duck 到 0.2，
-                        # 重放给 MAP 会小 14dB，ASR 容易听错/听不到。
-                        _ring.append(now, pre)
+                        # 播放/假打断确认期才需要 barge 缓冲与 AEC 参考能量；其余时间
+                        # （听你说话/等待回答）跳过 numpy 计算，少占音频线程 GIL。
                         _speaking = _player.playing()
                         playing = _speaking
-                        _aec_ok = _aec_ready(now)
+                        _follow = bool(self._await_false_check)
+                        if playing or _follow:
+                            _ring.append(now, pre)
+                        _aec_ok = (_aec_ready(now)
+                                   if (playing or _probe_s > 0.0) else True)
                         if playing and not _aec_ok:
                             # AEC 未锁定/未收敛时板端回声就是原始满幅麦克风信号，
                             # 纯能量 VAD 会把 TTS 回声当真打断；先只缓冲不触发。
                             playing = False
-                        far_rms = _far_rms_for(len(pre))
-                        if not playing and self._await_false_check:
+                        far_rms = (_far_rms_for(len(pre))
+                                   if (playing or _follow or _probe_s > 0.0)
+                                   else 0.0)
+                        if not playing and _follow:
                             if _vad.feed_followup(pre, now, far_rms=far_rms,
                                                   deep=bool(deep)):
                                 self._barge_user_spoke = True

@@ -2651,6 +2651,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 dark_luma_threshold: float = patrol_cadence.DEFAULT_DARK_LUMA_THRESHOLD,
                 eco_preview_fn: Callable[[bool], None] | None = None,
                 sleep_preview_fn: Callable[[bool], None] | None = None,
+                voice_priority_fn: Callable[[bool], None] | None = None,
                 diet_path: str | None = None,
                 experience_path: str | None = None,
                 visual_verify_fn: Callable[[str, dict], dict] | None = None,
@@ -2706,6 +2707,9 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
     last_live_preview_seq = -1
     preview_stats = {"since": time.time(), "frames": 0}
     next_omni_render = 0.0
+    omni_render_pending = False
+    omni_priority_on = False
+    next_omni_preview = 0.0
     ui_log = str(Path(log_path).with_name("ui_events.jsonl")) if log_path else None
     # 三种模式：顶栏「语音」在板端可直接进入语音模式；问完自动回原主模式。
     ui.voice_mode_button = bool(voice_mode_button)
@@ -3841,7 +3845,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                              mode=ret, reason=reason)
 
     def _drain_omni_events() -> None:
-        nonlocal next_omni_render
+        nonlocal next_omni_render, omni_render_pending
         need_render = False
         while True:
             try:
@@ -3856,8 +3860,11 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             omni_session["last_activity"] = now
             if kind == "status":
                 if ui.omni_state:
-                    ui.omni_status = friendly_omni_status(
+                    _st_new = friendly_omni_status(
                         str(payload.get("text") or ""))[:30]
+                    if _st_new != ui.omni_status:
+                        ui.omni_status = _st_new
+                        need_render = True
             elif kind == "ready":
                 if ui.omni_state:
                     ui.omni_state = "active"
@@ -3869,6 +3876,8 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                     _append_ui_event(ui_log, "omni_ready", mode=ui.omni_mode,
                                      returned_to=omni_session.get("return_page"))
                     ui.render()
+                    next_omni_render = time.time() + 0.28
+                    omni_render_pending = False
             elif kind == "listen":
                 if ui.omni_state:
                     ui.omni_state = "active"
@@ -3877,17 +3886,22 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                     # 保留上一轮回答在右栏可见；新回答的首个 text 会整段覆盖
                     omni_session["turn_seq"] = int(omni_session.get("turn_seq") or 0) + 1
                     omni_session["turn_done"] = True
+                    need_render = True
             elif kind == "speaking":
                 if ui.omni_state:
                     if payload.get("on"):
-                        ui.omni_status = "正在回答…"
+                        if ui.omni_status != "正在回答…":
+                            ui.omni_status = "正在回答…"
+                            need_render = True
                     elif str(ui.omni_status).startswith("正在回答"):
                         ui.omni_status = "正在听你说…"
+                        need_render = True
             elif kind == "interrupted":
                 if ui.omni_state:
                     ui.omni_reply = ""
                     ui.omni_status = "已打断，请说新的问题…"
                     ui.recipe_status = "已打断，请说新的问题"
+                    need_render = True
                     _ev = {"reason": str(payload.get("reason") or "voice")[:40]}
                     for _k in ("rms", "raw", "far", "base", "thr", "deep",
                                "probe", "aec_delay", "far_s", "near_s",
@@ -3921,6 +3935,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                     else:
                         ui.omni_status = "首问没自动送达，请直接开口问"
                         ui.recipe_status = "首问没自动送达，请直接开口再问；点结束退出"
+                    need_render = True
                     _append_ui_event(
                         ui_log, "omni_initial_question", ok=ok_iq,
                         source=str(payload.get("source") or "tts"),
@@ -4041,10 +4056,33 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 omni_session["id"] = None
                 omni_session["trigger"] = ""
         if need_render and ui.omni_state:
-            ui.render()
-            if snapshot_path:
-                ui.snapshot(snapshot_path)
-            next_omni_render = time.time() + 0.2
+            # Omni 活跃期不能每个事件都整屏重绘：文本流/Live 文本分片在弱 CPU 上
+            # 5fps+ 整屏 render 会抢 GIL，直接造成音频采集间隙与回答卡顿。
+            # 合并到 ≤ 1/0.28s 一次；状态变化仍会置 pending，等节拍到了立刻补画。
+            now_r = time.time()
+            if now_r >= next_omni_render:
+                ui.render()
+                if snapshot_path:
+                    ui.snapshot(snapshot_path)
+                next_omni_render = now_r + 0.28
+                omni_render_pending = False
+            else:
+                omni_render_pending = True
+
+    def _sync_omni_priority() -> None:
+        """语音模式活跃时通知相机/预览让路；退出后立即恢复原频率。"""
+        nonlocal omni_priority_on, next_omni_preview, omni_render_pending
+        on = bool(ui.omni_state)
+        if on != omni_priority_on:
+            omni_priority_on = on
+            if not on:
+                omni_render_pending = False
+                next_omni_preview = 0.0
+            if callable(voice_priority_fn):
+                try:
+                    voice_priority_fn(on)
+                except Exception:  # noqa: BLE001 — 优先级回调异常不能打崩 UI
+                    pass
 
     cam_worker: dict = {"thread": None, "frame": None, "result": None, "error": None,
                         "next_at": 0.0, "last_start": 0.0, "bypass_used": False,
@@ -6821,6 +6859,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                                  returned_to=_ret_to,
                                  idle_s=round(_idle_s, 1))
                 _return_from_voice_mode("auto_timeout", call_stop=True)
+        _sync_omni_priority()
         if getattr(ui, "first_use_visible", False):
             if ui.omni_state:
                 _mark_first_use_seen("voice_mode")
@@ -7097,24 +7136,34 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 _pseq, _pimg = pv
                 if _pimg is not None and int(_pseq) != int(last_live_preview_seq):
                     last_live_preview_seq = int(_pseq)
-                    ui.set_live_preview_image(_pimg, seq=_pseq, now=time.time())
-                    if ui._partial_live_valid and ui.render_live_preview():
+                    _pv_now = time.time()
+                    ui.set_live_preview_image(_pimg, seq=_pseq, now=_pv_now)
+                    # 语音模式期间相机已降到 ~1fps 且整屏 render 已节流；这里再
+                    # 保证内存预览重绘不超过 1fps，画面仍持续换帧，但不再 7fps
+                    # 和音频线程抢 GIL。
+                    if ui.omni_state and _pv_now < next_omni_preview:
                         pass
                     else:
-                        ui.render()
-                    if snapshot_path:
-                        ui.snapshot(snapshot_path)
-                    preview_stats["frames"] += 1
-                    _ps_now = time.time()
-                    if _ps_now - preview_stats["since"] >= 10.0:
-                        _ps_dt = max(0.001, _ps_now - preview_stats["since"])
-                        _append_ui_event(
-                            ui_log, "live_preview_stats",
-                            frames=preview_stats["frames"],
-                            fps=round(preview_stats["frames"] / _ps_dt, 2),
-                            power=power_state, seq=int(_pseq))
-                        preview_stats["since"] = _ps_now
-                        preview_stats["frames"] = 0
+                        if ui._partial_live_valid and ui.render_live_preview():
+                            pass
+                        else:
+                            ui.render()
+                        if snapshot_path:
+                            ui.snapshot(snapshot_path)
+                        if ui.omni_state:
+                            next_omni_preview = _pv_now + 1.0
+                        preview_stats["frames"] += 1
+                        _ps_now = time.time()
+                        if _ps_now - preview_stats["since"] >= 10.0:
+                            _ps_dt = max(0.001, _ps_now - preview_stats["since"])
+                            _append_ui_event(
+                                ui_log, "live_preview_stats",
+                                frames=preview_stats["frames"],
+                                fps=round(preview_stats["frames"] / _ps_dt, 2),
+                                power=power_state, seq=int(_pseq),
+                                omni_active=bool(ui.omni_state))
+                            preview_stats["since"] = _ps_now
+                            preview_stats["frames"] = 0
 
         # 实时台面元数据/识别：仍按 live_interval 刷新 live_frame 路径（供审计、
         # 识别、Omni 复用）；降亮态也保持刷新，只有熄屏才停。
@@ -7579,11 +7628,14 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                                     "total": len(ui.dishes)},
                               recipe_photo=True)
                 ui.render()
-        if ui.omni_state and time.time() >= next_omni_render:
+        if (ui.omni_state and omni_render_pending
+                and time.time() >= next_omni_render):
+            # 不再无条件 5fps 整屏重画：只有事件标脏且到了节拍才画一次。
             ui.render()
             if snapshot_path:
                 ui.snapshot(snapshot_path)
-            next_omni_render = time.time() + 0.2
+            next_omni_render = time.time() + 0.28
+            omni_render_pending = False
         if not manual_sleep:
             changed = power_policy.evaluate(time.time(), _power_block_reason())
             if changed == "active":

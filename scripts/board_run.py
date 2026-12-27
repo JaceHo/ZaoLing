@@ -213,6 +213,12 @@ def main(argv=None) -> int:
 
     if args.env_file:
         load_env_file(args.env_file)
+    # 音频采集/播放线程与 UI/预览线程共用 GIL：默认 5ms 切换间隔在弱 2 核板上
+    # 容易让一次整屏渲染拖出 >80ms 采集间隙。缩到 2ms，降低音频线程等待抖动。
+    try:
+        sys.setswitchinterval(0.002)
+    except Exception:  # noqa: BLE001
+        pass
     os.environ.setdefault("KITCHEN_ENV", "qa")
     lease = None
     # dev 本地运行：按需自动拉起本机模型服务（VLM + 语音），退出/停止时自动释放。
@@ -551,6 +557,7 @@ def _run(args) -> int:
                     "live_preview_fn": realtime_cam.latest_preview,
                     "eco_preview_fn": realtime_cam.set_power_eco,
                     "sleep_preview_fn": realtime_cam.set_power_sleep,
+                    "voice_priority_fn": realtime_cam.set_voice_priority,
                 })
             # 按需视觉验证：只在步骤切换/用户说完成/风险状态变化时后台单飞调用本地 VLM，
             # 不阻塞 640×480 UI；可用 KITCHEN_VISUAL_VERIFY=0 关闭（默认开）。

@@ -110,11 +110,17 @@ class BargeVad:
              far_rms: float = 0.0) -> float | None:
         """喂入一块 post-AEC/pre-duck PCM；返回触发的语音起点时间戳或 None。"""
         now = time.monotonic() if now is None else float(now)
+        self._last_t = now
+        # 未播放且非假打断确认期：既不会触发 barge onset，也不需要每 20ms 做一次
+        # numpy RMS/门限计算——这段在 Omni 听你说话/思考时占满音频线程 GIL。
+        if not playing:
+            with self._lock:
+                self._reset_play()
+            return None
         # 用小块自身的音频时长累计有效语音，而不是到达间隔：板端播放时采集会
         # 丢 300-700ms 的块（录音欠载），按墙钟/到达间隔会把块间大 gap 当静音
         # 或把 20ms 语音块算成 0.5s；按 PCM 长度才反映真正收到的语音量。
         dur = max(0.005, min(0.25, len(pre_pcm) / (2.0 * 16000.0)))
-        self._last_t = now
         rms = pcm16_rms(pre_pcm)
         far_rms = max(0.0, float(far_rms or 0.0))
         with self._lock:

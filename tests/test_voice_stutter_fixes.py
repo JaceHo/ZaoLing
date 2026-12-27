@@ -7,6 +7,7 @@ import math
 import queue
 import struct
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -223,3 +224,91 @@ def test_ui_voice_wake_passes_watch_pcm_to_omni(tmp_path):
     assert started, "应触发语音模式"
     assert started[0]["initial_question"] == "西红柿炒鸡蛋需要炒多久"
     assert started[0].get("initial_pcm") == omni_realtime.pcm16_to_float16k(pcm)
+
+def test_realtime_camera_voice_priority_throttles_preview_and_restores(tmp_path):
+    """语音模式把相机预览降到 ~1fps，退出立即恢复：音频线程不再被 7fps 预览抢 GIL。"""
+    from test_live_preview_smooth import _fake_camera, _wait_for
+    state = {"opens": 0, "closes": 0, "reads": 0, "jpeg": 0}
+    cam = board.RealtimeCamera(
+        out_dir=tmp_path, warmup_sec=0, save_interval=1.0,
+        preview_interval=0.02, frame_sleep=0.0, _maix=_fake_camera(state)).start()
+    try:
+        assert _wait_for(lambda: cam.status()["preview_seq"] >= 2, timeout=1.0)
+        cam.set_voice_priority(True)
+        assert cam.power_state()["voice_priority"] is True
+        assert cam.power_state()["interval"] >= 1.0
+        time.sleep(0.12)
+        s0 = cam.status()["preview_seq"]
+        time.sleep(1.1)
+        voice_n = cam.status()["preview_seq"] - s0
+        assert 1 <= voice_n <= 2, f"语音优先期预览应约 1fps，实际 {voice_n}"
+        # 退出语音：立刻唤醒并回到高频预览
+        s1 = cam.status()["preview_seq"]
+        cam.set_voice_priority(False)
+        assert cam.power_state()["voice_priority"] is False
+        assert _wait_for(lambda: cam.status()["preview_seq"] > s1, timeout=0.35)
+        time.sleep(0.2)
+        assert cam.status()["preview_seq"] - s1 >= 4
+        assert state["opens"] == 1
+    finally:
+        cam.stop()
+
+
+def test_omni_active_ui_render_is_coalesced_and_priority_switch_wired(tmp_path):
+    """Omni 文本流不能每片整屏重绘；相机优先回调随进入/退出切换。"""
+    from test_recipe_voice_sota_p0_p1 import _base_kwargs, _make_ui, _press
+    ui, touch = _make_ui()
+    ui.omni_available = True
+    shows = {"n": 0}
+    _orig_show = ui._disp.show
+    ui._disp.show = lambda c: (shows.__setitem__("n", shows["n"] + 1), _orig_show(c))[1]
+    touch.events = _press(ui.button_rects()["voice_btn"])
+    prio, started = [], []
+    t0 = time.time()
+
+    def burst(on_event):
+        for i in range(24):
+            time.sleep(0.03)
+            on_event(61, "text", {"text": f"流式文本片段{i}"})
+        on_event(61, "stopped", {})
+
+    def start_fn(ctx):
+        started.append(dict(ctx))
+        ctx["on_event"](61, "ready", {})
+        threading.Thread(target=burst, args=(ctx["on_event"],), daemon=True).start()
+        return {"ok": True, "session_id": 61, "mode": "inline"}
+
+    board_ui.run_ui_loop(
+        ui, lambda t: "", lambda p: {"normal": True},
+        need_exit=lambda: (bool(prio) and False in prio) or time.time() - t0 > 3.0,
+        **_base_kwargs(
+            tmp_path, voice_mode_button=True, first_use_guide=False,
+            live_interval=0.0, live_frame_fn=None,
+            sinks={"voice_callout": lambda m: None, "log_only": lambda m: None},
+            voice_priority_fn=prio.append,
+            omni_start_fn=start_fn, omni_stop_fn=lambda: None,
+        ),
+    )
+    assert started, "应进入语音模式"
+    assert prio == [True, False], f"语音优先回调应随进入/退出切换：{prio}"
+    # 旧实现 24 个片段 + 0.2s 轮询全屏会重绘 25+ 次；合并节流后应 < 10 次
+    assert 1 <= shows["n"] <= 10, f"Omni 活跃期整屏重绘过多：{shows['n']}"
+
+
+def test_barge_vad_idle_feed_skips_rms_work(monkeypatch):
+    """非播放期 20ms 回调不再做 numpy RMS/门限计算（音频线程 GIL 让给采集）。"""
+    from kitchen import omni_barge
+    vad = omni_barge.BargeVad()
+    calls = {"n": 0}
+    orig = omni_barge.pcm16_rms
+
+    def counted(x):
+        calls["n"] += 1
+        return orig(x)
+
+    monkeypatch.setattr(omni_barge, "pcm16_rms", counted)
+    chunk = b"\x10\x00" * 320
+    assert vad.feed(chunk, playing=False) is None
+    assert vad.feed(chunk, playing=False) is None
+    assert calls["n"] == 0
+    assert omni_realtime.OmniConfig().audio_prebuffer_s >= 0.8
