@@ -1314,6 +1314,22 @@ class InterruptiblePlayer:
                          suspended=len(self._suspended))
         return True
 
+    def drop_pending(self) -> int:
+        """丢弃未播队列但不记 QA「interrupt」控制事件（用于首问前清欢迎语）。"""
+        with self._lock:
+            player = self._player
+            self._suspended = []
+            self._held = []
+            self._held_bytes = 0
+            self._hold_count = 0
+            self._hold_bytes_total = 0
+        if player is None:
+            return 0
+        try:
+            return len(player.flush())
+        except Exception:
+            return 0
+
     def hold(self, pcm: bytes, sample_rate: int = 24000) -> None:
         """假打断确认窗内暂存服务端仍在途的音频分片（既不播放也不丢）。"""
         if not pcm:
@@ -2053,7 +2069,8 @@ class RealtimeEngine:
                 self._drop_until_listen = True
                 if player is not None:
                     try:
-                        player.interrupt()
+                        # 只清欢迎语残片，不写 QA interrupt 事件（不是用户打断）
+                        player.drop_pending()
                     except Exception:
                         pass
                 evt = self._barge_listen_evt

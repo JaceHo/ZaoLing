@@ -246,3 +246,21 @@ def test_paced_speaker_stale_flush_does_not_skip_new_answer_prebuffer():
     assert spk.ts, "新回答首帧应播放"
     delay = spk.ts[0] - t0
     assert delay >= 0.16, f"残留 flush 唤醒导致预缓冲被跳过：{delay:.3f}s"
+
+
+def test_interruptible_player_drop_pending_does_not_record_interrupt_event(tmp_path):
+    class Speaker:
+        def put(self, pcm, rate):
+            pass
+
+    class Audio:
+        pass
+
+    rec = qa_audio_record.OutputAudioRecorder(tmp_path, label="omni")
+    player = InterruptiblePlayer(Audio(), Speaker(), recorder=rec, prebuffer_s=0.0)
+    player.put(_tone(4800), 24000)
+    assert player.drop_pending() >= 1
+    player.stop()
+    rec.close()
+    sv = json.loads(open(rec.summary_path, encoding="utf-8").read())
+    assert "interrupt" not in sv["events"], "启动清欢迎语不应被记成用户打断"

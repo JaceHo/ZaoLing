@@ -163,4 +163,4 @@ KITCHEN_OMNI_URL=wss://api.modelbest.cn/v1/realtime?mode=video&model=MiniCPM-o-5
 
 事件埋点（`data/ui_events.jsonl`）：`omni_start`、`omni_ready`、`omni_text`、
 `omni_stop`、`omni_blocked`、`omni_error`、`omni_fallback_handoff`、`omni_unavailable`、
-`omni_stopped`。
+`omni_stopped`、`omni_barge_ignored`（AEC 抑制不足时忽略近端触发）。
