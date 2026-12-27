@@ -415,6 +415,18 @@ def _looks_like_cook_start(raw: str, t: str) -> bool:
 _MODE_PATROL_WORDS = ("巡检", "寻检", "训检", "巡护", "巡视", "看护",
                       "巡一下", "检查厨房", "厨房看护", "看厨房", "看下厨房",
                       "看看厨房", "监控厨房", "监控下厨房", "盯着厨房", "厨房巡检")
+# 板载 ASR 对「巡检」（xún jiǎn）同音误写：真机已见「立即训建。」。
+# 用窄同音替换把这类变体收回规范词「巡检」，让 UI 按钮指令、模式切换、
+# 语音模式控制与常驻监听走同一套判断；只替换两字词，不碰普通闲聊。
+_ASR_PATROL_VARIANT_RE = re.compile(
+    r"[巡寻训讯循旬询迅][检建鉴见简健减剪剑件间练炼连联捡拣睑]")
+
+
+def _canon_patrol_asr(t: str) -> str:
+    """把「训建 / 巡建 / 寻鉴 / 训练」等 ASR 同音误写归一为「巡检」。"""
+    return _ASR_PATROL_VARIANT_RE.sub("巡检", t)
+
+
 _MODE_RECIPE_WORDS = ("烹饪", "菜谱", "菜普", "菜铺", "菜埔", "食谱", "菜单", "做菜", "做饭",
                       "吃什么", "吃啥", "吃点什么", "想吃什么", "做啥吃", "推荐菜",
                       "做什么菜", "今晚吃", "今天吃", "开炒", "开做",
@@ -439,6 +451,7 @@ def _classify_mode_raw(text: str) -> str | None:
     if not re.sub(r"[\s，。！？!?、,.]", "", raw):
         return None
     t = _normalize(raw) or re.sub(r"[\s，。！？!?、,.]", "", raw)
+    t = _canon_patrol_asr(t)
     if not t:
         return None
     if t in ("不做了", "不做菜", "不做饭", "不做菜了", "不做饭了", "不吃了"):
@@ -552,6 +565,7 @@ def classify_mode_command(text: str, *, ambient: bool = False) -> str | None:
         return target
     raw = str(text or "")
     t = _normalize(raw) or re.sub(r"[\s，。！？!?、,.]", "", raw)
+    t = _canon_patrol_asr(t)
     if not t:
         return None
     if not _ambient_mode_command_allowed(t, target):
@@ -642,6 +656,7 @@ def classify_ui_command(text: str) -> tuple[str, str] | None:
         t = new
     if not t:
         return None
+    t = _canon_patrol_asr(t)
     if _UI_PATROL_RE.match(t):
         return ("patrol", "")
     if _UI_ACK_RE.match(t):
@@ -678,6 +693,7 @@ def classify_voice_mode_command(text: str) -> str | None:
     if not raw:
         return None
     t = _normalize(raw) or re.sub(r"[\s，。！？!?、,.]", "", raw)
+    t = _canon_patrol_asr(t)
     if not t:
         return None
     if _VOICE_MODE_EXIT_RE.match(t):

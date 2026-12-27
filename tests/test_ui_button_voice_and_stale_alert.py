@@ -42,6 +42,10 @@ SAFE_REPORT = {
 
 def test_classify_ui_button_voice_commands():
     assert voice_flow.classify_ui_command("立即巡检") == ("patrol", "")
+    # 真机 ASR 同音误写「立即训建。」也必须命中「立即巡检」按钮
+    assert voice_flow.classify_ui_command("立即训建。") == ("patrol", "")
+    assert voice_flow.classify_ui_command("马上寻建") == ("patrol", "")
+    assert voice_flow.classify_ui_command("巡鉴一下") == ("patrol", "")
     assert voice_flow.classify_ui_command("巡检一下") == ("patrol", "")
     assert voice_flow.classify_ui_command("我在这里") == ("ack", "")
     assert voice_flow.classify_ui_command("切到离开厨房") == ("toggle_mode", "away")
@@ -57,6 +61,15 @@ def test_classify_ui_button_voice_commands():
     assert voice_flow.classify_ui_command("今天天气怎么样") is None
     assert voice_flow.classify_ui_command("开始巡检") is None
     assert voice_flow.classify_ui_command("烹饪模式") is None
+    assert voice_flow.classify_ui_command("正在训练模型") is None
+
+
+def test_patrol_asr_homophones_route_everywhere():
+    # 真机日志实锤：同音变体要同时覆盖按钮指令、常驻模式切换、语音模式口令。
+    assert voice_flow.classify_mode_command("训建模式", ambient=True) == "patrol"
+    assert voice_flow.classify_mode_command("训建", ambient=True) == "patrol"
+    assert voice_flow.classify_voice_mode_command("训建模式") == "patrol"
+    assert voice_flow.classify_ui_command("立即训建。") == ("patrol", "")
 
 
 def test_bare_brand_wake_and_asr_variants(tmp_path, monkeypatch):
@@ -125,6 +138,36 @@ def test_voice_immediate_patrol_runs_once_and_busy_replies(tmp_path, monkeypatch
     assert len(calls) == 1, "巡检进行中说立即巡检不得并发开第二轮"
     assert any("马上开始巡检" in s for s in spoken), spoken
     assert any("已经在巡检了" in s for s in spoken), spoken
+
+
+def test_voice_immediate_patrol_accepts_asr_homophone(tmp_path, monkeypatch):
+    """真机复现：ASR 把「立即巡检」识别成「立即训建。」仍要触发手动巡检。"""
+    ui, _touch = _make_ui()
+    ui.page = "patrol"
+    q: queue.Queue = queue.Queue()
+    q.put("立即训建。")
+    spoken: list[str] = []
+    calls: list[dict] = []
+
+    def fake_patrol(*_a, **kw):
+        calls.append(dict(kw))
+        return dict(SAFE_REPORT)
+
+    monkeypatch.setattr(board_ui, "patrol", fake_patrol)
+    board_ui.run_ui_loop(
+        ui, lambda t: "", lambda p: {"normal": True},
+        need_exit=lambda: (
+            any("马上开始巡检" in s for s in spoken)
+            and any(e["event"] == "voice_ui_command" for e in _events(tmp_path))),
+        **_base_kwargs(tmp_path, voice_queue=q,
+                       sinks={"voice_callout": spoken.append,
+                              "log_only": lambda m: None}),
+    )
+    evs = _events(tmp_path)
+    assert any(e["event"] == "voice_ui_command" and e.get("action") == "patrol"
+               and e.get("outcome") == "started" for e in evs), evs
+    assert len(calls) == 1, calls
+    assert any("马上开始巡检" in s for s in spoken), spoken
 
 
 def test_voice_ack_button_text_clears_alert_like_tap(tmp_path, monkeypatch):
