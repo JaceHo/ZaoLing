@@ -223,3 +223,26 @@ def test_flush_wakes_prebuffer_sleep_and_fast_resume_plays_immediately():
     ps.stop()
     assert spk.ts, "flush 应唤醒预缓冲等待，fast 恢复帧应立即播放"
     assert spk.ts[0][0] - t0 < 0.25, f"flush 未能唤醒预缓冲等待：{spk.ts[0][0] - t0:.3f}s"
+
+
+def test_paced_speaker_stale_flush_does_not_skip_new_answer_prebuffer():
+    """首问 force_listen 前 player.interrupt() 会 flush；不能让残留 _wake 吞掉新回答预缓冲。"""
+    class Speaker:
+        def __init__(self):
+            self.ts = []
+
+        def put(self, pcm, rate):
+            self.ts.append(time.monotonic())
+
+    spk = Speaker()
+    ps = PacedSpeaker(spk, prebuffer_s=0.2)
+    ps.flush()          # 会话启动时清欢迎语，尚无音频
+    t0 = time.monotonic()
+    ps.put(_tone(4800), 24000)
+    deadline = time.time() + 1.0
+    while not spk.ts and time.time() < deadline:
+        time.sleep(0.01)
+    ps.stop()
+    assert spk.ts, "新回答首帧应播放"
+    delay = spk.ts[0] - t0
+    assert delay >= 0.16, f"残留 flush 唤醒导致预缓冲被跳过：{delay:.3f}s"

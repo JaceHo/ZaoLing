@@ -1106,17 +1106,24 @@ class PacedSpeaker:
             if new_burst:
                 delay = 0.0 if fast else self._prebuffer_s
                 if delay > 0:
+                    # 先清掉历史唤醒（例如首问 force_listen 前 player.interrupt()
+                    # 留下的 _wake），否则新回答的预缓冲会被直接跳过。
+                    # 之后再检查代际：若 flush 已发生则本帧作废，不空睡。
+                    self._wake.clear()
+                    if gen != self._gen:
+                        continue
                     # 可被 flush()/stop() 立即唤醒：否则打断发生在预缓冲窗时
                     # 恢复音频要等旧帧睡满 1s 才轮到。
                     self._wake.wait(delay)
-                    self._wake.clear()
                 if self._stop.is_set():
                     break
                 scheduled = time.monotonic()
             else:
                 if next_at > now:
-                    self._wake.wait(next_at - now)
                     self._wake.clear()
+                    if gen != self._gen:
+                        continue
+                    self._wake.wait(next_at - now)
                 if self._stop.is_set():
                     break
                 scheduled = next_at
@@ -1173,7 +1180,6 @@ class PacedSpeaker:
         """
         if self._stop.is_set():
             return []
-        self._wake.set()
         with self._pending_lock:
             self._gen += 1
             remaining = [(pcm, rate) for _gen, pcm, rate, _fast in self._pending]
@@ -1190,6 +1196,8 @@ class PacedSpeaker:
                 break
         with self._put_lock:
             self._end_time = 0.0
+        # 先递增 gen 再唤醒：避免 _run 清掉唤醒后才发现代际变化。
+        self._wake.set()
         return remaining
 
     def stop_and_collect(self, timeout: float = 1.0) -> list[tuple[bytes, int]]:
