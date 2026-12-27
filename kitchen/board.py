@@ -884,9 +884,62 @@ def watch_backoff_step(step: float, text: str, streak: int = 0) -> float:
 _ARECORD_DEVICE = "plughw:0,0"
 
 
+class _LeftMonoStdout:
+    """把板端 arecord 的 2ch 交错流（L=麦克风，R=静音）转成 16k 单声道读口。
+
+    2026-12-27 真板实测：AX630C 的 plughw:0,0 即使传 -c 1 也仍输出
+    2 声道交错帧（64KB/s；L 声道有 440Hz 测试音，R 恒 0），按单声道读会把
+    1 秒语音拉成 2 秒、音高减半——SenseVoice 勉强能认，但转发给 Omni 的
+    首问 PCM 会变成慢放鬼声、服务端答非所问/抢答。这里显式 -c 2 并在
+    用户态只取 L 声道，输出真 16k 单声道 PCM。
+    """
+
+    def __init__(self, raw):
+        self._raw = raw
+        self._buf = bytearray()
+
+    def read(self, nbytes: int) -> bytes:
+        want_frames = max(1, int(nbytes) // 2)
+        want_raw = want_frames * 4
+        while len(self._buf) < want_raw:
+            chunk = self._raw.read(want_raw - len(self._buf))
+            if not chunk:
+                break
+            self._buf.extend(chunk)
+        frames = min(want_frames, len(self._buf) // 4)
+        if frames <= 0:
+            return b""
+        use = frames * 4
+        out = bytearray(frames * 2)
+        for i in range(frames):
+            base = i * 4
+            out[i * 2:i * 2 + 2] = self._buf[base:base + 2]
+        del self._buf[:use]
+        return bytes(out)
+
+    def close(self):
+        with suppress(Exception):
+            self._raw.close()
+
+
+class _ArecordMonoProc:
+    def __init__(self, proc):
+        self._proc = proc
+        self.stdout = _LeftMonoStdout(proc.stdout) if proc.stdout is not None else None
+
+    def terminate(self):
+        self._proc.terminate()
+
+    def wait(self, timeout=None):
+        return self._proc.wait(timeout=timeout)
+
+    def kill(self):
+        self._proc.kill()
+
+
 @contextmanager
 def _open_pcm_recorder():
-    """用独立 ``arecord`` 子进程采集 16k/16bit/mono PCM。
+    """用独立 ``arecord`` 子进程采集真 16k/16bit/mono PCM。
 
     2026-12-27 真板事故：父进程 fork Omni 语音子进程后再在主进程调用
     ``maix.audio.Recorder``，libax_audio 的 AiWorkThread 会 SIGSEGV
@@ -895,25 +948,30 @@ def _open_pcm_recorder():
     即使驱动异常也只影响该子进程，不会打死相机/实时预览/UI/巡检。
     """
     dev = os.environ.get("ZAOLING_ALSA_CAPTURE_DEV", _ARECORD_DEVICE)
+    channels = os.environ.get("ZAOLING_ALSA_CAPTURE_CHANNELS", "2")
     proc = subprocess.Popen(
         ["arecord", "-q", "-D", dev, "-f", "S16_LE", "-r", "16000",
-         "-c", "1", "-t", "raw"],
+         "-c", str(channels), "-t", "raw"],
         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    if str(channels).strip() == "2":
+        wrapped = _ArecordMonoProc(proc)
+    else:
+        wrapped = proc
     try:
-        yield proc
+        yield wrapped
     finally:
         with suppress(Exception):
-            proc.terminate()
+            wrapped.terminate()
         try:
-            proc.wait(timeout=1.0)
+            wrapped.wait(timeout=1.0)
         except Exception:  # noqa: BLE001
             with suppress(Exception):
-                proc.kill()
+                wrapped.kill()
             with suppress(Exception):
-                proc.wait(timeout=1.0)
+                wrapped.wait(timeout=1.0)
         with suppress(Exception):
-            if proc.stdout is not None:
-                proc.stdout.close()
+            if wrapped.stdout is not None:
+                wrapped.stdout.close()
 
 
 def _pcm16_rms(data: bytes) -> float:

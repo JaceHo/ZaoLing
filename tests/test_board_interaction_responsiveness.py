@@ -216,3 +216,14 @@ def test_record_early_stops_with_large_chunk_trailing_silence(monkeypatch):
     # 真机 arecord 以 20ms 小块流式到达：尾部 0.55s 静音一到即停，不再把整块 1s 静音算进来
     assert 1.6 <= len(pcm) / 32000.0 <= 2.0
     assert v._last_record_stats["early_stopped"] is True
+
+
+def test_left_mono_stdout_extracts_left_channel_from_stereo_interleaved():
+    """板端 arecord 实际输出 2ch 交错（L=mic，R=0）：必须只取 L，避免慢放鬼声。"""
+    import io
+
+    # 3 frames: (100, 0), (200, 0), (-300, 0) little-endian int16
+    raw = struct.pack("<hhhhhh", 100, 0, 200, 0, -300, 0)
+    reader = board._LeftMonoStdout(io.BytesIO(raw))
+    out = reader.read(6)
+    assert struct.unpack("<hhh", out) == (100, 200, -300)

@@ -1501,6 +1501,7 @@ class RealtimeEngine:
         self._last_input_ts = 0.0
         self._drop_until_listen = False
         self._suppress_before_initial = False
+        self._initial_reply_seen = False
         self._barge_pending = False
         self._barge_task: asyncio.Task | None = None
         self._barge_gen = 0
@@ -1673,6 +1674,7 @@ class RealtimeEngine:
             if kind == "text":
                 if self._drop_until_listen or self._suppress_before_initial:
                     continue
+                self._initial_reply_seen = True
                 delta = str(event.get("text", "") or "")
                 if delta:
                     self._last_output_ts = time.monotonic()
@@ -1709,6 +1711,7 @@ class RealtimeEngine:
                     # （否则 UI 先显示“你好呀”的回答，随后首问又是“你好呀”，
                     # 看起来像把自己的回答当成新问题自问自答）。
                     continue
+                self._initial_reply_seen = True
                 if self._await_false_check:
                     # 服务端已经开始回新回答：按真打断处理，丢弃暂停的旧分片。
                     self._barge_user_spoke = True
@@ -1979,6 +1982,7 @@ class RealtimeEngine:
             self._emit_initial_fail("empty_audio")
             return
         self._suppress_before_initial = True
+        self._initial_reply_seen = False
         try:
             jpeg = None
             deadline = time.monotonic() + 1.0
@@ -2042,6 +2046,11 @@ class RealtimeEngine:
                     if pace > 0:
                         await asyncio.sleep(pace)  # 最后一个热身静音到首问音频之间
                 for idx, unit in enumerate(units):
+                    if idx > 0 and self._initial_reply_seen:
+                        # 服务端已对前 1-2 个单元开始作答（短问题说完）：剩余
+                        # 尾音/静音单元绝不能再塞进正在回答的会话，否则会把
+                        # 回答搅成残句、甚至触发二次作答。
+                        break
                     if self._stop.is_set():
                         return
                     if recv_task.done():
@@ -2052,21 +2061,25 @@ class RealtimeEngine:
                         await self._send_input_locked(session, unit, jpeg)
                     sent += 1
                     if idx == 0:
-                        # 首问已真正开始送入：此后到达的 text/audio 是回答不是欢迎语
+                        # 首问已真正开始送入：此后到达的 text/audio 是回答不是欢迎语；
+                        # 同时立刻上报“首问已送达”，保证 UI/事件顺序是 先问题后回答。
                         self._suppress_before_initial = False
+                        self._emit("initial_question", {
+                            "ok": True, "source": self._initial_audio_source,
+                            "chars": len(self.initial_question),
+                            "units": len(units),
+                            "warmup_units": warmup,
+                            "seconds": round(len(pcm) / (4.0 * 16000.0), 2),
+                        })
                     if pace > 0 and idx < len(units) - 1:
                         await asyncio.sleep(pace)
+                        if self._initial_reply_seen:
+                            break
             except asyncio.CancelledError:
                 raise
             except Exception as e:  # noqa: BLE001
                 self._emit_initial_fail(f"send:{type(e).__name__}: {e}")
                 return
-            self._emit("initial_question", {
-                "ok": sent == len(units), "source": self._initial_audio_source,
-                "chars": len(self.initial_question), "units": sent,
-                "warmup_units": warmup,
-                "seconds": round(len(pcm) / (4.0 * 16000.0), 2),
-            })
         finally:
             self._suppress_before_initial = False
 
