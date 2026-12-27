@@ -98,3 +98,29 @@ def test_interruptible_player_records_control_events(tmp_path):
     assert sv["events"].get("interrupt") == 1
     assert sv["events"].get("stop") == 1
     assert sv["events"].get("discard") == 1
+
+def test_resume_splits_large_held_chunk_into_100ms_frames(tmp_path):
+    class Speaker:
+        def __init__(self):
+            self.sizes = []
+
+        def put(self, pcm, rate):
+            self.sizes.append(len(pcm))
+
+    class Audio:
+        pass
+
+    rec = qa_audio_record.OutputAudioRecorder(tmp_path, label="omni")
+    spk = Speaker()
+    player = InterruptiblePlayer(Audio(), spk, recorder=rec)
+    player.interrupt()
+    big = _tone(61440)  # 1.28s @24k，服务端在途大 chunk
+    player.hold(big, 24000)
+    assert player.resume_suspended() == 1
+    deadline = time.time() + 3.0
+    while sum(spk.sizes) < len(big) and time.time() < deadline:
+        time.sleep(0.05)
+    player.stop()
+    rec.close()
+    assert sum(spk.sizes) == len(big)
+    assert max(spk.sizes) <= 4800 and len(spk.sizes) == 13, f"resume 后应切成 ≤100ms 帧，实际 {spk.sizes}"

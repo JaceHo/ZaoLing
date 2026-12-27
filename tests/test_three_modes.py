@@ -327,3 +327,45 @@ def test_voice_mode_described_as_contextual_free_qa():
     ui2.render()
     guide_texts = [t[2] for t in ui2._disp.last.texts]
     assert any("带上下文的 AI 自由问答" in t for t in guide_texts), guide_texts
+
+
+def test_voice_mode_auto_return_not_blocked_by_barge_probe_heartbeat(tmp_path):
+    """barge_probe 诊断心跳不能刷新 last_activity，否则空闲自动返回永不触发。"""
+    import threading
+    import time as _time
+    ui, touch = _make_ui()
+    ui.page = "patrol"
+    ui.omni_available = True
+    touch.events = _press(ui.button_rects()["voice_btn"])
+    started, stopped = [], {"done": False}
+    hb_stop = threading.Event()
+
+    def start_fn(ctx):
+        started.append(1)
+        sid = 31
+        ctx["on_event"](sid, "ready", {})
+        ctx["on_event"](sid, "text", {"text": "先热锅再倒油。"})
+
+        def beat():
+            while not hb_stop.is_set():
+                ctx["on_event"](sid, "barge_probe", {"rms": 0.01, "play": False})
+                _time.sleep(0.05)
+        threading.Thread(target=beat, daemon=True).start()
+        return {"ok": True, "session_id": sid, "mode": "inline"}
+
+    def stop_fn():
+        stopped["done"] = True
+        hb_stop.set()
+
+    t0 = _time.time()
+    board_ui.run_ui_loop(
+        ui, lambda t: "", lambda p: {"normal": True},
+        need_exit=lambda: (stopped["done"] or _time.time() - t0 > 3.0),
+        **_kwargs(tmp_path, voice_mode_button=True, first_use_guide=False,
+                  omni_auto_return_sec=0.2,
+                  omni_start_fn=start_fn, omni_stop_fn=stop_fn,
+                  sinks={"voice_callout": lambda m: None,
+                         "log_only": lambda m: None}))
+    hb_stop.set()
+    assert started and stopped["done"], "barge_probe 心跳不应阻止空闲自动返回"
+    assert ui.omni_state == ""

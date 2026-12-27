@@ -3707,7 +3707,10 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             if omni_session["id"] is None or sid != omni_session["id"]:
                 continue
             now = time.time()
-            omni_session["last_activity"] = now
+            # barge_probe 是引擎每 ~0.3s 的声学诊断心跳，不代表用户有交互；
+            # 若它也刷新 last_activity，空闲自动返回计时器永远不会到期（12-27 真板实测）。
+            if kind != "barge_probe":
+                omni_session["last_activity"] = now
             if kind == "status":
                 if ui.omni_state:
                     ui.omni_status = friendly_omni_status(

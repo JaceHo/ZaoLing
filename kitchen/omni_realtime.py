@@ -1282,7 +1282,11 @@ class InterruptiblePlayer:
                     rec.note("resume_empty", held=held, held_bytes=held_bytes)
             return 0
         for pcm, rate in chunks:
-            player.put(pcm, rate)
+            # 暂存的在途音频可能是服务端 1s+ 的大 chunk；恢复时重新切成 100ms 帧，
+            # 否则 PacedSpeaker 会一次 speaker.put 1.28s，造成「卡一下再猛播一段」（12-27 真板实录 61440B/帧）。
+            frame_bytes = max(2, int(int(rate) * 0.1) * 2)
+            for off in range(0, len(pcm), frame_bytes):
+                player.put(pcm[off:off + frame_bytes], rate)
         if rec is not None:
             with suppress(Exception):
                 rec.note("resume", chunks=len(chunks), held=held,
