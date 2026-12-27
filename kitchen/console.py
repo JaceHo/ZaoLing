@@ -5745,6 +5745,149 @@ setInterval(loadPhotoHistory, 6000);
 
 
 # ---------------------------------------------------------------------------
+# 手机远程控制独立页（/control）——与管理台「远程控制」Tab 共用同一套组件：
+# CSS、#tab-sim DOM 和远程控制 JS 都直接从 PAGE_HTML 提取，避免两份实现漂移。
+# 只保留远程控制本身（大屏画面 / 模式菜单 / 设置 / 实时流 / 可收起调试），
+# 不暴露管理台其它 Tab；同一站点、同一 --token 鉴权、同一 /api/hw-test/* 接口。
+# ---------------------------------------------------------------------------
+def _extract_page_block(html: str, start: str, end: str, *, include_end: bool = True) -> str:
+    if html.count(start) != 1:
+        raise RuntimeError(f"页面模板片段起点不唯一：{start[:60]!r}")
+    i = html.find(start)
+    j = html.find(end, i + len(start))
+    if j < 0:
+        raise RuntimeError(f"页面模板片段终点缺失：{end[:60]!r}")
+    return html[i:j + (len(end) if include_end else 0)]
+
+
+_REMOTE_JS_START = "/* ---------- 远程控制（大屏实时画面 + 点画面=点板端菜单 + 可收起调试） ---------- */"
+_REMOTE_JS_END = "/* ---------- 统一站：手机补拍（同一页面 / 同一鉴权 / 同一品牌） ---------- */"
+_REMOTE_CSS = _extract_page_block(PAGE_HTML, "<style>", "</style>")
+_REMOTE_SECTION = _extract_page_block(
+    PAGE_HTML, '<section class="tab" id="tab-sim">', "</section>")
+if PAGE_HTML.count(_REMOTE_JS_START) != 1 or PAGE_HTML.count(_REMOTE_JS_END) != 1:
+    raise RuntimeError("管理台远程控制 JS 片段标记不唯一")
+_REMOTE_JS = PAGE_HTML[
+    PAGE_HTML.find(_REMOTE_JS_START):PAGE_HTML.find(_REMOTE_JS_END)
+].rstrip()
+
+CONTROL_PHONE_BASE_JS = r"""
+const S = {tab:'sim', notify:null};
+function token(){ return new URLSearchParams(location.search).get('token') || ''; }
+function apiUrl(path){
+  const u = new URL(path, location.origin);
+  const t = token(); if(t) u.searchParams.set('token', t);
+  return u.toString();
+}
+function tokenQuery(){ const t = token(); return t ? ('?token=' + encodeURIComponent(t)) : ''; }
+function tabUrl(name){
+  const q = new URLSearchParams();
+  if(name && name !== 'dashboard') q.set('tab', name);
+  const t = token(); if(t) q.set('token', t);
+  const qs = q.toString();
+  return '/' + (qs ? '?' + qs : '');
+}
+function setTab(name){
+  if(name === 'notify' || name === 'dashboard'){ location.href = tabUrl(name); return; }
+  if(name === 'sim') return;
+  location.href = tabUrl(name || 'dashboard');
+}
+function esc(v){
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function toast(msg){
+  const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(window.__toastT); window.__toastT = setTimeout(() => el.classList.remove('show'), 2600);
+}
+async function api(path, opts, timeoutMs){
+  const method = String((opts && opts.method) || 'GET').toUpperCase();
+  const headers = Object.assign({'Accept':'application/json'}, (opts && opts.headers) || {});
+  const t = token(); if(t) headers['X-Console-Token'] = t;
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  let lastErr = null;
+  for(let attempt = 0; attempt < 3; attempt++){
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs || 12000);
+    let r;
+    try{
+      r = await fetch(apiUrl(path), Object.assign({}, opts || {}, {headers, signal: ctrl.signal}));
+    }catch(err){
+      clearTimeout(timer);
+      lastErr = (err && err.name === 'AbortError') ? new Error('请求超时，请稍后重试') : new Error('连接中断，正在自动重试…');
+      if(method === 'GET' && attempt < 2){ await wait(attempt === 0 ? 500 : 1200); continue; }
+      throw lastErr;
+    }
+    clearTimeout(timer);
+    const ct = r.headers.get('content-type') || '';
+    const data = ct.includes('application/json') ? await r.json().catch(() => null) : await r.text();
+    if(r.ok) return data;
+    if(method === 'GET' && [502,503,504].includes(r.status) && attempt < 2){
+      await wait(attempt === 0 ? 500 : 1200); continue;
+    }
+    throw new Error((data && data.error) || '请求没成功，请稍后再试');
+  }
+  throw lastErr || new Error('请求失败');
+}
+"""
+
+_CONTROL_BOOT_JS = r"""
+(function bootControl(){
+  const q = tokenQuery();
+  const cap = document.getElementById('ctrlCaptureLink'); if(cap) cap.href = '/capture' + q;
+  const adm = document.getElementById('ctrlAdminLink'); if(adm) adm.href = '/' + q;
+  window.addEventListener('online', () => { if(typeof hwTestPoll === 'function') hwTestPoll(); });
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden){ if(typeof rcPauseForHidden === 'function') rcPauseForHidden(); }
+    else { rcResumeFromVisible().then(() => { if(typeof hwTestPoll === 'function') hwTestPoll(); }); }
+  });
+  ['pointerdown','keydown','wheel','input','change','touchstart'].forEach(ev => {
+    document.addEventListener(ev, () => { if(typeof hwMarkActivity === 'function') hwMarkActivity(); }, {capture:true, passive:true});
+  });
+  hwTestInit();
+  setInterval(() => { if(!document.hidden && typeof hwAutoCloseTick === 'function') hwAutoCloseTick(); }, 1000);
+})();
+"""
+
+CONTROL_PHONE_HTML = (
+    '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n'
+    '<meta charset="utf-8">\n'
+    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+    '<title>灶灵 ZaoLing · 远程控制</title>\n'
+    '<link rel="icon" id="favicon" type="image/png" href="__CONTROL_FAVICON__">\n'
+    + _REMOTE_CSS + '\n'
+    '<style>\n'
+    '.control-wrap{max-width:920px;padding:12px 12px 40px}\n'
+    '.control-wrap .top{margin-bottom:8px}\n'
+    '.control-wrap #tab-sim{display:block!important;animation:none}\n'
+    '.control-wrap #tab-sim > .row.spread:first-child{margin-top:4px}\n'
+    '.control-wrap #tab-sim h2.sec{display:block;line-height:1.3}\n'
+    '.control-wrap #tab-sim h2.sec small{display:block;margin:4px 0 0;font-size:12px;line-height:1.5}\n'
+    '.control-links{justify-content:flex-end}\n'
+    'body.control-page{background:radial-gradient(900px 520px at 85% -10%,#123b37 0%,var(--bg) 58%) fixed}\n'
+    '@media (max-width:560px){.control-wrap{padding:10px 10px 34px}.control-links{width:100%;justify-content:flex-start}}\n'
+    '</style>\n</head>\n<body class="control-page">\n<div class="wrap control-wrap">\n'
+    '  <header class="top">\n'
+    '    <div class="brand">\n'
+    '      <div class="logo"><img src="__CONTROL_LOGO__" alt="灶灵 ZaoLing"></div>\n'
+    '      <div><h1>灶灵 ZaoLing <span>远程控制 · 手机</span></h1></div>\n'
+    '    </div>\n'
+    '    <div class="row control-links">\n'
+    '      <a class="btn sm ghost" id="ctrlCaptureLink" href="/capture">手机补拍</a>\n'
+    '      <a class="btn sm ghost" id="ctrlAdminLink" href="/">管理台</a>\n'
+    '    </div>\n'
+    '  </header>\n'
+    + _REMOTE_SECTION + '\n'
+    '  <footer>灶灵 ZaoLing · 远程控制手机页（与管理台「远程控制」Tab 共用同一套组件与接口；仅局域网访问，安全边界同管理台）</footer>\n'
+    '</div>\n<div class="toast" id="toast"></div>\n'
+    '<script>\n' + CONTROL_PHONE_BASE_JS + '\n</script>\n'
+    '<script>\n' + _REMOTE_JS + '\n</script>\n'
+    '<script>\n' + _CONTROL_BOOT_JS + '\n</script>\n'
+    '</body>\n</html>\n'
+).replace("__CONTROL_LOGO__", _logo_gif_data_uri()).replace(
+    "__CONTROL_FAVICON__", _logo_data_uri())
+
+
+# ---------------------------------------------------------------------------
 # HTTP server (stdlib only)
 # ---------------------------------------------------------------------------
 class ConsoleHTTPServer(ThreadingHTTPServer):
@@ -5791,7 +5934,7 @@ class ConsoleHandler(BaseHTTPRequestHandler):
         if not is_lan_client((self.client_address or ("", 0))[0]):
             msg = _lan_reject_message()
             path0 = urllib.parse.urlsplit(self.path).path
-            page_paths0 = ("/", "/index.html", "/capture", "/capture/")
+            page_paths0 = ("/", "/index.html", "/capture", "/capture/", "/control", "/control/")
             if (self.command in ("GET", "HEAD")) and path0 in page_paths0:
                 body = ("<!DOCTYPE html><meta charset=utf-8><title>灶灵 ZaoLing 管理台</title>"
                         "<body style='font-family:sans-serif;padding:24px;background:#071c1b;color:#eef8f5'>"
@@ -5802,11 +5945,11 @@ class ConsoleHandler(BaseHTTPRequestHandler):
             return False
         if self.app.authorize(self.path, self.headers):
             return True
-        page_paths = ("/", "/index.html", "/capture", "/capture/")
+        page_paths = ("/", "/index.html", "/capture", "/capture/", "/control", "/control/")
         if self.command == "GET" and urllib.parse.urlsplit(self.path).path in page_paths:
             body = ("<!DOCTYPE html><meta charset=utf-8><title>灶灵 ZaoLing 管理台</title>"
                     "<body style='font-family:sans-serif;padding:24px;background:#071c1b;color:#eef8f5'>"
-                    "<h2>需要访问令牌</h2><p>这是灶灵 ZaoLing 管理台（管理台与手机补拍共用一个令牌）。"
+                    "<h2>需要访问令牌</h2><p>这是灶灵 ZaoLing 管理台（管理台、远程控制与手机补拍共用一个令牌）。"
                     "请在地址后加 <code style='color:#ffb56b'>?token=你的令牌</code> 重新打开。</p>"
                     "</body>").encode("utf-8")
             self._send(401, body, "text/html; charset=utf-8")
@@ -5915,6 +6058,8 @@ class ConsoleHandler(BaseHTTPRequestHandler):
         try:
             if path in ("/capture", "/capture/"):
                 self._send(200, CAPTURE_PHONE_HTML.encode("utf-8"), "text/html; charset=utf-8")
+            elif path in ("/control", "/control/"):
+                self._send(200, CONTROL_PHONE_HTML.encode("utf-8"), "text/html; charset=utf-8")
             elif path in ("/", "/index.html"):
                 self._send(200, PAGE_HTML.encode("utf-8"), "text/html; charset=utf-8")
             elif path == "/api/photo/status":

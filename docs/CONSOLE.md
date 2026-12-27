@@ -123,11 +123,11 @@ ssh camai 'cd /maixapp/zaoling && python3 scripts/console.py --lan --port 8770 \
 - **声光电屏反馈规范表**：直接读取 `kitchen.feedback.spec_rows()`，与 `docs/FEEDBACK-SPEC.md` 同源；
 - Wake 预览耗时（读取 `data/board_power_test.json`）。
 
-### ⑥ 远程控制（仅桌面管理台 Tab；手机端不提供远程控制，调试模式默认收起）
+### ⑥ 远程控制（桌面管理台 Tab + 手机 `/control` 页，同一套组件；调试模式默认收起）
 
 定位：**边缘设备的按需远程运维与人机在环通道**（比赛加分项，不替代真实厨房动态评测、本地 MiniCPM 主链路和真板实拍成片）。
 
-- **入口**：桌面管理台 `http://<lan>:8770/` 的「远程控制」Tab；手机端（≤760px 视口）隐藏该 Tab，直达路由 `/control` 已移除（手机端只保留 `/capture` 补拍入口）；
+- **入口**：桌面管理台 `http://<lan>:8770/` 的「远程控制」Tab；手机用 `http://<lan>:8770/control?token=…` 独立页（与管理台远程控制 Tab 复用同一份 CSS / DOM / JS，只保留远程控制本身，不含管理台其它 Tab；手机端管理台本身仍隐藏该 Tab，避免窄屏导航过挤）；
 - **大屏远程画面**：远程控制开启时默认 1.5 秒自动刷新 640×480 真板截屏（可选 1/1.5/2/5 秒）；状态板端约 0.4 秒上报、页面约 0.5 秒轮询；
 - **点画面即点板端菜单**：按画面缩放换算为板端坐标 `POST /api/hw-test/command {action:"tap_at",x,y}`，命中就真实点击并刷新画面，点到空白处返回 miss 提示且不影响板端；
 - **显式低功耗开关**：`POST /api/hw-test/remote {enabled, reason}`；关闭后板端只写 5 秒最小心跳（几十字节、不含按钮/不截屏/不扫 inbox 指令），可随时重新打开恢复全量画面与菜单；

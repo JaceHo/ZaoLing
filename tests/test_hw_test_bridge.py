@@ -581,17 +581,32 @@ def test_control_route_lan_guard_and_remote_settings_audit(tmp_path):
     data_dir.mkdir(parents=True, exist_ok=True)
     srv = _ConsoleServer(data_dir, token="t0k")
     try:
-        # 手机/直达页 /control 已移除；远程控制只在桌面管理台 `/` 的 Tab 里提供
+        # 手机/直达页 /control 恢复：与管理台远程控制 Tab 共用同一套组件与接口
         code, _, raw = srv.req("GET", "/control?token=t0k")
-        assert code == 404
+        assert code == 200
+        control_html = raw.decode("utf-8")
+        for needle in ("远程控制", 'id="tab-sim"', 'id="hwTestCard"',
+                       'id="hwTestScreen"', 'id="btnRemoteToggle"',
+                       'id="hwTestModes"', 'id="hwTestMenu"',
+                       'id="btnRcSaveSettings"', 'id="rcDebugArea"',
+                       "function rcPauseForHidden", "function rcToggleRemote"):
+            assert needle in control_html, needle
+        assert 'id="tab-dashboard"' not in control_html
+        assert 'data-tab="dashboard"' not in control_html
+        # 同一套组件：/control 直接复用管理台的远程控制 DOM 与 JS（不是复制品）
+        assert console._REMOTE_SECTION in control_html
+        assert console._REMOTE_JS in control_html
+        # 无令牌仍要 401
+        code, _, _ = srv.req("GET", "/control")
+        assert code == 401
+
         code, _, raw = srv.req("GET", "/?token=t0k")
         html = raw.decode("utf-8")
         assert code == 200 and 'id="tab-sim"' in html
         assert "无操作 5 分钟自动关闭" in html
         assert "安全边界" in html and "仅局域网访问" in html
         assert "function rcPauseForHidden" in html and "function hwAutoCloseNow" not in html
-        assert "/control" not in html
-        # 手机端隐藏远程控制 Tab，窄屏直开 ?tab=sim 回落到看板
+        # 桌面管理台保留远程控制 Tab；手机端管理台隐藏该 Tab（手机走 /control）
         assert '.tab-btn[data-tab="sim"]{display:none}' in html
         assert "function isMobileView()" in html and "if(name === 'sim' && isMobileView()) name = 'dashboard';" in html
         assert "if(q === 'sim' && isMobileView()) return 'dashboard';" in html
