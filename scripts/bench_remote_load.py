@@ -183,10 +183,10 @@ class BoardAPI:
         return json.loads(self._req('POST', '/api/hw-test/remote',
                                     {'enabled': bool(enabled), 'reason': reason}, timeout=10)[1])
 
-    def screenshot(self):
+    def screenshot(self, trigger: str = 'timer'):
         _, raw, wall_ms = self._req(
             'POST', '/api/hw-test/command',
-            {'action': 'screenshot', 'trigger': 'timer'}, timeout=12)
+            {'action': 'screenshot', 'trigger': trigger}, timeout=12)
         out = json.loads(raw)
         screen = out.get('screen') or {}
         img_ms = None
@@ -278,6 +278,7 @@ def measure_state(api: BoardAPI, ssh_host: str, key: str, root: str,
         t_start = time.monotonic()
         next_state = t_start + 0.15
         next_shot = t_start + 0.35
+        next_manual = t_start + 120.0  # 模拟操作者每 2 分钟点一次「立即刷新画面」，避免 5 分钟无操作自动关闭
         while not stop.is_set():
             now = time.monotonic()
             if now >= next_state:
@@ -292,8 +293,12 @@ def measure_state(api: BoardAPI, ssh_host: str, key: str, root: str,
                 next_state = max(next_state + 0.5, time.monotonic())
             now = time.monotonic()
             if now >= next_shot:
+                trigger = 'timer'
+                if now >= next_manual:
+                    trigger = 'manual'
+                    next_manual = now + 120.0
                 try:
-                    shot = api.screenshot()
+                    shot = api.screenshot(trigger)
                 except Exception as e:  # noqa: BLE001 — 单次超时不能让压测线程退出
                     shot = {'ok': False, 'wall_ms': 0.0, 'copy_ms': None,
                             'encode_ms': None, 'img_ms': None, 'img_bytes': 0,

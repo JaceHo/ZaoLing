@@ -48,11 +48,20 @@
 - 约第 24 分钟，管理台出现 HTTP 502/请求超时；随后板端 WiFi `192.168.31.186` 与 USB `10.8.161.1` 均不可达，需要断电重启才能恢复；
 - 板端本地采样器也因此未返回（SSH 采样超时）。
 
-板子恢复后必须先查（不要直接重压）：
+### 已查明：远程被误关的原因（`idle_auto_close`）
 
-1. `cat /maixapp/zaoling/data/hw_test/remote.json` —— 看 `reason` 字段：若是 `idle_auto_close` / `page_hidden`，说明有残留的管理台页面在自动关闭远程控制；若不是，则查是谁/哪个进程写了 false；
-2. `journalctl -u zaoling-console.service --since "2026-12-27 19:07"` —— 看 502 前的异常、重启时间；
-3. `dmesg | tail -100` 与 `free -m` —— 排查 OOM / 内核异常 / 看门狗重启；
-4. 确认期间是否有人手动关闭远程控制或给板端断电。
+板子断电重启后取证：
 
-在查明并修复前，不能把“30 分钟长稳”标为通过；三态 60 秒实测数据（上表）仅代表短时负载。
+- `/maixapp/zaoling/data/hw_test/remote.json`：`{"enabled": false, "reason": "idle_auto_close", "ts": 1798370800.09}`（19:26:40）；
+- `audit.jsonl`：`remote_toggle` 记录「远程控制：关闭」`reason=idle_auto_close` 同时间；
+- 当时另有打开着管理台「远程控制」Tab 的客户端（旧页面只按自己页面的 `HW.lastActivity` 计时），静止 5 分钟后发出 `idle_auto_close`，把压测端正在使用的远程控制误关了，于是 720/975 次截屏之后全部返回「远程控制已关闭」。
+
+已修复：`remote.json` 增加 `last_active_ts`，服务端把所有远程手动操作（手动截屏/点击/模式/语音/设置保存）计为活跃；`idle_auto_close` 到来时若服务端 `last_active_ts` 距今 < 5 分钟，服务端忽略并返回 `ignored:true`；页面也合并服务端 `last_active_ts` 作为无操作计时基准。压测脚本开启态下每 2 分钟发一次手动截屏模拟操作者（自动定时截屏仍不计入活跃）。
+
+### 仍未完全查明：约第 24 分钟板端整体失联
+
+板端 `journalctl --list-boots` 显示上一 boot 日志停在 19:33:11，19:44:25 重启；`journalctl -b -1` 有异常/时间跳变，重启后的 `dmesg`/journal 未见 OOM 或内核 panic 直接证据；期间 WiFi 与 USB 均不可达。不能据此认定是内存泄漏，可能与断电或板端系统卡死有关，需要重启后重跑 30 分钟长稳观察 App RSS 与在线状态才能下结论。
+
+在修复部署并重跑 30 分钟长稳前，不能把“30 分钟长稳”标为通过；三态 60 秒实测数据（上表）仅代表短时负载。
+
+> 2026-12-27 19:52：修复已部署并通过多客户端护栏冒烟；按属主要求本轮不重跑 30 分钟长稳、不标记通过，长稳结论延后。

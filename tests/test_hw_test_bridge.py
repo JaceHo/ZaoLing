@@ -497,6 +497,11 @@ def test_build_command_tap_at_and_remote_flag(tmp_path):
     assert off["enabled"] is False and hw_test.remote_enabled(root) is False
     assert hw_test.remote_state(root)["heartbeat_sec"] == hw_test.REMOTE_HEARTBEAT_SEC
     assert hw_test.set_remote_enabled(root, True)["enabled"] is True
+    t0 = time.time()
+    touched = hw_test.touch_remote_activity(root, t0)
+    st_r = hw_test.remote_state(root)
+    assert touched == t0 and st_r["enabled"] is True and st_r["last_active_ts"] == t0
+    assert hw_test.RC_IDLE_CLOSE_SEC == 300
 
 
 def test_board_loop_tap_at_hit_miss_and_remote_heartbeat(tmp_path):
@@ -569,13 +574,20 @@ def test_control_route_lan_guard_and_remote_settings_audit(tmp_path):
     data_dir.mkdir(parents=True, exist_ok=True)
     srv = _ConsoleServer(data_dir, token="t0k")
     try:
-        # /control 与 / 返回同一套远程控制组件，入口页含自动关闭/安全边界/局域网提示
+        # 手机/直达页 /control 已移除；远程控制只在桌面管理台 `/` 的 Tab 里提供
         code, _, raw = srv.req("GET", "/control?token=t0k")
+        assert code == 404
+        code, _, raw = srv.req("GET", "/?token=t0k")
         html = raw.decode("utf-8")
         assert code == 200 and 'id="tab-sim"' in html
         assert "无操作 5 分钟自动关闭" in html
         assert "安全边界" in html and "仅局域网访问" in html
         assert "function rcPauseForHidden" in html and "function hwAutoCloseNow" not in html
+        assert "/control" not in html
+        # 手机端隐藏远程控制 Tab，窄屏直开 ?tab=sim 回落到看板
+        assert '.tab-btn[data-tab="sim"]{display:none}' in html
+        assert "function isMobileView()" in html and "if(name === 'sim' && isMobileView()) name = 'dashboard';" in html
+        assert "if(q === 'sim' && isMobileView()) return 'dashboard';" in html
         # 页面隐藏暂停时胶囊优先显示暂停态，不继续显示倒计时
         assert "if(HW.autoPaused){" in html and "页面隐藏：已自动暂停（最小心跳）" in html
 
@@ -586,6 +598,25 @@ def test_control_route_lan_guard_and_remote_settings_audit(tmp_path):
         out = json.loads(raw)
         assert code == 200 and out["remote_enabled"] is False
         assert out["remote"]["reason"] == "page_hidden"
+        code, _, raw = srv.req("POST", "/api/hw-test/remote",
+                               {"enabled": True, "reason": "page_visible"}, hdrs)
+        out = json.loads(raw)
+        assert code == 200 and out["remote_enabled"] is True
+        assert out["remote"]["last_active_ts"] > 0
+
+        # 多客户端空闲护栏：刚有操作时，空闲旧页的 idle_auto_close 被忽略，不会误关别人的远程控制
+        hw_root = hw_test.root_dir(data_dir)
+        code, _, raw = srv.req("POST", "/api/hw-test/remote",
+                               {"enabled": False, "reason": "idle_auto_close"}, hdrs)
+        out = json.loads(raw)
+        assert code == 200 and out.get("ignored") is True and out["remote_enabled"] is True
+        # 超过 5 分钟没人操作时，自动关闭正常生效
+        hw_test.touch_remote_activity(hw_root, time.time() - hw_test.RC_IDLE_CLOSE_SEC - 5)
+        code, _, raw = srv.req("POST", "/api/hw-test/remote",
+                               {"enabled": False, "reason": "idle_auto_close"}, hdrs)
+        out = json.loads(raw)
+        assert code == 200 and out["remote_enabled"] is False
+        assert out["remote"]["reason"] == "idle_auto_close"
         code, _, raw = srv.req("POST", "/api/hw-test/remote",
                                {"enabled": True, "reason": "page_visible"}, hdrs)
         assert code == 200 and json.loads(raw)["remote_enabled"] is True

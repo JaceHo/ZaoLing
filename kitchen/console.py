@@ -1831,9 +1831,10 @@ class ConsoleApp:
                       "voice": report.get("voice"),
                       "payload": payload or {}})
             try:
+                hroot = hw_test_mod.root_dir(self.data_dir)
+                hw_test_mod.touch_remote_activity(hroot)
                 hw_test_mod.append_event(
-                    hw_test_mod.root_dir(self.data_dir),
-                    {"type": "settings", "ok": True, "message": msg})
+                    hroot, {"type": "settings", "ok": True, "message": msg})
             except Exception:  # noqa: BLE001
                 pass
             return dict(res, report=report)
@@ -2308,13 +2309,27 @@ class ConsoleApp:
         """开关远程控制：关掉后板端只留每 5 秒最小心跳，随时可再打开。"""
         root = hw_test_mod.root_dir(self.data_dir)
         reason = str(reason or "manual")[:60]
-        remote = hw_test_mod.set_remote_enabled(root, bool(enabled), reason=reason)
         board = hw_test_mod.read_json(root / "state.json")
         try:
             age = time.time() - float((board or {}).get("ts") or 0)
         except (TypeError, ValueError):
             age = 999.0
         online = bool(board and 0 <= age <= HW_TEST_ONLINE_SEC)
+        if not enabled and reason == "idle_auto_close":
+            cur = hw_test_mod.remote_state(root)
+            last_active = float(cur.get("last_active_ts") or 0)
+            # 多客户端护栏：其他页面/人 5 分钟内刚操作过，空闲旧页不能把远程控制关掉
+            if (cur.get("enabled", True) and last_active > 0
+                    and time.time() - last_active < hw_test_mod.RC_IDLE_CLOSE_SEC):
+                return {
+                    "ok": True,
+                    "ignored": True,
+                    "online": online,
+                    "remote": cur,
+                    "remote_enabled": True,
+                    "message": "仍有其他客户端在操作，暂不自动关闭",
+                }
+        remote = hw_test_mod.set_remote_enabled(root, bool(enabled), reason=reason)
         self._console_audit(
             "remote_toggle",
             "远程控制：" + ("开启" if remote["enabled"] else "关闭"),
@@ -2351,6 +2366,12 @@ class ConsoleApp:
                 "error": ("远程控制桥离线：板端 App 未运行，或部署的版本还不支持"
                           f"（state.json 超过 {int(HW_TEST_ONLINE_SEC)} 秒未刷新）"),
             }
+        # 手动截屏/点击/模式/语音算“有人操作”；自动定时截屏不算，避免永远不触发 5 分钟自动关闭
+        if cmd["action"] != "screenshot" or str(cmd.get("trigger") or "manual") != "timer":
+            try:
+                hw_test_mod.touch_remote_activity(root)
+            except Exception:  # noqa: BLE001
+                pass
         queued = hw_test_mod.enqueue_command(root, cmd)
         cid = queued["id"]
         action = queued["action"]
@@ -2622,7 +2643,7 @@ th,td{padding:9px 10px;text-align:left;border-bottom:1px solid rgba(29,77,72,.65
 th{color:var(--muted);font-weight:600;background:rgba(7,28,27,.45);position:sticky;top:0}
 tr:last-child td{border-bottom:0}
 .sim-wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:12px}
-@media (max-width:760px){.sim-wrap{grid-template-columns:1fr}}
+@media (max-width:760px){.sim-wrap{grid-template-columns:1fr}.tab-btn[data-tab="sim"]{display:none}}
 .sim-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 @media (max-width:480px){.sim-buttons{grid-template-columns:1fr}}
 .sim-buttons .btn{min-height:48px;font-size:14px}
@@ -3174,12 +3195,13 @@ function apiUrl(path){
 }
 function tokenQuery(){ const t = token(); return t ? ('?token=' + encodeURIComponent(t)) : ''; }
 function captureUrl(){ return location.origin + '/capture' + tokenQuery(); }
+function isMobileView(){
+  return !!(window.matchMedia && window.matchMedia('(max-width: 760px)').matches);
+}
 function tabUrl(name){
-  const t = token();
   const q = new URLSearchParams();
-  if(name === 'sim'){ if(t) q.set('token', t); const u = q.toString(); return '/control' + (u ? '?' + u : ''); }
-  if(name) q.set('tab', name);
-  if(t) q.set('token', t);
+  if(name && name !== 'dashboard') q.set('tab', name);
+  const t = token(); if(t) q.set('token', t);
   const qs = q.toString();
   return '/' + (qs ? '?' + qs : '');
 }
@@ -3241,6 +3263,7 @@ async function downloadReport(path, filename, el){
 function setTab(name, opts){
   const allowed = ['dashboard','audit','recipes','presets','notify','sim'];
   if(!allowed.includes(name)) name = 'dashboard';
+  if(name === 'sim' && isMobileView()) name = 'dashboard';
   S.tab = name;
   document.querySelectorAll('.tab-btn').forEach(b => {
     const on = b.dataset.tab === name;
@@ -3259,8 +3282,8 @@ function setTab(name, opts){
   else if(name === 'sim'){ if(typeof hwTestInit === 'function') hwTestInit(); }
 }
 function initialTab(){
-  if(location.pathname === '/control' || location.pathname === '/control/') return 'sim';
   const q = new URLSearchParams(location.search).get('tab');
+  if(q === 'sim' && isMobileView()) return 'dashboard';
   return ['dashboard','audit','recipes','presets','notify','sim'].includes(q) ? q : 'dashboard';
 }
 function refreshPantryPanel(){
@@ -4494,6 +4517,8 @@ async function hwAutoCloseTick(){
   if(S.tab !== 'sim' || document.hidden || HW.autoPaused) return;
   if(!HW.state || HW.state.remote_enabled === false){ hwUpdateIdleChip(); return; }
   if(!HW.lastActivity) HW.lastActivity = Date.now();
+  const serverActive = Number((((HW.state || {}).remote || {}).last_active_ts) || 0) * 1000;
+  if(serverActive > HW.lastActivity) HW.lastActivity = serverActive;
   if(Date.now() - HW.lastActivity >= RC_IDLE_CLOSE_MS && !HW.idleAutoClosing){
     HW.idleAutoClosing = true;
     try{
@@ -5688,8 +5713,7 @@ class ConsoleHandler(BaseHTTPRequestHandler):
         if not is_lan_client((self.client_address or ("", 0))[0]):
             msg = _lan_reject_message()
             path0 = urllib.parse.urlsplit(self.path).path
-            page_paths0 = ("/", "/index.html", "/control", "/control/",
-                           "/capture", "/capture/")
+            page_paths0 = ("/", "/index.html", "/capture", "/capture/")
             if (self.command in ("GET", "HEAD")) and path0 in page_paths0:
                 body = ("<!DOCTYPE html><meta charset=utf-8><title>灶灵 ZaoLing 管理台</title>"
                         "<body style='font-family:sans-serif;padding:24px;background:#071c1b;color:#eef8f5'>"
@@ -5700,8 +5724,7 @@ class ConsoleHandler(BaseHTTPRequestHandler):
             return False
         if self.app.authorize(self.path, self.headers):
             return True
-        page_paths = ("/", "/index.html", "/control", "/control/",
-                      "/capture", "/capture/")
+        page_paths = ("/", "/index.html", "/capture", "/capture/")
         if self.command == "GET" and urllib.parse.urlsplit(self.path).path in page_paths:
             body = ("<!DOCTYPE html><meta charset=utf-8><title>灶灵 ZaoLing 管理台</title>"
                     "<body style='font-family:sans-serif;padding:24px;background:#071c1b;color:#eef8f5'>"
@@ -5805,7 +5828,7 @@ class ConsoleHandler(BaseHTTPRequestHandler):
         try:
             if path in ("/capture", "/capture/"):
                 self._send(200, CAPTURE_PHONE_HTML.encode("utf-8"), "text/html; charset=utf-8")
-            elif path in ("/", "/index.html", "/control", "/control/"):
+            elif path in ("/", "/index.html"):
                 self._send(200, PAGE_HTML.encode("utf-8"), "text/html; charset=utf-8")
             elif path == "/api/photo/status":
                 self._json(200, {"ok": True, **self._photo_status()})

@@ -24,6 +24,7 @@ import hashlib
 import json
 import os
 import tempfile
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -97,6 +98,8 @@ VALID_ACTIONS = ("tap", "mode", "voice_text", "screenshot", "tap_at")
 # 远程控制关闭后，板端只保留最小状态心跳（只写几十字节 JSON，不截屏、不刷全量按钮）
 REMOTE_HEARTBEAT_SEC = 5.0
 REMOTE_FILE = "remote.json"
+RC_IDLE_CLOSE_SEC = 5 * 60  # 无操作自动关闭阈值（客户端与服务端共同判断，避免空闲旧页误关别人的操作）
+_REMOTE_LOCK = threading.Lock()
 
 
 class HwTestError(ValueError):
@@ -237,13 +240,25 @@ def build_command(payload: dict) -> dict:
 
 
 def remote_state(root: str | Path) -> dict:
-    """远程控制开关状态。缺省开启（保持旧版/首次部署即用），关闭后板端只发最小心跳。"""
+    """远程控制开关状态。缺省开启（保持旧版/首次部署即用），关闭后板端只发最小心跳。
+
+    last_active_ts 是服务端记录的最后一次“有人操作”时间（手动截屏/点击/语音/切模式/改设置/开关），
+    自动定时截屏不算；多客户端时每个页面用它判断是否真的有 5 分钟没人操作。
+    """
     obj = read_json(Path(root) / REMOTE_FILE) or {}
+    last_active = obj.get("last_active_ts")
+    if last_active is None:
+        last_active = obj.get("ts") or 0
+    try:
+        last_active = float(last_active or 0)
+    except (TypeError, ValueError):
+        last_active = 0.0
     return {
         "enabled": bool(obj.get("enabled", True)),
         "ts": obj.get("ts"),
         "heartbeat_sec": REMOTE_HEARTBEAT_SEC,
         "reason": str(obj.get("reason") or ""),
+        "last_active_ts": last_active,
     }
 
 
@@ -254,12 +269,34 @@ def remote_enabled(root: str | Path) -> bool:
 def set_remote_enabled(root: str | Path, enabled: bool, reason: str = "") -> dict:
     root = ensure_layout(root)
     enabled = bool(enabled)
-    obj = {"enabled": enabled, "ts": time.time(),
-           "reason": str(reason or "")[:80]}
-    write_json_atomic(root / REMOTE_FILE, obj)
+    now = time.time()
+    with _REMOTE_LOCK:
+        prev = read_json(root / REMOTE_FILE) or {}
+        try:
+            last_active = float(prev.get("last_active_ts") or prev.get("ts") or 0)
+        except (TypeError, ValueError):
+            last_active = 0.0
+        obj = {"enabled": enabled, "ts": now,
+               "reason": str(reason or "")[:80],
+               "last_active_ts": now if enabled else (last_active or now)}
+        write_json_atomic(root / REMOTE_FILE, obj)
     return {"enabled": enabled, "ts": obj["ts"],
             "heartbeat_sec": REMOTE_HEARTBEAT_SEC,
-            "reason": obj["reason"]}
+            "reason": obj["reason"],
+            "last_active_ts": obj["last_active_ts"]}
+
+
+def touch_remote_activity(root: str | Path, ts: float | None = None) -> float:
+    """记录一次操作活跃时间（仅更新 last_active_ts，不改开关/原因）。"""
+    root = ensure_layout(root)
+    now = float(ts if ts is not None else time.time())
+    with _REMOTE_LOCK:
+        obj = read_json(root / REMOTE_FILE) or {}
+        if not obj:
+            obj = {"enabled": True, "ts": now, "reason": ""}
+        obj["last_active_ts"] = now
+        write_json_atomic(root / REMOTE_FILE, obj)
+    return now
 
 
 def enqueue_command(root: str | Path, payload: dict) -> dict:

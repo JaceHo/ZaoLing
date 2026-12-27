@@ -11,14 +11,14 @@
 一次 `--apply` 幂等完成 6 件事：
 1. **后端**：rsync 仓库 → `/maixapp/zaoling`（排除 `data/`、`.git/`、缓存，不碰板端数据）；
 2. **前屏 App**：rsync `board_app/` → `/maixapp/apps/zaoling/`，并用 `gen_app_info.py` 注册 launcher；
-3. **统一家庭站**：写入并启用 `zaoling-console.service`（systemd，`Restart=always`，端口 8770）；同一服务同时承载管理台 `/`、远程控制直达页 `/control`（与 `/` 的「远程控制」Tab 同一套组件，仅私网来源可访问）、手机补拍 `/capture` 与 `/api/photo/*`，共用一套 `--token` 鉴权；自动停用/归档旧 8765 独立补拍服务并清理旧进程；
+3. **统一家庭站**：写入并启用 `zaoling-console.service`（systemd，`Restart=always`，端口 8770）；同一服务同时承载管理台 `/`（含仅桌面视口可见的「远程控制」Tab，手机端隐藏且 `/control` 已移除）、手机补拍 `/capture` 与 `/api/photo/*`，共用一套 `--token` 鉴权；自动停用/归档旧 8765 独立补拍服务并清理旧进程；
 4. **App 重启**：重启 `launcher.service` → `maix.app.switch_app("zaoling")` 拉起新版；
 5. **App 进程检查**：轮询验证 launcher 拉起的是新版前屏 App；
 6. **健康检查**：本机回环验证 `/api/dashboard`、`/api/photo/health`、`/capture`，打印统一入口 URL。
 
 板端手机/电脑统一入口（实测）：
 - 统一管理台：`http://192.168.31.186:8770/`
-- 远程控制直达页（与 `/` 的远程控制 Tab 同一套组件，电脑/手机共用）：`http://192.168.31.186:8770/control`
+- 远程控制：仅桌面管理台 `http://192.168.31.186:8770/` 的「远程控制」Tab；手机端不提供远程控制（`/control` 已移除）
 - 手机补拍独立页（同站点同服务、无独立 token）：`http://192.168.31.186:8770/capture`
 
 > 远程控制定位：**边缘设备的按需远程运维与人机在环通道**，是比赛加分项，不替代真实厨房动态评测、本地 MiniCPM 主链路或真板实拍成片。
