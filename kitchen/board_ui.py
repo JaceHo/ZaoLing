@@ -2522,6 +2522,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 omni_start_fn: Callable[[dict], dict] | None = None,
                 omni_stop_fn: Callable[[], None] | None = None,
                 omni_user_asr_fn: Callable[[bytes], str] | None = None,
+                watch_pcm_fn: Callable[[], bytes] | None = None,
                 omni_auto_return_sec: float = 0.0,
                 voice_mode_button: bool = False,
                 first_use_guide: bool = False,
@@ -3944,6 +3945,18 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                        or (reason == "voice"
                            and not recipe_qa.is_explicit_ai_request(q_text))):
             ctx["initial_question"] = q_text[:160]
+            # 常驻 ASR 刚识别到的真实用户语音直接作为 Omni 首问音频，
+            # 省掉 MAP VoxCPM2 首问 TTS 的 8–9s 合成等待；没有录音则照旧走 TTS。
+            if reason in ("voice_auto", "voice_wake") and callable(watch_pcm_fn):
+                try:
+                    _raw_pcm = watch_pcm_fn()
+                    if isinstance(_raw_pcm, (bytes, bytearray)) and len(_raw_pcm) >= 3200:
+                        from . import omni_realtime as _omni_rt
+                        _f32 = _omni_rt.pcm16_to_float16k(bytes(_raw_pcm))
+                        if _f32:
+                            ctx["initial_pcm"] = _f32
+                except Exception:  # noqa: BLE001 — 录音复用失败不阻止提问（回退 TTS）
+                    pass
         try:
             res = omni_start_fn(ctx)
         except Exception as e:  # noqa: BLE001 — 启动失败不崩 UI
@@ -3978,6 +3991,9 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                              return_to=ret_page, voice_mode=True,
                              question=ui.omni_question[:60],
                              has_initial_question=bool(ctx.get("initial_question")),
+                             initial_audio_source=(
+                                 "user_audio" if ctx.get("initial_pcm")
+                                 else "tts" if ctx.get("initial_question") else ""),
                              wake=str(wake_label or "") if reason == "voice_wake" else "")
             has_iq = bool(ctx.get("initial_question"))
             if reason == "voice_auto":

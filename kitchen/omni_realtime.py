@@ -142,6 +142,8 @@ class OmniConfig:
     poll_s: float = 0.2
     input_pace_s: float = 0.0       # 实时 input.append 最小间隔；from_settings 默认 1.02
     audio_settle_s: float = 0.25
+    audio_prebuffer_s: float = 0.7  # 回答首片前预缓冲时长，抹平流式 TTS 分句到达抖动
+    barge_probe_s: float = 0.0      # >0 才发射 barge_probe 调试事件（默认关，防刷盘/拖慢主循环）
     initial_audio: bool = True     # 首问 TTS 合成后作为首轮 audio 注入
     initial_tts_timeout_s: float = 45.0
     initial_output_wait_s: float = 0.0  # 发首问前等首个输出：MAP 不发输入不会输出，默认不空等
@@ -276,6 +278,12 @@ class OmniConfig:
             input_pace_s=max(0.0, min(5.0, _float_env(
                 "KITCHEN_OMNI_INPUT_PACE_S", LIVE_INPUT_PACE_S))),
             audio_settle_s=max(0.0, _num("audio_settle_s", 0.25, float)),
+            audio_prebuffer_s=max(0.0, min(2.0, _float_env(
+                "KITCHEN_OMNI_AUDIO_PREBUFFER_S",
+                _num("audio_prebuffer_s", 0.7, float)))),
+            barge_probe_s=max(0.0, min(30.0, _float_env(
+                "KITCHEN_OMNI_BARGE_PROBE_S",
+                _num("barge_probe_s", 0.0, float)))),
             initial_audio=initial_audio,
             initial_tts_timeout_s=initial_tts_timeout_s,
         )
@@ -1019,14 +1027,20 @@ class PacedSpeaker:
     aplay 管道瞬间积压 >1s：① 远场参考（AEC far）时间轴领先麦克风，
     subband 延迟锁定读不到参考；② 声学回声延迟被管道缓冲推过 max_delay_ms；
     ③ 打断/停止后旧音频还在设备缓冲里继续放。这里用独立线程按分片时长
-    节流（首片立即播出），stop_and_collect() 立即丢弃未播分片并返回它们，
-    供假打断恢复时续播。
+    节流（首片立即播出）；流式回答可先预缓冲一小段（prebuffer_s）再开播，
+    抹平分句 TTS 音频到达的 0.3–0.5s 抖动，listen/超时/stop 会立刻放行。
+    stop_and_collect() 立即丢弃未播分片并返回它们，供假打断恢复时续播。
     """
 
-    def __init__(self, speaker, *, name: str = "kitchen-omni-play"):
+    def __init__(self, speaker, *, name: str = "kitchen-omni-play",
+                 prebuffer_s: float = 0.0, max_prebuffer_wait_s: float = 1.2):
         self._speaker = speaker
         self._q: queue.Queue = queue.Queue()
         self._stop = threading.Event()
+        self._flush = threading.Event()
+        self._prebuffer_s = max(0.0, float(prebuffer_s or 0.0))
+        self._max_prebuffer_wait_s = max(0.05, float(max_prebuffer_wait_s or 1.2))
+        self._first_put_at = 0.0
         self._end_time = 0.0
         self._put_lock = threading.Lock()
         self._pending: deque = deque()
@@ -1042,10 +1056,20 @@ class PacedSpeaker:
         now = time.monotonic()
         dur = (len(data) / 2.0) / max(1, rate)
         with self._put_lock:
+            if self._first_put_at <= 0.0:
+                self._first_put_at = now
             self._end_time = max(self._end_time, now) + max(dur, 0.001)
         with self._pending_lock:
             self._pending.append((data, rate))
         self._q.put((data, rate))
+
+    def _queued_duration(self) -> float:
+        with self._pending_lock:
+            return sum((len(d) / 2.0) / max(1, r) for d, r in self._pending)
+
+    def flush(self) -> None:
+        """放行预缓冲（服务端 listen 表示本轮回答已发完，短回答立即播）。"""
+        self._flush.set()
 
     def playing(self) -> bool:
         """是否仍有音频在排队或正在播（给 barge-in 门控用）。"""
@@ -1058,7 +1082,19 @@ class PacedSpeaker:
 
     def _run(self) -> None:
         next_at = 0.0
+        started = self._prebuffer_s <= 0.0
         while not self._stop.is_set():
+            if not started:
+                ready = self._flush.is_set()
+                if not ready and self._first_put_at > 0.0:
+                    if time.monotonic() - self._first_put_at >= self._max_prebuffer_wait_s:
+                        ready = True
+                    elif self._queued_duration() >= self._prebuffer_s:
+                        ready = True
+                if not ready:
+                    self._flush.wait(0.02)
+                    continue
+                started = True
             try:
                 item = self._q.get(timeout=0.05)
             except queue.Empty:
@@ -1087,6 +1123,7 @@ class PacedSpeaker:
     def stop_and_collect(self, timeout: float = 1.0) -> list[tuple[bytes, int]]:
         """停止播放并返回尚未喂给设备的剩余分片（用于暂停/恢复）。"""
         self._stop.set()
+        self._flush.set()
         with self._put_lock:
             self._end_time = 0.0
         with self._pending_lock:
@@ -1111,17 +1148,24 @@ class InterruptiblePlayer:
     （用户没有续说），resume_suspended() 从断点续播；用户真说话则丢弃。
     """
 
-    def __init__(self, audio, speaker):
+    def __init__(self, audio, speaker, *, prebuffer_s: float = 0.0):
         self._audio = audio
         self._lock = threading.Lock()
         self._speaker = speaker
-        self._player = PacedSpeaker(speaker)
+        self._prebuffer_s = max(0.0, float(prebuffer_s or 0.0))
+        self._player = PacedSpeaker(speaker, prebuffer_s=self._prebuffer_s)
         self._suspended: list[tuple[bytes, int]] = []
 
     def put(self, pcm: bytes, sample_rate: int = 24000) -> None:
         player = self._player
         if player is not None:
             player.put(pcm, sample_rate)
+
+    def flush(self) -> None:
+        player = self._player
+        if player is not None:
+            with suppress(Exception):
+                player.flush()
 
     def playing(self) -> bool:
         player = self._player
@@ -1160,7 +1204,8 @@ class InterruptiblePlayer:
                 new_speaker = None
             if new_speaker is not None:
                 self._speaker = new_speaker
-                self._player = PacedSpeaker(new_speaker)
+                self._player = PacedSpeaker(
+                    new_speaker, prebuffer_s=self._prebuffer_s)
                 return True
             # 极端情况：重建失败，保持静默而不是把旧队列放出来。
             self._player = None
@@ -1176,6 +1221,8 @@ class InterruptiblePlayer:
                 return 0
             for pcm, rate in chunks:
                 player.put(pcm, rate)
+            # 打断恢复的是回答中途剩余片段，立刻续播，不再等一轮预缓冲。
+            player.flush()
             return len(chunks)
 
     def discard_suspended(self) -> None:
@@ -1394,6 +1441,7 @@ class RealtimeEngine:
                  before_audio: Callable[[], None] | None = None,
                  after_audio: Callable[[], None] | None = None,
                  initial_question: str = "",
+                 initial_pcm: bytes = b"",
                  initial_audio_fn: Callable[[str], Any] | None = None,
                  user_asr_fn: Callable[[bytes], str] | None = None):
         self.config = config
@@ -1413,6 +1461,8 @@ class RealtimeEngine:
         self._speaking = False
         self._last_output_ts = 0.0
         self.initial_question = str(initial_question or "").strip()[:160]
+        self._initial_pcm = bytes(initial_pcm) if isinstance(initial_pcm, (bytes, bytearray, memoryview)) else b""
+        self._initial_audio_source = "user" if self._initial_pcm else "tts"
         self._initial_audio_fn = initial_audio_fn
         self._user_asr_fn = user_asr_fn if callable(user_asr_fn) else None
         self._user_tap = UserSpeechTap() if self._user_asr_fn else None
@@ -1578,6 +1628,11 @@ class RealtimeEngine:
                     self._emit("speaking", {"on": False})
                 if self._barge_listen_evt is not None:
                     self._barge_listen_evt.set()
+                # 本轮 answer 的音频已发完：放行预缓冲，短回答/句尾不空等。
+                _flush = getattr(speaker, "flush", None)
+                if callable(_flush):
+                    with suppress(Exception):
+                        _flush()
                 self._emit("listen", {})
             elif kind == "audio":
                 if self._drop_until_listen:
@@ -1687,8 +1742,20 @@ class RealtimeEngine:
         使用守护线程 + Future（不用默认线程池）：TTS 超时/结束会话时不必等
         卡住的 TTS 线程，`asyncio.run` 收尾也不会被默认 executor shutdown 拖住。
         """
-        if not self.initial_question or not bool(getattr(self.config, "initial_audio", True)):
+        if not (self.initial_question or self._initial_pcm) or not bool(
+                getattr(self.config, "initial_audio", True)):
             return None
+        if self._initial_pcm:
+            # 唤醒/开放问题来自板载常驻 ASR 时，直接复用刚录到的真实用户音频：
+            # 省掉云端 VoxCPM2 首问 TTS 的 8–9s 合成等待，也比二次合成更自然。
+            try:
+                fut: asyncio.Future = asyncio.get_running_loop().create_future()
+                fut.set_result(self._initial_pcm)
+                return fut
+            except Exception as e:  # noqa: BLE001
+                self._emit("initial_question", {
+                    "ok": False, "reason": f"pcm:{type(e).__name__}: {e}"[:160]})
+                return None
         fn = self._initial_audio_fn
         if fn is None:
             fn = lambda q: synthesize_initial_audio(q, self.config)  # noqa: E731
@@ -1912,7 +1979,7 @@ class RealtimeEngine:
             self._emit_initial_fail(f"send:{type(e).__name__}: {e}")
             return
         self._emit("initial_question", {
-            "ok": sent == len(units), "source": "tts",
+            "ok": sent == len(units), "source": self._initial_audio_source,
             "chars": len(self.initial_question), "units": sent,
             "warmup_units": warmup,
             "seconds": round(len(pcm) / (4.0 * 16000.0), 2),
@@ -2078,7 +2145,7 @@ class RealtimeEngine:
                 self._emit("status", {"text": "连接 MAP…"})
             async with self._ws_connect(self.config.api_key, self._url) as ws:
                 has_initial = bool(
-                    self.initial_question
+                    (self.initial_question or self._initial_pcm)
                     and bool(getattr(self.config, "initial_audio", True)))
                 session = RealtimeSession(ws, self.prompt, protocol=self._protocol,
                                           initial_turn=has_initial)
@@ -2099,7 +2166,9 @@ class RealtimeEngine:
                 self._barge_pending = False
                 self._await_false_check = False
                 self._barge_user_spoke = False
-                player = InterruptiblePlayer(audio, speaker)
+                player = InterruptiblePlayer(
+                    audio, speaker,
+                    prebuffer_s=float(getattr(self.config, "audio_prebuffer_s", 0.0) or 0.0))
                 loop = asyncio.get_running_loop()
                 self._loop = loop
                 units: asyncio.Queue = asyncio.Queue(maxsize=8)
@@ -2182,6 +2251,9 @@ class RealtimeEngine:
                         except Exception:
                             return 0.0
 
+                    _probe_s = max(0.0, float(getattr(
+                        self.config, "barge_probe_s", 0.0) or 0.0))
+
                     def _on_live(pre, post, deep=False, raw=None, _vad=vad, _ring=ring,
                                  _player=player, _units=units):
                         now = time.monotonic()
@@ -2207,68 +2279,72 @@ class RealtimeEngine:
                                     loop.call_soon_threadsafe(
                                         lambda: self._emit(
                                             "barge_confirmed", {"source": "followup"}))
-                        try:
-                            _rms_now = omni_barge.pcm16_rms(pre)
-                            _raw_now = omni_barge.pcm16_rms(raw) if raw else 0.0
-                            _base_now = float(_vad._baseline(now))
-                            _thr_now = float(_vad._threshold(
-                                _base_now, far_rms, bool(deep)))
-                        except Exception:
-                            _rms_now = _raw_now = _base_now = _thr_now = 0.0
                         onset = _vad.feed(pre, now, playing=playing,
                                           deep=bool(deep), far_rms=far_rms)
-                        try:
-                            _st = _aec_obj.stats() if _aec_obj is not None else {}
-                            self._barge_debug = {
-                                "rms": round(_rms_now, 4),
-                                "raw": round(_raw_now, 4),
-                                "far": round(float(far_rms), 4),
-                                "base": round(_base_now, 4),
-                                "thr": round(_thr_now, 4),
-                                "probe": "aec" if raw is not None else "duck",
-                                "aec_delay": _st.get("delay_ms"),
-                                "far_s": round(float(_st.get("far_s", 0.0)), 1),
-                                "near_s": round(float(_st.get("near_s", 0.0)), 1),
-                                "locked": _st.get("locked"),
-                                "adapted": _st.get("adapted"),
-                                "sup": round(float(_st.get("suppress_db", 0.0)), 1),
-                                "deep": bool(deep),
-                            }
-                            _pr = self.__dict__.setdefault("_barge_probe", {
-                                "t": 0.0, "n": 0, "max_rms": 0.0, "max_raw": 0.0,
-                                "max_far": 0.0, "max_thr": 0.0, "above": 0,
-                            })
-                            _pr["n"] += 1
-                            _pr["max_rms"] = max(_pr["max_rms"], _rms_now)
-                            _pr["max_raw"] = max(_pr["max_raw"], _raw_now)
-                            _pr["max_far"] = max(_pr["max_far"], float(far_rms))
-                            _pr["max_thr"] = max(_pr["max_thr"], _thr_now)
-                            if _rms_now >= _thr_now:
-                                _pr["above"] += 1
-                            if now - _pr["t"] >= 0.28:
-                                _pr["t"] = now
-                                _st2 = _aec_cache[2] or {}
-                                self._emit("barge_probe", {
-                                    "rms": round(_pr["max_rms"], 3),
-                                    "raw": round(_pr["max_raw"], 3),
-                                    "far": round(_pr["max_far"], 3),
-                                    "thr": round(_pr["max_thr"], 3),
-                                    "above": _pr["above"], "n": _pr["n"],
-                                    "play": bool(playing),
-                                    "speak": bool(_speaking),
-                                    "ready": bool(_aec_ok),
-                                    "locked": _st2.get("locked"),
-                                    "adapted": _st2.get("adapted"),
-                                    "sup": round(float(_st2.get("suppress_db", 0.0)), 1),
-                                    "far_s": round(float(_st2.get("far_s", 0.0)), 1),
-                                    "near_s": round(float(_st2.get("near_s", 0.0)), 1),
+                        # 调试探针默认关闭：此前无条件每 0.28s 发 barge_probe 并
+                        # 每片重算 stats/写 ui_events+qa_trace，长期会话会把板端
+                        # 主循环拖到卡顿、日志膨胀；只在显式开启时采样。
+                        if _probe_s > 0.0:
+                            try:
+                                _rms_now = omni_barge.pcm16_rms(pre)
+                                _raw_now = omni_barge.pcm16_rms(raw) if raw else 0.0
+                                _base_now = float(_vad._baseline(now))
+                                _thr_now = float(_vad._threshold(
+                                    _base_now, far_rms, bool(deep)))
+                            except Exception:
+                                _rms_now = _raw_now = _base_now = _thr_now = 0.0
+                            try:
+                                _st = _aec_obj.stats() if _aec_obj is not None else {}
+                                self._barge_debug = {
+                                    "rms": round(_rms_now, 4),
+                                    "raw": round(_raw_now, 4),
+                                    "far": round(float(far_rms), 4),
+                                    "base": round(_base_now, 4),
+                                    "thr": round(_thr_now, 4),
                                     "probe": "aec" if raw is not None else "duck",
+                                    "aec_delay": _st.get("delay_ms"),
+                                    "far_s": round(float(_st.get("far_s", 0.0)), 1),
+                                    "near_s": round(float(_st.get("near_s", 0.0)), 1),
+                                    "locked": _st.get("locked"),
+                                    "adapted": _st.get("adapted"),
+                                    "sup": round(float(_st.get("suppress_db", 0.0)), 1),
+                                    "deep": bool(deep),
+                                }
+                                _pr = self.__dict__.setdefault("_barge_probe", {
+                                    "t": 0.0, "n": 0, "max_rms": 0.0, "max_raw": 0.0,
+                                    "max_far": 0.0, "max_thr": 0.0, "above": 0,
                                 })
-                                _pr.update({"n": 0, "max_rms": 0.0,
-                                            "max_raw": 0.0, "max_far": 0.0,
-                                            "max_thr": 0.0, "above": 0})
-                        except Exception:
-                            pass
+                                _pr["n"] += 1
+                                _pr["max_rms"] = max(_pr["max_rms"], _rms_now)
+                                _pr["max_raw"] = max(_pr["max_raw"], _raw_now)
+                                _pr["max_far"] = max(_pr["max_far"], float(far_rms))
+                                _pr["max_thr"] = max(_pr["max_thr"], _thr_now)
+                                if _rms_now >= _thr_now:
+                                    _pr["above"] += 1
+                                if now - _pr["t"] >= max(0.28, _probe_s):
+                                    _pr["t"] = now
+                                    _st2 = _aec_cache[2] or {}
+                                    self._emit("barge_probe", {
+                                        "rms": round(_pr["max_rms"], 3),
+                                        "raw": round(_pr["max_raw"], 3),
+                                        "far": round(_pr["max_far"], 3),
+                                        "thr": round(_pr["max_thr"], 3),
+                                        "above": _pr["above"], "n": _pr["n"],
+                                        "play": bool(playing),
+                                        "speak": bool(_speaking),
+                                        "ready": bool(_aec_ok),
+                                        "locked": _st2.get("locked"),
+                                        "adapted": _st2.get("adapted"),
+                                        "sup": round(float(_st2.get("suppress_db", 0.0)), 1),
+                                        "far_s": round(float(_st2.get("far_s", 0.0)), 1),
+                                        "near_s": round(float(_st2.get("near_s", 0.0)), 1),
+                                        "probe": "aec" if raw is not None else "duck",
+                                    })
+                                    _pr.update({"n": 0, "max_rms": 0.0,
+                                                "max_raw": 0.0, "max_far": 0.0,
+                                                "max_thr": 0.0, "above": 0})
+                            except Exception:
+                                pass
                         if onset is not None and not self._barge_pending:
                             with suppress(RuntimeError):
                                 loop.call_soon_threadsafe(
@@ -2441,6 +2517,7 @@ class OmniMode:
                 prompt=prompt, stop_event=stop, on_event=emit,
                 before_audio=self.before_audio, after_audio=self.after_audio,
                 initial_question=initial_question,
+                initial_pcm=ctx.get("initial_pcm") or b"",
                 initial_audio_fn=self.initial_audio_fn,
                 user_asr_fn=ctx.get("user_asr_fn"),
             )

@@ -54,7 +54,10 @@ class QATrace:
         }
         rec.update(fields)
         try:
-            log_health.append_jsonl(self.path, rec, chain=False, fsync=True)
+            # 追踪是高频诊断流（屏幕快照/文本 delta/分支流）：每次 fsync 会在
+            # 板端慢速 eMMC 上阻塞 UI 主循环并拖出语音卡顿；append_jsonl 已
+            # 写完并 flush 到内核缓存，进程崩溃不丢，仅极端掉电可能丢尾行。
+            log_health.append_jsonl(self.path, rec, chain=False, fsync=False)
         except Exception:  # noqa: BLE001 — 追踪失败绝不阻断交互主链
             pass
 

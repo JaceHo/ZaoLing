@@ -52,8 +52,17 @@ _NEW_RESYNC_BLOCK = """        with self._lock():
                     max(0, self._far_n - self._near_n))
             if n <= 0:
                 return
-            self._ring_write(self._near_ring, self._near_n,
-                             np.zeros(n, np.float32))
+            try:
+                self._ring_write(self._near_ring, self._near_n,
+                                 np.zeros(n, np.float32))
+            except Exception:
+                # 长采集断裂（如 5s 卡顿）时 n 可能超过近端环形缓冲容量，
+                # 官方 _ring_write 的切片赋值会抛 shape ValueError，把采集
+                # 线程打断；旧样本已过期，直接清零环并推进时钟即可。
+                try:
+                    self._near_ring[:] = 0
+                except Exception:
+                    pass
             self._near_n += n"""
 _OLD_PCT_BLOCK = """        if far_active and self._ghist_n >= 8:
             with np.errstate(invalid="ignore", all="ignore"):

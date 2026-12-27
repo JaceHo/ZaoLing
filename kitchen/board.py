@@ -903,6 +903,62 @@ def _pcm16_rms(data: bytes) -> float:
     return math.sqrt(sum(float(v) * float(v) for v in picked) / len(picked))
 
 
+def trim_speech_pcm16(pcm: bytes, *, sample_rate: int = 16000,
+                      frame_ms: int = 20, pad_s: float = 0.25,
+                      max_s: float = 6.0) -> bytes:
+    """裁掉常驻监听窗口首尾静音，保留说话段供 Omni 首问直接复用。
+
+    Returns b""(无语音) 时调用方应回退 TTS。只用帧能量，不改变音频内容。
+    """
+    if not isinstance(pcm, (bytes, bytearray, memoryview)):
+        return b""
+    raw = bytes(pcm)
+    n_bytes = (len(raw) // 2) * 2
+    if n_bytes < 640:
+        return b""
+    raw = raw[:n_bytes]
+    fs = max(80, int(sample_rate * max(10, int(frame_ms)) / 1000))
+    fb = fs * 2
+    levels: list[float] = []
+    if _audioop is not None:
+        try:
+            for off in range(0, n_bytes - fb + 1, fb):
+                levels.append(float(_audioop.rms(raw[off:off + fb], 2)))
+        except Exception:  # noqa: BLE001
+            levels = []
+    if not levels:
+        samples = array.array("h")
+        samples.frombytes(raw)
+        if sys.byteorder != "little":
+            samples.byteswap()
+        for off in range(0, len(samples) - fs + 1, fs):
+            seg = samples[off:off + fs]
+            acc = 0.0
+            for v in seg:
+                acc += float(v) * float(v)
+            levels.append(math.sqrt(acc / max(1, len(seg))))
+    if not levels:
+        return b""
+    peak = max(levels)
+    if peak <= 0.0:
+        return b""
+    ordered = sorted(levels)
+    floor = ordered[max(0, len(ordered) // 5 - 1)]
+    thr = max(60.0, floor * 2.5, peak * 0.06)
+    active = [i for i, v in enumerate(levels) if v >= thr]
+    if not active:
+        return b""
+    i0, i1 = active[0], active[-1]
+    pad_frames = max(1, int(round(max(0.0, float(pad_s)) * 1000 / max(1, frame_ms))))
+    start_f = max(0, i0 - pad_frames)
+    end_f = min(len(levels), i1 + 1 + pad_frames)
+    out = raw[start_f * fb:end_f * fb]
+    cap = int(max(0.5, float(max_s)) * sample_rate) * 2
+    if len(out) > cap:
+        out = out[:cap]
+    return out
+
+
 class BoardVoiceInput:
     """松果CAM 板载「随口说」+ v2a 模式切换监听：SenseVoice 本地识别（不上云）。
 
@@ -945,6 +1001,8 @@ class BoardVoiceInput:
         self._watch_ring = bytearray()
         self._ring_lock = threading.Lock()
         self._watch_window_bytes = 112000   # 3.5s @16k/16bit 单声道
+        # 常驻监听最近一次成功识别的原始窗口 PCM（供语音模式首问复用真实人声）
+        self._last_watch_pcm = b""
         # 常驻监听 VAD：自适应稳态噪声底 + 调制对比门控（跳过静音/噪声 ASR）
         self._watch_noise_floor = 60.0
         self._watch_skipped = 0
@@ -1411,6 +1469,13 @@ class BoardVoiceInput:
     def watch_active(self) -> bool:
         return bool(self._watch_thread and self._watch_thread.is_alive())
 
+    def last_watch_pcm(self) -> bytes:
+        """取出最近一次常驻 ASR 识别窗口里裁好的语音 PCM16（取后清空）。"""
+        with self._ring_lock:
+            raw = self._last_watch_pcm
+            self._last_watch_pcm = b""
+        return trim_speech_pcm16(raw)
+
     def start_watch(self, on_text: Callable[[str], None], *,
                     seconds: float = 3.5) -> bool:
         """启动常驻模式口令监听（ASR 后台预热中也可先启动，就绪后自动识别）。
@@ -1555,6 +1620,8 @@ class BoardVoiceInput:
                 # （页面已经切过去，重复同目标本就不需要再动作）。
                 if not (txt == last_text and now - last_ts < max(2.5, fast_step * 1.4)):
                     last_text, last_ts = txt, now
+                    with self._ring_lock:
+                        self._last_watch_pcm = bytes(pcm)
                     try:
                         on_text(txt)
                     except Exception as e:  # noqa: BLE001 — 回调异常不能杀监听
@@ -1578,6 +1645,7 @@ class BoardVoiceInput:
         self._watch_pause.set()
         with self._ring_lock:
             self._watch_ring.clear()
+            self._last_watch_pcm = b""
         if wait:
             try:
                 got = self._mic_lock.acquire(timeout=max(0.0, float(timeout)))
@@ -1590,6 +1658,7 @@ class BoardVoiceInput:
         """恢复常驻监听（调用方已等完播报尾音，空环重新开始采集）。"""
         with self._ring_lock:
             self._watch_ring.clear()
+            self._last_watch_pcm = b""
         self._watch_pause.clear()
 
     def stop_watch(self, timeout: float = 1.5) -> None:

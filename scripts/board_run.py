@@ -516,6 +516,8 @@ def _run(args) -> int:
                 upload_kwargs["voice_queue"] = voice_queue
                 upload_kwargs["watch_pause_fn"] = voice_input.pause_watch
                 upload_kwargs["watch_resume_fn"] = voice_input.resume_watch
+                if callable(getattr(voice_input, "last_watch_pcm", None)):
+                    upload_kwargs["watch_pcm_fn"] = voice_input.last_watch_pcm
             if realtime_cam is not None:
                 upload_kwargs.update({
                     "live_interval": args.live_interval,
