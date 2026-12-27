@@ -1,0 +1,100 @@
+import json
+import time
+import wave
+
+from kitchen import qa_audio_record
+from kitchen.omni_realtime import InterruptiblePlayer, PacedSpeaker
+
+
+def _tone(nbytes: int, value: int = 1000) -> bytes:
+    return b"".join(int(value).to_bytes(2, "little", signed=True) for _ in range(nbytes // 2))
+
+
+def test_recorder_wav_frames_and_repeat_summary(tmp_path):
+    rec = qa_audio_record.OutputAudioRecorder(tmp_path, label="omni")
+    chunk = _tone(4800)
+    for _ in range(6):
+        rec.recv(chunk, 24000, state="play")
+        rec.feed(chunk, 24000, gen=1, pending=0)
+    rec.put_done(4800, 3.2, gen=1)
+    rec.note("interrupt", dropped=2)
+    summary = rec.close()
+
+    assert summary["streams"]["recv"]["repeat_frames"] >= 5
+    assert summary["streams"]["recv"]["longest_repeat"] == 6
+    assert summary["streams"]["recv"]["stuck_runs"] >= 1
+    assert summary["streams"]["out"]["max_put_ms"] == 3.2
+    assert summary["events"]["interrupt"] == 1
+    with wave.open(str(summary["out_wav"]), "rb") as w:
+        assert w.getframerate() == 24000
+        assert w.getnchannels() == 1
+        assert w.getnframes() == 6 * 2400
+    lines = [json.loads(x) for x in open(summary["frames_jsonl"], encoding="utf-8")]
+    assert any(x.get("kind") == "put_done" for x in lines)
+    assert any(x.get("name") == "interrupt" for x in lines)
+    assert len([x for x in lines if x.get("stream") == "recv"]) == 6
+    assert json.loads(open(summary["summary_json"], encoding="utf-8").read())["label"] == "omni"
+
+
+def test_recorder_open_requires_env_or_tracer(tmp_path, monkeypatch):
+    monkeypatch.delenv("KITCHEN_QA_AUDIO_DIR", raising=False)
+    monkeypatch.delenv("KITCHEN_QA_AUDIO_RECORD", raising=False)
+    # 没有 qa_trace 当前 tracer 时默认不开启
+    assert qa_audio_record.open_recorder("omni") is None
+    monkeypatch.setenv("KITCHEN_QA_AUDIO_DIR", str(tmp_path))
+    rec = qa_audio_record.open_recorder("omni")
+    assert rec is not None
+    rec.note("noop")
+    assert rec.close() is None  # 没有帧时不产生空文件
+    assert not list(tmp_path.glob("*.wav"))
+
+
+def test_paced_speaker_records_out_and_put_done(tmp_path):
+    class Speaker:
+        def __init__(self):
+            self.chunks = []
+
+        def put(self, pcm, rate):
+            self.chunks.append((len(pcm), rate))
+
+    rec = qa_audio_record.OutputAudioRecorder(tmp_path, label="omni")
+    spk = Speaker()
+    ps = PacedSpeaker(spk, recorder=rec)
+    ps.put(_tone(4800), 24000)
+    ps.put(_tone(4800), 24000)
+    deadline = time.time() + 2.0
+    while len(spk.chunks) < 2 and time.time() < deadline:
+        time.sleep(0.02)
+    ps.stop()
+    rec.close()
+    assert spk.chunks == [(4800, 24000), (4800, 24000)]
+    lines = [json.loads(x) for x in open(rec.frames_path, encoding="utf-8")]
+    assert len([x for x in lines if x.get("stream") == "out" and x.get("kind") != "put_done"]) == 2
+    assert len([x for x in lines if x.get("kind") == "put_done"]) == 2
+
+
+def test_interruptible_player_records_control_events(tmp_path):
+    class Speaker:
+        def __init__(self):
+            self.chunks = []
+
+        def put(self, pcm, rate):
+            self.chunks.append((len(pcm), rate))
+
+    class Audio:
+        pass
+
+    rec = qa_audio_record.OutputAudioRecorder(tmp_path, label="omni")
+    player = InterruptiblePlayer(Audio(), Speaker(), recorder=rec)
+    for _ in range(5):
+        player.put(_tone(4800), 24000)
+    time.sleep(0.05)
+    assert player.interrupt() is True
+    player.hold(_tone(4800), 24000)
+    assert player.resume_suspended() >= 0
+    player.discard_suspended()
+    player.stop()
+    sv = json.loads(open(rec.summary_path, encoding="utf-8").read())
+    assert sv["events"].get("interrupt") == 1
+    assert sv["events"].get("stop") == 1
+    assert sv["events"].get("discard") == 1

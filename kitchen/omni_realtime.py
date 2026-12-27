@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import urlencode, urlsplit, urlunsplit
 
-from . import brand, omni_barge, settings
+from . import brand, omni_barge, qa_audio_record, settings
 
 DEFAULT_MODEL = "MiniCPM-o-5.5"
 DEFAULT_REALTIME_URL = "wss://api.modelbest.cn/v1/realtime"
@@ -1025,8 +1025,10 @@ class PacedSpeaker:
     供假打断恢复时续播。
     """
 
-    def __init__(self, speaker, *, name: str = "kitchen-omni-play"):
+    def __init__(self, speaker, *, name: str = "kitchen-omni-play",
+                 recorder: Any | None = None):
         self._speaker = speaker
+        self._recorder = recorder
         self._q: queue.Queue = queue.Queue()
         self._stop = threading.Event()
         self._end_time = 0.0
@@ -1085,10 +1087,22 @@ class PacedSpeaker:
                 if (self._pending and self._pending[0][0] == gen
                         and self._pending[0][1] is pcm):
                     self._pending.popleft()
+            rec = self._recorder
+            if rec is not None:
+                with suppress(Exception):
+                    rec.feed(pcm, rate, gen=gen, pending=len(self._pending))
+            t_put = time.monotonic()
             try:
                 self._speaker.put(pcm, rate)
-            except Exception:  # noqa: BLE001 — 播放线程异常由引擎收尾处理
+            except Exception as e:  # noqa: BLE001 — 播放线程异常由引擎收尾处理
+                if rec is not None:
+                    with suppress(Exception):
+                        rec.note("put_error", error=f"{type(e).__name__}: {e}", gen=gen)
                 break
+            put_ms = (time.monotonic() - t_put) * 1000.0
+            if rec is not None:
+                with suppress(Exception):
+                    rec.put_done(len(pcm), put_ms, gen=gen)
             now = time.monotonic()
             dur = (len(pcm) / 2.0) / max(1, rate)
             next_at = max(next_at, now) + max(dur, 0.001)
@@ -1149,14 +1163,17 @@ class InterruptiblePlayer:
     同一播放器续播；真打断则丢弃。
     """
 
-    def __init__(self, audio, speaker):
+    def __init__(self, audio, speaker, *, recorder: Any | None = None):
         self._audio = audio
         self._lock = threading.Lock()
         self._speaker = speaker
-        self._player = PacedSpeaker(speaker)
+        self._recorder = recorder
+        self._player = PacedSpeaker(speaker, recorder=recorder)
         self._suspended: list[tuple[bytes, int]] = []
         self._held: list[tuple[bytes, int]] = []
         self._held_bytes = 0
+        self._hold_count = 0
+        self._hold_bytes_total = 0
 
     def put(self, pcm: bytes, sample_rate: int = 24000) -> None:
         player = self._player
@@ -1172,12 +1189,23 @@ class InterruptiblePlayer:
         with self._lock:
             player = self._player
             self._player = None
+            suspended_n = len(self._suspended)
+            held_n = self._hold_count
+            held_bytes_n = self._hold_bytes_total
             self._suspended = []
             self._held = []
             self._held_bytes = 0
+            self._hold_count = 0
+            self._hold_bytes_total = 0
+        rec = self._recorder
         if player is not None:
             with suppress(Exception):
                 player.stop()
+        if rec is not None:
+            with suppress(Exception):
+                rec.note("stop", suspended=suspended_n, held=held_n,
+                         held_bytes=held_bytes_n)
+                rec.close()
 
     def _cap_suspended(self, chunks: list[tuple[bytes, int]]) -> list[tuple[bytes, int]]:
         # 最多保留 ~4s，避免极端长回答占内存；保留靠近断点的尾部在前的顺序。
@@ -1204,9 +1232,18 @@ class InterruptiblePlayer:
                 remaining = []
             if remaining:
                 self._suspended = self._cap_suspended(remaining)
+            held = len(self._held)
+            held_bytes = self._held_bytes
             self._held = []
             self._held_bytes = 0
-            return True
+            rec = self._recorder
+        if rec is not None:
+            with suppress(Exception):
+                rec.note("interrupt", dropped=len(remaining),
+                         dropped_bytes=sum(len(c) for c, _ in remaining),
+                         held=held, held_bytes=held_bytes,
+                         suspended=len(self._suspended))
+        return True
 
     def hold(self, pcm: bytes, sample_rate: int = 24000) -> None:
         """假打断确认窗内暂存服务端仍在途的音频分片（既不播放也不丢）。"""
@@ -1219,6 +1256,8 @@ class InterruptiblePlayer:
             limit = 4 * 16000 * 2
             self._held.append((b, rate))
             self._held_bytes += len(b)
+            self._hold_count += 1
+            self._hold_bytes_total += len(b)
             while self._held and self._held_bytes > limit:
                 old, _ = self._held.pop(0)
                 self._held_bytes -= len(old)
@@ -1231,17 +1270,40 @@ class InterruptiblePlayer:
             self._held = []
             self._held_bytes = 0
             player = self._player
-            if player is None or not chunks:
-                return 0
-            for pcm, rate in chunks:
-                player.put(pcm, rate)
-            return len(chunks)
+            held = self._hold_count
+            held_bytes = self._hold_bytes_total
+            self._hold_count = 0
+            self._hold_bytes_total = 0
+            rec = self._recorder
+        if player is None or not chunks:
+            # 没有可播分片也把控制事件记一笔，方便复盘
+            if rec is not None:
+                with suppress(Exception):
+                    rec.note("resume_empty", held=held, held_bytes=held_bytes)
+            return 0
+        for pcm, rate in chunks:
+            player.put(pcm, rate)
+        if rec is not None:
+            with suppress(Exception):
+                rec.note("resume", chunks=len(chunks), held=held,
+                         held_bytes=held_bytes)
+        return len(chunks)
 
     def discard_suspended(self) -> None:
         with self._lock:
+            rec = self._recorder
+            suspended = len(self._suspended)
+            held = self._hold_count
+            held_bytes = self._hold_bytes_total
             self._suspended = []
             self._held = []
             self._held_bytes = 0
+            self._hold_count = 0
+            self._hold_bytes_total = 0
+        if rec is not None:
+            with suppress(Exception):
+                rec.note("discard", suspended=suspended, held=held,
+                         held_bytes=held_bytes)
 
     def has_suspended(self) -> bool:
         with self._lock:
@@ -1494,6 +1556,7 @@ class RealtimeEngine:
         self._followup_ignore_until = 0.0
         self._barge_user_spoke = False
         self._last_jpeg: bytes | None = None
+        self._audio_recorder: Any | None = None
 
     def _emit(self, kind: str, payload: dict | None = None) -> None:
         fn = self._on_event
@@ -1642,12 +1705,18 @@ class RealtimeEngine:
                     self._barge_listen_evt.set()
                 self._emit("listen", {})
             elif kind == "audio":
-                if self._drop_until_listen:
-                    # 打断后旧回答可能还有几片在途音频，丢弃直到服务端 listen。
-                    continue
                 try:
                     pcm = float24_to_cam2(event.get("pcm_f32_24k", b""))
                 except Exception:  # noqa: BLE001 — 单块坏音频跳过，不打断会话
+                    continue
+                rec = self._audio_recorder
+                if pcm and rec is not None:
+                    state = ("drop" if self._drop_until_listen
+                             else "hold" if self._await_false_check else "play")
+                    with suppress(Exception):
+                        rec.recv(pcm, 24000, state=state)
+                if self._drop_until_listen:
+                    # 打断后旧回答可能还有几片在途音频，丢弃直到服务端 listen。
                     continue
                 if pcm and self._await_false_check:
                     # 假打断确认窗：停播期间服务端可能仍在途发旧回答尾音。
@@ -2166,7 +2235,9 @@ class RealtimeEngine:
                 self._barge_pending = False
                 self._await_false_check = False
                 self._barge_user_spoke = False
-                player = InterruptiblePlayer(audio, speaker)
+                recorder = qa_audio_record.open_recorder("omni")
+                self._audio_recorder = recorder
+                player = InterruptiblePlayer(audio, speaker, recorder=recorder)
                 loop = asyncio.get_running_loop()
                 self._loop = loop
                 units: asyncio.Queue = asyncio.Queue(maxsize=8)
@@ -2391,6 +2462,10 @@ class RealtimeEngine:
             if player is not None:
                 with suppress(Exception):
                     player.stop()
+            elif self._audio_recorder is not None:
+                with suppress(Exception):
+                    self._audio_recorder.close()
+            self._audio_recorder = None
             if audio is not None:
                 with suppress(Exception):
                     audio.stop_mic()
