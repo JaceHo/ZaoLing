@@ -36,6 +36,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import urlencode, urlsplit, urlunsplit
+import urllib.request
 
 from . import brand, omni_barge, settings, voice_attention
 
@@ -2487,8 +2488,102 @@ class RealtimeEngine:
 
 
 # ---------------------------------------------------------------- 会话管理
+def _read_latest_frame_file(paths) -> bytes | None:
+    """从相机线程原子落盘的 live_a/live_b.jpg 里取最新 JPEG（供独立语音进程取帧）。"""
+    best_path = None
+    best_mtime = -1.0
+    for raw in paths or ():
+        try:
+            st = os.stat(str(raw))
+        except OSError:
+            continue
+        if st.st_size > 0 and st.st_mtime >= best_mtime:
+            best_path = str(raw)
+            best_mtime = st.st_mtime
+    if not best_path:
+        return None
+    try:
+        with open(best_path, "rb") as f:
+            data = f.read(MAX_JPEG + 1)
+    except OSError:
+        return None
+    return data if 0 < len(data) <= MAX_JPEG else None
+
+
+def _isolated_http_user_asr(pcm: bytes) -> str:
+    """独立语音进程里的「你问」上屏：直接调本机 SenseVoice HTTP /asr_pcm。
+
+    不把父进程 BoardVoiceInput 对象 fork 进来，避免继承锁/maix 客户端状态。
+    """
+    if not pcm or len(pcm) < 3200:
+        return ""
+    base = os.environ.get("KITCHEN_SENSEVOICE_URL",
+                          "http://127.0.0.1:12347").rstrip("/")
+    try:
+        req = urllib.request.Request(
+            base + "/asr_pcm", data=bytes(pcm), method="POST",
+            headers={"Content-Type": "application/octet-stream"})
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(req, timeout=15.0) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+        data = json.loads(raw or "{}")
+        text = data.get("text", "")
+        if isinstance(text, list):
+            text = text[0] if text else ""
+        return str(text or "").strip()
+    except Exception:  # noqa: BLE001 — 上屏 ASR 失败不影响语音回答
+        return ""
+
+
+def _isolated_omni_worker(*, config, prompt, frame_paths, audio_factory,
+                          ws_connect, initial_question, initial_pcm,
+                          initial_audio_fn, user_asr_fn, send_conn, stop_event,
+                          before_audio=None, after_audio=None):
+    """独立语音进程：相机/UI/巡检都跑在父进程，语音采集/播放/AEC 独占自己的 GIL。
+
+    通过 fork 继承已加载的 numpy/audio 模块，避免额外启动耗时；父进程只通过
+    pipe 接收 ui 事件，通过 live_a/b.jpg 读取最新画面。
+    """
+    try:
+        os.nice(-5)  # 整个语音进程（含后续线程）优先于相机/UI
+    except Exception:  # noqa: BLE001
+        pass
+    send_lock = threading.Lock()
+
+    def _frame_fn():
+        return _read_latest_frame_file(frame_paths)
+
+    def _emit(kind: str, payload: dict | None = None) -> None:
+        try:
+            with send_lock:
+                send_conn.send((str(kind), dict(payload or {})))
+        except Exception:  # noqa: BLE001 — 父进程已关闭时静默退出
+            pass
+
+    try:
+        engine = RealtimeEngine(
+            config=config, frame_fn=_frame_fn, audio_factory=audio_factory,
+            ws_connect=ws_connect, prompt=prompt, stop_event=stop_event,
+            on_event=_emit, before_audio=before_audio, after_audio=after_audio,
+            initial_question=initial_question, initial_pcm=initial_pcm,
+            initial_audio_fn=initial_audio_fn, user_asr_fn=user_asr_fn,
+        )
+        asyncio.run(engine.run())
+    except Exception as e:  # noqa: BLE001 — 异常回传父进程走既有错误收尾
+        if not stop_event.is_set():
+            _emit("error", {"error": f"{type(e).__name__}: {e}"})
+    finally:
+        try:
+            with send_lock:
+                send_conn.send(("__worker_done__", {}))
+        except Exception:  # noqa: BLE001
+            pass
+        with suppress(Exception):
+            send_conn.close()
+
+
 class OmniMode:
-    """线程化实时会话管理：预检 → 进程内会话；不可用/连接前失败 → P0 交接到官方应用。"""
+    """实时会话管理：板端语音引擎独立进程（隔离相机/UI），不可用/连接前失败交接到官方应用。"""
 
     def __init__(self, config: OmniConfig, *, frame_fn: Callable[[], Any] | None = None,
                  audio_factory: Callable[[], Any] | None = None,
@@ -2497,10 +2592,16 @@ class OmniMode:
                  after_audio: Callable[[], None] | None = None,
                  handoff_available: bool | None = None,
                  switch_fn: Callable[[str], bool] | None = None,
-                 initial_audio_fn: Callable[[str], Any] | None = None):
+                 initial_audio_fn: Callable[[str], Any] | None = None,
+                 frame_paths: list[str] | None = None,
+                 isolate_process: bool = False,
+                 _isolated_target: Callable[..., Any] | None = None):
         self.config = config
         self.initial_audio_fn = initial_audio_fn
         self.frame_fn = frame_fn
+        self.frame_paths = [str(x) for x in (frame_paths or []) if str(x)]
+        self.isolate_process = bool(isolate_process)
+        self._isolated_target = _isolated_target
         self.audio_factory = audio_factory
         self.ws_connect = ws_connect
         self.before_audio = before_audio
@@ -2508,11 +2609,39 @@ class OmniMode:
         self._handoff_override = handoff_available
         self._switch_fn = switch_fn or switch_app
         self._lock = threading.Lock()
+        self._audio_lock = threading.Lock()
+        self._audio_paused = False
         self._thread: threading.Thread | None = None
-        self._stop_event: threading.Event | None = None
+        self._stop_event: Any | None = None
+        self._proc: Any | None = None
+        self._event_recv: Any | None = None
         self._session_seq = 0
         self._active_id: int | None = None
         self._active_ready = False
+
+    def _pause_audio_once(self) -> None:
+        with self._audio_lock:
+            if self._audio_paused:
+                return
+            self._audio_paused = True
+        cb = self.before_audio
+        if callable(cb):
+            try:
+                cb()
+            except Exception:  # noqa: BLE001 — 暂停常驻监听失败不拦语音会话
+                pass
+
+    def _resume_audio_once(self) -> None:
+        with self._audio_lock:
+            if not self._audio_paused:
+                return
+            self._audio_paused = False
+        cb = self.after_audio
+        if callable(cb):
+            try:
+                cb()
+            except Exception:  # noqa: BLE001
+                pass
 
     def inline_unavailable_reason(self) -> str:
         if not self.config.enabled:
@@ -2548,7 +2677,8 @@ class OmniMode:
         with self._lock:
             if not self.config.enabled:
                 return {"ok": False, "error": "实时问答已关闭"}
-            if self._thread is not None and self._thread.is_alive():
+            if ((self._thread is not None and self._thread.is_alive())
+                    or (self._proc is not None and self._proc.is_alive())):
                 return {"ok": True, "mode": "inline",
                         "session_id": self._active_id, "already": True}
             reason = self.inline_unavailable_reason()
@@ -2587,6 +2717,104 @@ class OmniMode:
                         pass
 
             initial_question = str(ctx.get("initial_question") or "").strip()[:160]
+
+            # 板端生产路径：语音引擎跑在独立进程，独占自己的 GIL/调度优先级；
+            # 相机、UI 渲染、巡检都在父进程，任何一条相机/UI 循环都饿不到麦克风与播放。
+            if self.isolate_process and self.frame_paths:
+                proc = None
+                recv_conn = send_conn = None
+                pause_called = False
+                try:
+                    import multiprocessing as _mp
+                    mp_ctx = _mp.get_context("fork")
+                    stop = mp_ctx.Event()
+                    self._stop_event = stop
+                    recv_conn, send_conn = mp_ctx.Pipe(duplex=False)
+                    self._pause_audio_once()
+                    pause_called = True
+                    target = self._isolated_target or _isolated_omni_worker
+                    worker_kw = dict(
+                        config=self.config, prompt=prompt,
+                        frame_paths=list(self.frame_paths),
+                        audio_factory=self.audio_factory,
+                        ws_connect=self.ws_connect,
+                        initial_question=initial_question,
+                        initial_pcm=ctx.get("initial_pcm") or b"",
+                        initial_audio_fn=self.initial_audio_fn,
+                        user_asr_fn=(_isolated_http_user_asr
+                                     if callable(ctx.get("user_asr_fn")) else None),
+                        send_conn=send_conn, stop_event=stop,
+                    )
+                    proc = mp_ctx.Process(
+                        target=target, kwargs=worker_kw,
+                        name=f"kitchen-omni-proc-{sid}", daemon=True)
+                    proc.start()
+                    send_conn.close()
+                    send_conn = None
+                    self._proc = proc
+                    self._event_recv = recv_conn
+                    terminal = {"seen": False}
+
+                    def _pump() -> None:
+                        try:
+                            while True:
+                                try:
+                                    kind, payload = recv_conn.recv()
+                                except (EOFError, OSError, ValueError):
+                                    break
+                                if kind == "__worker_done__":
+                                    break
+                                if kind in ("stopped", "error"):
+                                    terminal["seen"] = True
+                                emit(str(kind), payload if isinstance(payload, dict) else {})
+                        finally:
+                            with suppress(Exception):
+                                recv_conn.close()
+                            with suppress(Exception):
+                                proc.join(timeout=1.5)
+                            if proc.is_alive():
+                                with suppress(Exception):
+                                    proc.terminate()
+                                with suppress(Exception):
+                                    proc.join(timeout=0.5)
+                            if not stop.is_set() and not terminal["seen"]:
+                                emit("error", {"error": "实时问答语音进程异常退出"})
+                            with self._lock:
+                                if self._active_id == sid:
+                                    self._thread = None
+                                    self._stop_event = None
+                                    self._proc = None
+                                    self._event_recv = None
+                                    self._active_id = None
+                                    self._active_ready = False
+                            self._resume_audio_once()
+
+                    pump = threading.Thread(
+                        target=_pump, name=f"kitchen-omni-pump-{sid}", daemon=True)
+                    self._thread = pump
+                    pump.start()
+                    return {"ok": True, "mode": "inline", "session_id": sid}
+                except Exception as e:  # noqa: BLE001 — 退回进程内线程，不阻断语音
+                    with suppress(Exception):
+                        if send_conn is not None:
+                            send_conn.close()
+                    with suppress(Exception):
+                        if recv_conn is not None:
+                            recv_conn.close()
+                    if proc is not None:
+                        with suppress(Exception):
+                            if proc.is_alive():
+                                proc.terminate()
+                    self._proc = None
+                    self._event_recv = None
+                    if pause_called:
+                        self._resume_audio_once()
+                    self._stop_event = threading.Event()
+                    stop = self._stop_event
+                    print(f"[kitchen] 语音独立进程启动失败，回退进程内：{type(e).__name__}: {e}",
+                          file=sys.stderr, flush=True)
+
+            stop = self._stop_event
             engine = RealtimeEngine(
                 config=self.config, frame_fn=self.frame_fn,
                 audio_factory=self.audio_factory, ws_connect=self.ws_connect,
@@ -2621,14 +2849,28 @@ class OmniMode:
         with self._lock:
             stop = self._stop_event
             t = self._thread
+            proc = self._proc
         if stop is not None:
-            stop.set()
+            with suppress(Exception):
+                stop.set()
+        if proc is not None:
+            with suppress(Exception):
+                proc.join(max(0.1, float(timeout)))
+            if proc.is_alive():
+                with suppress(Exception):
+                    proc.terminate()
+                with suppress(Exception):
+                    proc.join(1.0)
         if t is not None and t.is_alive() and t is not threading.current_thread():
             t.join(max(0.0, float(timeout)))
+        with suppress(Exception):
+            self._resume_audio_once()
         with self._lock:
             if self._thread is t and (t is None or not t.is_alive()):
                 self._thread = None
                 self._stop_event = None
+                self._proc = None
+                self._event_recv = None
                 self._active_id = None
                 self._active_ready = False
 

@@ -9,6 +9,7 @@ import struct
 import sys
 import threading
 import time
+from contextlib import suppress
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -225,37 +226,8 @@ def test_ui_voice_wake_passes_watch_pcm_to_omni(tmp_path):
     assert started[0]["initial_question"] == "西红柿炒鸡蛋需要炒多久"
     assert started[0].get("initial_pcm") == omni_realtime.pcm16_to_float16k(pcm)
 
-def test_realtime_camera_voice_priority_throttles_preview_and_restores(tmp_path):
-    """语音模式把相机预览降到 ~1fps，退出立即恢复：音频线程不再被 7fps 预览抢 GIL。"""
-    from test_live_preview_smooth import _fake_camera, _wait_for
-    state = {"opens": 0, "closes": 0, "reads": 0, "jpeg": 0}
-    cam = board.RealtimeCamera(
-        out_dir=tmp_path, warmup_sec=0, save_interval=1.0,
-        preview_interval=0.02, frame_sleep=0.0, _maix=_fake_camera(state)).start()
-    try:
-        assert _wait_for(lambda: cam.status()["preview_seq"] >= 2, timeout=1.0)
-        cam.set_voice_priority(True)
-        assert cam.power_state()["voice_priority"] is True
-        assert cam.power_state()["interval"] >= 1.0
-        time.sleep(0.12)
-        s0 = cam.status()["preview_seq"]
-        time.sleep(1.1)
-        voice_n = cam.status()["preview_seq"] - s0
-        assert 1 <= voice_n <= 2, f"语音优先期预览应约 1fps，实际 {voice_n}"
-        # 退出语音：立刻唤醒并回到高频预览
-        s1 = cam.status()["preview_seq"]
-        cam.set_voice_priority(False)
-        assert cam.power_state()["voice_priority"] is False
-        assert _wait_for(lambda: cam.status()["preview_seq"] > s1, timeout=0.35)
-        time.sleep(0.2)
-        assert cam.status()["preview_seq"] - s1 >= 4
-        assert state["opens"] == 1
-    finally:
-        cam.stop()
-
-
-def test_omni_active_ui_render_is_coalesced_and_priority_switch_wired(tmp_path):
-    """Omni 文本流不能每片整屏重绘；相机优先回调随进入/退出切换。"""
+def test_omni_active_ui_render_is_coalesced(tmp_path):
+    """Omni 文本流不能每片整屏重绘（音频已在独立进程，UI 不再控制相机）。"""
     from test_recipe_voice_sota_p0_p1 import _base_kwargs, _make_ui, _press
     ui, touch = _make_ui()
     ui.omni_available = True
@@ -263,7 +235,7 @@ def test_omni_active_ui_render_is_coalesced_and_priority_switch_wired(tmp_path):
     _orig_show = ui._disp.show
     ui._disp.show = lambda c: (shows.__setitem__("n", shows["n"] + 1), _orig_show(c))[1]
     touch.events = _press(ui.button_rects()["voice_btn"])
-    prio, started = [], []
+    started = []
     t0 = time.time()
 
     def burst(on_event):
@@ -280,17 +252,15 @@ def test_omni_active_ui_render_is_coalesced_and_priority_switch_wired(tmp_path):
 
     board_ui.run_ui_loop(
         ui, lambda t: "", lambda p: {"normal": True},
-        need_exit=lambda: (bool(prio) and False in prio) or time.time() - t0 > 3.0,
+        need_exit=lambda: time.time() - t0 > 2.5,
         **_base_kwargs(
             tmp_path, voice_mode_button=True, first_use_guide=False,
             live_interval=0.0, live_frame_fn=None,
             sinks={"voice_callout": lambda m: None, "log_only": lambda m: None},
-            voice_priority_fn=prio.append,
             omni_start_fn=start_fn, omni_stop_fn=lambda: None,
         ),
     )
     assert started, "应进入语音模式"
-    assert prio == [True, False], f"语音优先回调应随进入/退出切换：{prio}"
     # 旧实现 24 个片段 + 0.2s 轮询全屏会重绘 25+ 次；合并节流后应 < 10 次
     assert 1 <= shows["n"] <= 10, f"Omni 活跃期整屏重绘过多：{shows['n']}"
 
@@ -312,3 +282,59 @@ def test_barge_vad_idle_feed_skips_rms_work(monkeypatch):
     assert vad.feed(chunk, playing=False) is None
     assert calls["n"] == 0
     assert omni_realtime.OmniConfig().audio_prebuffer_s >= 0.8
+
+
+def _fake_isolated_worker(send_conn, stop_event, frame_paths, **kw):
+    """测试用独立进程目标：证明事件经 pipe 回父进程、生命周期被 stop 控制。"""
+    import os
+    send_conn.send(("ready", {"pid": os.getpid(),
+                              "frames": len(list(frame_paths or []))}))
+    send_conn.send(("text", {"text": "独立语音进程回答"}))
+    deadline = time.time() + 8.0
+    while not stop_event.is_set() and time.time() < deadline:
+        time.sleep(0.02)
+    send_conn.send(("stopped", {}))
+    send_conn.send(("__worker_done__", {}))
+
+
+def test_isolated_omni_process_events_and_audio_pause_lifecycle(tmp_path):
+    """板端语音引擎独立进程：事件回 UI，父进程常驻监听暂停/恢复只各一次。"""
+    import os
+    cfg = omni_realtime.OmniConfig(enabled=True, protocol="local",
+                                   ws_url="ws://127.0.0.1:1")
+    jpg = b"\xff\xd8\xff\xd9"
+    frame = tmp_path / "live_a.jpg"
+    frame.write_bytes(jpg)
+    assert omni_realtime._read_latest_frame_file([str(frame)]) == jpg
+    events, got_ready = [], threading.Event()
+    paused, resumed = [], []
+
+    def on_event(sid, kind, data):
+        events.append((kind, dict(data or {})))
+        if kind == "ready":
+            got_ready.set()
+
+    mode = omni_realtime.OmniMode(
+        cfg, frame_fn=lambda: jpg, audio_factory=lambda: None,
+        ws_connect=lambda *a: None,
+        before_audio=lambda: paused.append(1),
+        after_audio=lambda: resumed.append(1),
+        frame_paths=[str(frame), str(tmp_path / "live_b.jpg")],
+        isolate_process=True, _isolated_target=_fake_isolated_worker,
+    )
+    try:
+        res = mode.start({"on_event": on_event})
+        assert res.get("ok") is True, res
+        assert got_ready.wait(3.0), f"未收到独立进程 ready：{events}"
+        assert paused == [1], "父进程常驻监听应在启动语音进程前暂停"
+        ready = next(d for k, d in events if k == "ready")
+        assert ready["pid"] != os.getpid(), "语音引擎必须在独立进程运行"
+        assert ready["frames"] == 2
+        assert any(k == "text" and d.get("text") == "独立语音进程回答"
+                   for k, d in events)
+        mode.stop(timeout=3.0)
+        assert resumed == [1], f"停止语音进程后应恢复且只恢复一次：{resumed}"
+        assert not any(k == "error" for k, _ in events), events
+    finally:
+        with suppress(Exception):
+            mode.stop(timeout=1.0)

@@ -401,8 +401,10 @@ def _run(args) -> int:
                     warm_small_first=False,
                 ).start()
                 base_camera = realtime_cam
+                # 相机首次 vi init 偶发失败时主线程会每 0.5s 重试；旧 2s 超时
+                # 会把已恢复的启动误判成「首帧未就绪」并让部署健康检查失败。
                 preview_ready = _wait_first_preview(
-                    ui, realtime_cam, timeout=max(2.0, warm_sec + 1.5))
+                    ui, realtime_cam, timeout=max(8.0, warm_sec + 6.0))
                 print(f"[kitchen] 首帧预览{'已就绪' if preview_ready else '未就绪'}"
                       f"（{int((time.time() - t_ui) * 1000)}ms）", flush=True)
             if not args.no_voice_input and not exit_event.is_set():
@@ -462,6 +464,11 @@ def _run(args) -> int:
             omni_available = False
             if not args.no_omni and os.environ.get("KITCHEN_NO_OMNI") != "1":
                 omni_cfg = omni_realtime.OmniConfig.from_settings()
+                scene_frame_paths: list[str] = []
+                if realtime_cam is not None:
+                    _fdir = Path(getattr(realtime_cam, "_out_dir", args.out_dir))
+                    scene_frame_paths = [str(_fdir / "live_a.jpg"),
+                                         str(_fdir / "live_b.jpg")]
                 is_local_omni = (settings.profile() == "dev"
                                  and getattr(omni_cfg, "protocol", "map") == "local")
                 if is_local_omni:
@@ -481,13 +488,28 @@ def _run(args) -> int:
                         and hasattr(voice_input, "_watch_pause")):
                     pause_watch = voice_input._watch_pause.set
                     resume_watch = voice_input._watch_pause.clear
+                # 板端：语音引擎独立进程，相机/UI/巡检在父进程；两者不共享 GIL/循环。
+                # 相机线程照常 8fps 出预览、落 live_a/b.jpg，语音进程只读最新帧。
+                isolate_omni = (
+                    settings.profile() != "dev"
+                    and not is_local_omni
+                    and os.environ.get("KITCHEN_OMNI_ISOLATED", "1") != "0"
+                    and bool(scene_frame_paths)
+                )
                 omni_ctrl = omni_realtime.OmniMode(
                     omni_cfg,
                     frame_fn=frame_fn,
                     audio_factory=audio_factory,
                     before_audio=pause_watch,
                     after_audio=resume_watch,
+                    frame_paths=scene_frame_paths,
+                    isolate_process=isolate_omni,
                 )
+                if omni_ctrl.available():
+                    print("[kitchen] 语音引擎："
+                          + ("独立进程（相机/UI 在父进程，互不共享循环/GIL）"
+                             if isolate_omni else "进程内线程"),
+                          flush=True)
                 omni_available = omni_ctrl.available()
                 if omni_available:
                     omni_start_fn = omni_ctrl.start
@@ -557,7 +579,6 @@ def _run(args) -> int:
                     "live_preview_fn": realtime_cam.latest_preview,
                     "eco_preview_fn": realtime_cam.set_power_eco,
                     "sleep_preview_fn": realtime_cam.set_power_sleep,
-                    "voice_priority_fn": realtime_cam.set_voice_priority,
                 })
             # 按需视觉验证：只在步骤切换/用户说完成/风险状态变化时后台单飞调用本地 VLM，
             # 不阻塞 640×480 UI；可用 KITCHEN_VISUAL_VERIFY=0 关闭（默认开）。

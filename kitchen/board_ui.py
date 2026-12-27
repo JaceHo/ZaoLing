@@ -2651,7 +2651,6 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 dark_luma_threshold: float = patrol_cadence.DEFAULT_DARK_LUMA_THRESHOLD,
                 eco_preview_fn: Callable[[bool], None] | None = None,
                 sleep_preview_fn: Callable[[bool], None] | None = None,
-                voice_priority_fn: Callable[[bool], None] | None = None,
                 diet_path: str | None = None,
                 experience_path: str | None = None,
                 visual_verify_fn: Callable[[str, dict], dict] | None = None,
@@ -2708,8 +2707,6 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
     preview_stats = {"since": time.time(), "frames": 0}
     next_omni_render = 0.0
     omni_render_pending = False
-    omni_priority_on = False
-    next_omni_preview = 0.0
     ui_log = str(Path(log_path).with_name("ui_events.jsonl")) if log_path else None
     # 三种模式：顶栏「语音」在板端可直接进入语音模式；问完自动回原主模式。
     ui.voice_mode_button = bool(voice_mode_button)
@@ -4068,21 +4065,6 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 omni_render_pending = False
             else:
                 omni_render_pending = True
-
-    def _sync_omni_priority() -> None:
-        """语音模式活跃时通知相机/预览让路；退出后立即恢复原频率。"""
-        nonlocal omni_priority_on, next_omni_preview, omni_render_pending
-        on = bool(ui.omni_state)
-        if on != omni_priority_on:
-            omni_priority_on = on
-            if not on:
-                omni_render_pending = False
-                next_omni_preview = 0.0
-            if callable(voice_priority_fn):
-                try:
-                    voice_priority_fn(on)
-                except Exception:  # noqa: BLE001 — 优先级回调异常不能打崩 UI
-                    pass
 
     cam_worker: dict = {"thread": None, "frame": None, "result": None, "error": None,
                         "next_at": 0.0, "last_start": 0.0, "bypass_used": False,
@@ -6859,7 +6841,6 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                                  returned_to=_ret_to,
                                  idle_s=round(_idle_s, 1))
                 _return_from_voice_mode("auto_timeout", call_stop=True)
-        _sync_omni_priority()
         if getattr(ui, "first_use_visible", False):
             if ui.omni_state:
                 _mark_first_use_seen("voice_mode")
@@ -7136,34 +7117,25 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 _pseq, _pimg = pv
                 if _pimg is not None and int(_pseq) != int(last_live_preview_seq):
                     last_live_preview_seq = int(_pseq)
-                    _pv_now = time.time()
-                    ui.set_live_preview_image(_pimg, seq=_pseq, now=_pv_now)
-                    # 语音模式期间相机已降到 ~1fps 且整屏 render 已节流；这里再
-                    # 保证内存预览重绘不超过 1fps，画面仍持续换帧，但不再 7fps
-                    # 和音频线程抢 GIL。
-                    if ui.omni_state and _pv_now < next_omni_preview:
+                    ui.set_live_preview_image(_pimg, seq=_pseq, now=time.time())
+                    if ui._partial_live_valid and ui.render_live_preview():
                         pass
                     else:
-                        if ui._partial_live_valid and ui.render_live_preview():
-                            pass
-                        else:
-                            ui.render()
-                        if snapshot_path:
-                            ui.snapshot(snapshot_path)
-                        if ui.omni_state:
-                            next_omni_preview = _pv_now + 1.0
-                        preview_stats["frames"] += 1
-                        _ps_now = time.time()
-                        if _ps_now - preview_stats["since"] >= 10.0:
-                            _ps_dt = max(0.001, _ps_now - preview_stats["since"])
-                            _append_ui_event(
-                                ui_log, "live_preview_stats",
-                                frames=preview_stats["frames"],
-                                fps=round(preview_stats["frames"] / _ps_dt, 2),
-                                power=power_state, seq=int(_pseq),
-                                omni_active=bool(ui.omni_state))
-                            preview_stats["since"] = _ps_now
-                            preview_stats["frames"] = 0
+                        ui.render()
+                    if snapshot_path:
+                        ui.snapshot(snapshot_path)
+                    preview_stats["frames"] += 1
+                    _ps_now = time.time()
+                    if _ps_now - preview_stats["since"] >= 10.0:
+                        _ps_dt = max(0.001, _ps_now - preview_stats["since"])
+                        _append_ui_event(
+                            ui_log, "live_preview_stats",
+                            frames=preview_stats["frames"],
+                            fps=round(preview_stats["frames"] / _ps_dt, 2),
+                            power=power_state, seq=int(_pseq),
+                            omni_active=bool(ui.omni_state))
+                        preview_stats["since"] = _ps_now
+                        preview_stats["frames"] = 0
 
         # 实时台面元数据/识别：仍按 live_interval 刷新 live_frame 路径（供审计、
         # 识别、Omni 复用）；降亮态也保持刷新，只有熄屏才停。

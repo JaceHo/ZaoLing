@@ -1897,7 +1897,6 @@ class RealtimeCamera:
         self.sleep_frame_sleep = max(0.0, float(sleep_frame_sleep))
         self._eco = False
         self._sleep = False
-        self._voice_priority = False
         self.capture_timeout = max(0.1, float(capture_timeout))
         self.should_run = should_run or (lambda: True)
         self._maix = _maix
@@ -2138,16 +2137,11 @@ class RealtimeCamera:
                         self._next_preview = self._opened_at + self.warmup_sec
                     eco = self._eco
                     asleep = self._sleep
-                    voice = self._voice_priority
                     img = cam.read(True)
                     now = time.time()
                     if now >= self._next_preview:
                         self._publish_preview(img)
-                        if voice:
-                            # 语音模式 CPU/GIL 优先给实时音频：预览降到 ~1fps，
-                            # 帧仍持续更新（不冻结），只是不再 7fps 抢渲染与 GIL。
-                            preview_int = max(self.preview_interval, 1.0)
-                        elif asleep:
+                        if asleep:
                             preview_int = self.sleep_interval
                         elif eco:
                             preview_int = self.eco_interval
@@ -2159,20 +2153,14 @@ class RealtimeCamera:
                         data = bytes(jpg.to_bytes()) if hasattr(jpg, "to_bytes") else bytes(jpg)
                         if data:
                             self._publish(data)
-                        if voice:
-                            save_int = max(self.save_interval, 1.0)
-                        elif asleep:
+                        if asleep:
                             save_int = max(self.save_interval, self.sleep_interval)
                         elif eco:
                             save_int = max(self.save_interval, self.eco_interval)
                         else:
                             save_int = self.save_interval
                         self._next_save = now + save_int
-                    if voice:
-                        # 读帧本身也降压：sensor 已 8fps，读完主动让出 CPU，
-                        # 避免相机线程在语音回答期间持续争 GIL。
-                        frame_sleep = max(self.frame_sleep, 0.20)
-                    elif asleep:
+                    if asleep:
                         frame_sleep = self.sleep_frame_sleep
                     elif eco:
                         frame_sleep = self.eco_frame_sleep
@@ -2227,32 +2215,13 @@ class RealtimeCamera:
                 self._next_preview = min(self._next_preview, now)
             self._wake_ev.set()
 
-    def set_voice_priority(self, enabled: bool) -> None:
-        """语音模式优先：压低相机预览 / JPEG / 读帧频率，给音频线程让出 CPU 与 GIL。
-
-        与 eco/sleep 独立；进入语音模式打开，退出立即恢复原档并唤醒线程补一帧。
-        """
-        enabled = bool(enabled)
-        with self._lock:
-            if self._voice_priority == enabled:
-                return
-            self._voice_priority = enabled
-            if not enabled:
-                now = time.time()
-                self._next_save = min(self._next_save, now)
-                self._next_preview = min(self._next_preview, now)
-            self._wake_ev.set()
-
     def power_state(self) -> dict:
         with self._lock:
             interval = (self.sleep_interval if self._sleep
                         else self.eco_interval if self._eco
                         else self.preview_interval)
-            if self._voice_priority:
-                interval = max(interval, 1.0)
             return {"eco": bool(self._eco or self._sleep),
                     "sleep": bool(self._sleep),
-                    "voice_priority": bool(self._voice_priority),
                     "interval": interval,
                     "seq": self._seq,
                     "preview_seq": self._preview_seq}
@@ -2306,6 +2275,5 @@ class RealtimeCamera:
             return {"latest": self._latest, "ts": self._ts,
                     "error": self._error, "seq": self._seq, "eco": bool(self._eco),
                     "sleep": bool(self._sleep),
-                    "voice_priority": bool(self._voice_priority),
                     "preview_seq": self._preview_seq,
                     "preview_ts": self._preview_ts}
