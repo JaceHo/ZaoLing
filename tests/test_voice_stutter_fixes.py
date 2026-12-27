@@ -330,11 +330,74 @@ def test_isolated_omni_process_events_and_audio_pause_lifecycle(tmp_path):
         ready = next(d for k, d in events if k == "ready")
         assert ready["pid"] != os.getpid(), "语音引擎必须在独立进程运行"
         assert ready["frames"] == 2
-        assert any(k == "text" and d.get("text") == "独立语音进程回答"
-                   for k, d in events)
+        assert _wait(lambda: any(k == "text" and d.get("text") == "独立语音进程回答"
+                                 for k, d in events), 2.0), events
         mode.stop(timeout=3.0)
         assert resumed == [1], f"停止语音进程后应恢复且只恢复一次：{resumed}"
         assert not any(k == "error" for k, _ in events), events
     finally:
         with suppress(Exception):
             mode.stop(timeout=1.0)
+
+
+def test_receive_loop_suppresses_server_greeting_before_initial_question_sent():
+    """首问尚未送入前服务端自发的问候 text/audio 必须丢弃，不能先显示“你好呀”。"""
+    import struct as _struct
+
+    class _Session:
+        is_local = True
+
+        def __init__(self, events):
+            self.events = list(events)
+
+        async def receive(self):
+            if not self.events:
+                await asyncio.sleep(5)
+                return {"type": "listen"}
+            return self.events.pop(0)
+
+    class _Speaker:
+        def __init__(self):
+            self.puts = []
+
+        def put(self, pcm, rate):
+            self.puts.append((bytes(pcm), rate))
+
+        def flush(self):
+            pass
+
+    async def run_phase(suppress):
+        events = []
+        eng = omni_realtime.RealtimeEngine(
+            config=omni_realtime.OmniConfig(initial_audio=True),
+            frame_fn=None, audio_factory=None,
+            on_event=lambda k, d: events.append((k, dict(d or {}))))
+        eng._suppress_before_initial = suppress
+        sp = _Speaker()
+        f32 = _struct.pack("<f", 0.25) * 480
+        session = _Session([
+            {"type": "text", "text": "你好呀"},
+            {"type": "audio", "pcm_f32_24k": f32},
+            {"type": "listen"},
+            {"type": "text", "text": "你好呀，有什么可以帮你"},
+        ])
+
+        async def stop_later():
+            await asyncio.sleep(0.08)
+            eng._stop.set()
+
+        stopper = asyncio.create_task(stop_later())
+        await eng._receive_loop(session, sp)
+        await stopper
+        return events, sp.puts
+
+    async def scenario():
+        events, puts = await run_phase(True)
+        assert not any(k == "text" for k, _ in events), events
+        assert puts == [], "首问前服务端欢迎语音频不能被播放"
+        events2, puts2 = await run_phase(False)
+        assert any(k == "text" and "你好呀，有什么可以帮你" in d.get("text", "")
+                   for k, d in events2), events2
+        assert puts2, "正常回答音频应进入播放器"
+
+    asyncio.run(scenario())

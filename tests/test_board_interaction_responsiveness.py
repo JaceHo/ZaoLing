@@ -33,6 +33,34 @@ def _silence_chunk(seconds: float) -> bytes:
     return b"\x00\x00" * int(16000 * seconds)
 
 
+def _patch_fake_recorder(monkeypatch, chunks):
+    """Patch arecord 子进程为可控 PCM 流（按 20ms 小块 read）。"""
+    buf = b"".join(chunks)
+
+    class _FakeStdout:
+        def __init__(self):
+            self.off = 0
+
+        def read(self, n: int) -> bytes:
+            if self.off >= len(buf):
+                return b""
+            out = buf[self.off:self.off + n]
+            self.off += len(out)
+            return out
+
+    class _FakeProc:
+        def __init__(self):
+            self.stdout = _FakeStdout()
+
+    from contextlib import contextmanager
+
+    @contextmanager
+    def _fake_open():
+        yield _FakeProc()
+
+    monkeypatch.setattr(board, "_open_pcm_recorder", _fake_open)
+
+
 def test_verify_audit_chain_cached_matches_full_on_append_and_tamper(tmp_path):
     path = tmp_path / "audit.jsonl"
     log = audit_mod.AuditLog(path)
@@ -90,26 +118,7 @@ def test_record_stops_after_speech_tail_silence(monkeypatch):
         *[_tone_chunk(0.2, 2000) for _ in range(5)],   # 1.0s 说话
         *[_silence_chunk(0.2) for _ in range(5)],      # 1.0s 尾部静音
     ]
-    state = {"i": 0}
-
-    class _FakeRecorder:
-        def __init__(self, **_kw):
-            pass
-
-        def volume(self, _v):
-            pass
-
-        def record(self, _n):
-            i = state["i"]
-            state["i"] += 1
-            return chunks[i] if i < len(chunks) else b""
-
-    fake_audio = types.ModuleType("maix.audio")
-    fake_audio.Recorder = _FakeRecorder
-    fake_maix = types.ModuleType("maix")
-    fake_maix.audio = fake_audio
-    monkeypatch.setitem(sys.modules, "maix", fake_maix)
-    monkeypatch.setitem(sys.modules, "maix.audio", fake_audio)
+    _patch_fake_recorder(monkeypatch, chunks)
 
     v = board.BoardVoiceInput(preload=False)
     t0 = time.time()
@@ -200,28 +209,10 @@ def test_record_early_stops_with_large_chunk_trailing_silence(monkeypatch):
         _tone_chunk(0.05, 2000) + _silence_chunk(0.95),
         _silence_chunk(1.0),
     ]
-    state = {"i": 0}
-
-    class _FakeRecorder:
-        def __init__(self, **_kw):
-            pass
-
-        def volume(self, _v):
-            pass
-
-        def record(self, _n):
-            i = state["i"]
-            state["i"] += 1
-            return chunks[i] if i < len(chunks) else b""
-
-    fake_audio = types.ModuleType("maix.audio")
-    fake_audio.Recorder = _FakeRecorder
-    fake_maix = types.ModuleType("maix")
-    fake_maix.audio = fake_audio
-    monkeypatch.setitem(sys.modules, "maix", fake_maix)
-    monkeypatch.setitem(sys.modules, "maix.audio", fake_audio)
+    _patch_fake_recorder(monkeypatch, chunks)
 
     v = board.BoardVoiceInput(preload=False)
     pcm = v._record(4.0, early_stop_silence=0.55)
-    assert abs(len(pcm) / 32000.0 - 2.2) < 0.01
+    # 真机 arecord 以 20ms 小块流式到达：尾部 0.55s 静音一到即停，不再把整块 1s 静音算进来
+    assert 1.6 <= len(pcm) / 32000.0 <= 2.0
     assert v._last_record_stats["early_stopped"] is True

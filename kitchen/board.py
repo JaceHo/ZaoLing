@@ -37,7 +37,7 @@ import threading
 import time
 import urllib.request
 import wave
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Callable
 
@@ -881,6 +881,41 @@ def watch_backoff_step(step: float, text: str, streak: int = 0) -> float:
     return max(fast, min(3.5, base))
 
 
+_ARECORD_DEVICE = "plughw:0,0"
+
+
+@contextmanager
+def _open_pcm_recorder():
+    """用独立 ``arecord`` 子进程采集 16k/16bit/mono PCM。
+
+    2026-12-27 真板事故：父进程 fork Omni 语音子进程后再在主进程调用
+    ``maix.audio.Recorder``，libax_audio 的 AiWorkThread 会 SIGSEGV
+    （core 显示 AudioIn::read/AX_AI_GetFrame 写已释放缓冲）。主 App 的
+    常驻监听与按钮录音改走 arecord 子进程：主进程不碰板端语音驱动，
+    即使驱动异常也只影响该子进程，不会打死相机/实时预览/UI/巡检。
+    """
+    dev = os.environ.get("ZAOLING_ALSA_CAPTURE_DEV", _ARECORD_DEVICE)
+    proc = subprocess.Popen(
+        ["arecord", "-q", "-D", dev, "-f", "S16_LE", "-r", "16000",
+         "-c", "1", "-t", "raw"],
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    try:
+        yield proc
+    finally:
+        with suppress(Exception):
+            proc.terminate()
+        try:
+            proc.wait(timeout=1.0)
+        except Exception:  # noqa: BLE001
+            with suppress(Exception):
+                proc.kill()
+            with suppress(Exception):
+                proc.wait(timeout=1.0)
+        with suppress(Exception):
+            if proc.stdout is not None:
+                proc.stdout.close()
+
+
 def _pcm16_rms(data: bytes) -> float:
     """16bit little-endian PCM 的 RMS（优先 audioop C 实现，缺省回退抽样）。"""
     n = len(data) - (len(data) % 2)
@@ -1271,26 +1306,26 @@ class BoardVoiceInput:
         静音达到该秒数就提前结束（上限仍是 ``seconds``）。按钮语音不再傻等
         固定 4s，口令如「烹饪模式」约 1.5–2s 就能进入识别，响应快约 2s。
         """
-        from maix import audio  # type: ignore
-        rec = audio.Recorder(sample_rate=16000, channel=1, block=False)
-        rec.volume(100)
-        pcm = b""
-        t0 = time.time()
-        early = max(0.0, float(early_stop_silence or 0.0))
-        speech_started = False
-        speech_ms = 0.0
-        speech_peak = 0.0
-        silence_s = 0.0
-        recorded_s = 0.0
-        early_stopped = False
-        stats = {"chunks": 0, "max_rms": 0.0, "speech_started": False,
-                 "early_stopped": False}
-        frame_bytes = 640  # 20ms @ 16k / 16bit / mono；按小帧判定，避免大 chunk 掩盖尾部静音
-        while time.time() - t0 < seconds:
-            if any(ev.is_set() for ev in abort_events):
-                break
-            chunk = rec.record(-1)
-            if chunk:
+        # 走 arecord 子进程：与 Omni 子进程隔离，避免主进程 libax_audio 崩溃。
+        with _open_pcm_recorder() as proc:
+            pcm = b""
+            t0 = time.time()
+            early = max(0.0, float(early_stop_silence or 0.0))
+            speech_started = False
+            speech_ms = 0.0
+            speech_peak = 0.0
+            silence_s = 0.0
+            recorded_s = 0.0
+            early_stopped = False
+            stats = {"chunks": 0, "max_rms": 0.0, "speech_started": False,
+                     "early_stopped": False}
+            frame_bytes = 640  # 20ms @ 16k / 16bit / mono；按小帧判定，避免大 chunk 掩盖尾部静音
+            while time.time() - t0 < seconds:
+                if any(ev.is_set() for ev in abort_events):
+                    break
+                chunk = proc.stdout.read(640) if proc.stdout is not None else b""
+                if not chunk:
+                    raise RuntimeError("arecord 提前退出（无音频数据）")
                 pcm += chunk
                 recorded_s += len(chunk) / 32000.0
                 stats["chunks"] += 1
@@ -1323,15 +1358,14 @@ class BoardVoiceInput:
                                     break
                 if early_stopped:
                     break
-            rem = max(0, int(seconds - (time.time() - t0) + 0.999))
-            if on_tick:
-                on_tick(f"正在听…（剩 {rem}s）")
-            time.sleep(0.02)
-        stats["speech_started"] = speech_started
-        stats["early_stopped"] = early_stopped
-        stats["recorded_s"] = round(recorded_s, 2)
-        self._last_record_stats = stats
-        return pcm
+                rem = max(0, int(seconds - (time.time() - t0) + 0.999))
+                if on_tick:
+                    on_tick(f"正在听…（剩 {rem}s）")
+            stats["speech_started"] = speech_started
+            stats["early_stopped"] = early_stopped
+            stats["recorded_s"] = round(recorded_s, 2)
+            self._last_record_stats = stats
+            return pcm
 
     # ------------------------------------------------------------ ASR 服务保活/自愈
     def _transcribe_pcm(self, pcm: bytes) -> str:
@@ -1601,32 +1635,25 @@ class BoardVoiceInput:
                 time.sleep(0.03)
                 continue
             try:
-                from maix import audio  # type: ignore
                 with self._mic_lock:
                     if self._watch_stop.is_set() or self._watch_pause.is_set():
                         continue
-                    rec = None
-                    try:
-                        rec = audio.Recorder(sample_rate=16000, channel=1, block=False)
-                        rec.volume(100)
+                    with _open_pcm_recorder() as proc:
+                        stdout = proc.stdout
                         while (not self._watch_stop.is_set()
                                and not self._watch_pause.is_set()):
-                            chunk = rec.record(-1)
-                            if chunk:
-                                with self._ring_lock:
-                                    self._watch_ring.extend(chunk)
-                                    limit = self._watch_window_bytes * 3
-                                    if len(self._watch_ring) > limit:
-                                        # 只保留最近一个窗口：旧实现每 20ms 从
-                                        # bytearray 头部删一个 chunk，336KB 内存
-                                        # 反复搬移；降到约 3.5s 一次大搬移。
-                                        del self._watch_ring[:len(self._watch_ring)
-                                                             - self._watch_window_bytes]
-                            time.sleep(0.02)
-                    finally:
-                        # 必须显式释放：局部变量 rec 仍存活时下一次 audio.Recorder()
-                        # 会报 Busy: ai has been initialized（TTS 暂停后恢复即卡死）
-                        rec = None
+                            chunk = stdout.read(1280) if stdout is not None else b""
+                            if not chunk:
+                                raise RuntimeError("arecord 提前退出（无音频数据）")
+                            with self._ring_lock:
+                                self._watch_ring.extend(chunk)
+                                limit = self._watch_window_bytes * 3
+                                if len(self._watch_ring) > limit:
+                                    # 只保留最近一个窗口：旧实现每 20ms 从
+                                    # bytearray 头部删一个 chunk，336KB 内存
+                                    # 反复搬移；降到约 3.5s 一次大搬移。
+                                    del self._watch_ring[:len(self._watch_ring)
+                                                         - self._watch_window_bytes]
             except Exception as e:  # noqa: BLE001 — 单轮失败继续录
                 msg = f"{type(e).__name__}: {e}"
                 if msg != getattr(self, "_last_rec_err", ""):

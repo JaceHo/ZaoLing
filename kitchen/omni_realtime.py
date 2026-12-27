@@ -1112,6 +1112,9 @@ class PacedSpeaker:
                 break
             pcm, rate = item
             now = time.monotonic()
+            if next_at > 0.0 and now - next_at > 0.15:
+                print(f"[kitchen] paced-speak late {int((now - next_at) * 1000)}ms",
+                      file=sys.stderr, flush=True)
             if next_at > now and self._stop.wait(next_at - now):
                 break
             if self._stop.is_set():
@@ -1497,6 +1500,7 @@ class RealtimeEngine:
         self._send_lock: asyncio.Lock | None = None
         self._last_input_ts = 0.0
         self._drop_until_listen = False
+        self._suppress_before_initial = False
         self._barge_pending = False
         self._barge_task: asyncio.Task | None = None
         self._barge_gen = 0
@@ -1667,7 +1671,7 @@ class RealtimeEngine:
                 continue
             kind = event.get("type")
             if kind == "text":
-                if self._drop_until_listen:
+                if self._drop_until_listen or self._suppress_before_initial:
                     continue
                 delta = str(event.get("text", "") or "")
                 if delta:
@@ -1699,8 +1703,11 @@ class RealtimeEngine:
                         _flush()
                 self._emit("listen", {})
             elif kind == "audio":
-                if self._drop_until_listen:
-                    # 打断后旧回答可能还有几片在途音频，丢弃直到服务端 listen。
+                if self._drop_until_listen or self._suppress_before_initial:
+                    # 打断后旧回答可能还有几片在途音频，丢弃直到服务端 listen；
+                    # 首问尚未送出前服务端会自发欢迎语/问候，也不能播出来
+                    # （否则 UI 先显示“你好呀”的回答，随后首问又是“你好呀”，
+                    # 看起来像把自己的回答当成新问题自问自答）。
                     continue
                 if self._await_false_check:
                     # 服务端已经开始回新回答：按真打断处理，丢弃暂停的旧分片。
@@ -1779,6 +1786,7 @@ class RealtimeEngine:
                 can_listen = (
                     not self._speaking and not playing_now
                     and not self._drop_until_listen
+                    and not self._suppress_before_initial
                     and not self._barge_pending
                     and now_m >= self._user_ignore_until
                     and now_m - self._last_playback_ts >= USER_ASR_PLAYBACK_TAIL_S)
@@ -1970,55 +1978,70 @@ class RealtimeEngine:
         if not units:
             self._emit_initial_fail("empty_audio")
             return
-        jpeg = None
-        deadline = time.monotonic() + 1.0
-        while (jpeg is None and not self._stop.is_set()
-               and not recv_task.done() and time.monotonic() < deadline):
-            jpeg = self._latest_jpeg()
-            if jpeg is None:
-                await asyncio.sleep(0.03)
-        if jpeg is None:
-            if recv_task.done():
-                await recv_task
-                return
-            self._emit_initial_fail("no_frame")
-            return
-        sent = 0
-        warmup = 0 if session.is_local else MAP_FORCE_LISTEN_WARMUP_UNITS
-        silence = b"\x00" * MAX_AUDIO
-        pace = _initial_input_pace_s()
+        self._suppress_before_initial = True
         try:
-            if not session.is_local:
-                # 2026-12-26 真板实测：MAP session.created 后 1.5–8.4s 会自发一段
-                # 欢迎语；期间注入的首问会被当成“回答中 input”整段吞掉。先发
-                # force_listen 静音帧中断欢迎语并等服务端回到 listen，再走热身+首问。
-                self._drop_until_listen = True
-                if player is not None:
-                    try:
-                        player.interrupt()
-                    except Exception:
-                        pass
-                evt = self._barge_listen_evt
-                if evt is not None:
-                    evt.clear()
-                jpeg = self._latest_jpeg() or jpeg
-                async with self._send_lock:
-                    await self._send_input_locked(session, silence, jpeg, force_listen=True)
-                if evt is not None:
-                    wait_s = max(0.05, float(getattr(self.config, "barge_listen_wait_s", 0.45)))
-                    try:
-                        await asyncio.wait_for(evt.wait(), timeout=wait_s)
-                    except asyncio.TimeoutError:
-                        pass
-                self._drop_until_listen = False
-                if pace > 0:
-                    await asyncio.sleep(pace)
-            if warmup:
-                # MAP 忽略 force_listen_count：先喂 3 个静音单元让服务端消耗完
-                # 强制 listen 热身，再送首问（否则首问 2-3 单元会被整段吞掉）。
-                # 每个 1s 单元之间按真实时间限速，不能 0.12s 连发（会触发
-                # input_rate_exceeded 断线）。
-                for idx in range(warmup):
+            jpeg = None
+            deadline = time.monotonic() + 1.0
+            while (jpeg is None and not self._stop.is_set()
+                   and not recv_task.done() and time.monotonic() < deadline):
+                jpeg = self._latest_jpeg()
+                if jpeg is None:
+                    await asyncio.sleep(0.03)
+            if jpeg is None:
+                if recv_task.done():
+                    await recv_task
+                    return
+                self._emit_initial_fail("no_frame")
+                return
+            sent = 0
+            warmup = 0 if session.is_local else MAP_FORCE_LISTEN_WARMUP_UNITS
+            silence = b"\x00" * MAX_AUDIO
+            pace = _initial_input_pace_s()
+            try:
+                if not session.is_local:
+                    # 2026-12-26 真板实测：MAP session.created 后 1.5–8.4s 会自发一段
+                    # 欢迎语；期间注入的首问会被当成“回答中 input”整段吞掉。先发
+                    # force_listen 静音帧中断欢迎语并等服务端回到 listen，再走热身+首问。
+                    self._drop_until_listen = True
+                    if player is not None:
+                        try:
+                            player.interrupt()
+                        except Exception:
+                            pass
+                    evt = self._barge_listen_evt
+                    if evt is not None:
+                        evt.clear()
+                    jpeg = self._latest_jpeg() or jpeg
+                    async with self._send_lock:
+                        await self._send_input_locked(session, silence, jpeg, force_listen=True)
+                    if evt is not None:
+                        wait_s = max(0.05, float(getattr(self.config, "barge_listen_wait_s", 0.45)))
+                        try:
+                            await asyncio.wait_for(evt.wait(), timeout=wait_s)
+                        except asyncio.TimeoutError:
+                            pass
+                    self._drop_until_listen = False
+                    if pace > 0:
+                        await asyncio.sleep(pace)
+                if warmup:
+                    # MAP 忽略 force_listen_count：先喂 3 个静音单元让服务端消耗完
+                    # 强制 listen 热身，再送首问（否则首问 2-3 单元会被整段吞掉）。
+                    # 每个 1s 单元之间按真实时间限速，不能 0.12s 连发（会触发
+                    # input_rate_exceeded 断线）。
+                    for idx in range(warmup):
+                        if self._stop.is_set():
+                            return
+                        if recv_task.done():
+                            await recv_task
+                            return
+                        jpeg = self._latest_jpeg() or jpeg
+                        async with self._send_lock:
+                            await self._send_input_locked(session, silence, jpeg)
+                        if pace > 0 and idx < warmup - 1:
+                            await asyncio.sleep(pace)
+                    if pace > 0:
+                        await asyncio.sleep(pace)  # 最后一个热身静音到首问音频之间
+                for idx, unit in enumerate(units):
                     if self._stop.is_set():
                         return
                     if recv_task.done():
@@ -2026,34 +2049,26 @@ class RealtimeEngine:
                         return
                     jpeg = self._latest_jpeg() or jpeg
                     async with self._send_lock:
-                        await self._send_input_locked(session, silence, jpeg)
-                    if pace > 0 and idx < warmup - 1:
+                        await self._send_input_locked(session, unit, jpeg)
+                    sent += 1
+                    if idx == 0:
+                        # 首问已真正开始送入：此后到达的 text/audio 是回答不是欢迎语
+                        self._suppress_before_initial = False
+                    if pace > 0 and idx < len(units) - 1:
                         await asyncio.sleep(pace)
-                if pace > 0:
-                    await asyncio.sleep(pace)  # 最后一个热身静音到首问音频之间
-            for idx, unit in enumerate(units):
-                if self._stop.is_set():
-                    return
-                if recv_task.done():
-                    await recv_task
-                    return
-                jpeg = self._latest_jpeg() or jpeg
-                async with self._send_lock:
-                    await self._send_input_locked(session, unit, jpeg)
-                sent += 1
-                if pace > 0 and idx < len(units) - 1:
-                    await asyncio.sleep(pace)
-        except asyncio.CancelledError:
-            raise
-        except Exception as e:  # noqa: BLE001
-            self._emit_initial_fail(f"send:{type(e).__name__}: {e}")
-            return
-        self._emit("initial_question", {
-            "ok": sent == len(units), "source": self._initial_audio_source,
-            "chars": len(self.initial_question), "units": sent,
-            "warmup_units": warmup,
-            "seconds": round(len(pcm) / (4.0 * 16000.0), 2),
-        })
+            except asyncio.CancelledError:
+                raise
+            except Exception as e:  # noqa: BLE001
+                self._emit_initial_fail(f"send:{type(e).__name__}: {e}")
+                return
+            self._emit("initial_question", {
+                "ok": sent == len(units), "source": self._initial_audio_source,
+                "chars": len(self.initial_question), "units": sent,
+                "warmup_units": warmup,
+                "seconds": round(len(pcm) / (4.0 * 16000.0), 2),
+            })
+        finally:
+            self._suppress_before_initial = False
 
     def _start_barge(self, onset, session, player, audio, units, ring, recv_task,
                      vad=None) -> None:
@@ -2546,6 +2561,14 @@ def _isolated_omni_worker(*, config, prompt, frame_paths, audio_factory,
     """
     try:
         os.nice(-5)  # 整个语音进程（含后续线程）优先于相机/UI
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        # 2026-12-27：语音子进程短生命周期，禁用循环 GC 防止一次 gen2 扫描
+        # 在弱 A53 上拖住 GIL 100-300ms，造成 aplay 120ms 缓冲欠载/爆音抖动。
+        import gc as _gc
+        _gc.freeze()
+        _gc.disable()
     except Exception:  # noqa: BLE001
         pass
     send_lock = threading.Lock()
