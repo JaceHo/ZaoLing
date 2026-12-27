@@ -31,7 +31,7 @@
     "measured_at": "2026-12-22",
     "app": {
       "pid": 156852,
-      "cmdline": "python3 /maixapp/apps/kitchen_agent/main.py",
+      "cmdline": "python3 /maixapp/apps/zaoling/main.py",
       "vm_rss_kb": 110244,
       "vm_hwm_kb": 111684,
       "vm_size_kb": 1414220,

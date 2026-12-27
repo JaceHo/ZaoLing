@@ -62,7 +62,7 @@
   `05_cook_timer`（计时 5:00）、`06_cook_timer_done`（计时到点）、`07_audit`（两行摘要）。
 - **松果 CAM 真机验证（2026-12-21，maixcam2-943c / aarch64）**：
   - 从干净 worktree（commit `901d240`）执行 `scripts/deploy_qa.sh --apply`，同步到
-    `/maixapp/zaoling` 并注册 launcher 应用 `kitchen_agent`；
+    `/maixapp/zaoling` 并注册 launcher 应用 `zaoling`；
   - 重启板上 `kitchen.photo_inbox`（`--root /maixapp/zaoling/data/photo_inbox --lan --port 8765 --token camai0defefa2`），
     设备本机 HTTP 返回 14201 字节，已确认包含 CRO v4 标记「拍冰箱 / 橱柜」「已传到板子」「技术计数」；
   - 用设备真实 `maix.image` + 板端字库渲染 640×480 截图（不占 VO）：
@@ -74,5 +74,5 @@
 1. 手机补拍页未做客户端压缩：大图仍按原字节上传（12MB 上限），弱 Wi-Fi 下上传耗时可能长；
    若现场反馈慢，再加 canvas 压缩（需同步处理重复检测哈希口径）。
 2. 状态卡在主流程中位于完成卡下方，首屏之外；如后续要减少成功后的滚动，可把状态压成一行徽标。
-3. 板上 `kitchen_agent` 应用当前未常驻运行（仅在 launcher 启动后用新 UI）；真机交互式触控与
+3. 板上 `zaoling` 应用当前未常驻运行（仅在 launcher 启动后用新 UI）；真机交互式触控与
    语音链路需要在 launcher 打开应用后由用户路径再走一遍，本轮已用设备字库离屏渲染确认版式与字形。

@@ -129,7 +129,7 @@
 
 ## 4.2 MiniCPM-o 真板声学专项验证（2026-12-23，qa board + dev）
 
-条件：QA 板 `maixcam2-943c` 直连 Mac；真实 `AudioIO`（`subband` AEC / `mic_duck=0.2`）与真实 `RealtimeEngine` + MAP；Mac 扬声器 `Mac mini Speakers` 播报 MAP TTS 合成问题（测试时临时把 Mac 输出音量 38→72，测完已恢复 38）；为独占音频硬件，测试期间停 `launcher.service`/`kitchen_agent`，测完已恢复在线（`zaoling-console.service`、`launcher.service` active，App pid 35469，dashboard 200）。
+条件：QA 板 `maixcam2-943c` 直连 Mac；真实 `AudioIO`（`subband` AEC / `mic_duck=0.2`）与真实 `RealtimeEngine` + MAP；Mac 扬声器 `Mac mini Speakers` 播报 MAP TTS 合成问题（测试时临时把 Mac 输出音量 38→72，测完已恢复 38）；为独占音频硬件，测试期间停 `launcher.service`/`zaoling`，测完已恢复在线（`zaoling-console.service`、`launcher.service` active，App pid 35469，dashboard 200）。
 
 | 验证项 | 实测 |
 |---|---|

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """灶灵 ZaoLing 对外品牌单一真源。
 
-项目目录与部署路径为 zaoling；板端 app id kitchen_agent、Python 包 kitchen 与
+项目目录与部署路径为 zaoling；板端 app id zaoling、Python 包 kitchen 与
 KITCHEN_* 环境变量保留兼容；所有用户可见品牌文案从这里读取，避免改名时再次漂移。
 """
 from __future__ import annotations

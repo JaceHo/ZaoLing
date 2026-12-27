@@ -29,7 +29,7 @@ def test_brand_constants():
 
 def test_app_yaml_brand_and_compatibility_id():
     cfg = yaml.safe_load((ROOT / "board_app" / "app.yaml").read_text(encoding="utf-8"))
-    assert cfg["id"] == "kitchen_agent"      # 兼容板端目录/launcher
+    assert cfg["id"] == "zaoling"      # 与板端目录 /maixapp/apps/zaoling 一致
     assert cfg["name"] == "ZaoLing"
     assert cfg["name[zh]"] == "灶灵"
     assert cfg["author"] == "Jace / ZaoLing"

@@ -10,9 +10,9 @@
 
 一次 `--apply` 幂等完成 6 件事：
 1. **后端**：rsync 仓库 → `/maixapp/zaoling`（排除 `data/`、`.git/`、缓存，不碰板端数据）；
-2. **前屏 App**：rsync `board_app/` → `/maixapp/apps/kitchen_agent/`，并用 `gen_app_info.py` 注册 launcher；
+2. **前屏 App**：rsync `board_app/` → `/maixapp/apps/zaoling/`，并用 `gen_app_info.py` 注册 launcher；
 3. **统一家庭站**：写入并启用 `zaoling-console.service`（systemd，`Restart=always`，端口 8770）；同一服务同时承载管理台 `/`、手机补拍 `/capture` 与 `/api/photo/*`，共用一套 `--token` 鉴权；自动停用/归档旧 8765 独立补拍服务并清理旧进程；
-4. **App 重启**：重启 `launcher.service` → `maix.app.switch_app("kitchen_agent")` 拉起新版；
+4. **App 重启**：重启 `launcher.service` → `maix.app.switch_app("zaoling")` 拉起新版；
 5. **App 进程检查**：轮询验证 launcher 拉起的是新版前屏 App；
 6. **健康检查**：本机回环验证 `/api/dashboard`、`/api/photo/health`、`/capture`，打印统一入口 URL。
 
@@ -81,7 +81,7 @@
 
 ```bash
 ./scripts/deploy_qa.sh            # dry-run（打印实际选中的主机与 [USB]/[WiFi]）
-./scripts/deploy_qa.sh --apply    # 仓库 → /maixapp/zaoling；board_app → /maixapp/apps/kitchen_agent 并注册 app.info
+./scripts/deploy_qa.sh --apply    # 仓库 → /maixapp/zaoling；board_app → /maixapp/apps/zaoling 并注册 app.info
 ```
 
 SSH 别名同样智能：`ssh camai` / `ssh maixcam2` 经 `~/.ssh/camai-proxy.sh` 在连接时探测，
@@ -114,7 +114,7 @@ USB 在则走 USB，拔掉后自动走 WiFi JM301（`CAMAI_HOSTS="ip1 ip2"` 可�
 - **屏幕**：`maix.display.Display()` + `image.Image.draw_string`，字体
   `/maixapp/share/font/SourceHanSansCN-Regular.otf`（同官方 MiniCPM-V 应用）。
   **launcher 运行中从 SSH 直跑会 `VO init failed`**（屏被 launcher 占）：经 launcher 启动
-  灶灵（`kitchen_agent`）应用时正常；SSH 冒烟可加 `--no-screen`，或短暂 `systemctl stop launcher`
+  灶灵（`zaoling`）应用时正常；SSH 冒烟可加 `--no-screen`，或短暂 `systemctl stop launcher`
   验证后 `systemctl start launcher`（实测停/起正常，`SHOW: True`）。屏幕失败返回 `False`，
   不把 `screen_alert` 记为已执行。
 - **推送**：默认 `feishu`（飞书自建应用机器人私聊，`FEISHU_APP_ID` + `FEISHU_APP_SECRET` + `FEISHU_OPEN_ID`）；
@@ -129,7 +129,7 @@ KITCHEN_ENV=qa python3 scripts/board_run.py \
   --rounds 1 --targets stove --no-push
 ```
 
-App 入口：`/maixapp/apps/kitchen_agent/main.py` 由 launcher 启动后常驻巡检（默认 20s/轮，
+App 入口：`/maixapp/apps/zaoling/main.py` 由 launcher 启动后常驻巡检（默认 20s/轮，
 状态存 `data/board_state.json`，报告写 `data/board_last_report.json`）。
 
 ### 6.1 触屏 UI（launcher 打开 灶灵 ZaoLing 后）

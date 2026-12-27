@@ -34,7 +34,7 @@
 
 环境：`maixcam2-943c`（`root@10.8.161.1`）USB 直连 Mac mini；Mac 输出 `Mac mini Speakers`；
 测试时临时将 Mac 输出音量 38→72，测完已恢复为 38；为独占音频硬件停 `launcher.service` 与
-`kitchen_agent`，测完已重启恢复（`launcher.service` active、`zaoling-console.service` active、
+`zaoling`，测完已重启恢复（`launcher.service` active、`zaoling-console.service` active、
 App pid 35469、dashboard HTTP 200）。
 
 ### 2.1 麦克风拾取与回声对比
@@ -128,5 +128,5 @@ KITCHEN_DEV_MIMIC=0 KITCHEN_ENV=dev KITCHEN_TEST_HARDWARE=1 \
 - `/tmp/zaoling_audit/board_qa_e2e.py`、`/tmp/zaoling_audit/mac_controller.py`
 - `/tmp/zaoling_audit/board_aec_probe.py`、`/tmp/zaoling_audit/board_mic_probe.py`
 - 板端临时文件 `/tmp/aec_probe.wav`（不影响运行）
-- 恢复状态：QA 板端 `launcher.service` + `zaoling-console.service` active、`kitchen_agent` pid 35469、
+- 恢复状态：QA 板端 `launcher.service` + `zaoling-console.service` active、`zaoling` pid 35469、
   dashboard `http://10.8.161.1:8770/` HTTP 200；Mac 输出音量已恢复 38。

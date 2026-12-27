@@ -43,7 +43,7 @@
 - 真板实测发现 launcher 启动下一应用是**独立进程，不继承当前进程环境变量**：
   直接把 `map_omni_cam2` 交给 launcher 时，官方应用进程内没有 `MODELBEST_API_KEY`，
   且板端未绑定设备（`/root/.config/modelbest` 只有 `device_p256.pem`）时只能停在绑定页。
-  修复：有个人 key 时 `switch_app` 用 `switch_app("kitchen_agent",
+  修复：有个人 key 时 `switch_app` 用 `switch_app("zaoling",
   start_param="omni_handoff:<官方app>")` 交接；`board_app/main.py` 收到该
   start_param 后在同一进程注入 `MODELBEST_API_KEY`，再 `runpy` 运行官方
   `main.py`（官方代码不改）。桥接入口缺失或旧 SDK 无 start_param 时回退直连官方 app。
@@ -81,7 +81,7 @@
   `MODELBEST_API_KEY`/`MAP_API_KEY`，且板端未绑定设备 → 原直连方式会停在绑定页。
   已补 start_param 凭据桥接（见上）并部署复测：launcher 子进程调用 `switch_app` 后，
   launcher 以 `start_param="omni_handoff:map_omni_cam2"` 拉起
-  `/maixapp/apps/kitchen_agent/main.py`，进程进入官方 `map.cam2`（日志出现
+  `/maixapp/apps/zaoling/main.py`，进程进入官方 `map.cam2`（日志出现
   `map.cam2 INFO update check skipped`，无绑定扫码相机 fd）；官方
   `map_demos.config.has_credentials()` 在未注入 key 时为 `False`、按桥接注入后为 `True`。
 
@@ -101,7 +101,7 @@
   48000B（24k S16）；worker healthy 无 error、停止后 `_proc=None`。Mac 无硬件/系统 AEC，
   外放会被本机麦克风拾到（RMS 171/368）属平台边界。
 - **P0 交接凭据桥接复测（2026-12-21 本轮）**：`switch_app("map_omni_cam2")` 返回 True，并
-  把 `/maixapp/apps/kitchen_agent/main.py` + `start_param="omni_handoff:map_omni_cam2"` 写入
+  把 `/maixapp/apps/zaoling/main.py` + `start_param="omni_handoff:map_omni_cam2"` 写入
   launcher `/tmp/run_app.txt`；直接走桥接入口复测确认进入官方 `main.py` 前
   `MODELBEST_API_KEY` 与 `MAP_API_KEY` 均已注入为 True。SSH 进程无 launcher 显示归属时
   官方 App 在 `display.Display()` 处退出属预期；launcher 拉起整链路见下方既有实测。

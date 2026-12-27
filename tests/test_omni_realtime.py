@@ -735,7 +735,7 @@ def test_omni_config_from_settings_qa_profile(monkeypatch):
     url = omni_realtime.resolve_ws_url(cfg, profile_name="qa")
     assert url.startswith(("wss://", "ws://")) and "realtime" in url
 
-def test_switch_app_bridges_personal_key_via_kitchen_agent_start_param(tmp_path, monkeypatch):
+def test_switch_app_bridges_personal_key_via_zaoling_start_param(tmp_path, monkeypatch):
     import types
     calls = []
 
@@ -752,12 +752,12 @@ def test_switch_app_bridges_personal_key_via_kitchen_agent_start_param(tmp_path,
     monkeypatch.setenv("KITCHEN_OMNI_APPS_DIR", str(tmp_path))
     monkeypatch.delenv("KITCHEN_HANDOFF_BRIDGE_APP", raising=False)
     monkeypatch.setenv("MODELBEST_API_KEY", "")
-    bridge = tmp_path / "kitchen_agent"
+    bridge = tmp_path / "zaoling"
     bridge.mkdir()
     (bridge / "main.py").write_text("pass\n", encoding="utf-8")
 
     assert omni_realtime.switch_app("map_omni_cam2") is True
-    assert calls == [(("kitchen_agent",),
+    assert calls == [(("zaoling",),
                       {"start_param": "omni_handoff:map_omni_cam2"})]
 
 

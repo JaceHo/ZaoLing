@@ -55,7 +55,7 @@ case "$cmd" in
       echo "uptime: $(uptime)"
       echo "load: $(cat /proc/loadavg)"
       grep -E "MemAvailable|MemFree" /proc/meminfo
-      app=$(pgrep -f "apps/kitchen_agent/main.py|board_run.py" | head -1 || true)
+      app=$(pgrep -f "apps/zaoling/main.py|board_run.py" | head -1 || true)
       if [ -n "$app" ]; then
         echo "app: pid=$app rss_kb=$(awk "/VmRSS/{print \$2}" /proc/$app/status 2>/dev/null)"
         ps -T -p "$app" -o tid,comm,pcpu 2>/dev/null | head -10

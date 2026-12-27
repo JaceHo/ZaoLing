@@ -5,12 +5,12 @@
 #   0) 路径迁移：旧 /maixapp/kitchen-agent → /maixapp/zaoling，旧配置目录 → /root/.config/zaoling，
 #      旧 systemd 单元（含 8765 独立补拍服务）归档停用（不删除数据）
 #   1) 后端：rsync 仓库 → /maixapp/zaoling（排除 data/.git/缓存，不碰板端数据）
-#   2) 前屏 App：rsync board_app → /maixapp/apps/kitchen_agent + 注册 launcher app.info
-#      （launcher app id 仍为 kitchen_agent，兼容已有图标/启动契约）
+#   2) 前屏 App：rsync board_app → /maixapp/apps/zaoling + 注册 launcher app.info
+#      （launcher app id 与项目/部署路径统一为 zaoling）
 #   3) 统一家庭站：安装/刷新 zaoling-console.service（systemd；端口 8770 同时提供
 #      管理台 `/` 与手机补拍 `/capture`，共用一套鉴权；不再启动 8765 第二服务）
 #   4) 健康检查：本机回环检查管理台、统一补拍 API、App 进程，并打印唯一入口 URL
-#   5) 前端 App 重启：重启 launcher.service → maix.app.switch_app("kitchen_agent") 拉起新版
+#   5) 前端 App 重启：重启 launcher.service → maix.app.switch_app("zaoling") 拉起新版
 #   5b) App 看门狗：安装 zaoling-watchdog.service（崩溃自动拉起、陈旧 busy 锁清理、指数退避）
 #   6) 输出手机/电脑统一入口（http://<lan>:8770/ 与 /capture）
 #
@@ -21,7 +21,7 @@
 #   可选：--no-restart-app（只换代码/服务，不动正在跑的 App）
 set -euo pipefail
 
-APP_ID="kitchen_agent"
+APP_ID="zaoling"
 APP_DIR="/maixapp/zaoling"
 LEGACY_APP_DIR="/maixapp/kitchen-agent"
 CONFIG_DIR="/root/.config/zaoling"
@@ -244,7 +244,7 @@ if [ "$RESTART_APP" = 1 ]; then
   echo "-- 5/6 重启 launcher 并拉起新版前屏 App（优雅停旧→等 AX 资源释放→等预览/语音就绪）"
   ssh "${SSH_OPTS[@]}" "$HOST" "set -e
     systemctl stop '${WATCHDOG_SERVICE}' 2>/dev/null || true
-    OLDS=\$(pgrep -f '^python3 /maixapp/apps/kitchen_agent/main.py' || true)
+    OLDS=\$(pgrep -f '^python3 /maixapp/apps/zaoling/main.py' || true)
     if [ -n \"\$OLDS\" ]; then
       # 只等待「旧 PID」退出：launcher 会在 App 正常退出后自动再拉起一个新
       # PID，旧实现用 pgrep 判存活会把新 App 误判成旧 App 未退出并 kill -9。
@@ -285,19 +285,19 @@ from maix import app as maix_app
 fn = getattr(maix_app, 'switch_app', None)
 if not callable(fn):
     raise SystemExit('maix.app.switch_app unavailable')
-fn('kitchen_agent')
+fn('zaoling')
 print('APP_SWITCH_REQUESTED')
 PY
       for i in \$(seq 1 12); do
-        if pgrep -f '^python3 /maixapp/apps/kitchen_agent/main.py' >/dev/null 2>&1; then break; fi
+        if pgrep -f '^python3 /maixapp/apps/zaoling/main.py' >/dev/null 2>&1; then break; fi
         sleep 1
       done
-      if pgrep -f '^python3 /maixapp/apps/kitchen_agent/main.py' >/dev/null 2>&1; then break; fi
+      if pgrep -f '^python3 /maixapp/apps/zaoling/main.py' >/dev/null 2>&1; then break; fi
       echo \"launcher 尚未拉起 App，重试（\$attempt/3）\"
       systemctl restart launcher.service
       sleep 5
     done
-    PID=\$(pgrep -f '^python3 /maixapp/apps/kitchen_agent/main.py' | head -1 || true)
+    PID=\$(pgrep -f '^python3 /maixapp/apps/zaoling/main.py' | head -1 || true)
     if [ -z \"\$PID\" ]; then echo 'APP_NOT_RUNNING'; exit 1; fi
     echo \"APP_RUNNING pid=\$PID cwd=\$(readlink /proc/\$PID/cwd)\"
     READY=0
@@ -322,7 +322,7 @@ PY
   ssh "${SSH_OPTS[@]}" "$HOST" "set -e
     cat > /etc/systemd/system/${WATCHDOG_SERVICE} <<'UNIT'
 [Unit]
-Description=ZaoLing Board App Watchdog (auto-restart kitchen_agent with backoff)
+Description=ZaoLing Board App Watchdog (auto-restart zaoling with backoff)
 After=launcher.service
 [Service]
 Type=simple

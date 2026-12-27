@@ -183,7 +183,7 @@ def http_probe(url: str, timeout: float = 5.0) -> dict:
 
 def sample_once(*, proc_root: Path = Path("/proc"),
                 thermal_root: Path = Path("/sys/class/thermal"),
-                app_pattern: str = "kitchen_agent/main.py",
+                app_pattern: str = "zaoling/main.py",
                 audit_path: Path = ROOT / "data" / "audit.jsonl",
                 events_path: Path | None = None,
                 console_url: str = "",
@@ -413,7 +413,7 @@ def main(argv=None) -> int:
     ap.add_argument("--interval", type=float, default=10.0)
     ap.add_argument("--out", default=str(ROOT / "data" / "board_soak.json"))
     ap.add_argument("--jsonl", default=str(ROOT / "data" / "board_soak.jsonl"))
-    ap.add_argument("--app-pattern", default="kitchen_agent/main.py")
+    ap.add_argument("--app-pattern", default="zaoling/main.py")
     ap.add_argument("--audit", default=str(ROOT / "data" / "audit.jsonl"))
     ap.add_argument("--console-url", default="http://127.0.0.1:8770/api/dashboard")
     ap.add_argument("--mem-floor-mb", type=float, default=50.0,
