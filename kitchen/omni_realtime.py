@@ -1113,7 +1113,7 @@ class PacedSpeaker:
                     self._q.put_nowait(None)
                 break
         with self._put_lock:
-            self._end_time = time.monotonic()
+            self._end_time = 0.0
         return remaining
 
     def stop_and_collect(self, timeout: float = 1.0) -> list[tuple[bytes, int]]:
@@ -1151,6 +1151,8 @@ class InterruptiblePlayer:
         self._speaker = speaker
         self._player = PacedSpeaker(speaker)
         self._suspended: list[tuple[bytes, int]] = []
+        self._held: list[tuple[bytes, int]] = []
+        self._held_bytes = 0
 
     def put(self, pcm: bytes, sample_rate: int = 24000) -> None:
         player = self._player
@@ -1167,6 +1169,8 @@ class InterruptiblePlayer:
             player = self._player
             self._player = None
             self._suspended = []
+            self._held = []
+            self._held_bytes = 0
         if player is not None:
             with suppress(Exception):
                 player.stop()
@@ -1196,13 +1200,32 @@ class InterruptiblePlayer:
                 remaining = []
             if remaining:
                 self._suspended = self._cap_suspended(remaining)
+            self._held = []
+            self._held_bytes = 0
             return True
 
-    def resume_suspended(self) -> int:
-        """假打断恢复：把打断时暂存、尚未播出的分片重新排队播放。"""
+    def hold(self, pcm: bytes, sample_rate: int = 24000) -> None:
+        """假打断确认窗内暂存服务端仍在途的音频分片（既不播放也不丢）。"""
+        if not pcm:
+            return
+        b = bytes(pcm)
+        rate = int(sample_rate)
         with self._lock:
-            chunks = self._suspended
+            # 最多暂存 ~4s 在途音频，防异常长流占内存。
+            limit = 4 * 16000 * 2
+            self._held.append((b, rate))
+            self._held_bytes += len(b)
+            while self._held and self._held_bytes > limit:
+                old, _ = self._held.pop(0)
+                self._held_bytes -= len(old)
+
+    def resume_suspended(self) -> int:
+        """假打断恢复：先播打断前未播出的分片，再接确认窗内暂存的在途分片。"""
+        with self._lock:
+            chunks = self._suspended + self._held
             self._suspended = []
+            self._held = []
+            self._held_bytes = 0
             player = self._player
             if player is None or not chunks:
                 return 0
@@ -1213,6 +1236,8 @@ class InterruptiblePlayer:
     def discard_suspended(self) -> None:
         with self._lock:
             self._suspended = []
+            self._held = []
+            self._held_bytes = 0
 
     def has_suspended(self) -> bool:
         with self._lock:
@@ -1615,17 +1640,18 @@ class RealtimeEngine:
                 if self._drop_until_listen:
                     # 打断后旧回答可能还有几片在途音频，丢弃直到服务端 listen。
                     continue
-                if self._await_false_check:
-                    # 服务端已经开始回新回答：按真打断处理，丢弃暂停的旧分片。
-                    self._barge_user_spoke = True
-                    self._await_false_check = False
-                    discard = getattr(speaker, "discard_suspended", None)
-                    if callable(discard):
-                        with suppress(Exception):
-                            discard()
                 try:
                     pcm = float24_to_cam2(event.get("pcm_f32_24k", b""))
                 except Exception:  # noqa: BLE001 — 单块坏音频跳过，不打断会话
+                    continue
+                if pcm and self._await_false_check:
+                    # 假打断确认窗：停播期间服务端可能仍在途发旧回答尾音。
+                    # 不立刻播放（否则等于没停播），先暂存；假打断恢复时续播，
+                    # 真打断确认后随暂停队列一起丢弃。
+                    hold = getattr(speaker, "hold", None)
+                    if callable(hold):
+                        with suppress(Exception):
+                            hold(pcm, 24000)
                     continue
                 if pcm:
                     self._last_output_ts = time.monotonic()

@@ -284,6 +284,30 @@ def test_paced_speaker_flush_drops_queued_without_stopping_device():
     player.stop()
 
 
+def test_interruptible_player_holds_inflight_audio_until_resume():
+    audio = FakeAudio()
+    sp = audio.start_speaker()
+    player = omni_realtime.InterruptiblePlayer(audio, sp)
+    old = struct.pack("<h", 1000) * 3200
+    inflight = struct.pack("<h", 2000) * 3200
+    for _ in range(4):
+        player.put(old, 16000)
+    time.sleep(0.05)
+    assert player.interrupt() is True
+    before = len(sp.puts)
+    player.hold(inflight, 16000)
+    time.sleep(0.15)
+    # 确认窗内暂存的服务端在途音频不能立刻播放（否则停播形同虚设）
+    assert len(sp.puts) == before
+    resumed = player.resume_suspended()
+    assert resumed >= 1
+    deadline = time.monotonic() + 1.0
+    while time.monotonic() < deadline and len(sp.puts) <= before:
+        time.sleep(0.02)
+    assert len(sp.puts) > before
+    player.stop()
+
+
 class FalseRecoveryWS:
     """只回 listen、不回新回答：用于验证假打断超时后恢复旧回答。"""
 
