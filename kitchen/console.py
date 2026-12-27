@@ -4263,10 +4263,11 @@ function renderHwTest(st){
       if(!remoteOn) parts.push('<span class="chip amber">远程控制已关闭 · 最小心跳</span>');
       if(b.omni_state) parts.push('<span class="chip orange">Omni ' + esc(b.omni_state) + '</span>');
       if(b.power_state && b.power_state !== 'active') parts.push('<span class="chip amber">' + (b.power_state === 'sleep' ? '熄屏' : '降亮') + '</span>');
+      if(b.low_light_sleep) parts.push('<span class="chip teal">低光休眠 · 开灯唤醒</span>');
       if(b.cook_active) parts.push('<span class="chip">' + esc(b.cook_done ? '已做完' : '做菜中') + (b.dish_name ? ' · ' + esc(b.dish_name) : (b.cook_step ? ' · ' + esc(b.cook_step) : '')) + '</span>');
       else if(b.dish_name) parts.push('<span class="chip">推荐：' + esc(b.dish_name) + '</span>');
       if(b.pool && b.pool.length) parts.push('<span class="chip muted">食材 ' + b.pool.length + ' 样</span>');
-      if(b.risk && b.risk !== 'safe') parts.push('<span class="chip ' + (b.risk === 'danger' ? 'red' : 'amber') + '">风险 ' + esc(b.risk) + '</span>');
+      if(b.risk && b.risk !== 'safe' && !b.low_light_sleep) parts.push('<span class="chip ' + (b.risk === 'danger' ? 'red' : 'amber') + '">风险 ' + esc(b.risk) + '</span>');
       statusEl.innerHTML = parts.join('');
     }
   }
