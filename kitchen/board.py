@@ -959,6 +959,9 @@ def trim_speech_pcm16(pcm: bytes, *, sample_rate: int = 16000,
     return out
 
 
+SENSEVOICE_ENV_FILE = Path("/tmp/sensevoice.service.env")
+
+
 class BoardVoiceInput:
     """松果CAM 板载「随口说」+ v2a 模式切换监听：SenseVoice 本地识别（不上云）。
 
@@ -1064,6 +1067,31 @@ class BoardVoiceInput:
             pass
         self._ai_isp_changed = False
 
+    def _ensure_service_env(self) -> None:
+        """补齐 sensevoice.service 的 /tmp 环境文件。
+
+        官方 maix.sensevoice client 只在首次被调用时写该文件；板子重启后 /tmp
+        为空，systemd 单元会直接报 Failed to load environment files 并无限重启，
+        导致本地 ASR 静默不可用。这里按模型路径幂等重建，兼容旧单元配置。
+        """
+        try:
+            model_dir = Path(self.model_path).resolve().parent
+            server = model_dir / "server.py"
+            if not model_dir.is_dir() or not server.exists():
+                return
+            env_file = SENSEVOICE_ENV_FILE
+            text = f"WORK_DIR={model_dir}\nSERVER_FILE={server}\n"
+            try:
+                if env_file.read_text(encoding="utf-8") == text:
+                    return
+            except OSError:
+                pass
+            tmp = env_file.with_name(env_file.name + f".{os.getpid()}.tmp")
+            tmp.write_text(text, encoding="utf-8")
+            os.replace(tmp, env_file)
+        except Exception:  # noqa: BLE001 — 恢复环境文件失败不阻断其它路径
+            pass
+
     def _mark_ready(self, started: float | None = None) -> None:
         self._ready = True
         self._error = ""
@@ -1091,6 +1119,7 @@ class BoardVoiceInput:
             self._warm_stop.clear()
             self._warm_started_at = time.time()
             self._prepare_ai_isp_off()
+            self._ensure_service_env()
             t = threading.Thread(target=self._warmup_worker, name="kitchen-asr-warm",
                                  daemon=True)
             self._warm_thread = t
@@ -1100,7 +1129,7 @@ class BoardVoiceInput:
     def _warmup_worker(self) -> None:
         started = self._warm_started_at or time.time()
         deadline = started + 35.0
-        service_tried = False
+        last_service_try = 0.0
         try:
             while time.time() < deadline and not self._warm_stop.is_set():
                 st = self._sense_status()
@@ -1108,9 +1137,17 @@ class BoardVoiceInput:
                     self._mark_ready(started)
                     return
                 if st == "unreachable":
-                    if not service_tried:
-                        service_tried = True
+                    # 服务未起/单元因缺 /tmp env 进入 failed-restart 循环：补 env +
+                    # reset-failed + start，最多每 5s 重试，避免一次失败后整轮静默。
+                    now = time.time()
+                    if now - last_service_try >= 5.0:
+                        last_service_try = now
+                        self._ensure_service_env()
                         try:
+                            subprocess.run(
+                                ["systemctl", "reset-failed", "sensevoice.service"],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                timeout=8, check=False)
                             subprocess.run(
                                 ["systemctl", "start", "sensevoice.service"],
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -1127,6 +1164,8 @@ class BoardVoiceInput:
                 self._warm_stop.wait(0.35)
             if not self.ready and not self._warm_stop.is_set():
                 self._error = self._error or "语音模型后台加载超时"
+                print(f"[kitchen] 语音模型后台预热失败：{self._error}",
+                      file=sys.stderr, flush=True)
         finally:
             with self._lock:
                 self._loading = False
@@ -1574,17 +1613,22 @@ class BoardVoiceInput:
         fast_step = max(0.05, float(step))
         cur_step = fast_step
         ambient_streak = 0
+        retry_at = 0.0
         while not self._watch_stop.is_set():
             if self._watch_pause.is_set():
                 time.sleep(0.05)
                 continue
             if not self.ready:
-                # 后台预热中：先不跑 ASR，就绪后自动接上；失败则慢速等待，
+                # 后台预热中：先不跑 ASR，就绪后自动接上；失败则每 10s 自愈重试，
                 # 不刷错误日志（手动「语音」会跑 _wait_ready 并给出错误提示）。
                 if self._warming or self._loading:
                     time.sleep(0.05)
                     continue
                 if self._error:
+                    now = time.time()
+                    if now >= retry_at:
+                        retry_at = now + 10.0
+                        self.warmup_async()
                     time.sleep(0.2)
                     continue
             with self._ring_lock:

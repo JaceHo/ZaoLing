@@ -148,6 +148,25 @@ PY
       mv /etc/systemd/system/\$u '${CONFIG_DIR}/attic/'\"\$u\".legacy.\$(date +%Y%m%d-%H%M%S)
     fi
   done
+  # SenseVoice 服务环境自愈（2026-12-27 真板事故）：官方 client 只在首次调用时写
+  # /tmp/sensevoice.service.env；板子重启后 /tmp 为空，systemd 单元直接
+  # Failed to load environment files 并无限重启，本地 ASR/语音唤醒静默失效。
+  # 持久化 drop-in（内置默认路径 + /tmp env 可选）并补写兼容 env 文件。
+  if [ -f /etc/systemd/system/sensevoice.service ] || [ -f /root/models/sensevoice-maixcam2/server.py ]; then
+    mkdir -p /etc/systemd/system/sensevoice.service.d
+    printf '%s\n' \
+      '[Service]' \
+      'EnvironmentFile=' \
+      'EnvironmentFile=-/tmp/sensevoice.service.env' \
+      'Environment=WORK_DIR=/root/models/sensevoice-maixcam2' \
+      'Environment=SERVER_FILE=/root/models/sensevoice-maixcam2/server.py' \
+      > /etc/systemd/system/sensevoice.service.d/zaoling-env.conf
+    printf 'WORK_DIR=/root/models/sensevoice-maixcam2\nSERVER_FILE=/root/models/sensevoice-maixcam2/server.py\n' \
+      > /tmp/sensevoice.service.env
+    systemctl reset-failed sensevoice.service 2>/dev/null || true
+    systemctl start sensevoice.service 2>/dev/null || true
+    echo SENSEVOICE_ENV_REPAIRED=1
+  fi
   systemctl daemon-reload"
 
 echo "-- 1/6 同步后端代码 → ${APP_DIR}"
@@ -275,6 +294,11 @@ if [ "$RESTART_APP" = 1 ]; then
         if python3 -c 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:12347/status", timeout=2).read()' >/dev/null 2>&1; then break; fi
         i=\$((i+1)); sleep 0.5
       done
+    fi
+    # 不在补丁分支时也确保 SenseVoice 服务处于可响应状态（上次失败循环/重启后）
+    if [ -f /etc/systemd/system/sensevoice.service ]; then
+      systemctl reset-failed sensevoice.service 2>/dev/null || true
+      systemctl start sensevoice.service 2>/dev/null || true
     fi
     : > /maixapp/tmp/last_run.log 2>/dev/null || true
     systemctl restart launcher.service

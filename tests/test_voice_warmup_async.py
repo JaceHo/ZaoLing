@@ -87,3 +87,53 @@ def test_wait_ready_waits_for_background_and_ticks(monkeypatch):
     assert time.time() - t0 < 0.1
     assert v._wait_ready(timeout=2.0, on_tick=ticks.append) is True
     assert v.ready is True
+
+
+def test_ensure_service_env_recreates_missing_env_file(tmp_path, monkeypatch):
+    model_dir = tmp_path / "sensevoice"
+    model_dir.mkdir()
+    (model_dir / "server.py").write_text("", encoding="utf-8")
+    env_file = tmp_path / "sensevoice.service.env"
+    monkeypatch.setattr(board, "SENSEVOICE_ENV_FILE", env_file)
+    v = board.BoardVoiceInput(model_path=str(model_dir / "model.mud"), preload=False)
+    v._ensure_service_env()
+    want = f"WORK_DIR={model_dir.resolve()}\nSERVER_FILE={model_dir.resolve() / 'server.py'}\n"
+    assert env_file.read_text(encoding="utf-8") == want
+    # 陈旧/损坏内容会被幂等修回
+    env_file.write_text("WORK_DIR=/wrong\n", encoding="utf-8")
+    v._ensure_service_env()
+    assert env_file.read_text(encoding="utf-8") == want
+
+
+def test_warmup_worker_repairs_env_and_resets_failed_service(tmp_path, monkeypatch):
+    model_dir = tmp_path / "sensevoice"
+    model_dir.mkdir()
+    (model_dir / "server.py").write_text("", encoding="utf-8")
+    env_file = tmp_path / "sensevoice.service.env"
+    monkeypatch.setattr(board, "SENSEVOICE_ENV_FILE", env_file)
+    v = board.BoardVoiceInput(model_path=str(model_dir / "model.mud"), preload=False)
+    monkeypatch.setattr(v, "_prepare_ai_isp_off", lambda: None)
+    monkeypatch.setattr(v, "_start_keepalive", lambda: None)
+    statuses = iter(["unreachable", "loaded"])
+    monkeypatch.setattr(v, "_sense_status", lambda: next(statuses, "loaded"))
+    calls = []
+
+    def fake_run(args, **kwargs):
+        calls.append(list(args))
+
+    monkeypatch.setattr(board.subprocess, "run", fake_run)
+    v._warm_started_at = time.time()
+    v._warmup_worker()
+    assert v.ready is True
+    assert env_file.exists()
+    assert any(a[:2] == ["systemctl", "reset-failed"] for a in calls), calls
+    assert any(a[:2] == ["systemctl", "start"] for a in calls), calls
+
+
+def test_deploy_script_repairs_sensevoice_env_persistently():
+    from pathlib import Path
+    src = (Path(__file__).resolve().parents[1] / "scripts" / "deploy_zaoling.sh").read_text(encoding="utf-8")
+    assert "sensevoice.service.d/zaoling-env.conf" in src
+    assert "EnvironmentFile=-/tmp/sensevoice.service.env" in src
+    assert "Environment=WORK_DIR=/root/models/sensevoice-maixcam2" in src
+    assert "SENSEVOICE_ENV_REPAIRED=1" in src
