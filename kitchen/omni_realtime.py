@@ -1516,6 +1516,7 @@ class RealtimeEngine:
         self._drop_until_listen = False
         self._suppress_before_initial = False
         self._initial_reply_seen = False
+        self._greeting_active = False
         self._barge_pending = False
         self._barge_task: asyncio.Task | None = None
         self._barge_gen = 0
@@ -1702,6 +1703,8 @@ class RealtimeEngine:
                     pass
             if kind == "text":
                 if self._drop_until_listen or self._suppress_before_initial:
+                    if self._suppress_before_initial and not self._drop_until_listen:
+                        self._greeting_active = True
                     continue
                 self._initial_reply_seen = True
                 delta = str(event.get("text", "") or "")
@@ -1715,6 +1718,14 @@ class RealtimeEngine:
                         self._emit("text", {"text": shown})
             elif kind == "listen":
                 self._drop_until_listen = False
+                if self._greeting_active:
+                    self._greeting_active = False
+                    try:
+                        if os.path.exists("/tmp/zaoling_omni_debug"):
+                            print("[omni-debug] greeting_turn_done t=%.3f" % time.monotonic(),
+                                  file=sys.stderr, flush=True)
+                    except Exception:
+                        pass
                 try:
                     _still_playing = bool(
                         speaker is not None and speaker.playing())
@@ -1748,6 +1759,8 @@ class RealtimeEngine:
                     # 首问尚未送出前服务端会自发欢迎语/问候，也不能播出来
                     # （否则 UI 先显示“你好呀”的回答，随后首问又是“你好呀”，
                     # 看起来像把自己的回答当成新问题自问自答）。
+                    if self._suppress_before_initial and not self._drop_until_listen:
+                        self._greeting_active = True
                     continue
                 self._initial_reply_seen = True
                 if self._await_false_check:
@@ -2089,6 +2102,23 @@ class RealtimeEngine:
                             await asyncio.sleep(pace)
                     if pace > 0:
                         await asyncio.sleep(pace)  # 最后一个热身静音到首问音频之间
+                # 热身静音有时会被 MAP 当成一轮输入，触发模型自说欢迎语
+                # （“你好呀，今天家里一切正常，有什么可以帮你的吗？”）。这部分
+                # 输出在 suppress 期间已被丢弃；必须等它彻底结束（listen）再送
+                # 首问，否则剩余尾句会在 suppress 刚解除后漏成“回答”，实测只剩
+                # 后半句“里一切正常，有什么可以帮你的吗？”。
+                if self._greeting_active:
+                    _gwait = time.monotonic() + 6.0
+                    if os.path.exists("/tmp/zaoling_omni_debug"):
+                        print("[omni-debug] wait greeting done t=%.3f" % time.monotonic(),
+                              file=sys.stderr, flush=True)
+                    while (self._greeting_active and not self._stop.is_set()
+                           and not recv_task.done()
+                           and time.monotonic() < _gwait):
+                        await asyncio.sleep(0.03)
+                    if recv_task.done():
+                        await recv_task
+                        return
                 for idx, unit in enumerate(units):
                     if idx > 0 and self._initial_reply_seen:
                         # 服务端已对前 1-2 个单元开始作答（短问题说完）：剩余
