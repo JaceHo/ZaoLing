@@ -1702,12 +1702,11 @@ class KitchenUI:
         status = friendly_omni_status(
             self.omni_status or ("连接中…" if self.omni_state == "connecting"
                                  else "正在听你说…"))[:8]
+        # 228px 窄栏标题只留「语音模式」，状态右对齐；不再堆「自由问答」副标题。
         c.draw_string(right_x + 12, top + 9, "语音模式",
                       self._color(image, ACCENT), scale=0.56)
-        c.draw_string(right_x + 76, top + 12, "自由问答",
-                      self._color(image, MUTED), scale=0.44)
         sw = self._text_width(status, 0.42)
-        c.draw_string(max(right_x + 128, right_x + right_w - 10 - sw), top + 13,
+        c.draw_string(max(right_x + 96, right_x + right_w - 10 - sw), top + 13,
                       status, self._color(image,
                                           ACCENT if self.omni_state == "active" else WARN),
                       scale=0.42)
@@ -1751,7 +1750,7 @@ class KitchenUI:
                                       or "不可用" in str(self.omni_status)):
                 hint = str(self.omni_status)
             else:
-                hint = "带上下文的 AI 自由问答，直接说。\n比如：\n" + "\n".join(
+                hint = "直接说，我在听。\n比如：\n" + "\n".join(
                     f"· {h}" for h in hints[:3])
             sc, mc, lh, ml = fit_reading_layout(
                 hint, right_w - 24, memory_y - body_y - 4,

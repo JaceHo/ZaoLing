@@ -319,7 +319,8 @@ def test_voice_mode_described_as_contextual_free_qa():
     ui.omni_status = "正在听你说…"
     ui.render()
     texts = [t[2] for t in ui._disp.last.texts]
-    assert any("自由问答" in t for t in texts), texts
+    assert any("语音模式" in t for t in texts), texts
+    assert not any("自由问答" in t for t in texts), texts  # 窄栏标题不再堆长副标题
     assert not any("问灶灵" in t or "边做边问" in t for t in texts)
 
     ui2, _ = _make_ui()
