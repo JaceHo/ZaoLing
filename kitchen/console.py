@@ -21,6 +21,7 @@ import base64
 import csv
 import hashlib
 import io
+import ipaddress
 import json
 import math
 import mimetypes
@@ -62,6 +63,34 @@ HW_TEST_ONLINE_SEC = 12.0      # 真板桥在线窗口：远程关=5s 最小心�
 LOGO_PATH = ROOT / "board_app" / "icon.png"
 VOICE_PREVIEW_TEXT = "你好，我是小灵，你的厨房助理。"
 VOICE_PREVIEW_TIMEOUT_SEC = 45.0
+
+# 隐私与访问边界：管理台/远程控制只允许局域网私网来源；即使路由器把 8770 映射到
+# 公网，非私网来源也会被应用层 403 拒绝（另有 --token 鉴权）。
+_LAN_V4_NETS = tuple(ipaddress.ip_network(x) for x in (
+    "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",
+    "127.0.0.0/8", "169.254.0.0/16", "100.64.0.0/10",
+))
+_LAN_V6_NETS = tuple(ipaddress.ip_network(x) for x in (
+    "::1/128", "fc00::/7", "fe80::/10",
+))
+
+
+def is_lan_client(host: str) -> bool:
+    """仅回环/私网/链路本地（含 Tailscale CGNAT）允许访问管理台；公网来源拒绝。"""
+    raw = str(host or "").strip().split("%", 1)[0]
+    if raw.startswith("::ffff:"):
+        raw = raw[7:]
+    try:
+        ip = ipaddress.ip_address(raw)
+    except ValueError:
+        return False
+    if ip.version == 4:
+        return any(ip in net for net in _LAN_V4_NETS)
+    return any(ip in net for net in _LAN_V6_NETS)
+
+
+def _lan_reject_message() -> str:
+    return "仅允许局域网访问灶灵管理台（不暴露公网；当前来源不是私网地址）"
 
 
 def _is_valid_wav_path(path: str | Path) -> bool:
@@ -745,6 +774,27 @@ class ConsoleApp:
     # ---- data access ----
     def audit_path(self) -> Path:
         return self.data_dir / "audit.jsonl"
+
+    def _console_audit(self, action: str, title: str, summary: str = "",
+                       meta: dict | None = None) -> None:
+        """管理台发起的远程动作写入与板端同一哈希链审计（actor=remote_console）。"""
+        try:
+            payload = {"actor": "remote_console", "remote": True}
+            if isinstance(meta, dict):
+                payload.update(meta)
+            entry = {
+                "ts": round(time.time(), 3),
+                "kind": "patrol",
+                "action": str(action or "remote"),
+                "title": str(title or "")[:120],
+                "summary": str(summary or "")[:400],
+                "photo": "",
+                "photo_sha256": "",
+                "meta": payload,
+            }
+            audit_mod.append_audit(self.audit_path(), entry)
+        except Exception:  # noqa: BLE001 — 审计失败不能阻断用户操作
+            pass
 
     def diet_log_path(self) -> Path:
         return self.data_dir / "diet_log.jsonl"
@@ -1747,7 +1797,26 @@ class ConsoleApp:
             res = presets_mod.save_hardware_settings(
                 self.data_dir, payload or {}, now=_now(self.now_fn))
             self.simulator._sync_preset()
-            return dict(res, report=self.notify_payload())
+            report = self.notify_payload()
+            safe = report.get("safety") or {}
+            pw = report.get("power") or {}
+            msg = (f"安全阈值：灶热 {safe.get('stove_hot_threshold')} · "
+                   f"在家 {safe.get('person_grace_sec')}s · "
+                   f"离开 {safe.get('away_return_grace_sec')}s · "
+                   f"确认 {safe.get('ack_sec')}s；省电：降亮 {pw.get('idle_dim_sec')}s · "
+                   f"熄屏 {pw.get('idle_sleep_sec')}s")
+            self._console_audit(
+                "remote_settings", "远程设置变更", summary=msg,
+                meta={"safety": safe, "power": pw,
+                      "voice": report.get("voice"),
+                      "payload": payload or {}})
+            try:
+                hw_test_mod.append_event(
+                    hw_test_mod.root_dir(self.data_dir),
+                    {"type": "settings", "ok": True, "message": msg})
+            except Exception:  # noqa: BLE001
+                pass
+            return dict(res, report=report)
 
     def voice_preview_wav(self, mode: str, voice_id: str) -> dict:
         """管理台音色「测试播放」：合成固定自我介绍句，返回 WAV 字节。
@@ -2187,7 +2256,7 @@ class ConsoleApp:
             except (TypeError, ValueError):
                 age = None
         online = bool(board and age is not None and 0 <= age <= HW_TEST_ONLINE_SEC)
-        events = hw_test_mod.recent_events(root, limit=30)
+        events = hw_test_mod.recent_interaction_events(root, limit=30)
         events.reverse()
         remote = hw_test_mod.remote_state(root)
         return {
@@ -2207,16 +2276,23 @@ class ConsoleApp:
             "heartbeat_sec": remote.get("heartbeat_sec", hw_test_mod.REMOTE_HEARTBEAT_SEC),
         }
 
-    def hw_test_set_remote(self, enabled: bool) -> dict:
+    def hw_test_set_remote(self, enabled: bool, reason: str = "") -> dict:
         """开关远程控制：关掉后板端只留每 5 秒最小心跳，随时可再打开。"""
         root = hw_test_mod.root_dir(self.data_dir)
-        remote = hw_test_mod.set_remote_enabled(root, bool(enabled))
+        reason = str(reason or "manual")[:60]
+        remote = hw_test_mod.set_remote_enabled(root, bool(enabled), reason=reason)
         board = hw_test_mod.read_json(root / "state.json")
         try:
             age = time.time() - float((board or {}).get("ts") or 0)
         except (TypeError, ValueError):
             age = 999.0
         online = bool(board and 0 <= age <= HW_TEST_ONLINE_SEC)
+        self._console_audit(
+            "remote_toggle",
+            "远程控制：" + ("开启" if remote["enabled"] else "关闭"),
+            summary=f"来源：{reason or 'manual'}",
+            meta={"enabled": bool(remote["enabled"]),
+                  "reason": reason or "manual"})
         return {
             "ok": True,
             "online": online,
@@ -3007,7 +3083,7 @@ footer{margin-top:22px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
     </div>
 
     <div id="rcDebugArea" style="display:none">
-      <h2 class="sec">调试模式 <small>模拟语音 / 模拟灶灵 / 状态机记录 · 仅调试用，一键收起</small></h2>
+      <h2 class="sec">调试模式 <small>模拟语音命令 · 仅调试用，一键收起</small></h2>
       <div class="hwtest-block">
         <h3>模拟语音命令 <small>文字直通语音命令链；输入不合成人声，dev/mimic 静默，qa 真板真实执行并语音回应</small></h3>
         <div class="searchrow">
@@ -3018,43 +3094,12 @@ footer{margin-top:22px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
         <div class="sim-reply" id="hwTestVoiceReply">尚未发送模拟语音</div>
         <div class="notice" id="hwTestVoiceNote">文字直接走语音命令处理链（输入不合成人声）。dev/mimic 静默处理不发声；qa 真板按真实语音命令执行，真实切页/反馈并由板端喇叭语音回应。</div>
       </div>
-      <div class="sim-wrap" style="margin-top:10px">
-        <div class="card">
-          <h2 class="sec" style="margin-top:0">模拟灶灵 <small>不接硬件，点按钮看状态机与回答（调试用）</small></h2>
-          <div class="row spread">
-            <div class="sim-status" id="simStatus"></div>
-            <span class="chip blue" id="simPreset">默认参数</span>
-          </div>
-          <div class="sim-buttons">
-            <button class="btn primary" data-sim="leave">离开厨房（我出门了）</button>
-            <button class="btn" data-sim="stove_on">灶台开火</button>
-            <button class="btn" data-sim="what_to_eat">今天吃什么</button>
-            <button class="btn" data-sim="ack">确认在场</button>
-            <button class="btn ghost" data-sim="return">回到厨房</button>
-            <button class="btn ghost" data-sim="stove_off">关火</button>
-            <button class="btn ghost" data-sim="advance" data-seconds="30">等 30 秒</button>
-            <button class="btn ghost" data-sim="advance" data-seconds="60">等 60 秒</button>
-          </div>
-          <div class="searchrow">
-            <input type="text" id="simIngredients" value="西红柿,鸡蛋,土豆" aria-label="模拟食材">
-            <button class="btn sm ghost" data-sim="what_to_eat">按这些食材推荐</button>
-            <button class="btn sm ghost" data-sim="reset">重置</button>
-          </div>
-          <div class="sim-reply" id="simReply"></div>
-          <div class="sim-state" id="simState"></div>
-          <div class="notice" id="simNote"></div>
-        </div>
-        <div class="card">
-          <h2 class="sec" style="margin-top:0">状态机记录 <small>最近 8 步</small></h2>
-          <div class="sim-log" id="simLog"></div>
-        </div>
-      </div>
     </div>
   </section>
 
   <footer>
     灶灵 ZaoLing · 管理台（后台 / 接口 / 数据 / 多端页面（手机补拍），一个入口、一套鉴权、单文件前端）<br>
-    营养数据为日常粗估（±30%），非医疗诊断或营养处方；模拟器不写入真实审计链。
+    营养数据为日常粗估（±30%），非医疗诊断或营养处方。
   </footer>
 </div>
 <div class="toast" id="toast"></div>
@@ -3176,7 +3221,7 @@ function setTab(name, opts){
   else if(name === 'recipes'){ loadRecipes(); loadPantry(); loadPhotoStatus(); loadPhotoHistory(); }
   else if(name === 'presets') loadPresets();
   else if(name === 'notify') loadNotify();
-  else if(name === 'sim'){ if(typeof HW !== 'undefined' && HW.debug) loadSim(); if(typeof hwTestInit === 'function') hwTestInit(); }
+  else if(name === 'sim'){ if(typeof hwTestInit === 'function') hwTestInit(); }
 }
 function initialTab(){
   const q = new URLSearchParams(location.search).get('tab');
@@ -3992,7 +4037,6 @@ async function saveHardwareSettings(){
     if(r && r.report) renderNotify(r.report); else await loadNotify();
     if(state) state.textContent = '已保存，板端约 1–2 秒自动生效';
     toast('硬件参数已保存并生效');
-    if(S.tab === 'sim') loadSim();
   }catch(err){
     if(state) state.textContent = '保存失败：' + err.message;
     toast('保存失败：' + err.message);
@@ -4018,45 +4062,6 @@ async function sendNotifyTest(){
     if(state) state.textContent = '发送失败：' + err.message;
     toast('发送失败：' + err.message);
   }finally{ if(btn) btn.disabled = false; }
-}
-
-async function loadSim(){
-  try{ renderSim(await api('/api/sim')); }catch(err){ toast('读取模拟器失败：' + err.message); }
-}
-function renderSim(s){
-  S.sim = s;
-  const riskCls = s.risk === 'danger' ? 'red' : s.risk === 'warn' || s.risk === 'unknown' ? 'amber' : 'teal';
-  document.getElementById('simStatus').innerHTML =
-    '<span class="chip ' + riskCls + '">' + esc(s.risk_label) + '</span>' +
-    '<span class="chip ' + (s.mode === 'away' ? 'blue' : '') + '">' + esc(s.mode_label) + '</span>';
-  document.getElementById('simPreset').textContent = '预设：' + (s.preset?.label || '默认参数');
-  document.getElementById('simReply').textContent = s.reply || '';
-  document.getElementById('simState').innerHTML =
-    '<div class="cell">灶台热度<b>' + esc(s.stove_hot) + '</b></div>' +
-    '<div class="cell">人在灶台边<b>' + (s.person_present ? '是' : '否') + '</b></div>' +
-    '<div class="cell">确认窗<b>' + (s.acked ? '有效' : '无') + '</b></div>' +
-    '<div class="cell">逻辑时间<b>' + esc((s.time || '').slice(11)) + '</b></div>' +
-    '<div class="cell" style="grid-column:1/-1">将触发动作<b>' + esc((s.actions || []).join(' → ') || '—') + '</b></div>' +
-    '<div class="cell" style="grid-column:1/-1">生效阈值<b>在家 ' + esc(s.limits?.person_grace_sec) + 's · 离开厨房 ' + esc(s.limits?.away_return_grace_sec) + 's · 确认 ' + esc(s.limits?.ack_sec) + 's · 灶热 ' + esc(s.limits?.stove_hot_threshold) + '</b></div>';
-  document.getElementById('simNote').textContent = s.note || '';
-  document.getElementById('simLog').innerHTML = (s.history || []).slice().reverse().map(h =>
-    '<div class="lrow"><b>' + esc((h.time || '').slice(11)) + ' · ' + esc(h.action) + '</b> ' + riskChip(h.risk) +
-    ' <span>' + esc(h.reply) + '</span></div>'
-  ).join('') || '<div class="empty">还没有操作</div>';
-}
-document.querySelectorAll('[data-sim]').forEach(b => b.addEventListener('click', async () => {
-  const act = b.dataset.sim;
-  if(act === 'reset'){ await simSend('reset', {}); return; }
-  const payload = {};
-  if(act === 'advance') payload.seconds = Number(b.dataset.seconds || 30);
-  if(act === 'what_to_eat') payload.ingredients = document.getElementById('simIngredients').value.split(/[,，]/).map(x=>x.trim()).filter(Boolean);
-  await simSend(act, payload);
-}));
-async function simSend(action, payload){
-  try{
-    const s = await api('/api/sim/action', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(Object.assign({action}, payload || {}))});
-    renderSim(s); if(action === 'reset') toast('模拟器已重置');
-  }catch(err){ toast('模拟失败：' + err.message); }
 }
 
 /* ---------- 远程控制（大屏实时画面 + 点画面=点板端菜单 + 可收起调试） ---------- */
@@ -4458,7 +4463,6 @@ function rcSetDebug(on){
     btn.textContent = HW.debug ? '收起调试' : '显示调试';
     btn.setAttribute('aria-pressed', HW.debug ? 'true' : 'false');
   }
-  if(HW.debug) loadSim();
 }
 function rcSettingsState(msg, isErr){
   const el = hwEl('rcSettingsState');
@@ -5485,9 +5489,23 @@ class ConsoleHandler(BaseHTTPRequestHandler):
         self._json(code, {"ok": False, "error": msg})
 
     def _authorized(self) -> bool:
+        if not is_lan_client((self.client_address or ("", 0))[0]):
+            msg = _lan_reject_message()
+            path0 = urllib.parse.urlsplit(self.path).path
+            page_paths0 = ("/", "/index.html", "/control", "/control/",
+                           "/capture", "/capture/")
+            if (self.command in ("GET", "HEAD")) and path0 in page_paths0:
+                body = ("<!DOCTYPE html><meta charset=utf-8><title>灶灵 ZaoLing 管理台</title>"
+                        "<body style='font-family:sans-serif;padding:24px;background:#071c1b;color:#eef8f5'>"
+                        "<h2>仅允许局域网访问</h2><p>" + msg + "</p></body>").encode("utf-8")
+                self._send(403, body, "text/html; charset=utf-8")
+            else:
+                self._err(403, msg)
+            return False
         if self.app.authorize(self.path, self.headers):
             return True
-        page_paths = ("/", "/index.html", "/capture", "/capture/")
+        page_paths = ("/", "/index.html", "/control", "/control/",
+                      "/capture", "/capture/")
         if self.command == "GET" and urllib.parse.urlsplit(self.path).path in page_paths:
             body = ("<!DOCTYPE html><meta charset=utf-8><title>灶灵 ZaoLing 管理台</title>"
                     "<body style='font-family:sans-serif;padding:24px;background:#071c1b;color:#eef8f5'>"
@@ -5591,7 +5609,7 @@ class ConsoleHandler(BaseHTTPRequestHandler):
         try:
             if path in ("/capture", "/capture/"):
                 self._send(200, CAPTURE_PHONE_HTML.encode("utf-8"), "text/html; charset=utf-8")
-            elif path in ("/", "/index.html"):
+            elif path in ("/", "/index.html", "/control", "/control/"):
                 self._send(200, PAGE_HTML.encode("utf-8"), "text/html; charset=utf-8")
             elif path == "/api/photo/status":
                 self._json(200, {"ok": True, **self._photo_status()})
@@ -5751,7 +5769,15 @@ class ConsoleHandler(BaseHTTPRequestHandler):
                 try:
                     out = self.app.save_hardware_settings(body)
                 except (ValueError, KeyError) as e:
-                    self._err(400, _safe_error_message(e, "参数没通过校验，请检查后再试")); return
+                    msg = _safe_error_message(e, "参数没通过校验，请检查后再试")
+                    try:
+                        hw_test_mod.append_event(
+                            hw_test_mod.root_dir(self.app.data_dir),
+                            {"type": "settings", "ok": False,
+                             "message": "保存失败：" + msg, "error": msg})
+                    except Exception:  # noqa: BLE001
+                        pass
+                    self._err(400, msg); return
                 self._json(200, out)
             elif path == "/api/hw-test/command":
                 try:
@@ -5763,7 +5789,8 @@ class ConsoleHandler(BaseHTTPRequestHandler):
                 if "enabled" not in body:
                     self._err(400, "缺少 enabled（true/false）")
                 else:
-                    self._json(200, self.app.hw_test_set_remote(bool(body.get("enabled"))))
+                    self._json(200, self.app.hw_test_set_remote(
+                        bool(body.get("enabled")), str(body.get("reason") or "")))
             elif path == "/api/sim/action":
                 action = str(body.get("action") or "")
                 payload = {k: v for k, v in body.items() if k != "action"}
