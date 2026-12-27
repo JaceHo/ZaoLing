@@ -251,3 +251,62 @@ def test_manual_photo_patrol_three_images_two_stoves_and_sink(tmp_path):
     assert rep["abnormal"] == ["灶台2"]
     assert "电磁炉未关" in rep["summary"]
     assert "2 张" not in rep["summary"] and "一切正常" not in rep["summary"]
+
+
+def test_prompt_has_dry_burn_rules_for_induction_empty_pan():
+    """真板 2026-12-27 漏报：电磁炉无明火被判 off、空炒锅干烧未告警。
+    提示词必须明确：无火焰不能当 off、空锅/油膜反光/残渣在状态不明的灶上要报干烧，
+    且不能误报锅里有菜/肉/蛋/汤水正在烹调的锅。"""
+    from kitchen.vision import PROMPT
+
+    for token in ("【干烧专项】", "禁止把「看不到火焰」当作 off 的依据",
+                  "油膜反光", "锅具干烧", "面板或旋钮状态看不清",
+                  "锅里明显有菜、肉、蛋、汤水等食材正在烹调的不算干烧",
+                  "不要因为没火焰/没蒸汽/像静置就判正常"):
+        assert token in PROMPT, token
+
+
+def test_auto_patrol_same_frame_dry_burn_only_stove_and_not_safe(tmp_path):
+    """真板 2026-12-27 实测：三目标共用同一帧时，右侧空炒锅干烧被 VLM 判
+    normal=false + 锅具干烧风险，旧实现把它复制给灶台/水槽/人在场三处、
+    且状态机灶热=0 让整轮 risk=safe（审计标题仍写「巡检 · 安全」）。
+    必须只归给灶台、整轮风险升到 warn、且只产生一条干烧事件。"""
+    from kitchen.patrol import KITCHEN_TARGETS, patrol
+
+    frame = tmp_path / "dry_burn.jpg"
+    frame.write_bytes(_jpeg())
+    log = tmp_path / "events.jsonl"
+    alerts: list[str] = []
+
+    def analyze(_frame):
+        return {
+            "scene": "厨房灶台区域", "person_present": False, "normal": False,
+            "confidence": "中",
+            "appliances": [
+                {"name": "电磁炉", "state": "unknown", "confidence": "中",
+                 "evidence": "右侧黑色电磁炉面板状态无法确认"},
+            ],
+            "hazards": [{
+                "item": "锅具干烧风险", "confidence": "中", "score": 0.6,
+                "evidence": "右侧黑色电磁炉上的炒锅空锅，有油渍/残渣，面板状态不清",
+            }],
+            "summary": "右侧炒锅存在干烧风险，需确认灶具状态。",
+        }
+
+    sinks = {
+        "screen_alert": lambda msg: alerts.append(str(msg)),
+        "manual_confirm": lambda msg: True,
+    }
+    rep = patrol(lambda t: str(frame), analyze, sinks, log_path=str(log),
+                 targets=KITCHEN_TARGETS, state=KitchenState(mode="home"))
+    assert rep["risk"] == "warn", rep["risk"]
+    assert rep["abnormal"] == ["灶台"]
+    assert [d["normal"] for d in rep["detail"]] == [False, True, True]
+    assert all(not d.get("hazards") for d in rep["detail"][1:])
+    assert "1 处需要留意" in rep["summary"]
+    assert "灶台锅具干烧风险" in rep["summary"]
+    assert "水槽锅具干烧风险" not in rep["summary"]
+    assert "人在场锅具干烧风险" not in rep["summary"]
+    rows = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines()]
+    assert sum(1 for r in rows if "锅具干烧风险" in str(r.get("hazard"))) == 1
+    assert alerts

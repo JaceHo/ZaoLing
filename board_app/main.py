@@ -80,9 +80,9 @@ def _run_official_handoff(target: str) -> int:
 def main() -> int:
     _load_env(ENV_FILE)
     os.environ["KITCHEN_ENV"] = "qa"
-    # 板端 MAP 正常 p50≈1.3s；上游挂起时旧的 120s×2 次×3 目标最坏会阻塞巡检 ~12min。
-    # 收紧到 15s / 0 重试（可在 map.env 覆盖），单轮失败上界 ~45s，仍按 unknown 转人工。
-    os.environ.setdefault("KITCHEN_VLM_TIMEOUT", "15")
+    # 视觉模型切到 35B-A3B 后板端弱 WiFi 下单次耗时约 2–12s；超时收紧到 30s / 0 重试
+    # （可在 map.env 覆盖），既避免 1B 漏报干烧，也避免上游挂起阻塞整轮巡检。
+    os.environ.setdefault("KITCHEN_VLM_TIMEOUT", "30")
     os.environ.setdefault("KITCHEN_VLM_RETRIES", "0")
     target = handoff_target()
     if target:

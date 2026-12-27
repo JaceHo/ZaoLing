@@ -218,6 +218,115 @@ def _alert_gate_allows(alert_gate: dict | None, key: str, sig: tuple, now: float
     return True
 
 
+_SINK_HAZARD_WORDS = ("水槽", "水龙头", "龙头", "积水", "漏水", "渗水", "溢水",
+                      "下水", "排水", "水池", "未关紧")
+_PERSON_HAZARD_WORDS = ("儿童", "小孩", "幼儿", "婴儿", "老人", "跌倒", "摔倒",
+                        "攀爬", "烫伤", "触碰")
+_STOVE_HAZARD_WORDS = ("灶", "锅", "干烧", "明火", "火焰", "燃气", "煤气", "电磁炉",
+                       "电陶炉", "微波炉", "油锅", "冒烟", "油烟", "焦", "烫", "火")
+
+
+def _hazard_text(h) -> str:
+    if isinstance(h, dict):
+        return " ".join(str(h.get(k) or "") for k in ("item", "evidence", "action"))
+    return str(h or "")
+
+
+def _hazard_owner(h, target_ids: set, fallback_tid: str) -> str:
+    """同帧复用 VLM 结论时，把每条隐患归给最匹配的点位，避免一份干烧
+    同时挂到「灶台/水槽/人在场」三个目标上（摘要与事件重复三遍）。"""
+    text = _hazard_text(h)
+    if "sink" in target_ids and any(w in text for w in _SINK_HAZARD_WORDS):
+        return "sink"
+    if "person" in target_ids and any(w in text for w in _PERSON_HAZARD_WORDS):
+        return "person"
+    if "stove" in target_ids and any(w in text for w in _STOVE_HAZARD_WORDS):
+        return "stove"
+    return fallback_tid
+
+
+def _reassign_shared_frame_verdict(v: dict, tid: str, owner_tid: str,
+                                   target_ids: set) -> None:
+    """同一帧结论被后一个目标复用时，只保留属于该点位的隐患。"""
+    hs = v.get("hazards")
+    if not isinstance(hs, (list, tuple)) or not hs:
+        return
+    keep = [h for h in hs if _hazard_owner(h, target_ids, owner_tid) == tid]
+    if len(keep) == len(hs):
+        return
+    v["hazards"] = keep
+    if not keep and v.get("normal", True) is False and not _verdict_unknown(v):
+        v["normal"] = True
+        v["summary"] = "画面未见明确的厨房安全隐患。"
+
+
+def _verdict_unknown(v: dict) -> bool:
+    summary_s = str(v.get("summary", "") or "")
+    return bool(v.get("_error")) or v.get("confidence") == "未知" or \
+        summary_s.startswith(("判定失败", "解析失败", "JSON 损坏"))
+
+
+_COOKING_CONTEXT_WORDS = ("灶在烧", "明火")
+_STRONG_HAZARD_WORDS = ("干烧", "空烧", "焦", "冒烟", "起火", "着火", "泄漏",
+                        "漏气", "儿童", "跌倒", "积水", "漏水", "未关紧")
+
+
+def _is_cooking_context_hazard(h) -> bool:
+    """人在灶边时「明火/灶在烧」属于正常烹饪，不把整轮风险抬成 warn/danger；
+    干烧/冒烟/泄漏等即使人在旁边也必须升级告警。"""
+    text = _hazard_text(h)
+    if any(w in text for w in _STRONG_HAZARD_WORDS):
+        return False
+    return any(w in text for w in _COOKING_CONTEXT_WORDS)
+
+
+def _person_present_from_verdicts(verdicts: list[dict]) -> bool:
+    for v in verdicts:
+        if isinstance(v, dict) and v.get("target_id") == "person":
+            if "person_present" in v:
+                return _norm_flag(v.get("person_present"))
+            return bool(_norm_flag(v.get("normal", True)))
+    return False
+
+
+def _risk_from_verdicts(verdicts: list[dict],
+                        person_present: bool = False) -> str:
+    """按逐目标判定给整轮风险：有高置信隐患=danger，有隐患=warn，
+    有判定失败=unknown，否则 safe。"""
+    levels = []
+    for v in verdicts:
+        if not isinstance(v, dict):
+            levels.append("unknown")
+            continue
+        if _verdict_unknown(v):
+            levels.append("unknown")
+            continue
+        if v.get("normal", True) is False:
+            hs = [h for h in (v.get("hazards") or []) if isinstance(h, dict)]
+            if person_present and hs and all(_is_cooking_context_hazard(h) for h in hs):
+                levels.append("safe")
+                continue
+            severe = any(_safe_score(h.get("score")) >= 0.8
+                         or str(h.get("confidence") or "") == "高" for h in hs)
+            levels.append("danger" if severe else "warn")
+        else:
+            levels.append("safe")
+    if "danger" in levels:
+        return "danger"
+    if "warn" in levels:
+        return "warn"
+    if "unknown" in levels:
+        return "unknown"
+    return "safe"
+
+
+_RISK_RANK = {"safe": 0, "unknown": 1, "warn": 2, "danger": 3}
+
+
+def _merge_risk(a: str, b: str) -> str:
+    return a if _RISK_RANK.get(a, 0) >= _RISK_RANK.get(b, 0) else b
+
+
 def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
            state: KitchenState | None = None, mode: str | None = None,
            audio_events=None, local_probe_fn=None, prefilter=None,
@@ -245,6 +354,7 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
     unknown_labels: list[str] = []
     ids: set[str] = set()
     verdict_cache: dict = {}
+    frame_owner: dict = {}
     local_cache: dict = {}
     # 三个目标共用同一帧时 VLM 结论相同：同轮同一隐患只告警/播报一次。
     round_alert_sigs: set = set()
@@ -264,6 +374,7 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
         prefilter_reuse = None
         prefilter_forced = None
         probe_same = None
+        reused_same_frame = False
         try:
             frame = capture_fn(target)
             captured_frame = frame
@@ -286,6 +397,7 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
                     if kind == "err":
                         raise val
                     v = val
+                    reused_same_frame = True
                 else:
                     try:
                         vlm_calls += 1
@@ -296,6 +408,7 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
                         raise
                     if frame_key is not None:
                         verdict_cache[frame_key] = ("ok", v)
+                        frame_owner.setdefault(frame_key, tid or label)
                 if not isinstance(v, dict):
                     # 适配层返回 None/列表等非 dict（探针 L6）：按判定失败转人工，不崩整轮
                     v = {"scene": "", "hazards": [], "normal": False,
@@ -357,6 +470,9 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
         v["target_label"] = label
         v["target_id"] = tid
         v["position"] = "kitchen"
+        if reused_same_frame and frame_key is not None:
+            _reassign_shared_frame_verdict(
+                v, tid, frame_owner.get(frame_key, tid), ids)
         if isinstance(prefilter_forced, dict) and prefilter_forced.get("forced_reason"):
             v["_prefilter"] = {"reused": False, **prefilter_forced}
         verdicts.append(v)
@@ -524,6 +640,10 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
         report["frame_unchanged"] = frame_unchanged
     if prefilter is not None:
         report["prefilter"] = prefilter.summary()
+    # 逐目标隐患（如干烧）必须进入整轮风险：旧实现只看状态机灶热/在场，
+    # VLM 已报 normal=false + 锅具干烧却仍给出 risk=safe，标题显示「安全」。
+    hazard_risk = _risk_from_verdicts(
+        verdicts, person_present=_person_present_from_verdicts(verdicts))
     # 时序状态机：只在包含 stove/person 的目标集上启用
     if state is not None and {"stove", "person"} <= ids:
         now = time.time()
@@ -561,6 +681,8 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
             report["risk"] = "unknown"
         else:
             report["risk"] = computed_risk
+        # 隐患风险与状态机风险取最高级：干烧等视觉隐患不能被「灶热=0」盖成 safe
+        report["risk"] = _merge_risk(report["risk"], hazard_risk)
         new_state.last_risk = report["risk"]
         report["state"] = {"mode": new_state.mode,
                            "stove_hot": round(new_state.stove_hot, 3),
@@ -572,16 +694,16 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
         # 否则持续 danger 每轮一条 push/语音 → 告警轰炸；级别跃变才响。
         # unknown 已由上面的单目标 unknown 事件完成屏显+人工确认，这里只对
         # 状态机真实算出的 warn/danger 做跃变升级，避免同轮重复告警。
-        if (report["risk"] in ("warn", "danger")
-                and report["risk"] != prev_risk):
+        if (computed_risk in ("warn", "danger")
+                and computed_risk != prev_risk):
             where = "离开厨房期间" if new_state.mode == "away" else "厨房内"
             ev = Event(ts=now, source="patrol", position="kitchen",
                        scene=new_state.mode,
-                       hazard=(f"风险{report['risk']}：{where}无人看管，"
+                       hazard=(f"风险{computed_risk}：{where}无人看管，"
                                f"灶台热度{new_state.stove_hot:.2f}"),
-                       confidence="高" if report["risk"] == "danger" else "中",
-                       score=0.9 if report["risk"] == "danger" else 0.5,
-                       verdict={"risk": report["risk"]},
+                       confidence="高" if computed_risk == "danger" else "中",
+                       score=0.9 if computed_risk == "danger" else 0.5,
+                       verdict={"risk": computed_risk},
                        evidence=json.dumps(report["fused"], ensure_ascii=False))
             ev.actions = run(ev, sinks)
             _append_quiet(log_path, ev)
@@ -608,6 +730,7 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
             report["summary"] = (
                 f"巡检目标均无异常，但当前风险为{report['risk']}："
                 f"{where}无人看管、灶台仍热，{tail}")
+    report["risk"] = _merge_risk(report["risk"], hazard_risk)
     # event_gate 模式下：本轮没有新事件就明确报「无新事件」，不重复制造告警语义。
     report["new_events"] = new_events
     report["no_new_events"] = new_events == 0
