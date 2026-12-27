@@ -2110,17 +2110,35 @@ class RealtimeEngine:
                 # 首问，否则剩余尾句会在 suppress 刚解除后漏成“回答”，实测只剩
                 # 后半句“里一切正常，有什么可以帮你的吗？”。
                 if self._greeting_active:
-                    _gwait = time.monotonic() + 6.0
+                    # 2026-12-27 真板：MAP 是全双工流式——欢迎语输出会随输入帧推进，
+                    # 停喂时输出会冻结（等不到 listen）；干等 6s 再发首问，只会收到
+                    # 被截断的欢迎语尾片“吗？”。这里直接发一个 force_listen 静音帧
+                    # 打断欢迎回合，等 listen 回来后再送首问（与开场打断欢迎语同一机制）。
                     if os.path.exists("/tmp/zaoling_omni_debug"):
-                        print("[omni-debug] wait greeting done t=%.3f" % time.monotonic(),
+                        print("[omni-debug] interrupt greeting t=%.3f" % time.monotonic(),
                               file=sys.stderr, flush=True)
-                    while (self._greeting_active and not self._stop.is_set()
-                           and not recv_task.done()
-                           and time.monotonic() < _gwait):
-                        await asyncio.sleep(0.03)
+                    self._drop_until_listen = True
+                    evt = self._barge_listen_evt
+                    if evt is not None:
+                        evt.clear()
+                    jpeg = self._latest_jpeg() or jpeg
+                    async with self._send_lock:
+                        await self._send_input_locked(session, silence, jpeg,
+                                                      force_listen=True)
+                    if evt is not None:
+                        wait_s = max(0.6, float(getattr(
+                            self.config, "barge_listen_wait_s", 0.45)))
+                        try:
+                            await asyncio.wait_for(evt.wait(), timeout=wait_s)
+                        except asyncio.TimeoutError:
+                            pass
+                    self._drop_until_listen = False
+                    self._greeting_active = False
                     if recv_task.done():
                         await recv_task
                         return
+                    if pace > 0:
+                        await asyncio.sleep(pace)
                 for idx, unit in enumerate(units):
                     if idx > 0 and self._initial_reply_seen:
                         # 服务端已对前 1-2 个单元开始作答（短问题说完）：剩余
