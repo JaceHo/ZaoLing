@@ -11,7 +11,7 @@
 一次 `--apply` 幂等完成 6 件事：
 1. **后端**：rsync 仓库 → `/maixapp/zaoling`（排除 `data/`、`.git/`、缓存，不碰板端数据）；
 2. **前屏 App**：rsync `board_app/` → `/maixapp/apps/zaoling/`，并用 `gen_app_info.py` 注册 launcher；
-3. **统一家庭站**：写入并启用 `zaoling-console.service`（systemd，`Restart=always`，端口 8770）；同一服务同时承载管理台 `/`（含仅桌面视口可见的「远程控制」Tab，手机端隐藏且 `/control` 已移除）、手机补拍 `/capture` 与 `/api/photo/*`，共用一套 `--token` 鉴权；自动停用/归档旧 8765 独立补拍服务并清理旧进程；
+3. **统一家庭站**：写入并启用 `zaoling-console.service`（systemd，`Restart=always`，端口 8770）；同一服务同时承载管理台 `/`（含仅桌面视口可见的「远程控制」Tab，手机端隐藏且 `/control` 已移除）、手机补拍 `/capture`（支持一次选多张批量上传）与 `/api/photo/*`，共用一套 `--token` 鉴权；自动停用/归档旧 8765 独立补拍服务并清理旧进程；
 4. **App 重启**：重启 `launcher.service` → `maix.app.switch_app("zaoling")` 拉起新版；
 5. **App 进程检查**：轮询验证 launcher 拉起的是新版前屏 App；
 6. **健康检查**：本机回环验证 `/api/dashboard`、`/api/photo/health`、`/capture`，打印统一入口 URL。
@@ -144,7 +144,7 @@ App 入口：`/maixapp/apps/zaoling/main.py` 由 launcher 启动后常驻巡检�
   右下最新判定（`[OK]/[!] 目标：摘要`）、底部状态行、三个触摸按钮 + 右上「退出」。
 - 触摸按钮（`touchscreen.TouchScreen().read()` 上升沿触发，防连点）：
   - **自动巡检**：`next_due=0` 立刻跑一轮（每轮只实拍 1 张，多目标复用，预热一次）；旧口令「立即巡检」仍兼容
-  - **手动巡检**：发手机补拍请求，手机打开 `/capture` 逐张拍灶台/水槽并点「完成巡检」，板端分析并合并成一份巡检报告
+  - **手动巡检**：发手机补拍请求，手机打开 `/capture` 拍灶台/水槽（支持一次选多张批量上传）并点「完成巡检」，板端只消费 `scene=patrol` 的照片分析并合并成一份巡检报告，`scene=pantry` 的食材补拍不会被巡检带走
   - **切到离开厨房/在家**：切换 `mode` 并更新状态机（离开厨房/回家时序；旧口令「我出门了」兼容）
   - **确认在场**（仅异常未确认时临时出现；原「我在这里」）：`acknowledge()` 开 90s 确认窗
   - **退出**：退出应用返回 launcher

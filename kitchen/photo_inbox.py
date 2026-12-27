@@ -40,6 +40,19 @@ from . import camera
 DEFAULT_PORT = 8765
 MAX_BYTES = 12_000_000          # 12MB 上限，手机原图足够，挡住异常大包
 VALID_SUFFIX = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
+# 补拍场景：同一张 /capture 页承载两类场景，上传/事件/历史必须可区分
+SCENE_LABELS = {"pantry": "补充食材", "patrol": "巡检补拍"}
+SCENE_ALIASES = {
+    "pantry": "pantry", "food": "pantry", "ingredient": "pantry",
+    "fridge_or_counter": "pantry", "补充食材": "pantry", "食材": "pantry",
+    "patrol": "patrol", "patrol_manual": "patrol", "inspect": "patrol",
+    "巡检补拍": "patrol", "巡检": "patrol",
+}
+
+
+def normalize_scene(scene) -> str:
+    return SCENE_ALIASES.get(str(scene or "").strip().lower(), "pantry")
+
 _REQ_SEQ = itertools.count(1)   # 同毫秒多次「手机补图」请求也要有不同 id
 
 # 失败原因 → 手机可读中文（手机页显示 reason 给排障，同时给这句人话）
@@ -600,29 +613,57 @@ class PhotoInbox:
         _append_jsonl(self.events_path, rec)
         return {"ok": True, **rec}
 
-    def receive(self, data: bytes, name: str = "upload.jpg") -> dict:
-        """收一张图（线程安全）：验大小 → 验可解码 → 验后缀 → 按内容哈希去重落盘。"""
-        with self._lock:
-            return self._receive_locked(data, name)
+    def receive(self, data: bytes, name: str = "upload.jpg",
+                scene: str | None = None) -> dict:
+        """收一张图（线程安全）：验大小 → 验可解码 → 验后缀 → 按内容哈希去重落盘。
 
-    def _receive_locked(self, data: bytes, name: str = "upload.jpg") -> dict:
+        scene 区分「补充食材 / 巡检补拍」两个场景；不传时跟随当前手机补拍场景
+        （最新请求是手动巡检 → 巡检补拍，否则补充食材），旧调用行为不变。
+        """
+        with self._lock:
+            return self._receive_locked(data, name, scene=scene)
+
+    def _current_scene(self, events: list[dict] | None = None) -> str:
+        ev = events if events is not None else self._events()
+        reqs = [e for e in ev if e.get("kind") == "upload_request"]
+        last = reqs[-1] if reqs else None
+        if not (isinstance(last, dict) and last.get("target") == "patrol_manual"):
+            return "pantry"
+        req_ts = _safe_ts(last.get("ts")) or 0.0
+        results = [e for e in ev if e.get("kind") == "patrol_result"]
+        res_ts = max((_safe_ts(e.get("ts")) or 0.0 for e in results), default=0.0)
+        if res_ts > 0 and res_ts >= req_ts:
+            return "pantry"
+        dones = [e for e in ev if e.get("kind") == "patrol_done"]
+        done_ts = max((_safe_ts(e.get("ts")) or 0.0 for e in dones), default=0.0)
+        base = max(done_ts, req_ts) if done_ts >= req_ts and done_ts > 0 else req_ts
+        if not base or time.time() - base > 300.0:
+            return "pantry"
+        return "patrol"
+
+    def _receive_locked(self, data: bytes, name: str = "upload.jpg",
+                        scene: str | None = None) -> dict:
+        if scene is None or str(scene).strip() == "":
+            scene = self._current_scene()
+        scene = normalize_scene(scene)
         if not isinstance(data, (bytes, bytearray)) or not data:
-            return self._reject(name, "empty", "空数据")
+            return self._reject(name, "empty", "空数据", scene=scene)
         if len(data) > self.max_bytes:
-            return self._reject(name, "too_large", f"超过 {self.max_bytes} 字节")
+            return self._reject(name, "too_large", f"超过 {self.max_bytes} 字节", scene=scene)
         safe = _safe_name(name)
         try:
             with Image.open(__import__("io").BytesIO(bytes(data))) as im:
                 im.verify()
         except Exception as e:  # noqa: BLE001 — 坏图必须显式拒绝，不落盘
-            return self._reject(safe, "bad_image", type(e).__name__)
+            return self._reject(safe, "bad_image", type(e).__name__, scene=scene)
         h = _sha(bytes(data))
         if h in self._consumed() or h in self._pending_hashes():
             _append_jsonl(self.events_path, {
                 "ts": round(time.time(), 3), "kind": "upload_duplicate",
-                "sha256": h, "name": safe,
+                "sha256": h, "name": safe, "scene": scene,
             })
-            return {"ok": True, "duplicate": True, "sha256": h, "path": None}
+            return {"ok": True, "duplicate": True, "sha256": h, "path": None,
+                    "scene": scene, "scene_label": SCENE_LABELS[scene]}
         out = self.inbox_dir / f"{h[:16]}_{safe}"
         tmp = out.with_name(out.name + f".{os.getpid()}.tmp")
         try:
@@ -633,32 +674,44 @@ class PhotoInbox:
                 tmp.unlink(missing_ok=True)
         _append_jsonl(self.events_path, {
             "ts": round(time.time(), 3), "kind": "upload_received",
-            "sha256": h, "name": safe, "bytes": len(data),
+            "sha256": h, "name": safe, "bytes": len(data), "scene": scene,
         })
         return {"ok": True, "duplicate": False, "sha256": h,
-                "path": str(out), "bytes": len(data)}
+                "path": str(out), "bytes": len(data),
+                "scene": scene, "scene_label": SCENE_LABELS[scene]}
 
-    def _reject(self, name: str, reason: str, detail: str) -> dict:
+    def _reject(self, name: str, reason: str, detail: str,
+                scene: str = "pantry") -> dict:
         _append_jsonl(self.events_path, {
             "ts": round(time.time(), 3), "kind": "upload_rejected",
             "name": str(name)[:120], "reason": reason, "detail": detail[:120],
+            "scene": normalize_scene(scene),
         })
         return {"ok": False, "reason": reason, "detail": detail,
                 "message": REASON_ZH.get(reason, "上传失败，请重试")}
 
-    def collect(self, *, prepare: bool = True) -> list[str]:
+    def collect(self, *, prepare: bool = True,
+                scene: str | None = None) -> list[str]:
         """返回本轮新到且未消费的图片路径；已消费的按内容哈希跳过（幂等）。
 
         prepare=True 时统一过 camera.prepare_frame（EXIF 竖拍旋正 + ≤800px
         压缩 + 内容哈希缓存），与固定机位帧、dev 夹具图走同一入口。
+        scene 指定时只消费该场景（补充食材 / 巡检补拍），另一场景照片原样留在
+        收件箱等待对应流程，避免把食材图当巡检图或反过来；不传时按当前场景消费
+        （最新请求是手动巡检 → 巡检补拍，否则补充食材），保持旧板端调用兼容。
         与 receive() 共用锁：边传边收时不会把正在落盘的图漏掉或重复消费。
         """
         with self._lock:
-            return self._collect_locked(prepare=prepare)
+            if scene is None:
+                scene = self._current_scene()
+            return self._collect_locked(prepare=prepare, scene=scene)
 
-    def _collect_locked(self, *, prepare: bool = True) -> list[str]:
+    def _collect_locked(self, *, prepare: bool = True,
+                        scene: str | None = None) -> list[str]:
         seen = self._consumed()
         fresh: list[tuple[str, Path]] = []
+        scene_map = self._scene_map()
+        want_scene = normalize_scene(scene) if str(scene or "").strip() != "" else self._current_scene()
         for p in sorted(self.inbox_dir.glob("*")):
             if not p.is_file() or p.suffix.lower() not in VALID_SUFFIX:
                 continue
@@ -667,6 +720,9 @@ class PhotoInbox:
             except OSError:
                 continue
             if h in seen:
+                continue
+            sc = scene_map.get(h) or scene_map.get(p.name) or "pantry"
+            if want_scene and sc != want_scene:
                 continue
             # 同内容多文件（并发上传/人工拷贝/旧版本残留）在同一轮只送审一次：
             # 记入 seen 后第二个同哈希文件跳过，不重复调模型、不重复记 consumed。
@@ -683,12 +739,14 @@ class PhotoInbox:
                 })
                 continue
             out.append(path)
+            sc = scene_map.get(h) or scene_map.get(p.name) or "pantry"
             _append_jsonl(self.consumed_path, {
                 "ts": round(time.time(), 3), "sha256": h, "name": p.name,
+                "scene": sc,
             })
             _append_jsonl(self.events_path, {
                 "ts": round(time.time(), 3), "kind": "upload_consumed",
-                "sha256": h, "name": p.name, "prepared": path,
+                "sha256": h, "name": p.name, "prepared": path, "scene": sc,
             })
         return out
 
@@ -703,10 +761,26 @@ class PhotoInbox:
     def _events(self) -> list[dict]:
         return _read_dicts(self.events_path)
 
+    def _scene_map(self, events: list[dict] | None = None) -> dict[str, str]:
+        """按 sha256 / 文件名回溯每张图的场景（旧事件无 scene 时按补充食材）。"""
+        out: dict[str, str] = {}
+        for e in (events if events is not None else self._events()):
+            if e.get("kind") not in ("upload_received", "upload_duplicate"):
+                continue
+            sc = normalize_scene(e.get("scene") or "pantry")
+            h = str(e.get("sha256") or "").strip()
+            nm = str(e.get("name") or "").strip()
+            if h:
+                out[h] = sc
+            if nm:
+                out[nm] = sc
+        return out
+
     def waiting_items(self, limit: int = 12) -> list[dict]:
         """收件箱里还没被板子 collect 消费的图（按内容哈希排除已消费）。"""
         with self._lock:
             consumed = self._consumed()
+            scene_map = self._scene_map()
             rows: list[dict] = []
             for p in self.inbox_dir.glob("*"):
                 if not p.is_file() or p.suffix.lower() not in VALID_SUFFIX:
@@ -722,8 +796,10 @@ class PhotoInbox:
                     size = p.stat().st_size
                 except OSError:
                     size = 0
+                sc = scene_map.get(h) or scene_map.get(p.name) or "pantry"
                 rows.append({"ts": round(mt, 3), "sha256": h,
-                             "name": p.name, "photo": p.name, "bytes": size})
+                             "name": p.name, "photo": p.name, "bytes": size,
+                             "scene": sc, "scene_label": SCENE_LABELS[sc]})
             rows.sort(key=lambda r: r["ts"], reverse=True)
             return rows[: _safe_limit(limit, default=12)]
 
@@ -743,6 +819,42 @@ class PhotoInbox:
         done_ts = max((_safe_ts(e.get("ts")) or 0.0 for e in dones), default=0.0)
         last_req = reqs[-1] if reqs else None
         last_res = results[-1] if results else None
+        req_ts = (_safe_ts(last_req.get("ts")) or 0.0) if isinstance(last_req, dict) else 0.0
+        res_ts = (_safe_ts(last_res.get("ts")) or 0.0) if isinstance(last_res, dict) else 0.0
+        patrol_req = bool(isinstance(last_req, dict)
+                          and last_req.get("target") == "patrol_manual")
+        patrol_done_after = bool(done_ts > 0 and req_ts > 0 and done_ts >= req_ts)
+        patrol_result_after = bool(res_ts > 0 and req_ts > 0 and res_ts >= req_ts)
+        # 巡检补拍只在「有新一轮手动巡检请求且尚未完成/超时」时是当前场景；
+        # 完成后或超时自动回到补充食材，避免旧巡检请求把之后上传的食材图错记成巡检。
+        if patrol_done_after:
+            patrol_expired = (time.time() - max(done_ts, req_ts) > 300.0)
+        else:
+            patrol_expired = (time.time() - req_ts > 300.0) if req_ts else True
+        patrol_active = bool(patrol_req and not patrol_result_after and not patrol_expired)
+        if not patrol_req:
+            patrol_state = "idle"
+        elif patrol_result_after:
+            patrol_state = "done"
+        elif patrol_expired:
+            patrol_state = "expired"
+        elif patrol_done_after:
+            patrol_state = "analyzing"
+        else:
+            patrol_state = "waiting"
+        scenario = "patrol_manual" if patrol_active else "pantry"
+        scene = "patrol" if patrol_active else "pantry"
+        waiting_scene = {"pantry": 0, "patrol": 0}
+        for w in waiting:
+            waiting_scene[normalize_scene(w.get("scene"))] += 1
+        scene_map = self._scene_map(ev)
+        merged_scene = {"pantry": 0, "patrol": 0}
+        for rec in _read_dicts(self.consumed_path):
+            h = str(rec.get("sha256") or "").strip()
+            nm = str(rec.get("name") or "").strip()
+            sc = normalize_scene(rec.get("scene") or scene_map.get(h)
+                                 or scene_map.get(nm))
+            merged_scene[sc] += 1
         return {
             **self.stats(),
             # stats()["pending"] 是收件箱文件数（含已消费留档，自测契约保持）；
@@ -754,15 +866,29 @@ class PhotoInbox:
             "duplicates": count("upload_duplicate"),
             "rejected": count("upload_rejected"),
             "merged": count("upload_consumed"),
+            "merged_patrol": merged_scene["patrol"],
+            "merged_pantry": merged_scene["pantry"],
             "last_event_ts": max(ts_vals, default=0.0),
             "last_request": last_req,
+            "scenario": scenario,
+            "scene": scene,
+            "scene_label": SCENE_LABELS[scene],
+            "patrol_active": patrol_active,
+            "patrol_state": patrol_state,
+            "waiting_patrol": waiting_scene["patrol"],
+            "waiting_pantry": waiting_scene["pantry"],
             "patrol_done_ts": done_ts,
             "patrol_result": last_res,
         }
 
-    def history(self, limit: int = 30) -> list[dict]:
-        """只读回看：最近消费的图片（时间/哈希/可访问文件名），缩略图走 /photo。"""
+    def history(self, limit: int = 30, scene: str | None = None) -> list[dict]:
+        """只读回看：最近消费的图片（时间/哈希/可访问文件名），缩略图走 /photo。
+
+        scene 可筛选「补充食材 / 巡检补拍」；不传则返回两类场景（每条自带 scene）。
+        """
         deleted = self._deleted_names()
+        scene_map = self._scene_map()
+        want_scene = normalize_scene(scene) if scene else None
         rows = []
         for rec in _read_dicts(self.consumed_path):
             h = rec.get("sha256")
@@ -778,8 +904,14 @@ class PhotoInbox:
                 size = (self.inbox_dir / cand).stat().st_size if cand else 0
             except OSError:
                 size = 0
+            sc = normalize_scene(rec.get("scene") or scene_map.get(h)
+                                 or scene_map.get(cand)
+                                 or scene_map.get(stored) or "pantry")
+            if want_scene and sc != want_scene:
+                continue
             rows.append({"ts": rec.get("ts"), "sha256": h, "name": stored,
-                         "photo": cand, "bytes": size})
+                         "photo": cand, "bytes": size,
+                         "scene": sc, "scene_label": SCENE_LABELS[sc]})
         return rows[::-1][:_safe_limit(limit)]
 
     def _deleted_names(self) -> set[str]:
@@ -813,8 +945,17 @@ class PhotoInbox:
             if (rh and rh == h) or (rn and rn == safe):
                 merged = True
                 break
+        scene_map = self._scene_map()
+        sc = "pantry"
+        for rec in _read_dicts(self.consumed_path):
+            if str(rec.get("name") or "").strip() == safe or (
+                    str(rec.get("sha256") or "").strip() == h and rec.get("scene")):
+                sc = normalize_scene(rec.get("scene") or sc)
+                break
+        sc = normalize_scene(scene_map.get(h) or scene_map.get(safe) or sc)
         return {"name": safe, "bytes": len(data), "mtime": round(mt, 3),
                 "ts": round(mt, 3), "sha256": h,
+                "scene": sc, "scene_label": SCENE_LABELS[sc],
                 "waiting": not merged, "merged": merged}
 
     def delete(self, name: str) -> dict:
@@ -971,7 +1112,7 @@ def make_http_server(inbox: PhotoInbox, *, host: str = "127.0.0.1",
 
 def merge_uploads(inbox: PhotoInbox, base_ingredients: list[str], *,
                   recognize=None, api: str | None = None,
-                  model: str | None = None) -> dict:
+                  model: str | None = None, scene: str = "pantry") -> dict:
     """收件箱新图 + 现有盘点结果 → 合并后的完整清单（上层直接拿去推荐）。
 
     只消费「本轮新到」的照片；失败帧按 inventory_from_photos 的 failed 账上交，
@@ -987,7 +1128,7 @@ def merge_uploads(inbox: PhotoInbox, base_ingredients: list[str], *,
     else:
         raw_before = []
     before = merge_inventory([x for x in raw_before if isinstance(x, str)])
-    paths = inbox.collect()
+    paths = inbox.collect(scene=scene)
     if not paths:
         return {"ingredients": before, "added": 0,
                 "recognized": [], "sources": 0, "failed": 0}

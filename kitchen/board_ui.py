@@ -8078,7 +8078,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                         and _pp_done > float(phone_patrol["handled_done_ts"] or 0.0)):
                     phone_patrol["handled_done_ts"] = _pp_done
                     try:
-                        _pp_photos = photo_inbox.collect(prepare=True)
+                        _pp_photos = photo_inbox.collect(prepare=True, scene="patrol")
                     except Exception as e:  # noqa: BLE001
                         _pp_photos = []
                         _append_ui_event(ui_log, "patrol_manual_phone_collect_failed",

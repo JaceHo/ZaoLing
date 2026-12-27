@@ -2724,7 +2724,7 @@ footer{margin-top:22px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
 .steps li.on b{background:var(--orange);color:#0b2423}
 .steps li.done{background:rgba(53,194,168,.12);border-color:rgba(53,194,168,.42);color:#9ee9db}
 .steps li.done b{background:var(--teal);color:#04211e}
-#f{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#f,#fm{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .shot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:128px;border:2px dashed var(--line2);border-radius:14px;background:rgba(7,28,27,.45);color:var(--text);cursor:pointer;text-align:center;padding:16px;user-select:none;transition:.15s}
 .shot:hover{border-color:var(--orange);background:rgba(242,154,74,.07)}
 .shot:active{transform:scale(.995)}
@@ -2732,7 +2732,13 @@ footer{margin-top:22px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
 .shot .t{font-size:17px;font-weight:750}
 .shot .s{font-size:12px;color:var(--muted)}
 .tip{font-size:12px;color:var(--muted);margin:9px 2px 0;line-height:1.5}
-#prevWrap{display:none;gap:12px;align-items:center;margin-top:12px;background:rgba(7,28,27,.55);border:1px solid var(--line);border-radius:12px;padding:9px}
+#prevWrap{display:none;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;background:rgba(7,28,27,.55);border:1px solid var(--line);border-radius:12px;padding:9px}
+#queueList{flex:1 0 100%;display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px}
+.q-item{position:relative;flex:0 0 auto;width:76px;height:76px;border-radius:10px;overflow:hidden;background:#0a2523;border:1px solid var(--line2)}
+.q-item img{width:100%;height:100%;object-fit:cover;display:block}
+.q-item button{position:absolute;top:3px;right:3px;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(3,12,11,.72);color:#fff;font-size:13px;line-height:22px;cursor:pointer}
+.multi-pick{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:42px;margin-top:8px;border:1px solid var(--line2);border-radius:11px;background:rgba(7,28,27,.45);color:var(--text);font-size:13px;font-weight:650;cursor:pointer;user-select:none;padding:8px 12px}
+.multi-pick:active{border-color:var(--orange);background:rgba(242,154,74,.07)}
 #prev{width:88px;height:88px;object-fit:cover;border-radius:10px;background:#0a2523;flex:0 0 auto}
 .fmeta{flex:1;min-width:0;font-size:12px;color:var(--muted);word-break:break-all}
 .fmeta b{display:block;color:var(--text);font-size:13px;margin-bottom:2px}
@@ -4784,7 +4790,7 @@ async function rcSaveSettings(){
 })();
 
 /* ---------- 统一站：手机补拍（同一页面 / 同一鉴权 / 同一品牌） ---------- */
-let photoChosen=null, photoPreviewUrl=null, photoPickSeq=0;
+let photoQueue=[], photoPreparing=false, photoPickSeq=0;
 const PHOTO_MAX_EDGE=1600, PHOTO_COMPRESS_OVER=2500000, PHOTO_LIMIT=12000000;
 function capEl(id){ return document.getElementById(id); }
 function photoHeaders(){
@@ -4835,112 +4841,99 @@ function photoCompress(file){
     img.src = URL.createObjectURL(file);
   });
 }
-async function preparePhotoShot(f, seq){
-  let use = f;
-  try{
-    if(f.size > PHOTO_COMPRESS_OVER){
-      const small = await photoCompress(f);
-      if(small && small.size < f.size && small.size <= PHOTO_LIMIT) use = small;
-    }
-  }catch(e){}
-  if(seq !== photoPickSeq || !photoChosen) return;
-  if(use !== f){
-    photoChosen = use;
-    if(photoPreviewUrl){ try{ URL.revokeObjectURL(photoPreviewUrl); }catch(e){} }
-    photoPreviewUrl = URL.createObjectURL(use);
-    capEl('prev').src = photoPreviewUrl;
-    capEl('fname').textContent = use.name;
-    capEl('fsize').textContent = '已优化 ' + fmtSize(use.size) + '（原 ' + fmtSize(f.size) + '）· 待上传';
-  }
-  if(use.size > PHOTO_LIMIT){
-    capEl('b').disabled = true;
-    capShow('这张照片超过 12MB，自动压缩未成功，请重拍或换小点的图','err'); return;
-  }
-  capEl('b').disabled = false;
-  capShow(use !== f ? ('已压缩到 ' + fmtSize(use.size) + '，点「上传照片」') : '已选好照片，点「上传照片」','');
-}
 function setPhotoStep(n){
   ['s1','s2','s3'].forEach((id,i) => {
     const el = capEl(id); if(!el) return;
     el.className = (i+1 < n) ? 'done' : ((i+1 === n) ? 'on' : '');
   });
 }
-function pick(input){
-  const f = input.files && input.files[0]; if(!f) return;
+function renderQueue(){
+  const wrap = capEl('prevWrap'), list = capEl('queueList');
+  if(!wrap || !list) return;
+  list.innerHTML = '';
+  photoQueue.forEach((it, idx) => {
+    const tile = document.createElement('div'); tile.className = 'q-item';
+    const img = document.createElement('img'); img.src = it.url; img.alt = '待上传照片 ' + (idx+1);
+    const rm = document.createElement('button'); rm.type = 'button'; rm.textContent = '✕';
+    rm.setAttribute('aria-label', '移除第' + (idx+1) + '张');
+    rm.onclick = () => removeQueued(idx);
+    tile.appendChild(img); tile.appendChild(rm); list.appendChild(tile);
+  });
+  const total = photoQueue.reduce((n,x) => n + x.file.size, 0);
+  capEl('fname').textContent = photoQueue.length === 1 ? (photoQueue[0].file.name || '照片') : ('已选 ' + photoQueue.length + ' 张照片');
+  capEl('fsize').textContent = fmtSize(total) + ' · 待上传';
+  const b = capEl('b');
+  b.disabled = !photoQueue.length || photoPreparing;
+  b.textContent = photoQueue.length > 1 ? ('上传 ' + photoQueue.length + ' 张照片') : '上传照片';
+  wrap.style.display = photoQueue.length ? 'flex' : 'none';
+}
+function removeQueued(i){
+  const it = photoQueue.splice(i, 1)[0];
+  if(it && it.url){ try{ URL.revokeObjectURL(it.url); }catch(e){} }
+  if(!photoQueue.length){ resetShot(); return; }
+  renderQueue();
+  capShow('已移除 1 张，还剩 ' + photoQueue.length + ' 张待上传', '');
+}
+async function addFiles(fileList){
+  const picked = Array.from(fileList || []).filter(f => f && (!f.type || f.type.indexOf('image/') === 0));
+  if(!picked.length){ capShow('请选择图片文件', 'err'); return; }
   const seq = ++photoPickSeq;
-  photoChosen = f;
-  if(photoPreviewUrl){ try{ URL.revokeObjectURL(photoPreviewUrl); }catch(e){} }
-  photoPreviewUrl = URL.createObjectURL(f);
-  capEl('prev').src = photoPreviewUrl;
-  capEl('fname').textContent = f.name || '照片';
-  capEl('fsize').textContent = (f.type || '图片') + ' · ' + fmtSize(f.size) + ' · 处理中…';
-  capEl('prevWrap').style.display = 'flex';
+  photoPreparing = true;
   capEl('done').style.display = 'none';
   capEl('shot').style.display = 'none';
-  capEl('b').style.display = 'block';
-  capEl('b').disabled = true;
-  capEl('b').textContent = '上传照片';
+  const mp = capEl('multiPick'); if(mp) mp.style.display = 'none';
+  capEl('prevWrap').style.display = 'flex';
+  capEl('b').style.display = 'block'; capEl('b').disabled = true;
+  let failed = 0;
+  for(let i = 0; i < picked.length; i++){
+    const f = picked[i];
+    capShow('正在准备第 ' + (i+1) + '/' + picked.length + ' 张照片…', '');
+    if(!photoQueue.length){
+      capEl('fname').textContent = '正在准备 ' + picked.length + ' 张照片…';
+      capEl('fsize').textContent = '处理中（大图会自动压缩）';
+    }
+    let use = f;
+    try{
+      if(f.size > PHOTO_COMPRESS_OVER){
+        const small = await photoCompress(f);
+        if(small && small.size < f.size && small.size <= PHOTO_LIMIT) use = small;
+      }
+    }catch(e){}
+    if(seq !== photoPickSeq) return;
+    if(use.size > PHOTO_LIMIT){ failed++; continue; }
+    photoQueue.push({file: use, url: URL.createObjectURL(use)});
+  }
+  if(seq !== photoPickSeq) return;
+  photoPreparing = false;
   setPhotoStep(2);
-  capShow(f.size > PHOTO_COMPRESS_OVER ? '正在压缩大图，稍等…' : '正在检查照片…','');
-  preparePhotoShot(f, seq);
+  if(!photoQueue.length){
+    capEl('b').disabled = true;
+    capShow('这些照片太大（超过 12MB），自动压缩未成功，请重拍或换小点的图', 'err'); return;
+  }
+  renderQueue();
+  capShow((failed ? ('有 ' + failed + ' 张超过 12MB 已跳过；') : '') + '已选好 ' + photoQueue.length + ' 张照片，点「上传 ' + photoQueue.length + ' 张照片」', '');
 }
+function pick(input){
+  addFiles(input.files).finally(() => { try{ input.value = ''; }catch(e){} });
+}
+function pickMulti(input){ pick(input); }
+function pickMore(){ const mp = capEl('fm'); if(mp) mp.click(); }
 function resetShot(){
-  const inp = capEl('f'); try{ inp.value = ''; }catch(e){}
-  photoPickSeq++; photoChosen = null;
-  if(photoPreviewUrl){ try{ URL.revokeObjectURL(photoPreviewUrl); }catch(e){} photoPreviewUrl = null; }
+  photoPickSeq++;
+  photoQueue.forEach(it => { if(it && it.url){ try{ URL.revokeObjectURL(it.url); }catch(e){} } });
+  photoQueue = []; photoPreparing = false;
+  const f = capEl('f'), fm = capEl('fm');
+  try{ if(f) f.value = ''; if(fm) fm.value = ''; }catch(e){}
   capEl('prevWrap').style.display = 'none';
-  try{ capEl('prev').removeAttribute('src'); }catch(e){}
+  const ql = capEl('queueList'); if(ql) ql.innerHTML = '';
   capEl('shot').style.display = 'flex';
+  const mp = capEl('multiPick'); if(mp) mp.style.display = 'flex';
   capEl('b').style.display = 'block';
   capEl('b').disabled = true;
   capEl('b').textContent = '上传照片';
   capEl('done').style.display = 'none';
-  setPhotoStep(1); capShow('','');
-  const p = document.getElementById('pantryPanel'); if(p){ try{ p.scrollIntoView({block:'nearest'}); }catch(e){} }
-}
-function renderPending(rows){
-  const wrap = capEl('waitWrap'), box = capEl('waitRows'); if(!wrap || !box) return;
-  box.innerHTML = '';
-  (rows || []).forEach(x => {
-    if(!x || !(x.photo || x.name)) return;
-    box.appendChild(makePhotoRow(x, '待收'));
-  });
-  wrap.style.display = box.children.length ? 'block' : 'none';
-}
-function makePhotoRow(x, status){
-  const row = document.createElement('div'); row.className = 'hist-row';
-  const shows = x.photo || '';
-  if(shows){
-    const img = document.createElement('img'); img.loading = 'lazy'; img.alt = status === '待收' ? '等灶灵收下的照片' : '已并入照片';
-    img.src = apiUrl('/api/photo/photo/' + encodeURIComponent(shows));
-    img.onclick = (function(src){ return function(){ openView(src); }; })(img.src);
-    row.appendChild(img);
-  }else{
-    const ph = document.createElement('div'); ph.className = 'hist-ph'; ph.textContent = '无缩略图';
-    row.appendChild(ph);
-  }
-  const body = document.createElement('div'); body.className = 'hist-body';
-  const nm = String(x.name || x.photo || '照片').replace(/^[0-9a-f]{16}_/i,'');
-  const name = document.createElement('div'); name.className = 'hist-name'; name.textContent = nm;
-  body.appendChild(name);
-  const meta = document.createElement('div'); meta.className = 'hist-meta';
-  const when = document.createElement('span'); when.textContent = fmtPhotoTime(x.ts); meta.appendChild(when);
-  if(x.bytes) { const sz = document.createElement('span'); sz.textContent = fmtSize(x.bytes); meta.appendChild(sz); }
-  const pill = document.createElement('span'); pill.className = 'chip ' + (status === '待收' ? 'orange' : 'teal'); pill.textContent = status;
-  meta.appendChild(pill); body.appendChild(meta);
-  const actions = document.createElement('div'); actions.className = 'hist-actions';
-  const actual = x.name || x.photo;
-  const bd = document.createElement('button'); bd.type='button'; bd.className='btn sm ghost'; bd.textContent='详情';
-  bd.onclick = () => showPhotoDetail(actual); actions.appendChild(bd);
-  if(shows){
-    const bv = document.createElement('button'); bv.type='button'; bv.className='btn sm ghost'; bv.textContent='大图';
-    bv.onclick = () => openView(imgSrcFor(shows)); actions.appendChild(bv);
-  }
-  const br = document.createElement('button'); br.type='button'; br.className='btn sm danger'; br.textContent='删除';
-  br.onclick = () => deletePhoto(actual); actions.appendChild(br);
-  body.appendChild(actions);
-  row.appendChild(body);
-  return row;
+  setPhotoStep(1); capShow('', '');
+  const p = document.querySelector('.phone-card'); if(p){ try{ p.scrollIntoView({block:'start'}); }catch(e){} }
 }
 function imgSrcFor(photo){ return apiUrl('/api/photo/photo/' + encodeURIComponent(photo)); }
 function hidePhotoDetail(){
@@ -4952,7 +4945,8 @@ function loadPhotoStatus(){
     .then(j => {
       S.photoinbox = j;
       const waiting = Number((j.waiting !== undefined ? j.waiting : j.pending) || 0);
-      const pending = waiting, merged = Number(j.merged || j.consumed || 0);
+      const pending = Number(j.waiting_pantry !== undefined ? j.waiting_pantry : waiting);
+      const merged = Number(j.merged_pantry !== undefined ? j.merged_pantry : (j.merged || j.consumed || 0));
       const req = Number(j.upload_requests || 0), rec = Number(j.received || 0);
       const dup = Number(j.duplicates || 0), rej = Number(j.rejected || 0);
       const st = capEl('st'), ev = capEl('ev'), badge = capEl('stBadge');
@@ -4989,7 +4983,7 @@ function loadPhotoHistory(){
     .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
     .then(j => {
       const h = capEl('hist'); h.innerHTML = '';
-      const rows = Array.isArray(j.rows) ? j.rows : [];
+      const rows = (Array.isArray(j.rows) ? j.rows : []).filter(x => !x.scene || x.scene === 'pantry');
       if(!rows.length){
         const p = document.createElement('p'); p.className = 'cap-empty';
         p.textContent = '食材本里还没有照片'; h.appendChild(p); return;
@@ -5036,57 +5030,64 @@ async function deletePhoto(name){
   }catch(err){ toast('删除失败：' + err.message); }
 }
 async function up(){
-  const inp = capEl('f');
-  const f = photoChosen || (inp && inp.files && inp.files[0]);
-  if(!f){ capShow('先选一张照片','err'); return; }
-  if(f.size > PHOTO_LIMIT){
-    capShow('照片太大（超过 12MB），自动压缩未成功，请换张小点的或重拍','err'); return;
-  }
-  photoChosen = f;
-  const b = capEl('b'); b.disabled = true; b.textContent = '上传中…'; capShow('上传中…','');
-  try{
-    const buf = await f.arrayBuffer();
-    const hdr = Object.assign({'Content-Type': f.type || 'application/octet-stream'}, photoHeaders());
-    const r = await fetch(apiUrl('/api/photo/upload?name=' + encodeURIComponent(f.name || 'fridge.jpg')),
-      {method:'POST', headers:hdr, body:buf});
-    const j = await r.json();
-    if(j.ok){
-      capShow(j.duplicate ? '这张已经收到啦，回灶灵屏幕点「收补图」' : '上传成功，回灶灵屏幕点「收补图」','ok');
-      setPhotoStep(3);
-      capEl('done').style.display = 'block';
-      capEl('shot').style.display = 'none';
-      capEl('b').style.display = 'none';
-      capEl('fsize').textContent = '已传好 · 回灶灵屏幕点「收补图」';
-      loadPhotoStatus(); loadPhotoHistory();
-    }else{
-      capEl('b').style.display = 'block';
-      capEl('b').textContent = '重新上传';
-      capShow('上传失败：' + (j.message || '请再试一次'),'err');
+  if(photoPreparing){ capShow('照片还在处理中，稍等一下', ''); return; }
+  if(!photoQueue.length){ capShow('先选至少一张照片', 'err'); return; }
+  const b = capEl('b');
+  b.disabled = true;
+  const total = photoQueue.length;
+  let okCount = 0, dupCount = 0, failCount = 0, lastErr = '';
+  const failed = [], failNames = [];
+  for(let i = 0; i < total; i++){
+    const item = photoQueue[i], f = item.file;
+    b.textContent = total > 1 ? ('上传中… ' + (i+1) + '/' + total) : '上传中…';
+    capShow(total > 1 ? ('正在上传第 ' + (i+1) + '/' + total + ' 张…') : '上传中…', '');
+    try{
+      if(f.size > PHOTO_LIMIT) throw new Error('照片超过 12MB');
+      const buf = await f.arrayBuffer();
+      const hdr = Object.assign({'Content-Type': f.type || 'application/octet-stream', 'X-Photo-Scene': 'pantry'}, photoHeaders());
+      const r = await fetch(apiUrl('/api/photo/upload?name=' + encodeURIComponent(f.name || 'fridge.jpg') + '&scene=pantry'),
+        {method:'POST', headers:hdr, body:buf});
+      const j = await r.json();
+      if(!j.ok) throw new Error(j.message || ('HTTP ' + r.status));
+      okCount++;
+      if(j.duplicate) dupCount++;
+    }catch(e){
+      failCount++;
+      failed.push(item);
+      lastErr = (e && e.message) || '网络错误';
+      failNames.push(f.name || ('第' + (i+1) + '张'));
     }
-  }catch(e){
-    capEl('b').style.display = 'block';
-    capEl('b').textContent = '重新上传';
-    capShow('上传没成功，请检查网络后再试','err');
-  }finally{
-    b.disabled = !(photoChosen || (inp && inp.files && inp.files[0]));
   }
-}
-function fallbackCopy(text){
-  try{
-    const ta = document.createElement('textarea'); ta.value = text;
-    ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta);
-    ta.select(); document.execCommand('copy'); ta.remove();
-  }catch(e){}
-}
-function copyCaptureLink(btn){
-  const url = captureUrl();
-  const done = () => {
-    if(btn){ const old = btn.textContent; btn.textContent = '已复制'; setTimeout(() => { btn.textContent = old; }, 1600); }
-    toast('手机补拍链接已复制');
-  };
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(url).then(done).catch(() => { fallbackCopy(url); done(); });
-  }else{ fallbackCopy(url); done(); }
+  photoQueue.forEach(it => {
+    if(failed.indexOf(it) < 0 && it && it.url){ try{ URL.revokeObjectURL(it.url); }catch(e){} }
+  });
+  photoQueue = failed;
+  loadPhotoStatus(); loadPhotoHistory();
+  if(failCount){
+    renderQueue();
+    b.style.display = 'block';
+    b.disabled = false;
+    b.textContent = photoQueue.length > 1 ? ('重新上传失败的照片（' + photoQueue.length + ' 张）') : '重新上传';
+    capShow('已传好 ' + okCount + ' 张，' + failCount + ' 张失败（' + failNames.slice(0,3).join('、') + '：' + lastErr + '），可再点按钮重试', 'err');
+    return;
+  }
+  b.style.display = 'none';
+  const prevWrap = capEl('prevWrap'); if(prevWrap) prevWrap.style.display = 'none';
+  const ql = capEl('queueList'); if(ql) ql.innerHTML = '';
+  setPhotoStep(3);
+  const done = capEl('done'); done.style.display = 'block';
+  const doneHd = capEl('doneHd');
+  if(doneHd){
+    if(total > 1) doneHd.textContent = '✓ 已收到 ' + total + ' 张照片' + (dupCount ? ('（含 ' + dupCount + ' 张重复）') : '');
+    else doneHd.textContent = S.patrolMode ? '✓ 这张收到啦' : '✓ 收到啦，谢谢你';
+  }
+  if(S.patrolMode){
+    capShow(total > 1 ? ('已传好 ' + total + ' 张，继续拍或点「完成巡检，开始分析」') : (dupCount ? '这张已经收到过啦，继续拍另一张' : '上传成功，继续拍另一张，拍完点「完成巡检，开始分析」'), 'ok');
+    const dt = capEl('doneText'); if(dt) dt.textContent = '继续补拍其他角度，或点上方「完成巡检，开始分析」。';
+  }else{
+    capShow(total > 1 ? ('已传好 ' + total + ' 张，回灶灵屏幕点「收补图」') : (dupCount ? '这张已经收到啦，回灶灵屏幕点「收补图」' : '上传成功，回灶灵屏幕点「收补图」'), 'ok');
+    const dt = capEl('doneText'); if(dt) dt.textContent = '回到灶灵屏幕点「收补图」，我就把这些照片记进今天的食材本。';
+  }
 }
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeView(); });
 
@@ -5171,14 +5172,21 @@ button{font-family:inherit}
 .steps li.done{background:rgba(53,194,168,.12);border-color:rgba(53,194,168,.42);color:#9ee9db}
 .steps li.done b{background:var(--teal);color:#04211e}
 .tip{font-size:12.5px;color:var(--muted);margin:9px 2px 0;line-height:1.55}
-#f{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.scene-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.scene-hint{font-size:12px;color:var(--muted)}
+#f,#fm{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .shot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:138px;border:2px dashed var(--line2);border-radius:14px;background:rgba(7,28,27,.45);color:var(--text);cursor:pointer;text-align:center;padding:16px;user-select:none;transition:.15s;margin-top:12px}
 .shot:hover,.shot:active{border-color:var(--orange);background:rgba(242,154,74,.07)}
 .shot svg{width:38px;height:38px;stroke:var(--orange2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .shot .t{font-size:18px;font-weight:750}
 .shot .s{font-size:12.5px;color:var(--muted)}
-#prevWrap{display:none;gap:12px;align-items:center;margin-top:12px;background:rgba(7,28,27,.55);border:1px solid var(--line);border-radius:12px;padding:9px}
-#prev{width:88px;height:88px;object-fit:cover;border-radius:10px;background:#0a2523;flex:0 0 auto}
+.multi-pick{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:42px;margin-top:8px;border:1px solid var(--line2);border-radius:11px;background:rgba(7,28,27,.45);color:var(--text);font-size:13px;font-weight:650;cursor:pointer;user-select:none;padding:8px 12px}
+.multi-pick:active{border-color:var(--orange);background:rgba(242,154,74,.07)}
+#prevWrap{display:none;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;background:rgba(7,28,27,.55);border:1px solid var(--line);border-radius:12px;padding:9px}
+#queueList{flex:1 0 100%;display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px}
+.q-item{position:relative;flex:0 0 auto;width:76px;height:76px;border-radius:10px;overflow:hidden;background:#0a2523;border:1px solid var(--line2)}
+.q-item img{width:100%;height:100%;object-fit:cover;display:block}
+.q-item button{position:absolute;top:3px;right:3px;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(3,12,11,.72);color:#fff;font-size:13px;line-height:22px;cursor:pointer}
 .fmeta{flex:1;min-width:0;font-size:12px;color:var(--muted);word-break:break-all}
 .fmeta b{display:block;color:var(--text);font-size:13px;margin-bottom:2px}
 .mini{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--text);min-height:44px;cursor:pointer}
@@ -5234,6 +5242,7 @@ footer{margin-top:18px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
   <main class="card phone-card" aria-label="拍照入本 · 手机补拍上传">
     <div class="hd-row">
       <h2><span id="capTitleText">家里的食材本</span> <small id="stBadge"></small></h2>
+      <div class="scene-bar"><span class="chip orange" id="sceneChip">场景：读取中…</span><span class="scene-hint" id="sceneHint">同一页按场景分别记录</span></div>
       <p class="status-main" id="st">读取中…</p>
       <p class="status-sub" id="ev">正在读取上传状态…</p>
     </div>
@@ -5242,17 +5251,20 @@ footer{margin-top:18px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
       <li id="s2"><b>2</b><span id="step2">传给灶灵</span></li>
       <li id="s3"><b>3</b><span id="step3">回屏收下</span></li>
     </ol>
-    <p class="tip" id="capTip">拍冰箱或橱柜里面：开门拍整层，避开反光和手指。传好后回到灶灵屏幕点「收补图」，我就把照片记进今天的食材本。</p>
+    <p class="tip" id="capTip">拍冰箱或橱柜里面：开门拍整层，避开反光和手指。一张不够可以继续拍；复杂场景或不同位置可点「一次选多张」，传好后回到灶灵屏幕点「收补图」，我就把这些照片记进今天的食材本。</p>
     <input id="f" type="file" accept="image/*" capture="environment" onchange="pick(this)">
+    <input id="fm" type="file" accept="image/*" multiple onchange="pickMulti(this)">
     <label for="f" class="shot" id="shot">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.2-1.6h6.6L16.5 6h2A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><circle cx="12" cy="12.5" r="3.3"/></svg>
       <span class="t" id="shotTitle">拍照 / 选择照片</span>
       <span class="s" id="shotSub">拍冰箱 / 橱柜，传给灶灵</span>
     </label>
+    <label for="fm" class="multi-pick" id="multiPick">＋ 一次选多张（复杂场景 / 多角度）</label>
     <div id="prevWrap">
-      <img id="prev" alt="待上传照片预览">
+      <div id="queueList" class="queue-list"></div>
       <div class="fmeta"><b id="fname">照片</b><span id="fsize"></span></div>
-      <button type="button" class="mini" onclick="resetShot()">重选</button>
+      <button type="button" class="mini" id="addMoreBtn" onclick="pickMore()">继续添加</button>
+      <button type="button" class="mini" onclick="resetShot()">清空</button>
     </div>
     <button id="b" class="btn primary cap-upload" onclick="up()" disabled>上传照片</button>
     <button id="patrolDone" class="btn primary cap-upload" style="display:none" onclick="patrolDone()" disabled>完成巡检，开始分析</button>
@@ -5270,11 +5282,11 @@ footer{margin-top:18px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
   </main>
 
   <section class="phone-section" aria-label="照片记录">
-    <h3>已经记进食材本的照片 <small>最近 30 张 · 可查看详情 / 删除</small></h3>
+    <h3>已收照片记录 <small>补充食材：已经记进食材本的照片 · 巡检补拍：用于巡检分析 · 最近 30 张</small></h3>
     <div id="hist"><p class="cap-empty">加载中…</p></div>
     <details><summary>技术计数（排障用）</summary><div id="raw" style="margin-top:6px"></div></details>
   </section>
-  <footer>灶灵 ZaoLing · 手机补拍独立页 · 与管理台同一套鉴权、品牌与上传界面</footer>
+  <footer>灶灵 ZaoLing · 手机补拍独立页 · 同一页区分「巡检补拍」与「补充食材」两类场景</footer>
 </div>
 <div id="viewer" onclick="if(event.target===this)closeView()">
   <button type="button" aria-label="关闭大图" onclick="closeView()">✕</button>
@@ -5282,26 +5294,28 @@ footer{margin-top:18px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
-const S = {photoinbox:null, photoDetail:null, patrolMode:false};
+const S = {photoinbox:null, photoDetail:null, patrolMode:false, sceneReady:false};
 function applyPhoneMode(on){
   on = !!on;
-  if(S.patrolMode === on) return;
-  S.patrolMode = on;
+  if(S.patrolMode === on && S.sceneReady) return;
+  S.patrolMode = on; S.sceneReady = true;
   const set = (id, t) => { const e = capEl(id); if(e) e.textContent = t; };
   if(on){
     set('capTag','手动巡检补拍'); set('capSub','拍灶台 / 水槽，传回灶灵合并分析');
     set('capTitleText','手动巡检补拍'); set('step1','拍灶台/水槽'); set('step2','传给灶灵'); set('step3','点完成巡检');
-    set('capTip','围绕灶台和水槽各拍一张：灶台拍炉头/锅具，水槽拍台面/积水。传完后点「完成巡检，开始分析」，灶灵会把照片合并成一份巡检报告。');
+    set('capTip','围绕灶台和水槽各拍一张：灶台拍炉头/锅具，水槽拍台面/积水。多角度或复杂场景可点「一次选多张」批量上传；传完后点「完成巡检，开始分析」，灶灵会把照片合并成一份巡检报告。');
     set('shotTitle','拍照 / 选择照片'); set('shotSub','拍灶台或水槽，传给灶灵');
     set('doneHd','✓ 这张收到啦'); set('doneText','继续拍另一个角度，或点「完成巡检，开始分析」。'); set('again','再拍一张（灶台 / 水槽）');
     set('waitCap','已收到的手动巡检照片（拍完点上方「完成巡检，开始分析」）：');
+    set('sceneChip','场景：巡检补拍'); set('sceneHint','当前上传照片按「巡检补拍」记录，用于合并巡检分析');
   }else{
     set('capTag','手机补拍'); set('capSub','拍冰箱 / 橱柜，传回灶灵记进食材本');
     set('capTitleText','家里的食材本'); set('step1','拍一张'); set('step2','传给灶灵'); set('step3','回屏收下');
-    set('capTip','拍冰箱或橱柜里面：开门拍整层，避开反光和手指。传好后回到灶灵屏幕点「收补图」，我就把照片记进今天的食材本。');
+    set('capTip','拍冰箱或橱柜里面：开门拍整层，避开反光和手指。一张不够可以继续拍；复杂场景或不同位置可点「一次选多张」，传好后回到灶灵屏幕点「收补图」，我就把这些照片记进今天的食材本。');
     set('shotTitle','拍照 / 选择照片'); set('shotSub','拍冰箱 / 橱柜，传给灶灵');
     set('doneHd','✓ 收到啦，谢谢你'); set('doneText','回到灶灵屏幕点「收补图」，我就把照片记进今天的食材本。'); set('again','再选一张（冰箱 / 橱柜）');
     set('waitCap','这些已经收到啦，等灶灵点「收补图」就记进食材本（可看详情 / 删除）：');
+    set('sceneChip','场景：补充食材'); set('sceneHint','当前上传照片按「补充食材」记录，收下后并入食材本');
   }
 }
 function token(){ return new URLSearchParams(location.search).get('token') || ''; }
@@ -5317,7 +5331,7 @@ function toast(msg){
   const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
   clearTimeout(window.__toastT); window.__toastT = setTimeout(()=>el.classList.remove('show'), 2600);
 }
-let photoChosen=null, photoPreviewUrl=null, photoPickSeq=0;
+let photoQueue=[], photoPreparing=false, photoPickSeq=0;
 const PHOTO_MAX_EDGE=1600, PHOTO_COMPRESS_OVER=2500000, PHOTO_LIMIT=12000000;
 function capEl(id){ return document.getElementById(id); }
 function photoHeaders(){
@@ -5368,62 +5382,93 @@ function photoCompress(file){
     img.src = URL.createObjectURL(file);
   });
 }
-async function preparePhotoShot(f, seq){
-  let use = f;
-  try{
-    if(f.size > PHOTO_COMPRESS_OVER){
-      const small = await photoCompress(f);
-      if(small && small.size < f.size && small.size <= PHOTO_LIMIT) use = small;
-    }
-  }catch(e){}
-  if(seq !== photoPickSeq || !photoChosen) return;
-  if(use !== f){
-    photoChosen = use;
-    if(photoPreviewUrl){ try{ URL.revokeObjectURL(photoPreviewUrl); }catch(e){} }
-    photoPreviewUrl = URL.createObjectURL(use);
-    capEl('prev').src = photoPreviewUrl;
-    capEl('fname').textContent = use.name;
-    capEl('fsize').textContent = '已优化 ' + fmtSize(use.size) + '（原 ' + fmtSize(f.size) + '）· 待上传';
-  }
-  if(use.size > PHOTO_LIMIT){
-    capEl('b').disabled = true;
-    capShow('这张照片超过 12MB，自动压缩未成功，请重拍或换小点的图','err'); return;
-  }
-  capEl('b').disabled = false;
-  capShow(use !== f ? ('已压缩到 ' + fmtSize(use.size) + '，点「上传照片」') : '已选好照片，点「上传照片」','');
-}
 function setPhotoStep(n){
   ['s1','s2','s3'].forEach((id,i) => {
     const el = capEl(id); if(!el) return;
     el.className = (i+1 < n) ? 'done' : ((i+1 === n) ? 'on' : '');
   });
 }
-function pick(input){
-  const f = input.files && input.files[0]; if(!f) return;
+function renderQueue(){
+  const wrap = capEl('prevWrap'), list = capEl('queueList');
+  if(!wrap || !list) return;
+  list.innerHTML = '';
+  photoQueue.forEach((it, idx) => {
+    const tile = document.createElement('div'); tile.className = 'q-item';
+    const img = document.createElement('img'); img.src = it.url; img.alt = '待上传照片 ' + (idx+1);
+    const rm = document.createElement('button'); rm.type = 'button'; rm.textContent = '✕';
+    rm.setAttribute('aria-label', '移除第' + (idx+1) + '张');
+    rm.onclick = () => removeQueued(idx);
+    tile.appendChild(img); tile.appendChild(rm); list.appendChild(tile);
+  });
+  const total = photoQueue.reduce((n,x) => n + x.file.size, 0);
+  capEl('fname').textContent = photoQueue.length === 1 ? (photoQueue[0].file.name || '照片') : ('已选 ' + photoQueue.length + ' 张照片');
+  capEl('fsize').textContent = fmtSize(total) + ' · 待上传';
+  const b = capEl('b');
+  b.disabled = !photoQueue.length || photoPreparing;
+  b.textContent = photoQueue.length > 1 ? ('上传 ' + photoQueue.length + ' 张照片') : '上传照片';
+  wrap.style.display = photoQueue.length ? 'flex' : 'none';
+}
+function removeQueued(i){
+  const it = photoQueue.splice(i, 1)[0];
+  if(it && it.url){ try{ URL.revokeObjectURL(it.url); }catch(e){} }
+  if(!photoQueue.length){ resetShot(); return; }
+  renderQueue();
+  capShow('已移除 1 张，还剩 ' + photoQueue.length + ' 张待上传', '');
+}
+async function addFiles(fileList){
+  const picked = Array.from(fileList || []).filter(f => f && (!f.type || f.type.indexOf('image/') === 0));
+  if(!picked.length){ capShow('请选择图片文件', 'err'); return; }
   const seq = ++photoPickSeq;
-  photoChosen = f;
-  if(photoPreviewUrl){ try{ URL.revokeObjectURL(photoPreviewUrl); }catch(e){} }
-  photoPreviewUrl = URL.createObjectURL(f);
-  capEl('prev').src = photoPreviewUrl;
-  capEl('fname').textContent = f.name || '照片';
-  capEl('fsize').textContent = (f.type || '图片') + ' · ' + fmtSize(f.size) + ' · 处理中…';
-  capEl('prevWrap').style.display = 'flex';
+  photoPreparing = true;
   capEl('done').style.display = 'none';
   capEl('shot').style.display = 'none';
-  capEl('b').style.display = 'block';
-  capEl('b').disabled = true;
-  capEl('b').textContent = '上传照片';
+  const mp = capEl('multiPick'); if(mp) mp.style.display = 'none';
+  capEl('prevWrap').style.display = 'flex';
+  capEl('b').style.display = 'block'; capEl('b').disabled = true;
+  let failed = 0;
+  for(let i = 0; i < picked.length; i++){
+    const f = picked[i];
+    capShow('正在准备第 ' + (i+1) + '/' + picked.length + ' 张照片…', '');
+    if(!photoQueue.length){
+      capEl('fname').textContent = '正在准备 ' + picked.length + ' 张照片…';
+      capEl('fsize').textContent = '处理中（大图会自动压缩）';
+    }
+    let use = f;
+    try{
+      if(f.size > PHOTO_COMPRESS_OVER){
+        const small = await photoCompress(f);
+        if(small && small.size < f.size && small.size <= PHOTO_LIMIT) use = small;
+      }
+    }catch(e){}
+    if(seq !== photoPickSeq) return;
+    if(use.size > PHOTO_LIMIT){ failed++; continue; }
+    photoQueue.push({file: use, url: URL.createObjectURL(use)});
+  }
+  if(seq !== photoPickSeq) return;
+  photoPreparing = false;
   setPhotoStep(2);
-  capShow(f.size > PHOTO_COMPRESS_OVER ? '正在压缩大图，稍等…' : '正在检查照片…','');
-  preparePhotoShot(f, seq);
+  if(!photoQueue.length){
+    capEl('b').disabled = true;
+    capShow('这些照片太大（超过 12MB），自动压缩未成功，请重拍或换小点的图', 'err'); return;
+  }
+  renderQueue();
+  capShow((failed ? ('有 ' + failed + ' 张超过 12MB 已跳过；') : '') + '已选好 ' + photoQueue.length + ' 张照片，点「上传 ' + photoQueue.length + ' 张照片」', '');
 }
+function pick(input){
+  addFiles(input.files).finally(() => { try{ input.value = ''; }catch(e){} });
+}
+function pickMulti(input){ pick(input); }
+function pickMore(){ const mp = capEl('fm'); if(mp) mp.click(); }
 function resetShot(){
-  const inp = capEl('f'); try{ inp.value = ''; }catch(e){}
-  photoPickSeq++; photoChosen = null;
-  if(photoPreviewUrl){ try{ URL.revokeObjectURL(photoPreviewUrl); }catch(e){} photoPreviewUrl = null; }
+  photoPickSeq++;
+  photoQueue.forEach(it => { if(it && it.url){ try{ URL.revokeObjectURL(it.url); }catch(e){} } });
+  photoQueue = []; photoPreparing = false;
+  const f = capEl('f'), fm = capEl('fm');
+  try{ if(f) f.value = ''; if(fm) fm.value = ''; }catch(e){}
   capEl('prevWrap').style.display = 'none';
-  try{ capEl('prev').removeAttribute('src'); }catch(e){}
+  const ql = capEl('queueList'); if(ql) ql.innerHTML = '';
   capEl('shot').style.display = 'flex';
+  const mp = capEl('multiPick'); if(mp) mp.style.display = 'flex';
   capEl('b').style.display = 'block';
   capEl('b').disabled = true;
   capEl('b').textContent = '上传照片';
@@ -5440,9 +5485,11 @@ function hidePhotoDetail(){
 function renderPending(rows){
   const wrap = capEl('waitWrap'), box = capEl('waitRows'); if(!wrap || !box) return;
   box.innerHTML = '';
+  const want = S.patrolMode ? 'patrol' : 'pantry';
   (rows || []).forEach(x => {
     if(!x || !(x.photo || x.name)) return;
-    box.appendChild(makePhotoRow(x, '待收'));
+    if(x.scene && x.scene !== want) return;
+    box.appendChild(makePhotoRow(x, S.patrolMode ? '待分析' : '待收'));
   });
   wrap.style.display = box.children.length ? 'block' : 'none';
 }
@@ -5465,8 +5512,11 @@ function makePhotoRow(x, status){
   const meta = document.createElement('div'); meta.className = 'hist-meta';
   const when = document.createElement('span'); when.textContent = fmtPhotoTime(x.ts); meta.appendChild(when);
   if(x.bytes) { const sz = document.createElement('span'); sz.textContent = fmtSize(x.bytes); meta.appendChild(sz); }
-  const pill = document.createElement('span'); pill.className = 'chip ' + (status === '待收' ? 'orange' : ''); pill.textContent = status;
-  meta.appendChild(pill); body.appendChild(meta);
+  const sc = x.scene === 'patrol' ? 'patrol' : 'pantry';
+  const sp = document.createElement('span'); sp.className = 'chip' + (sc === 'patrol' ? ' orange' : '');
+  sp.textContent = x.scene_label || (sc === 'patrol' ? '巡检补拍' : '补充食材'); meta.appendChild(sp);
+  const pill = document.createElement('span'); pill.className = 'chip' + (status === '待收' || status === '待分析' ? ' orange' : '');
+  pill.textContent = status; meta.appendChild(pill); body.appendChild(meta);
   const actions = document.createElement('div'); actions.className = 'hist-actions';
   const actual = x.name || x.photo;
   const bd = document.createElement('button'); bd.type='button'; bd.className='btn sm ghost'; bd.textContent='详情';
@@ -5487,12 +5537,15 @@ function loadPhotoStatus(){
     .then(j => {
       S.photoinbox = j;
       const waiting = Number((j.waiting !== undefined ? j.waiting : j.pending) || 0);
-      const pending = waiting, merged = Number(j.merged || j.consumed || 0);
+      const merged = Number(j.merged || j.consumed || 0);
       const req = Number(j.upload_requests || 0), rec = Number(j.received || 0);
       const dup = Number(j.duplicates || 0), rej = Number(j.rejected || 0);
       const st = capEl('st'), ev = capEl('ev'), badge = capEl('stBadge');
       const reqObj = (j.last_request && typeof j.last_request === 'object') ? j.last_request : null;
-      const patrolOn = !!(reqObj && reqObj.target === 'patrol_manual');
+      const patrolOn = (j.patrol_active === true) || ((j.patrol_active === undefined) && ((j.scene === 'patrol') || (j.scenario === 'patrol_manual') || !!(reqObj && reqObj.target === 'patrol_manual')));
+      const pending = patrolOn
+        ? Number(j.waiting_patrol !== undefined ? j.waiting_patrol : waiting)
+        : Number(j.waiting_pantry !== undefined ? j.waiting_pantry : waiting);
       applyPhoneMode(patrolOn);
       const pDone = capEl('patrolDone');
       const reqTs = Number((reqObj && reqObj.ts) || 0);
@@ -5512,7 +5565,7 @@ function loadPhotoStatus(){
         }else{
           st.textContent = pending > 0 ? ('已收到 ' + pending + ' 张手动巡检照片') : '等待手机拍巡检照片';
           ev.textContent = pending > 0 ? '可继续拍另一个角度，拍完点「完成巡检，开始分析」。' : '拍灶台和水槽各一张，传好后点「完成巡检，开始分析」。';
-          badge.textContent = pending > 0 ? ('待分析 ' + pending + ' 张') : '手动巡检';
+          badge.textContent = pending > 0 ? ('巡检补拍 · 待分析 ' + pending + ' 张') : '巡检补拍';
           if(pDone){ pDone.style.display='block'; pDone.disabled = !(pending > 0); pDone.textContent='完成巡检，开始分析'; }
         }
         renderPending(j.waiting_rows || []);
@@ -5521,17 +5574,17 @@ function loadPhotoStatus(){
         if(pending > 0){
           st.textContent = '已收到 ' + pending + ' 张，等灶灵点「收补图」';
           ev.textContent = '回到灶灵屏幕点「收补图」，我就把这些照片记进食材本。';
-          badge.textContent = '待收 ' + pending + ' 张';
+          badge.textContent = '补充食材 · 待收 ' + pending + ' 张';
           renderPending(j.waiting_rows || []);
         }else if(merged > 0){
           st.textContent = '已记进食材本 ' + merged + ' 张';
           ev.textContent = '灶灵已经记下这些食材啦，下一顿缺什么再拍给我。';
-          badge.textContent = '已同步';
+          badge.textContent = '补充食材 · 已同步';
           renderPending([]);
         }else{
           st.textContent = '食材本里还没有新照片';
           ev.textContent = '拍一张冰箱或橱柜里面的照片，传回来再回灶灵屏幕点「收补图」。';
-          badge.textContent = '';
+          badge.textContent = '补充食材';
           renderPending([]);
         }
       }
@@ -5555,7 +5608,7 @@ function loadPhotoHistory(){
         const p = document.createElement('p'); p.className = 'cap-empty';
         p.textContent = '食材本里还没有照片'; h.appendChild(p); return;
       }
-      rows.forEach(x => h.appendChild(makePhotoRow(x, '已并入')));
+      rows.forEach(x => h.appendChild(makePhotoRow(x, x.scene === 'patrol' ? '已分析' : '已并入')));
     })
     .catch(() => {
       const h = capEl('hist'); h.innerHTML = '';
@@ -5575,7 +5628,11 @@ async function showPhotoDetail(name){
     img.src = imgSrcFor(d.name || name); img.onclick = () => openView(img.src);
     box.appendChild(img);
     const info = document.createElement('div');
-    info.innerHTML = '<b>' + esc(d.name || name) + '</b><br>状态：' + (d.merged ? '已并入食材本' : '待收（等灶灵点「收补图」）') +
+    const dSc = d.scene === 'patrol' ? 'patrol' : 'pantry';
+    const dSceneLabel = d.scene_label || (dSc === 'patrol' ? '巡检补拍' : '补充食材');
+    const dState = dSc === 'patrol' ? (d.merged ? '已用于巡检分析' : '待巡检分析（等手机点「完成巡检」）')
+                                   : (d.merged ? '已并入食材本' : '待收（等灶灵点「收补图」）');
+    info.innerHTML = '<b>' + esc(d.name || name) + '</b><br>场景：' + esc(dSceneLabel) + ' · 状态：' + dState +
       ' · 大小：' + esc(fmtSize(d.bytes || 0)) + '<br>时间：' + esc(fmtPhotoTime(d.ts)) +
       '<br>SHA-256：<code style="word-break:break-all">' + esc(d.sha256 || '') + '</code>';
     box.appendChild(info);
@@ -5615,44 +5672,65 @@ async function patrolDone(){
   }
 }
 async function up(){
-  const inp = capEl('f');
-  const f = photoChosen || (inp && inp.files && inp.files[0]);
-  if(!f){ capShow('先选一张照片','err'); return; }
-  if(f.size > PHOTO_LIMIT){
-    capShow('照片太大（超过 12MB），自动压缩未成功，请换张小点的或重拍','err'); return;
-  }
-  photoChosen = f;
-  const b = capEl('b'); b.disabled = true; b.textContent = '上传中…'; capShow('上传中…','');
-  try{
-    const buf = await f.arrayBuffer();
-    const hdr = Object.assign({'Content-Type': f.type || 'application/octet-stream'}, photoHeaders());
-    const r = await fetch(apiUrl('/api/photo/upload?name=' + encodeURIComponent(f.name || 'fridge.jpg')),
-      {method:'POST', headers:hdr, body:buf});
-    const j = await r.json();
-    if(j.ok){
-      if(S.patrolMode){
-        capShow(j.duplicate ? '这张已经收到过啦，继续拍另一张' : '上传成功，继续拍另一张，拍完点「完成巡检，开始分析」','ok');
-        capEl('fsize').textContent = '已传好 · 拍完点「完成巡检，开始分析」';
-      }else{
-        capShow(j.duplicate ? '这张已经收到啦，回灶灵屏幕点「收补图」' : '上传成功，回灶灵屏幕点「收补图」','ok');
-        capEl('fsize').textContent = '已传好 · 回灶灵屏幕点「收补图」';
-      }
-      setPhotoStep(3);
-      capEl('done').style.display = 'block';
-      capEl('shot').style.display = 'none';
-      capEl('b').style.display = 'none';
-      loadPhotoStatus(); loadPhotoHistory();
-    }else{
-      capEl('b').style.display = 'block';
-      capEl('b').textContent = '重新上传';
-      capShow('上传失败：' + (j.message || '请再试一次'),'err');
+  if(photoPreparing){ capShow('照片还在处理中，稍等一下', ''); return; }
+  if(!photoQueue.length){ capShow('先选至少一张照片', 'err'); return; }
+  const b = capEl('b');
+  b.disabled = true;
+  const scene = S.patrolMode ? 'patrol' : 'pantry';
+  const sceneLabel = scene === 'patrol' ? '巡检补拍' : '补充食材';
+  const total = photoQueue.length;
+  let okCount = 0, dupCount = 0, failCount = 0, lastErr = '';
+  const failed = [], failNames = [];
+  for(let i = 0; i < total; i++){
+    const item = photoQueue[i], f = item.file;
+    b.textContent = total > 1 ? ('上传中… ' + (i+1) + '/' + total) : '上传中…';
+    capShow(total > 1 ? ('正在上传' + sceneLabel + '第 ' + (i+1) + '/' + total + ' 张…') : ('正在上传' + sceneLabel + '…'), '');
+    try{
+      if(f.size > PHOTO_LIMIT) throw new Error('照片超过 12MB');
+      const buf = await f.arrayBuffer();
+      const hdr = Object.assign({'Content-Type': f.type || 'application/octet-stream', 'X-Photo-Scene': scene}, photoHeaders());
+      const r = await fetch(apiUrl('/api/photo/upload?name=' + encodeURIComponent(f.name || 'fridge.jpg') + '&scene=' + encodeURIComponent(scene)),
+        {method:'POST', headers:hdr, body:buf});
+      const j = await r.json();
+      if(!j.ok) throw new Error(j.message || ('HTTP ' + r.status));
+      okCount++;
+      if(j.duplicate) dupCount++;
+    }catch(e){
+      failCount++;
+      failed.push(item);
+      lastErr = (e && e.message) || '网络错误';
+      failNames.push(f.name || ('第' + (i+1) + '张'));
     }
-  }catch(e){
-    capEl('b').style.display = 'block';
-    capEl('b').textContent = '重新上传';
-    capShow('上传没成功，请检查网络后再试','err');
-  }finally{
-    b.disabled = !(photoChosen || (inp && inp.files && inp.files[0]));
+  }
+  photoQueue.forEach(it => {
+    if(failed.indexOf(it) < 0 && it && it.url){ try{ URL.revokeObjectURL(it.url); }catch(e){} }
+  });
+  photoQueue = failed;
+  loadPhotoStatus(); loadPhotoHistory();
+  if(failCount){
+    renderQueue();
+    b.style.display = 'block';
+    b.disabled = false;
+    b.textContent = photoQueue.length > 1 ? ('重新上传失败的照片（' + photoQueue.length + ' 张）') : '重新上传';
+    capShow('已传好 ' + okCount + ' 张，' + failCount + ' 张失败（' + failNames.slice(0,3).join('、') + '：' + lastErr + '），可再点按钮重试', 'err');
+    return;
+  }
+  b.style.display = 'none';
+  const prevWrap = capEl('prevWrap'); if(prevWrap) prevWrap.style.display = 'none';
+  const ql = capEl('queueList'); if(ql) ql.innerHTML = '';
+  setPhotoStep(3);
+  const done = capEl('done'); done.style.display = 'block';
+  const doneHd = capEl('doneHd');
+  if(doneHd){
+    if(total > 1) doneHd.textContent = '✓ 已收到 ' + total + ' 张' + sceneLabel + '照片' + (dupCount ? ('（含 ' + dupCount + ' 张重复）') : '');
+    else doneHd.textContent = S.patrolMode ? '✓ 这张巡检照片收到啦' : '✓ 收到啦，谢谢你';
+  }
+  if(S.patrolMode){
+    capShow(total > 1 ? ('已传好 ' + total + ' 张巡检补拍，可继续拍或点「完成巡检，开始分析」') : (dupCount ? '这张已经收到过啦，继续拍另一张' : '上传成功，继续拍另一张，拍完点「完成巡检，开始分析」'), 'ok');
+    const dt = capEl('doneText'); if(dt) dt.textContent = '继续补拍其他角度，或点上方「完成巡检，开始分析」。';
+  }else{
+    capShow(total > 1 ? ('已传好 ' + total + ' 张补充食材，回灶灵屏幕点「收补图」') : (dupCount ? '这张已经收到啦，回灶灵屏幕点「收补图」' : '上传成功，回灶灵屏幕点「收补图」'), 'ok');
+    const dt = capEl('doneText'); if(dt) dt.textContent = '回到灶灵屏幕点「收补图」，我就把这些照片记进今天的食材本。';
   }
 }
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeView(); });
@@ -5790,6 +5868,15 @@ class ConsoleHandler(BaseHTTPRequestHandler):
         split = urllib.parse.urlsplit(self.path)
         q = urllib.parse.parse_qs(split.query)
         name = (q.get("name") or [self.headers.get("X-File-Name", "upload.jpg")])[0]
+        from kitchen.photo_inbox import normalize_scene
+        raw_scene = ((q.get("scene") or [""])[0]
+                     or self.headers.get("X-Photo-Scene", "") or "").strip()
+        if not raw_scene:
+            try:
+                raw_scene = str(self.app.photo_inbox.status().get("scene") or "pantry")
+            except Exception:  # noqa: BLE001
+                raw_scene = "pantry"
+        scene = normalize_scene(raw_scene)
         try:
             length = int(self.headers.get("Content-Length") or 0)
         except (TypeError, ValueError):
@@ -5812,7 +5899,7 @@ class ConsoleHandler(BaseHTTPRequestHandler):
                              "message": REASON_ZH.get("too_large", "图片过大")})
             return
         data = self.rfile.read(length)
-        result = inbox.receive(data, name)
+        result = inbox.receive(data, name, scene=scene)
         self._json(200 if result.get("ok") else 400, result)
 
     def do_HEAD(self):
@@ -5833,7 +5920,8 @@ class ConsoleHandler(BaseHTTPRequestHandler):
             elif path == "/api/photo/status":
                 self._json(200, {"ok": True, **self._photo_status()})
             elif path == "/api/photo/history":
-                self._json(200, {"ok": True, "rows": self.app.photo_inbox.history()})
+                q_scene = (q.get("scene") or [""])[0].strip()
+                self._json(200, {"ok": True, "rows": self.app.photo_inbox.history(scene=q_scene or None)})
             elif path == "/api/photo/detail":
                 det = self.app.photo_inbox.detail(first("name"))
                 if det is None:

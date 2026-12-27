@@ -166,11 +166,15 @@ def test_unified_admin_and_independent_phone_capture_page(tmp_path):
                        'id="pantryInput"', 'id="pantryList"', "今日看板", "菜谱与食材", "模拟灶灵"):
             assert absent not in cap_html, absent
         for needle in ("家里的食材本", "type=\"file\" accept=\"image/*\" capture=\"environment\"",
+                       'id="fm" type="file" accept="image/*" multiple', "pickMulti", "photoQueue",
+                       "queueList", "一次选多张", "上传 ' + photoQueue.length + ' 张照片",
                        "class=\"steps\"", 'class="shot"', "cap-upload", "prevWrap", "done",
                        "waitRows", "photoDetail", "已经记进食材本的照片", "技术计数（排障用）",
                        "/api/photo/upload", "/api/photo/status", "/api/photo/history",
                        "/api/photo/detail", "/api/photo/delete", "/api/photo/photo/",
-                       "X-Console-Token", "回到灶灵屏幕点「收补图」"):
+                       "X-Console-Token", "回到灶灵屏幕点「收补图」",
+                       "sceneChip", "巡检补拍", "补充食材", "X-Photo-Scene", "&scene=",
+                       "applyPhoneMode", "待分析", "已分析"):
             assert needle in cap_html, needle
         assert "copyCaptureLink" not in cap_html and "captureLink" not in cap_html
         assert "eval(" not in cap_html
@@ -567,3 +571,103 @@ def test_deploy_zaoling_unifies_site_and_retires_photo_inbox_service():
     # 手机补拍/管理台统一打印同一个 8770 入口
     assert "手机/电脑统一入口 : http://%s:${CONSOLE_PORT}/" in text
     assert "手机补拍直达      : http://%s:${CONSOLE_PORT}/capture" in text
+
+
+def test_capture_page_multi_upload_and_two_scenes_audit_separation(tmp_path):
+    """同一 /capture 页：支持一次选多张；巡检补拍与补充食材两个场景在状态/事件/历史/消费上严格区分。"""
+    from kitchen import photo_inbox as pi
+
+    box = pi.PhotoInbox(tmp_path / "inbox")
+    # 1) 补充食材场景（默认无请求 → pantry）
+    r_pantry = box.receive(_jpeg_bytes((200, 80, 40)), "fridge.jpg")
+    assert r_pantry["ok"] and r_pantry["scene"] == "pantry"
+    st = box.status()
+    assert st["scenario"] == "pantry" and st["scene"] == "pantry"
+    assert st["waiting_pantry"] == 1 and st["waiting_patrol"] == 0
+
+    # 2) 手动巡检请求后切到巡检补拍场景
+    box.request("拍灶台和水槽", target="patrol_manual")
+    st = box.status()
+    assert st["scenario"] == "patrol_manual" and st["scene"] == "patrol"
+    assert st["scene_label"] == "巡检补拍"
+    r_patrol = box.receive(_jpeg_bytes((40, 120, 210)), "stove.jpg")
+    assert r_patrol["ok"] and r_patrol["scene"] == "patrol"
+    st = box.status()
+    assert st["waiting_pantry"] == 1 and st["waiting_patrol"] == 1
+    assert {w["scene"] for w in st["waiting_rows"]} == {"pantry", "patrol"}
+    evs = box._events()
+    assert any(e.get("kind") == "upload_received" and e.get("scene") == "patrol" for e in evs)
+    assert any(e.get("kind") == "upload_received" and e.get("scene") == "pantry" for e in evs)
+
+    # 3) 按场景消费：吃食材图不会把巡检图带走，反之亦然
+    assert len(box.collect(prepare=False, scene="pantry")) == 1
+    st = box.status()
+    assert st["waiting_pantry"] == 0 and st["waiting_patrol"] == 1
+    hist = box.history()
+    assert [h["scene"] for h in hist] == ["pantry"]
+    assert hist[0]["scene_label"] == "补充食材"
+    assert len(box.collect(prepare=False, scene="patrol")) == 1
+    st = box.status()
+    assert st["waiting_patrol"] == 0 and st["merged_patrol"] == 1 and st["merged_pantry"] == 1
+    hist = box.history()
+    assert [h["scene"] for h in hist] == ["patrol", "pantry"]
+    assert hist[0]["scene_label"] == "巡检补拍"
+    assert [h["scene"] for h in box.history(scene="patrol")] == ["patrol"]
+    det = box.detail(hist[0]["name"])
+    assert det["scene"] == "patrol" and det["scene_label"] == "巡检补拍"
+
+    # 4) HTTP 上传显式 scene + history 场景过滤 + detail 场景标签
+    srv = _Server(tmp_path / "http")
+    try:
+        srv.app.photo_inbox.request("拍冰箱", target="fridge_or_counter")
+        st_code, out = srv.post_raw("/api/photo/upload?name=veg.jpg&scene=patrol", _jpeg_bytes((10, 200, 100)))
+        assert st_code == 200 and out["ok"] and out["scene"] == "patrol" and out["scene_label"] == "巡检补拍"
+        st_code, out2 = srv.post_raw("/api/photo/upload?name=milk.jpg&scene=pantry", _jpeg_bytes((250, 230, 100)))
+        assert st_code == 200 and out2["scene"] == "pantry"
+        st_code, out3 = srv.post_raw("/api/photo/upload?name=default.jpg", _jpeg_bytes((100, 10, 200)))
+        assert st_code == 200 and out3["scene"] == "pantry"  # 无 scene 参数跟随当前场景（补充食材）
+        code, _, raw = srv.get("/api/photo/status")
+        js = json.loads(raw)
+        assert js["scenario"] == "pantry" and js["waiting_patrol"] == 1 and js["waiting_pantry"] == 2
+        code, _, raw = srv.get("/api/photo/history?scene=patrol")
+        assert code == 200 and json.loads(raw)["rows"] == []
+        code, _, raw = srv.get("/api/photo/detail?name=" + urllib.parse.quote(out["path"].split("/")[-1]))
+        det = json.loads(raw)
+        assert det["ok"] and det["scene"] == "patrol" and det["scene_label"] == "巡检补拍"
+    finally:
+        srv.close()
+
+
+def test_capture_patrol_scene_auto_falls_back_to_pantry_when_expired_or_done(tmp_path):
+    """巡检请求完成后或 5 分钟超时后自动回到补充食材，后续默认上传不能错记为巡检。"""
+    import time as _time
+    from kitchen import photo_inbox as pi
+
+    box = pi.PhotoInbox(tmp_path / "inbox")
+    # 1) 过期的手动巡检请求 → 当前场景回落 pantry，上传默认记补充食材
+    box.request("拍灶台和水槽", target="patrol_manual")
+    evs = [json.loads(x) for x in box.events_path.read_text(encoding="utf-8").splitlines() if x.strip()]
+    for e in evs:
+        if e.get("kind") == "upload_request":
+            e["ts"] = round(_time.time() - 1000, 3)
+    box.events_path.write_text("\n".join(json.dumps(e, ensure_ascii=False) for e in evs) + "\n", encoding="utf-8")
+    st = box.status()
+    assert st["scenario"] == "pantry" and st["scene"] == "pantry"
+    assert st["patrol_active"] is False and st["patrol_state"] == "expired"
+    r = box.receive(_jpeg_bytes((11, 22, 33)), "after_expire.jpg")
+    assert r["scene"] == "pantry"
+
+    # 2) 新的巡检请求 → 巡检补拍；点完成后处于分析中，仍属巡检
+    box.request("再拍一次", target="patrol_manual")
+    st = box.status()
+    assert st["scenario"] == "patrol_manual" and st["scene"] == "patrol"
+    assert st["patrol_active"] is True and st["patrol_state"] == "waiting"
+    box.mark_patrol_done()
+    st = box.status()
+    assert st["patrol_active"] is True and st["patrol_state"] == "analyzing"
+    box.record_patrol_result("low", "灶台干净", photos=1)
+    st = box.status()
+    assert st["scenario"] == "pantry" and st["scene"] == "pantry"
+    assert st["patrol_active"] is False and st["patrol_state"] == "done"
+    r2 = box.receive(_jpeg_bytes((44, 55, 66)), "after_done.jpg")
+    assert r2["scene"] == "pantry"
