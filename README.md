@@ -1,4 +1,8 @@
-# 灶灵 ZaoLing · 一块板，三种模式
+<p align="center">
+  <img src="assets/brand/zaoling-icon-animated.gif" width="112" height="112" alt="灶灵 ZaoLing 动态图标（与板载 launcher 同一个 Lottie 动画）"/>
+</p>
+
+<h1 align="center">灶灵 ZaoLing · 一块板，三种模式</h1>
 
 **松果 CAM 上的三模式厨房智能体：灶台哨兵（巡检）+ 灶台私厨（烹饪）+ 带上下文的 AI 自由问答（语音模式）** · MiniCPM 火种计划 S2 · 智能硬件赛道
 

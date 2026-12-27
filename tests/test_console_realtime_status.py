@@ -38,9 +38,9 @@ def test_console_logo_is_real_brand_icon_and_realtime_link_markup(tmp_path):
         st, _, body = srv.get("/")
         html = body.decode("utf-8")
         assert st == 200
-        # 页头使用官方透明底灶灵图标（base64 内嵌，无外链），不是橙色方块「灶」字占位
+        # 页头使用与板载 Lottie 同源的透明动态 GIF（base64 内嵌，无外链），不是橙色方块「灶」字占位
         assert '<div class="logo" aria-hidden="true">灶</div>' not in html
-        assert 'class="logo"><img id="brandLogo" src="data:image/png;base64,' in html
+        assert 'class="logo"><img id="brandLogo" src="data:image/gif;base64,' in html
         # 顶部胶囊为实时连接状态 + 2s 轮询；设备卡由实时心跳数据渲染
         assert "实时在线" in html and "/api/status" in html
         assert "setInterval(refreshStatus, 2000)" in html
