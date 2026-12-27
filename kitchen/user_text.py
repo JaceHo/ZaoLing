@@ -25,6 +25,17 @@ _TECH_RE = re.compile(
 SUMMARY_FALLBACK = "画面暂时看不清，稍后会再确认。"
 DETAIL_FALLBACK = "暂时看不清，稍后自动再确认"
 ALERT_FALLBACK = "暂时没看清画面，请留意现场，稍后会再确认。"
+TIMEOUT_SUMMARY = "巡检识别暂时超时，正在自动重试。"
+TIMEOUT_DETAIL = "识别暂时超时，稍后自动重试"
+TIMEOUT_ALERT = "这一轮识别暂时超时，正在自动重试，请留意现场。"
+TIMEOUT_SPOKEN = "巡检识别暂时超时，正在重试，请留意现场。"
+
+_TRANSIENT_PATROL_RE = re.compile(
+    r"(?:timeouterror|timed?\s*out|\btimeout\b|urlerror|"
+    r"connectionreseterror|connectionrefusederror|remotedisconnected|"
+    r"badstatusline|incompleteread|http\s*5\d\d|5\d\d\s+(?:server|gateway))",
+    re.IGNORECASE,
+)
 STATUS_FALLBACK = "刚才的操作没成功，请稍后再试。"
 NOTICE_FALLBACK = "刚才的操作没成功，请稍后再试。"
 RECIPE_FALLBACK = "这一步暂时没成功，请再试一次。"
@@ -45,20 +56,39 @@ def _friendly(text, fallback: str) -> str:
     return fallback if looks_technical(t) else t
 
 
+def is_transient_patrol_error(text) -> bool:
+    """视觉判定是否属于网络/上游瞬时超时（不是「摄像头看不清」）。
+
+    这类错误只该短退避后自动重试，不能让同画面 unknown 冷却 120 秒，
+    也不能对用户宣称「画面看不清」。
+    """
+    return bool(_TRANSIENT_PATROL_RE.search(str(text or "")))
+
+
 def friendly_patrol_summary(text, *, fallback: str = SUMMARY_FALLBACK) -> str:
     """巡检报告摘要的用户态版本；正常文案原样保留。"""
-    return _friendly(text, fallback)
+    t = str(text or "").strip()
+    if t and is_transient_patrol_error(t):
+        return TIMEOUT_SUMMARY
+    return _friendly(t, fallback)
 
 
 def friendly_patrol_detail(text, *, fallback: str = DETAIL_FALLBACK) -> str:
     """单个点位详情摘要的用户态版本。"""
-    return _friendly(text, fallback)
+    t = str(text or "").strip()
+    if t and is_transient_patrol_error(t):
+        return TIMEOUT_DETAIL
+    return _friendly(t, fallback)
 
 
 def friendly_patrol_alert(text, *, fallback: str = ALERT_FALLBACK) -> str:
     """告警条/语音告警的用户态版本：技术错误映射自然中文，正常告警原样保留。"""
     t = str(text or "").strip()
-    if not t or looks_technical(t):
+    if not t:
+        return ""
+    if is_transient_patrol_error(t):
+        return TIMEOUT_ALERT
+    if looks_technical(t):
         return fallback
     return t
 
@@ -67,6 +97,8 @@ def friendly_spoken_alert(hazard, confidence: str = "") -> str:
     """TTS 告警文案：未知/失败/解析错误一律自然中文，不念内部状态。"""
     h = str(hazard or "").strip()
     c = str(confidence or "").strip()
+    if is_transient_patrol_error(h):
+        return TIMEOUT_SPOKEN
     if c in ("未知", "unknown") or not h or looks_technical(h):
         return "巡检异常：画面暂时看不清，请人工确认。"
     return f"巡检提醒：{h}。"

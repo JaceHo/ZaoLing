@@ -66,11 +66,13 @@ from .ingredient_pool import (SOURCE_LABELS, IngredientPool,
 from .patrol import KITCHEN_TARGETS, manual_photo_patrol, patrol
 from .power import IdlePowerPolicy
 from .state import KitchenState, acknowledge
-from .user_text import (friendly_live_error, friendly_notice,
+from .user_text import (TIMEOUT_ALERT, TIMEOUT_SUMMARY,
+                        friendly_live_error, friendly_notice,
                         friendly_omni_status, friendly_patrol_alert,
                         friendly_patrol_detail, friendly_patrol_summary,
                         friendly_recipe_text, friendly_spoken_text,
-                        friendly_status, looks_technical)
+                        friendly_status, is_transient_patrol_error,
+                        looks_technical)
 from .voice_flow import (classify_intent, classify_mode_command,
                          classify_ui_command, classify_voice_mode_command,
                          classify_recipe_choice, format_substitute_reply,
@@ -2691,6 +2693,27 @@ def _qa_screen_snapshot(ui: "KitchenUI") -> dict:
     }
 
 
+def patrol_report_transient_failure(report: dict | None) -> bool:
+    """本轮巡检是否因上游超时/断网没拿到画面结论（而不是真的看不清）。
+
+    只认点位原始判定里的 TimeoutError/URLError 等瞬时错误；用于把文案改成
+    「识别超时，正在重试」并安排 3 秒后的快速重试，避免同画面失败冷却 2 分钟。
+    """
+    if not isinstance(report, dict):
+        return False
+    if report.get("transient_error") is True:
+        return True
+    if is_transient_patrol_error(report.get("summary", "")):
+        return True
+    for item in report.get("detail") or []:
+        if not isinstance(item, dict):
+            continue
+        raw = f"{item.get('summary', '')} {item.get('_error', '')}"
+        if is_transient_patrol_error(raw):
+            return True
+    return False
+
+
 def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 targets: list[dict] | None = None,
                 log_path: str | None = None,
@@ -4244,6 +4267,9 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
     # 巡检后台任务：VLM/MAP 判定可能 10–30s，绝不能阻塞 UI 主循环（否则启动即冻结实时预览）。
     patrol_job: dict = {"thread": None, "result": None, "error": None,
                         "alerts": [], "spawn_mode": mode}
+    # 上游 VLM 超时/断网：最多 3 次快速重试（3s 后补一轮），避免睡时巡检档
+    # 一次网络抖动就挂 60s 以上，更不把失败结论塞进 120s unknown 复用冷却。
+    patrol_transient_retry: dict = {"left": 2}
     # 跨轮告警边沿门：持续同一隐患只首轮响铃/TTS/推送（600s 后才提醒一次），
     # 避免每轮巡检重复触发，导致日志膨胀、TTS 抢占、屏幕永不熄屏。
     patrol_alert_gate: dict = {"repeat_sec": 600.0}
@@ -8456,6 +8482,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             job["thread"].join(timeout=0)
             job["thread"] = None
             err = job["error"]
+            _transient_fail = False
             _phone_manual_err = bool(job.get("phone_manual"))
             if err:
                 _user_activity("patrol_failed")
@@ -8479,6 +8506,13 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             else:
                 report = job["result"] or {}
                 phone_manual = bool(job.get("phone_manual"))
+                _transient_fail = bool(
+                    not phone_manual and patrol_report_transient_failure(report))
+                if _transient_fail:
+                    # 摄像头画面是清楚的；没结论的是上游 VLM 超时。覆盖原始
+                    # 技术摘要，管理台/审计/屏显都展示「识别超时，自动重试」。
+                    report["summary"] = TIMEOUT_SUMMARY
+                    report["transient_error"] = True
                 if phone_manual:
                     phone_patrol["phase"] = "idle"
                     if report.get("photo"):
@@ -8525,7 +8559,10 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                                      and risk_changed):
                         _user_activity("patrol_alert" if new_alert else "patrol_risk")
                     if job["alerts"]:
-                        ui.alert_sink(job["alerts"][-1])
+                        if _transient_fail:
+                            ui.alert_sink(TIMEOUT_ALERT)
+                        else:
+                            ui.alert_sink(job["alerts"][-1])
                     elif _cleared_by_report and not ui.alert:
                         _append_ui_event(ui_log, "alert_auto_cleared",
                                          reason="patrol_clear", risk=risk)
@@ -8604,7 +8641,13 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             ui.render()
             if snapshot_path:
                 ui.snapshot(snapshot_path)
-            next_due = time.time() + max(0.0, _patrol_delay())
+            if _transient_fail and patrol_transient_retry["left"] > 0:
+                patrol_transient_retry["left"] -= 1
+                next_due = time.time() + 3.0
+            else:
+                if not _transient_fail:
+                    patrol_transient_retry["left"] = 2
+                next_due = time.time() + max(0.0, _patrol_delay())
         _sample_ambient()
         _bg_patrol_page = ui.page != "patrol"
         _patrol_page_enabled = (

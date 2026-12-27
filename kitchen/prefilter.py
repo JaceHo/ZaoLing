@@ -18,6 +18,8 @@ import math
 import time
 from pathlib import Path
 
+from .user_text import is_transient_patrol_error
+
 
 def _load_image(frame):
     """把路径 / bytes / bytearray / PIL Image 归一成 PIL.Image（灰度）。"""
@@ -131,6 +133,13 @@ class PrefilterState:
         return str(v.get("summary", "") or "").startswith(
             ("判定失败", "解析失败", "JSON 损坏", "采集/判定失败"))
 
+    def _is_transient(self, v: dict) -> bool:
+        """超时/断网是上游服务瞬时故障，不是画面结论；绝不能复用冷却 120s。"""
+        if v.get("_transient") is True:
+            return True
+        return is_transient_patrol_error(
+            f"{v.get('summary', '')} {v.get('_error', '')}")
+
     def lookup(self, key: str, frame) -> dict | None:
         """决定本轮是否复用；复用返回带 _prefilter 标注的旧判定副本。
 
@@ -174,6 +183,11 @@ class PrefilterState:
             now = float(self._clock())
             saved = float(self._saved_at.get(key, now))
             age = max(0.0, now - saved)
+            if self._is_unknown(prev_v) and self._is_transient(prev_v):
+                # 上游超时/断网不是「同画面看不清」：下一轮立刻重新请求，
+                # 不进 unknown 冷却窗，避免一次抖动挂 2 分钟。
+                self._analyzed += 1
+                return None
             if self._is_unknown(prev_v):
                 if self.unknown_retry_sec > 0 and age < self.unknown_retry_sec:
                     self._unknown_reused += 1
