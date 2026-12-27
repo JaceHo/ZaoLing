@@ -190,7 +190,7 @@ def test_voice_ack_button_text_clears_alert_like_tap(tmp_path, monkeypatch):
             ui, lambda t: "", lambda p: {"normal": True},
             need_exit=lambda: (
                 ui.alert is None and ui.acknowledged
-                and any("我在这里" in s for s in spoken)),
+                and any("确认你在场" in s for s in spoken)),
             **_base_kwargs(tmp_path, voice_queue=q,
                            sinks={"voice_callout": spoken.append,
                                   "log_only": lambda m: None}),
@@ -203,7 +203,7 @@ def test_voice_ack_button_text_clears_alert_like_tap(tmp_path, monkeypatch):
                for e in evs), evs
     assert any(e["event"] == "ack" and e.get("source") == "voice"
                for e in evs), evs
-    assert any("记下了" in s and "我在这里" in s for s in spoken), spoken
+    assert any("确认你在场" in s for s in spoken), spoken
 
 
 def test_voice_toggle_mode_uses_explicit_target_not_blind_toggle(tmp_path, monkeypatch):

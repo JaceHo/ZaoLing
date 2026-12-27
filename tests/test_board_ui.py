@@ -139,11 +139,12 @@ def test_ui_renders_status_and_buttons(tmp_path):
     texts = [t[2] for t in canvas.texts]
     assert "灶灵" in texts and "退出" in texts
     assert "巡检" in texts and "烹饪" in texts
-    assert "自动巡检" in texts and "手动巡检" in texts and "我在这里" in texts
+    assert "自动巡检" in texts and "手动巡检" in texts
+    assert "确认在场" not in texts, "正常态不该常驻含义不清的「确认在场」按钮"
     assert "切到离开厨房" in texts and "模式：在家" in texts
     rects = ui.button_rects()
     assert set(rects) == {"exit", "tab_patrol", "tab_recipe", "voice_btn",
-                          "patrol", "patrol_manual", "toggle_mode", "ack"}
+                          "patrol", "patrol_manual", "toggle_mode"}
     assert ui.hit((rects["tab_recipe"][0] + 5, rects["tab_recipe"][1] + 5)) == "tab_recipe"
     assert ui.hit((rects["patrol"][0] + 5, rects["patrol"][1] + 5)) == "patrol"
     assert ui.hit((rects["exit"][0] + 5, rects["exit"][1] + 5)) == "exit"
@@ -268,6 +269,11 @@ def test_live_preview_keeps_updating_while_patrol_is_slow(tmp_path):
 
 def test_run_ui_loop_buttons_toggle_ack_exit(tmp_path):
     ui, _ = _make_ui(tmp_path)
+    # 确认在场只在异常未确认时临时出现；正常底栏不常驻
+    ui.risk = "danger"
+    ui.alert = "灶台明火离人，请立即查看"
+    ui.render()
+    assert "确认在场" in [t[2] for t in ui._disp.last.texts]
     rects = ui.button_rects()
     tp = (rects["toggle_mode"][0] + 2, rects["toggle_mode"][1] + 2)
     ap = (rects["ack"][0] + 2, rects["ack"][1] + 2)
@@ -289,7 +295,6 @@ def test_run_ui_loop_buttons_toggle_ack_exit(tmp_path):
     )
     assert ui.mode == "away" and st.mode == "away"
     assert latest["st"].acked_until > time.time()
-    assert any("我在这里" in t[2] or "已确认" in t[2] for t in ui._disp.last.texts)
     assert ui._disp.shown > 0
 
 

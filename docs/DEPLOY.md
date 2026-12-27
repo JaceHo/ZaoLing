@@ -141,7 +141,7 @@ App 入口：`/maixapp/apps/zaoling/main.py` 由 launcher 启动后常驻巡检�
   - **自动巡检**：`next_due=0` 立刻跑一轮（每轮只实拍 1 张，多目标复用，预热一次）；旧口令「立即巡检」仍兼容
   - **手动巡检**：发手机补拍请求，手机打开 `/capture` 逐张拍灶台/水槽并点「完成巡检」，板端分析并合并成一份巡检报告
   - **切到离开厨房/在家**：切换 `mode` 并更新状态机（离开厨房/回家时序；旧口令「我出门了」兼容）
-  - **我在这里**：`acknowledge()` 开 90s 确认窗
+  - **确认在场**（仅异常未确认时临时出现；原「我在这里」）：`acknowledge()` 开 90s 确认窗
   - **退出**：退出应用返回 launcher
 - 告警 sink 直接写 UI 红色告警条（`ui.alert_sink`），语音仍走 VoxCPM2 + aplay；
   UI 模式下 `board_run.py --ui`，launcher 入口默认带 `--ui`，`KITCHEN_ROUNDS=1` 可冒烟一轮。

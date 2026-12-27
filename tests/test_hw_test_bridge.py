@@ -272,6 +272,26 @@ def test_console_hw_test_html_state_commands_screen_and_auth(tmp_path):
         assert code == 200 and out["ok"] is True and out["queued"] is True
         assert _wait(lambda: any(c["action"] == "voice_text" for c in seen), 2.0)
 
+        # 远程控制开关：关闭后只保留最小心跳，可随时重新开启
+        code, _, raw = srv.req("POST", "/api/hw-test/remote", {"enabled": False}, hdrs)
+        out = json.loads(raw)
+        assert code == 200 and out["ok"] and out["remote_enabled"] is False
+        assert out["remote"]["heartbeat_sec"] == hw_test.REMOTE_HEARTBEAT_SEC
+        code, _, raw = srv.req("GET", "/api/hw-test/state" + q)
+        st = json.loads(raw)
+        assert st["remote_enabled"] is False and st["heartbeat_sec"] == hw_test.REMOTE_HEARTBEAT_SEC
+        code, _, _ = srv.req("POST", "/api/hw-test/remote", {}, hdrs)
+        assert code == 400
+        code, _, raw = srv.req("POST", "/api/hw-test/remote", {"enabled": True}, hdrs)
+        assert code == 200 and json.loads(raw)["remote_enabled"] is True
+
+        # 点击画面坐标（tap_at）：走同一命令队列，返回 target/miss
+        code, _, raw = srv.req("POST", "/api/hw-test/command",
+                               {"action": "tap_at", "x": 320, "y": 430}, hdrs)
+        out = json.loads(raw)
+        assert code == 200 and out["ok"] is True and out["queued"] is True
+        assert _wait(lambda: any(c["action"] == "tap_at" for c in seen), 2.0)
+
         code, _, raw = srv.req("POST", "/api/hw-test/command",
                                {"action": "screenshot", "trigger": "manual"}, hdrs)
         out = json.loads(raw)
@@ -329,7 +349,8 @@ def test_board_loop_hw_bridge_mode_tap_voice_silent_and_screenshot(tmp_path):
         assert state["mode_id"] == "patrol"
         buttons = {b["target"]: b for b in state["buttons"]}
         assert {"tab_patrol", "tab_recipe", "voice_btn", "patrol",
-                "toggle_mode", "ack"} <= set(buttons)
+                "toggle_mode"} <= set(buttons)
+        assert "ack" not in buttons, "正常态不应常驻确认在场按钮"
         assert "离开" in buttons["toggle_mode"]["label"]
 
         # 1) 异步截屏：主循环拷贝画布 + 后台线程编码到内存盘（不写数据盘）
@@ -459,3 +480,76 @@ def test_board_loop_hw_voice_text_qa_mode_responds_with_real_voice(tmp_path, mon
         t.join(timeout=5)
     assert not errors, errors
     assert not t.is_alive()
+
+
+# ---------------------------------------------------------------- remote control
+def test_build_command_tap_at_and_remote_flag(tmp_path):
+    cmd = hw_test.build_command({"action": "tap_at", "x": "123.6", "y": 45})
+    assert cmd["x"] == 124 and cmd["y"] == 45
+    with pytest.raises(hw_test.HwTestError):
+        hw_test.build_command({"action": "tap_at", "x": None})
+    with pytest.raises(hw_test.HwTestError):
+        hw_test.build_command({"action": "tap_at", "x": 9999, "y": 0})
+
+    root = hw_test.ensure_layout(tmp_path / "hw")
+    assert hw_test.remote_state(root)["enabled"] is True
+    off = hw_test.set_remote_enabled(root, False)
+    assert off["enabled"] is False and hw_test.remote_enabled(root) is False
+    assert hw_test.remote_state(root)["heartbeat_sec"] == hw_test.REMOTE_HEARTBEAT_SEC
+    assert hw_test.set_remote_enabled(root, True)["enabled"] is True
+
+
+def test_board_loop_tap_at_hit_miss_and_remote_heartbeat(tmp_path):
+    ui = _make_ui()
+    root = hw_test.ensure_layout(tmp_path / "hw_test")
+    stop_evt = threading.Event()
+    errors: list[str] = []
+
+    def runner():
+        board_ui.run_ui_loop(
+            ui, lambda t: "", lambda p: {"normal": True},
+            need_exit=stop_evt.is_set,
+            **_base_kwargs(tmp_path, root,
+                           sinks={"log_only": lambda m: None}),
+        )
+
+    t = threading.Thread(target=runner, daemon=True)
+    t.start()
+    try:
+        st = _wait(lambda: hw_test.read_json(root / "state.json"), 5.0)
+        assert st and st["remote_enabled"] is True and st["buttons"]
+        toggle = next(b for b in st["buttons"] if b["target"] == "toggle_mode")
+        x, y, w, h = toggle["rect"]
+        hit_cmd = hw_test.enqueue_command(root, {
+            "action": "tap_at", "x": int(x + w // 2), "y": int(y + h // 2)})
+        res = hw_test.wait_result(root, hit_cmd["id"], 2.5)
+        assert res and res["ok"] and res["target"] == "toggle_mode" and res["queued"], res
+        st2 = _wait(lambda: (lambda s: s if s and s.get("mode") == "away" else None)(
+            hw_test.read_json(root / "state.json")), 3.0)
+        assert st2 and ui.mode == "away", (st2, ui.mode)
+
+        miss_cmd = hw_test.enqueue_command(root, {"action": "tap_at", "x": 5, "y": 300})
+        miss = hw_test.wait_result(root, miss_cmd["id"], 2.5)
+        assert miss and miss["ok"] and miss["miss"] is True and "miss" in miss["message"]
+        evs = hw_test.recent_events(root, 80)
+        assert any(e.get("type") == "tap" and e.get("phase") == "miss"
+                   and e.get("action") == "tap_at" for e in evs)
+
+        # 关闭远程控制：板端只写最小心跳（没有 buttons/modes），但仍在线
+        hw_test.set_remote_enabled(root, False)
+        hb = _wait(lambda: (lambda s: s if s and s.get("minimal") and s.get("remote_enabled") is False
+                            else None)(hw_test.read_json(root / "state.json")), 3.5)
+        assert hb and hb.get("heartbeat") is True and hb.get("buttons") == []
+        # 随时重新打开：恢复全量状态和按钮
+        hw_test.set_remote_enabled(root, True)
+        full = _wait(lambda: (lambda s: s if s and s.get("remote_enabled") is True
+                              and s.get("buttons") else None)(
+            hw_test.read_json(root / "state.json")), 3.5)
+        assert full and any(b["target"] == "patrol" for b in full["buttons"])
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"{type(e).__name__}: {e}")
+    finally:
+        stop_evt.set()
+        t.join(timeout=5)
+    assert not errors, errors
+    assert not t.is_alive(), "主循环未退出"

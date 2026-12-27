@@ -21,14 +21,14 @@ def test_patrol_single_primary_normal_and_danger(tmp_path):
     ui, _ = _make_ui(tmp_path)
     ui.page = "patrol"
 
-    # 正常态：只有「立即巡检」是亮绿主 CTA；「切到离开厨房」退为深底亮蓝字次级
+    # 正常态：只有「自动巡检」是亮绿主 CTA；不常驻「确认在场」
     ui.set_report({"ts": time.time(), "risk": "safe", "summary": "无异常", "detail": []})
     ui.render()
     rects = ui.button_rects()
     bg = _bg_map(ui)
     assert bg[rects["patrol"]] == board_ui.ACCENT
     assert bg[rects["toggle_mode"]] == board_ui.CARD_LIGHT
-    assert bg[rects["ack"]] == board_ui.GREY
+    assert "ack" not in rects
 
     # 危险态：主 CTA 切给「我在这里」；模式切换仍不抢眼
     ui.set_report({"ts": time.time(), "risk": "danger",

@@ -58,7 +58,7 @@ DEFAULT_PORT = 8770
 DEFAULT_HOST = "127.0.0.1"
 MAX_BODY = 64 * 1024
 HEARTBEAT_FRESH_SEC = 90.0     # board_state / audit / ui_events 任一心跳在该窗口内 → 板端在线
-HW_TEST_ONLINE_SEC = 5.0       # 真板硬件测试桥 state.json 心跳窗口（约每 0.4s 刷新）
+HW_TEST_ONLINE_SEC = 12.0      # 真板桥在线窗口：远程关=5s 最小心跳，开=0.4s 全量状态
 LOGO_PATH = ROOT / "board_app" / "icon.png"
 VOICE_PREVIEW_TEXT = "你好，我是小灵，你的厨房助理。"
 VOICE_PREVIEW_TIMEOUT_SEC = 45.0
@@ -2189,6 +2189,7 @@ class ConsoleApp:
         online = bool(board and age is not None and 0 <= age <= HW_TEST_ONLINE_SEC)
         events = hw_test_mod.recent_events(root, limit=30)
         events.reverse()
+        remote = hw_test_mod.remote_state(root)
         return {
             "ok": True,
             "online": online,
@@ -2198,11 +2199,43 @@ class ConsoleApp:
             "events": events,
             "server_ts": now,
             "online_window_sec": HW_TEST_ONLINE_SEC,
+            "remote": remote,
+            "remote_enabled": bool(remote.get("enabled", True)),
+            "board_remote_enabled": (board.get("remote_enabled")
+                                     if isinstance(board, dict) else None),
+            "board_minimal": bool((board or {}).get("minimal")) if board else False,
+            "heartbeat_sec": remote.get("heartbeat_sec", hw_test_mod.REMOTE_HEARTBEAT_SEC),
+        }
+
+    def hw_test_set_remote(self, enabled: bool) -> dict:
+        """开关远程控制：关掉后板端只留每 5 秒最小心跳，随时可再打开。"""
+        root = hw_test_mod.root_dir(self.data_dir)
+        remote = hw_test_mod.set_remote_enabled(root, bool(enabled))
+        board = hw_test_mod.read_json(root / "state.json")
+        try:
+            age = time.time() - float((board or {}).get("ts") or 0)
+        except (TypeError, ValueError):
+            age = 999.0
+        online = bool(board and 0 <= age <= HW_TEST_ONLINE_SEC)
+        return {
+            "ok": True,
+            "online": online,
+            "remote": remote,
+            "remote_enabled": bool(remote["enabled"]),
+            "message": ("远程控制已开启：板端恢复实时画面与全量菜单"
+                        if remote["enabled"]
+                        else "远程控制已关闭：板端仅保留 5 秒最小心跳，随时可重新开启"),
         }
 
     def hw_test_command(self, body: dict) -> dict:
         root = hw_test_mod.root_dir(self.data_dir)
         cmd = hw_test_mod.build_command(body)  # 参数错先在落盘前抛 HwTestError
+        remote = hw_test_mod.remote_state(root)
+        if not remote.get("enabled", True):
+            return {
+                "ok": False, "remote_off": True, "action": cmd["action"],
+                "error": "远程控制已关闭：请在管理台「远程控制」页点「开启远程控制」后再操作",
+            }
         board = hw_test_mod.read_json(root / "state.json")
         try:
             age = time.time() - float((board or {}).get("ts") or 0)
@@ -2211,8 +2244,8 @@ class ConsoleApp:
         if not board or age > HW_TEST_ONLINE_SEC:
             return {
                 "ok": False, "offline": True, "action": cmd["action"],
-                "error": ("真板硬件测试桥离线：板端 App 未运行，或部署的版本还不支持"
-                          "（state.json 超过 5 秒未刷新）"),
+                "error": ("远程控制桥离线：板端 App 未运行，或部署的版本还不支持"
+                          f"（state.json 超过 {int(HW_TEST_ONLINE_SEC)} 秒未刷新）"),
             }
         queued = hw_test_mod.enqueue_command(root, cmd)
         cid = queued["id"]
@@ -2233,7 +2266,7 @@ class ConsoleApp:
             return {"ok": False, "pending": True, "queued": True, "id": cid,
                     "action": action,
                     "error": "截屏已排队，板端 2.8 秒内未返回（主循环可能正忙），稍后会自动更新"}
-        if action in ("tap", "mode"):
+        if action in ("tap", "mode", "tap_at"):
             res = hw_test_mod.wait_result(root, cid, timeout=1.2)
             if res is not None:
                 out = {
@@ -2520,6 +2553,30 @@ tr:last-child td{border-bottom:0}
 .hwtest-log{max-height:240px}
 .hwtest-log .lrow.err{color:#ff9aa0}
 .hwtest-log .lrow.ok b{color:#7fe8d6}
+.rc-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.75fr);gap:12px;margin-top:10px;align-items:start}
+@media (max-width:900px){.rc-layout{grid-template-columns:1fr}}
+.rc-screenblock{margin-top:0!important}
+.rc-toolbar{align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.rc-toolbar select{min-height:34px;padding:4px 8px;border-radius:9px;background:#0b2423;color:var(--text);border:1px solid var(--line2);font-size:12px}
+.rc-screenbox{position:relative;margin-top:6px;min-height:260px;display:flex;align-items:center;justify-content:center;background:#020908;border:1px solid var(--line2);border-radius:12px;padding:4px;overflow:hidden}
+.rc-screenbox img{display:none;width:100%;height:auto;max-height:72vh;object-fit:contain;border-radius:8px;border:1px solid var(--line2);background:#000;cursor:crosshair;user-select:none;-webkit-user-drag:none}
+.rc-screenbox .empty{border:0;padding:30px 12px;text-align:center}
+.rc-screenbox.rc-off img{filter:blur(7px) brightness(.45);pointer-events:none}
+.rc-offmask{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(3,12,11,.62);color:#fff;font-weight:700;font-size:15px;text-align:center;padding:14px}
+.rc-offmask small{font-weight:500;color:var(--muted);font-size:12px;max-width:340px;line-height:1.5}
+.rc-pointer{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid var(--orange2);border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.55),0 0 12px var(--orange);pointer-events:none;z-index:2}
+.rc-pointer::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:var(--orange2)}
+.rc-side .hwtest-block{margin-top:0;margin-bottom:10px}
+.rc-side .hwtest-block:last-child{margin-bottom:0}
+.rc-grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;margin-top:10px;align-items:start}
+@media (max-width:900px){.rc-grid2{grid-template-columns:1fr}}
+.rc-setgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:620px){.rc-setgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rc-setgrid label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted);line-height:1.35}
+.rc-setgrid input{width:100%;box-sizing:border-box;background:rgba(7,28,27,.65);border:1px solid var(--line2);border-radius:9px;color:var(--text);padding:7px 9px;font-size:13px;outline:none;min-height:36px}
+.rc-setgrid input:focus{border-color:var(--orange)}
+.rc-load-note b{color:var(--text)}
+.rc-side .hwtest-menu{max-height:290px;overflow:auto}
 .notice{font-size:12px;color:var(--muted);background:rgba(7,28,27,.5);border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-top:10px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,18px);background:#123a36;border:1px solid var(--orange);color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90vw;box-shadow:var(--shadow)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -2655,7 +2712,7 @@ footer{margin-top:22px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
     <button class="tab-btn" data-tab="recipes" role="tab" aria-selected="false">菜谱与食材</button>
     <button class="tab-btn" data-tab="presets" role="tab" aria-selected="false">场景预设</button>
     <button class="tab-btn" data-tab="notify" role="tab" aria-selected="false">通知与硬件</button>
-    <button class="tab-btn" data-tab="sim" role="tab" aria-selected="false">模拟灶灵</button>
+    <button class="tab-btn" data-tab="sim" role="tab" aria-selected="false">远程控制</button>
   </nav>
 
   <section class="tab active" id="tab-dashboard">
@@ -2870,68 +2927,89 @@ footer{margin-top:22px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
   </section>
 
   <section class="tab" id="tab-sim">
-    <h2 class="sec" style="margin-top:0">模拟灶灵 <small>不接硬件，点按钮看状态机与回答</small></h2>
-    <div class="sim-wrap">
-      <div class="card">
-        <div class="row spread">
-          <div class="sim-status" id="simStatus"></div>
-          <span class="chip blue" id="simPreset">默认参数</span>
-        </div>
-        <div class="sim-buttons">
-          <button class="btn primary" data-sim="leave">离开厨房（我出门了）</button>
-          <button class="btn" data-sim="stove_on">灶台开火</button>
-          <button class="btn" data-sim="what_to_eat">今天吃什么</button>
-          <button class="btn" data-sim="ack">我在这里</button>
-          <button class="btn ghost" data-sim="return">回到厨房</button>
-          <button class="btn ghost" data-sim="stove_off">关火</button>
-          <button class="btn ghost" data-sim="advance" data-seconds="30">等 30 秒</button>
-          <button class="btn ghost" data-sim="advance" data-seconds="60">等 60 秒</button>
-        </div>
-        <div class="searchrow">
-          <input type="text" id="simIngredients" value="西红柿,鸡蛋,土豆" aria-label="模拟食材">
-          <button class="btn sm ghost" data-sim="what_to_eat">按这些食材推荐</button>
-          <button class="btn sm ghost" data-sim="reset">重置</button>
-        </div>
-        <div class="sim-reply" id="simReply"></div>
-        <div class="sim-state" id="simState"></div>
-        <div class="notice" id="simNote"></div>
+    <div class="row spread" style="align-items:flex-start;gap:10px;flex-wrap:wrap">
+      <div>
+        <h2 class="sec" style="margin:0">远程控制 <small>大屏实时画面 · 点画面=点板端真实菜单 · 可随时关闭，板端只留 5 秒最小心跳</small></h2>
+        <div class="tip">真板硬件测试桥（同一套文件 IPC）· 控制时开启：状态约 0.4 秒上报、画面按所选秒数刷新；不控制时关闭：不截屏、不刷菜单、不轮询指令，板端仅 5 秒最小心跳。板端熄屏/降亮但 App 还在时也能远程唤醒与操作（熄屏时第一下只点亮，再点一次才触发）。</div>
       </div>
-      <div class="card">
-        <h2 class="sec" style="margin-top:0">状态机记录 <small>最近 8 步</small></h2>
-        <div class="sim-log" id="simLog"></div>
+      <div class="row">
+        <span class="chip muted" id="rcRemoteChip">读取中…</span>
+        <button type="button" class="btn primary" id="btnRemoteToggle">关闭远程控制</button>
       </div>
     </div>
 
-    <h2 class="sec">真板硬件测试 <small>真板 640×480 · 截屏仅内存缓存不落盘，指令异步执行不阻塞主程序</small></h2>
     <div class="card hwtest-card" id="hwTestCard">
       <div class="row spread">
         <div class="sim-status" id="hwTestStatus"></div>
         <span class="chip muted" id="hwTestLink">等待连接</span>
       </div>
-      <div class="hwtest-grid">
-        <div class="hwtest-block">
-          <h3>1. 模式切换</h3>
-          <div class="hwtest-modes" id="hwTestModes"></div>
-          <h3>2. 菜单点击 <small>当前模式下屏幕上的全部按钮</small></h3>
-          <div class="hwtest-menu" id="hwTestMenu"></div>
-          <div class="notice" id="hwTestActionNote">切换模式后，这里会列出该模式当前屏幕上的全部菜单按钮。</div>
-        </div>
-        <div class="hwtest-block">
-          <h3>3. 板端截屏 <small>非实时预览；只显示最近一次截屏</small></h3>
-          <div class="row">
-            <button type="button" class="btn sm primary" id="btnHwShot">手动截屏</button>
-            <label class="hwtest-check"><input type="checkbox" id="chkHwShotTimer"> 定时截屏（每 5 秒）</label>
-            <span class="chip muted" id="hwTestShotState">尚未截屏</span>
+      <div class="rc-layout">
+        <div class="hwtest-block rc-screenblock">
+          <div class="row spread rc-toolbar">
+            <div class="row">
+              <button type="button" class="btn sm primary" id="btnHwShot">立即刷新画面</button>
+              <label class="hwtest-check"><input type="checkbox" id="chkHwShotTimer" checked> 自动刷新</label>
+              <select id="rcRefreshInterval" aria-label="画面刷新间隔">
+                <option value="1000">每 1 秒</option>
+                <option value="1500" selected>每 1.5 秒</option>
+                <option value="2000">每 2 秒</option>
+                <option value="5000">每 5 秒</option>
+              </select>
+              <span class="chip muted" id="hwTestShotState">尚未截屏</span>
+            </div>
+            <button type="button" class="btn sm ghost" id="btnRcDebug" aria-pressed="false">显示调试</button>
           </div>
-          <div class="hwtest-screenbox">
-            <img id="hwTestScreen" alt="板端最近一次截屏" style="display:none">
-            <div class="empty" id="hwTestNoShot">点「手动截屏」或开启定时截屏后，这里显示板端当前画面</div>
+          <div class="rc-screenbox" id="rcScreenBox">
+            <img id="hwTestScreen" alt="板端实时画面（点击画面即点击板端菜单）" style="display:none">
+            <div class="empty" id="hwTestNoShot">远程控制开启后，这里显示板端当前大屏画面（约 1.5 秒刷新）</div>
+            <div class="rc-pointer" id="rcPointer" style="display:none"></div>
+            <div class="rc-offmask" id="rcOffMask" style="display:none">远程控制已关闭<br><small>板端仅保留每 5 秒最小心跳（不截屏、不刷菜单、不轮询指令），点右上角「开启远程控制」可随时恢复</small></div>
           </div>
           <div class="tip" id="hwTestShotMeta"></div>
+          <div class="notice" id="hwTestActionNote">直接点画面上的按钮位置：自动缩放到板端 640×480 坐标并真实点击；点到空白处会提示 miss，不会影响板端。</div>
+        </div>
+        <div class="rc-side">
+          <div class="hwtest-block">
+            <h3>1. 模式切换</h3>
+            <div class="hwtest-modes" id="hwTestModes"></div>
+            <h3>2. 快捷菜单 <small>当前模式屏幕上全部按钮（等同点画面）</small></h3>
+            <div class="hwtest-menu" id="hwTestMenu"></div>
+          </div>
+          <div class="hwtest-block rc-load-note">
+            <h3>低功耗与刷新节拍</h3>
+            <div class="tip" id="rcLoadNote">开启：状态 0.4 秒 / 画面按上方所选秒数；关闭：板端仅 5 秒最小心跳，不截屏、不扫指令；离开页面或手机锁屏时自动暂停。</div>
+          </div>
         </div>
       </div>
+      <div class="rc-grid2">
+        <div class="hwtest-block" id="rcSettingsCard">
+          <h3>远程设置 <small>安全阈值 / 闲时省电 · 保存后板端约 1–2 秒热更新</small></h3>
+          <div class="rc-setgrid">
+            <label>灶热阈值<input type="number" id="rcStoveHot" min="0.05" max="1" step="0.05" inputmode="decimal"></label>
+            <label>在家宽限（秒）<input type="number" id="rcPersonGrace" min="5" max="600" step="5" inputmode="numeric"></label>
+            <label>离开厨房宽限（秒）<input type="number" id="rcAwayGrace" min="5" max="600" step="5" inputmode="numeric"></label>
+            <label>确认时长（秒）<input type="number" id="rcAck" min="15" max="600" step="5" inputmode="numeric"></label>
+            <label>闲时降亮（秒）<input type="number" id="rcIdleDim" min="0" max="600" step="5" inputmode="numeric"></label>
+            <label>闲时熄屏（秒）<input type="number" id="rcIdleSleep" min="0" max="1800" step="5" inputmode="numeric"></label>
+          </div>
+          <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:9px">
+            <button type="button" class="btn sm primary" id="btnRcSaveSettings">保存并生效</button>
+            <button type="button" class="btn sm ghost" id="btnRcReloadSettings">重新读取</button>
+            <button type="button" class="btn sm ghost" id="btnRcMoreSettings">音色 / 通知设置 →</button>
+            <span class="chip muted" id="rcSettingsState">尚未读取</span>
+          </div>
+        </div>
+        <div class="hwtest-block">
+          <h3>实时日志 <small id="rcLogCount">最近 30 条 · 模式 / 点击 / 语音 / 开关</small></h3>
+          <div class="sim-log hwtest-log" id="hwTestLog"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="rcDebugArea" style="display:none">
+      <h2 class="sec">调试模式 <small>模拟语音 / 模拟灶灵 / 状态机记录 · 仅调试用，一键收起</small></h2>
       <div class="hwtest-block">
-        <h3>4. 模拟语音命令 <small>文字直通语音命令链；输入不合成人声，dev/mimic 静默，qa 真板真实执行并语音回应</small></h3>
+        <h3>模拟语音命令 <small>文字直通语音命令链；输入不合成人声，dev/mimic 静默，qa 真板真实执行并语音回应</small></h3>
         <div class="searchrow">
           <input type="text" id="hwTestVoiceText" maxlength="400" placeholder="例如：今晚吃什么 / 小灵，西红柿炒鸡蛋要炒多久 / 下一步" aria-label="模拟语音命令文字">
           <button type="button" class="btn primary" id="btnHwVoiceSend">发送模拟语音</button>
@@ -2940,9 +3018,36 @@ footer{margin-top:22px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
         <div class="sim-reply" id="hwTestVoiceReply">尚未发送模拟语音</div>
         <div class="notice" id="hwTestVoiceNote">文字直接走语音命令处理链（输入不合成人声）。dev/mimic 静默处理不发声；qa 真板按真实语音命令执行，真实切页/反馈并由板端喇叭语音回应。</div>
       </div>
-      <div class="hwtest-block">
-        <h3>调试日志 <small>最近 30 条 · 真板写入 data/hw_test/events.jsonl</small></h3>
-        <div class="sim-log hwtest-log" id="hwTestLog"></div>
+      <div class="sim-wrap" style="margin-top:10px">
+        <div class="card">
+          <h2 class="sec" style="margin-top:0">模拟灶灵 <small>不接硬件，点按钮看状态机与回答（调试用）</small></h2>
+          <div class="row spread">
+            <div class="sim-status" id="simStatus"></div>
+            <span class="chip blue" id="simPreset">默认参数</span>
+          </div>
+          <div class="sim-buttons">
+            <button class="btn primary" data-sim="leave">离开厨房（我出门了）</button>
+            <button class="btn" data-sim="stove_on">灶台开火</button>
+            <button class="btn" data-sim="what_to_eat">今天吃什么</button>
+            <button class="btn" data-sim="ack">确认在场</button>
+            <button class="btn ghost" data-sim="return">回到厨房</button>
+            <button class="btn ghost" data-sim="stove_off">关火</button>
+            <button class="btn ghost" data-sim="advance" data-seconds="30">等 30 秒</button>
+            <button class="btn ghost" data-sim="advance" data-seconds="60">等 60 秒</button>
+          </div>
+          <div class="searchrow">
+            <input type="text" id="simIngredients" value="西红柿,鸡蛋,土豆" aria-label="模拟食材">
+            <button class="btn sm ghost" data-sim="what_to_eat">按这些食材推荐</button>
+            <button class="btn sm ghost" data-sim="reset">重置</button>
+          </div>
+          <div class="sim-reply" id="simReply"></div>
+          <div class="sim-state" id="simState"></div>
+          <div class="notice" id="simNote"></div>
+        </div>
+        <div class="card">
+          <h2 class="sec" style="margin-top:0">状态机记录 <small>最近 8 步</small></h2>
+          <div class="sim-log" id="simLog"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -3071,7 +3176,7 @@ function setTab(name, opts){
   else if(name === 'recipes'){ loadRecipes(); loadPantry(); loadPhotoStatus(); loadPhotoHistory(); }
   else if(name === 'presets') loadPresets();
   else if(name === 'notify') loadNotify();
-  else if(name === 'sim'){ loadSim(); if(typeof hwTestInit === 'function') hwTestInit(); }
+  else if(name === 'sim'){ if(typeof HW !== 'undefined' && HW.debug) loadSim(); if(typeof hwTestInit === 'function') hwTestInit(); }
 }
 function initialTab(){
   const q = new URLSearchParams(location.search).get('tab');
@@ -3180,7 +3285,7 @@ async function loadDashboard(){
       (d.has_audit ? '' : '<div class="notice"><b>还没有审计记录</b>：在灶灵屏幕完成一轮巡检或做菜后这里会出现证据链。' +
         '<div class="row" style="margin-top:8px">' +
         '<button class="btn sm primary" onclick="setTab(\'recipes\')">先拍一张补食材</button>' +
-        '<button class="btn sm" onclick="setTab(\'sim\')">去模拟灶灵体验</button></div></div>');
+        '<button class="btn sm" onclick="setTab(\'sim\')">去远程控制</button></div></div>');
     const rec = d.recent_events || [];
     const evThumb = (e) => {
       if(e.photo_ok && e.photo_name){
@@ -3954,8 +4059,8 @@ async function simSend(action, payload){
   }catch(err){ toast('模拟失败：' + err.message); }
 }
 
-/* ---------- 真板硬件测试（模拟灶灵 Tab 内）：模式/菜单/截屏/文字模拟语音 ---------- */
-const HW = {state:null, initialShot:false, shotBusy:false, timer:null, timerOn:false, lastScreenKey:'', pollBusy:false};
+/* ---------- 远程控制（大屏实时画面 + 点画面=点板端菜单 + 可收起调试） ---------- */
+const HW = {state:null, shotBusy:false, pollBusy:false, timer:null, timerOn:true, lastScreenKey:'', lastShotAt:0, debug:false};
 function hwEl(id){ return document.getElementById(id); }
 function fmtHwTime(ts){
   if(!ts) return '--:--:--';
@@ -3970,25 +4075,34 @@ function hwTestNote(msg, isErr){
   el.textContent = msg || '';
   el.style.color = isErr ? '#ff9aa0' : '';
 }
+function hwRemoteOn(){ return !(HW.state && HW.state.remote_enabled === false); }
+function hwIntervalMs(){
+  const sel = hwEl('rcRefreshInterval');
+  const n = sel ? Number(sel.value) : 1500;
+  return (n && n >= 500) ? n : 1500;
+}
 function renderHwScreen(screen, online){
   const img = hwEl('hwTestScreen'), no = hwEl('hwTestNoShot');
   const stateEl = hwEl('hwTestShotState'), metaEl = hwEl('hwTestShotMeta');
   if(!img || !no) return;
+  const remoteOn = hwRemoteOn();
   if(screen && screen.ok && screen.seq){
     const key = String(screen.seq) + ':' + String(screen.ts);
     if(HW.lastScreenKey !== key){
       HW.lastScreenKey = key;
-      img.onload = () => { img.style.display = 'block'; no.style.display = 'none'; };
+      img.onload = () => {
+        img.style.display = 'block'; no.style.display = 'none';
+      };
       img.onerror = () => {
         img.style.display = 'none'; no.style.display = 'block';
-        no.textContent = '截屏图加载失败（可能鉴权失败或文件被清理），点「手动截屏」重试';
+        no.textContent = '画面加载失败（鉴权或临时文件被清理），点「立即刷新画面」重试';
       };
       img.src = apiUrl('/api/hw-test/screen.jpg?seq=' + encodeURIComponent(screen.seq) + '&t=' + encodeURIComponent(screen.ts));
     }
-    if(stateEl) stateEl.textContent = screen.trigger === 'timer' ? '定时截屏'
-      : screen.trigger === 'init' ? '初始截屏'
-      : screen.trigger === 'manual' ? '手动截屏' : '已截屏';
-    if(metaEl) metaEl.textContent = '最近截屏 ' + fmtHwTime(screen.ts) + ' · ' + (screen.width || '?') + '×' + (screen.height || '?')
+    if(stateEl) stateEl.textContent = screen.trigger === 'timer' ? '自动刷新'
+      : screen.trigger === 'init' ? '初始画面'
+      : screen.trigger === 'manual' ? '手动刷新' : '已刷新';
+    if(metaEl) metaEl.textContent = '最近画面 ' + fmtHwTime(screen.ts) + ' · ' + (screen.width || '?') + '×' + (screen.height || '?')
       + ' · ' + Math.round((screen.bytes || 0) / 1024) + 'KB'
       + (screen.storage === 'ram' ? ' · 仅内存' : '')
       + ' · 拷贝 ' + (screen.copy_ms != null ? screen.copy_ms : '?') + 'ms / 编码 ' + (screen.encode_ms != null ? screen.encode_ms : '?') + 'ms';
@@ -3998,6 +4112,10 @@ function renderHwScreen(screen, online){
   } else {
     if(stateEl) stateEl.textContent = online ? '尚未截屏' : '离线';
     if(metaEl) metaEl.textContent = '';
+    if(!remoteOn){
+      img.style.display = 'none'; no.style.display = 'block';
+      no.textContent = '远程控制已关闭：点右上角「开启远程控制」随时恢复大屏画面';
+    }
   }
 }
 function renderHwTest(st){
@@ -4005,6 +4123,19 @@ function renderHwTest(st){
   HW.state = st;
   const b = st.board || {};
   const online = !!st.online;
+  const remoteOn = hwRemoteOn();
+  const rcChip = hwEl('rcRemoteChip'), rcBtn = hwEl('btnRemoteToggle');
+  if(rcChip){
+    rcChip.textContent = remoteOn ? '远程控制 · 已开启' : '远程控制 · 已关闭（5s 心跳）';
+    rcChip.className = 'chip ' + (remoteOn ? 'teal' : 'muted');
+  }
+  if(rcBtn){
+    rcBtn.textContent = remoteOn ? '关闭远程控制' : '开启远程控制';
+    rcBtn.className = 'btn ' + (remoteOn ? 'ghost' : 'primary');
+  }
+  const box = hwEl('rcScreenBox'), mask = hwEl('rcOffMask');
+  if(box) box.classList.toggle('rc-off', !remoteOn);
+  if(mask) mask.style.display = remoteOn ? 'none' : 'flex';
   const link = hwEl('hwTestLink');
   if(link){
     if(online){
@@ -4023,6 +4154,7 @@ function renderHwTest(st){
       const modeLabels = {patrol:'巡检模式', recipe:'烹饪模式', voice:'语音模式', audit:'记录'};
       const parts = [];
       parts.push('<span class="chip blue">' + esc(modeLabels[b.mode_id] || b.page || '未知') + '</span>');
+      if(!remoteOn) parts.push('<span class="chip amber">远程控制已关闭 · 最小心跳</span>');
       if(b.omni_state) parts.push('<span class="chip orange">Omni ' + esc(b.omni_state) + '</span>');
       if(b.power_state && b.power_state !== 'active') parts.push('<span class="chip amber">' + (b.power_state === 'sleep' ? '熄屏' : '降亮') + '</span>');
       if(b.cook_active) parts.push('<span class="chip">' + esc(b.cook_done ? '已做完' : '做菜中') + (b.dish_name ? ' · ' + esc(b.dish_name) : (b.cook_step ? ' · ' + esc(b.cook_step) : '')) + '</span>');
@@ -4039,7 +4171,7 @@ function renderHwTest(st){
       {id:'voice', label:'语音模式'}, {id:'audit', label:'记录'}
     ];
     modesEl.innerHTML = modes.map(m => {
-      const dis = !online || m.available === false;
+      const dis = !online || !remoteOn || m.available === false;
       return '<button type="button" class="btn sm' + (m.active ? ' active' : '') + '" data-hw-mode="' + esc(m.id) + '"'
         + (dis ? ' disabled' : '') + '>' + esc(m.label || m.id) + '</button>';
     }).join('');
@@ -4047,7 +4179,9 @@ function renderHwTest(st){
   const menuEl = hwEl('hwTestMenu');
   if(menuEl){
     if(!online){
-      menuEl.innerHTML = '<div class="empty">真板离线：启动板端 App（或部署支持硬件测试桥的版本）后自动显示各模式菜单</div>';
+      menuEl.innerHTML = '<div class="empty">真板离线：启动板端 App（或部署支持远程控制的版本）后自动显示菜单</div>';
+    } else if(!remoteOn){
+      menuEl.innerHTML = '<div class="empty">远程控制已关闭：板端只保留最小心跳；点右上角「开启远程控制」恢复</div>';
     } else {
       const btns = Array.isArray(b.buttons) ? b.buttons : [];
       if(!btns.length){
@@ -4100,7 +4234,9 @@ function renderHwTest(st){
         text = '切模式 → ' + (e.mode || '') + ' · ' + (e.message || (e.ok ? '成功' : '失败'))
           + (e.page ? ' · page=' + e.page : '') + (e.omni_state ? ' · omni=' + e.omni_state : '');
       } else if(e.type === 'tap'){
-        text = '点击 ' + (e.target || '') + ' · ' + (e.phase || '')
+        text = (e.action === 'tap_at' ? '画面点 (' + (e.x != null ? e.x : '?') + ',' + (e.y != null ? e.y : '?') + ') ' : '点击 ')
+          + (e.target ? (e.target + ' · ') : '') + (e.phase || '') + (e.miss ? ' miss' : '')
+          + (e.message && e.phase !== 'queued' ? ' · ' + e.message : '')
           + (e.ok === false ? ' 失败' : '')
           + (e.latency_ms != null ? ' · ' + e.latency_ms + 'ms' : '')
           + (e.error ? ' · ' + e.error : '');
@@ -4110,12 +4246,27 @@ function renderHwTest(st){
           + (e.voice_reply ? ' · 语音回应' : (e.silent ? ' · 静默' : ''))
           + (e.ms != null ? ' · ' + e.ms + 'ms' : '')
           + (e.error ? ' · ' + e.error : '');
+      } else if(e.type === 'remote'){
+        text = '远程控制 → ' + (e.enabled ? '开启' : '关闭') + (e.message ? ' · ' + e.message : '');
       } else {
         text = JSON.stringify(e);
       }
       return '<div class="lrow' + cls + '"><b>' + esc(t) + '</b> ' + esc(text) + '</div>';
-    }).join('') : '<div class="empty">还没有硬件测试记录</div>';
+    }).join('') : '<div class="empty">还没有调试记录</div>';
   }
+  hwEnsureTimer();
+}
+function hwEnsureTimer(){
+  if(HW.timer) return;
+  if(S.tab !== 'sim' || !HW.timerOn) return;
+  HW.timer = setInterval(() => {
+    if(S.tab !== 'sim' || !HW.timerOn || document.hidden) return;
+    const st = HW.state;
+    if(!st || !st.online || st.remote_enabled === false) return;
+    if(HW.shotBusy) return;
+    if(Date.now() - HW.lastShotAt < hwIntervalMs()) return;
+    hwTestScreenshot('timer', true);
+  }, 350);
 }
 async function hwTestPoll(){
   if(HW.pollBusy) return;
@@ -4123,40 +4274,42 @@ async function hwTestPoll(){
   try{
     const st = await api('/api/hw-test/state', undefined, 6000);
     renderHwTest(st);
-    if(st && st.online && !HW.initialShot && S.tab === 'sim'){
-      HW.initialShot = true;
-      hwTestScreenshot('init', true);
-    }
   }catch(err){
-    renderHwTest({online:false, board:{}, screen:{}, events:[]});
+    renderHwTest(Object.assign({}, HW.state || {}, {online:false, board: HW.state ? (HW.state.board || {}) : {}, events: HW.state ? (HW.state.events || []) : []}));
   }finally{
     HW.pollBusy = false;
   }
 }
-async function hwTestInit(){ await hwTestPoll(); }
+async function hwTestInit(){
+  const chk = hwEl('chkHwShotTimer');
+  if(chk) HW.timerOn = !!chk.checked;
+  if(typeof rcLoadSettings === 'function') rcLoadSettings();
+  await hwTestPoll();
+  hwEnsureTimer();
+  if(HW.state && HW.state.online && HW.state.remote_enabled !== false && HW.timerOn){
+    HW.lastShotAt = 0;
+  }
+}
 function hwStopTimer(){
   if(HW.timer){ clearInterval(HW.timer); HW.timer = null; }
-  HW.timerOn = false;
-  const chk = hwEl('chkHwShotTimer');
-  if(chk) chk.checked = false;
 }
 function hwSetTimer(on){
-  if(HW.timer){ clearInterval(HW.timer); HW.timer = null; }
   HW.timerOn = !!on;
   const chk = hwEl('chkHwShotTimer');
   if(chk) chk.checked = HW.timerOn;
-  if(!HW.timerOn) return;
-  hwTestScreenshot('timer', true);
-  HW.timer = setInterval(() => {
-    if(S.tab !== 'sim'){ hwStopTimer(); return; }
-    if(!HW.shotBusy) hwTestScreenshot('timer', true);
-  }, 5000);
+  hwStopTimer();
+  if(HW.timerOn){
+    HW.lastShotAt = 0;
+    hwEnsureTimer();
+  }
 }
 async function hwTestScreenshot(trigger, silent){
   if(HW.shotBusy) return null;
+  if(trigger === 'timer' && (!HW.state || !HW.state.online || HW.state.remote_enabled === false)) return null;
   HW.shotBusy = true;
+  HW.lastShotAt = Date.now();
   const stateEl = hwEl('hwTestShotState');
-  if(stateEl && !silent) stateEl.textContent = '截屏中…';
+  if(stateEl && !silent) stateEl.textContent = '刷新中…';
   try{
     const r = await api('/api/hw-test/command', {
       method:'POST', headers:{'Content-Type':'application/json'},
@@ -4164,11 +4317,10 @@ async function hwTestScreenshot(trigger, silent){
     }, 5000);
     if(r && r.screen){ renderHwScreen(r.screen, true); }
     if(r && r.ok){
-      if(!silent) hwTestNote('已截屏：' + fmtHwTime(r.screen && r.screen.ts), false);
+      if(!silent) hwTestNote('画面已刷新：' + fmtHwTime(r.screen && r.screen.ts), false);
     } else {
       const msg = (r && (r.error || r.message)) || '截屏失败';
       if(!silent) hwTestNote(msg, true);
-      else if(trigger !== 'timer' && trigger !== 'init') hwTestNote(msg, true);
     }
     return r;
   }catch(err){
@@ -4176,7 +4328,7 @@ async function hwTestScreenshot(trigger, silent){
     return null;
   }finally{
     HW.shotBusy = false;
-    setTimeout(hwTestPoll, 350);
+    setTimeout(hwTestPoll, 300);
   }
 }
 async function hwTestCommand(payload, okNote){
@@ -4196,20 +4348,89 @@ async function hwTestCommand(payload, okNote){
     return null;
   }
 }
+async function rcToggleRemote(){
+  const btn = hwEl('btnRemoteToggle');
+  if(btn && btn.disabled) return;
+  const want = !hwRemoteOn();
+  if(btn) btn.disabled = true;
+  try{
+    const r = await api('/api/hw-test/remote', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({enabled: want})
+    }, 5000);
+    const msg = (r && r.message) || (want ? '远程控制已开启' : '远程控制已关闭');
+    hwTestNote(msg, false);
+    toast(msg);
+    HW.lastShotAt = 0;
+    await hwTestPoll();
+    if(want && HW.state && HW.state.online){
+      await hwTestScreenshot('init', true);
+    }
+  }catch(err){
+    hwTestNote('切换远程控制失败：' + err.message, true);
+    toast('切换远程控制失败：' + err.message);
+  }finally{
+    if(btn) btn.disabled = false;
+  }
+}
+async function rcScreenClick(e){
+  if(!HW.state || !HW.state.online){ hwTestNote('真板离线，无法点击', true); return; }
+  if(HW.state.remote_enabled === false){ hwTestNote('远程控制已关闭：先点右上角「开启远程控制」', true); return; }
+  const img = hwEl('hwTestScreen'), box = hwEl('rcScreenBox');
+  if(!img || img.style.display === 'none' || !img.naturalWidth || !box) return;
+  const rect = img.getBoundingClientRect();
+  if(!rect.width || !rect.height) return;
+  const sw = Number((HW.state.screen || {}).width) || img.naturalWidth || 640;
+  const sh = Number((HW.state.screen || {}).height) || img.naturalHeight || 480;
+  let rx = (e.clientX - rect.left) / rect.width;
+  let ry = (e.clientY - rect.top) / rect.height;
+  rx = Math.max(0, Math.min(1, rx)); ry = Math.max(0, Math.min(1, ry));
+  const bx = Math.max(0, Math.min(sw - 1, Math.round(rx * (sw - 1))));
+  const by = Math.max(0, Math.min(sh - 1, Math.round(ry * (sh - 1))));
+  const ptr = hwEl('rcPointer');
+  if(ptr){
+    const brect = box.getBoundingClientRect();
+    ptr.style.left = Math.round(rect.left - brect.left + rx * rect.width) + 'px';
+    ptr.style.top = Math.round(rect.top - brect.top + ry * rect.height) + 'px';
+    ptr.style.display = 'block';
+    clearTimeout(rcScreenClick._pt);
+    rcScreenClick._pt = setTimeout(() => { ptr.style.display = 'none'; }, 1500);
+  }
+  hwTestNote('点画面 (' + bx + ', ' + by + ') → 发给板端真实点击…', false);
+  const r = await hwTestCommand({action:'tap_at', x: bx, y: by}, '');
+  if(!r) return;
+  const res = r.result || r;
+  if(r.ok && (res.miss || r.miss)){
+    hwTestNote('Miss：板端 (' + bx + ', ' + by + ') 没有菜单按钮，板端保持不变', false);
+    toast('Miss：这个位置没有板端按钮');
+  } else if(r.ok){
+    const msg = res.message || r.message || '已点击板端菜单';
+    hwTestNote(msg, false);
+    toast(msg);
+  } else {
+    hwTestNote(r.error || r.message || '板端拒绝点击', true);
+  }
+  setTimeout(hwTestPoll, 250); setTimeout(hwTestScreenshot, 500, 'timer', true);
+  setTimeout(hwTestPoll, 1000); setTimeout(hwTestScreenshot, 1300, 'timer', true);
+  setTimeout(hwTestPoll, 1800);
+}
 async function hwModeClick(mode, label){
   hwTestNote('切换模式：' + (label || mode) + ' …', false);
   const r = await hwTestCommand({action:'mode', mode}, '');
   if(r && r.ok && r.message) hwTestNote(r.message, false);
-  setTimeout(hwTestPoll, 250); setTimeout(hwTestPoll, 800);
+  setTimeout(hwTestPoll, 250); setTimeout(hwTestScreenshot, 500, 'timer', true);
+  setTimeout(hwTestPoll, 900); setTimeout(hwTestScreenshot, 1200, 'timer', true);
 }
 async function hwTapClick(target, needConfirm, label){
   if(needConfirm && !window.confirm('将按板端真实按钮「' + (label || target) + '」执行（退出会返回 launcher）。确定发送？')) return;
   hwTestNote('点击菜单：' + (label || target) + ' …', false);
   const r = await hwTestCommand({action:'tap', target}, '');
   if(r && r.ok){
-    hwTestNote('已发送点击：' + (label || target) + (r.result && r.result.queued ? '（看截屏/日志确认结果）' : ''), false);
+    hwTestNote('已发送点击：' + (label || target) + (r.result && r.result.queued ? '（看画面/日志确认结果）' : ''), false);
   }
-  setTimeout(hwTestPoll, 250); setTimeout(hwTestPoll, 700); setTimeout(hwTestPoll, 1500);
+  setTimeout(hwTestPoll, 250); setTimeout(hwTestScreenshot, 500, 'timer', true);
+  setTimeout(hwTestPoll, 800); setTimeout(hwTestScreenshot, 1100, 'timer', true);
+  setTimeout(hwTestPoll, 1500);
 }
 async function hwVoiceSend(){
   const inp = hwEl('hwTestVoiceText');
@@ -4229,6 +4450,76 @@ async function hwVoiceSend(){
     if(btn) btn.disabled = false;
   }
 }
+function rcSetDebug(on){
+  HW.debug = !!on;
+  const area = hwEl('rcDebugArea'), btn = hwEl('btnRcDebug');
+  if(area) area.style.display = HW.debug ? 'block' : 'none';
+  if(btn){
+    btn.textContent = HW.debug ? '收起调试' : '显示调试';
+    btn.setAttribute('aria-pressed', HW.debug ? 'true' : 'false');
+  }
+  if(HW.debug) loadSim();
+}
+function rcSettingsState(msg, isErr){
+  const el = hwEl('rcSettingsState');
+  if(el){ el.textContent = msg || ''; el.style.color = isErr ? '#ff9aa0' : ''; }
+}
+function rcFillSettings(n){
+  n = n || {};
+  const safe = n.safety || {}, pw = n.power || {};
+  const setVal = (id, v) => { const el = hwEl(id); if(el) el.value = (v == null ? '' : v); };
+  setVal('rcStoveHot', safe.stove_hot_threshold);
+  setVal('rcPersonGrace', safe.person_grace_sec);
+  setVal('rcAwayGrace', safe.away_return_grace_sec);
+  setVal('rcAck', safe.ack_sec);
+  setVal('rcIdleDim', pw.idle_dim_sec);
+  setVal('rcIdleSleep', pw.idle_sleep_sec);
+}
+async function rcLoadSettings(){
+  rcSettingsState('读取中…', false);
+  try{
+    const n = await api('/api/notify');
+    S.notify = n;
+    rcFillSettings(n);
+    rcSettingsState('已读取当前生效值', false);
+  }catch(err){
+    rcSettingsState('读取失败：' + err.message, true);
+  }
+}
+async function rcSaveSettings(){
+  const btn = hwEl('btnRcSaveSettings');
+  if(btn && btn.disabled) return;
+  if(btn) btn.disabled = true;
+  rcSettingsState('保存中…', false);
+  const val = id => { const el = hwEl(id); return el ? el.value : ''; };
+  const payload = {
+    safety: {
+      stove_hot_threshold: Number(val('rcStoveHot')),
+      person_grace_sec: Number(val('rcPersonGrace')),
+      away_return_grace_sec: Number(val('rcAwayGrace')),
+      ack_sec: Number(val('rcAck'))
+    },
+    power: {
+      idle_dim_sec: Number(val('rcIdleDim')),
+      idle_sleep_sec: Number(val('rcIdleSleep'))
+    }
+  };
+  try{
+    const r = await api('/api/hardware/settings', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    }, 8000);
+    if(r && r.report){ S.notify = r.report; rcFillSettings(r.report); if(typeof renderNotify === 'function') renderNotify(r.report); }
+    rcSettingsState('已保存，板端约 1–2 秒自动生效', false);
+    toast('远程设置已保存并生效');
+  }catch(err){
+    rcSettingsState('保存失败：' + err.message, true);
+    toast('保存失败：' + err.message);
+  }finally{
+    if(btn) btn.disabled = false;
+  }
+}
+
 (function bindHwTest(){
   const modes = hwEl('hwTestModes');
   if(modes) modes.addEventListener('click', e => {
@@ -4246,6 +4537,20 @@ async function hwVoiceSend(){
   if(shotBtn) shotBtn.addEventListener('click', () => hwTestScreenshot('manual', false));
   const chk = hwEl('chkHwShotTimer');
   if(chk) chk.addEventListener('change', () => hwSetTimer(!!chk.checked));
+  const sel = hwEl('rcRefreshInterval');
+  if(sel) sel.addEventListener('change', () => { HW.lastShotAt = 0; });
+  const debugBtn = hwEl('btnRcDebug');
+  if(debugBtn) debugBtn.addEventListener('click', () => rcSetDebug(!HW.debug));
+  const remoteBtn = hwEl('btnRemoteToggle');
+  if(remoteBtn) remoteBtn.addEventListener('click', rcToggleRemote);
+  const rcSaveBtn = hwEl('btnRcSaveSettings');
+  if(rcSaveBtn) rcSaveBtn.addEventListener('click', rcSaveSettings);
+  const rcReloadBtn = hwEl('btnRcReloadSettings');
+  if(rcReloadBtn) rcReloadBtn.addEventListener('click', rcLoadSettings);
+  const rcMoreBtn = hwEl('btnRcMoreSettings');
+  if(rcMoreBtn) rcMoreBtn.addEventListener('click', () => setTab('notify'));
+  const screenImg = hwEl('hwTestScreen');
+  if(screenImg) screenImg.addEventListener('click', rcScreenClick);
   const voiceBtn = hwEl('btnHwVoiceSend');
   if(voiceBtn) voiceBtn.addEventListener('click', hwVoiceSend);
   const clearBtn = hwEl('btnHwVoiceClear');
@@ -4574,7 +4879,8 @@ setInterval(refreshStatus, 2000);
 setInterval(renderConnectionPill, 1000);
 setInterval(() => { if(S.tab === 'dashboard') loadDashboard(); }, 12000);
 setInterval(() => { if(S.tab === 'recipes'){ loadPhotoStatus(); loadPhotoHistory(); } }, 6000);
-setInterval(() => { if(S.tab === 'sim' && typeof hwTestPoll === 'function') hwTestPoll(); }, 1200);
+setInterval(() => { if(S.tab === 'sim' && !document.hidden && typeof hwTestPoll === 'function') hwTestPoll(); }, 1200);
+document.addEventListener('visibilitychange', () => { if(!document.hidden && S.tab === 'sim'){ try{ HW.lastShotAt = 0; }catch(e){} if(typeof hwTestPoll === 'function') hwTestPoll(); } });
 </script>
 </body>
 </html>
@@ -5453,6 +5759,11 @@ class ConsoleHandler(BaseHTTPRequestHandler):
                 except hw_test_mod.HwTestError as e:
                     self._err(400, str(e)); return
                 self._json(200, out)
+            elif path == "/api/hw-test/remote":
+                if "enabled" not in body:
+                    self._err(400, "缺少 enabled（true/false）")
+                else:
+                    self._json(200, self.app.hw_test_set_remote(bool(body.get("enabled"))))
             elif path == "/api/sim/action":
                 action = str(body.get("action") or "")
                 payload = {k: v for k, v in body.items() if k != "action"}

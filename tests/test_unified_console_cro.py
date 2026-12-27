@@ -106,7 +106,7 @@ def test_unified_admin_and_independent_phone_capture_page(tmp_path):
             ("recipes", "菜谱与食材"),
             ("presets", "场景预设"),
             ("notify", "通知与硬件"),
-            ("sim", "模拟灶灵"),
+            ("sim", "远程控制"),
         ]
         audit_part = html[html.index('id="tab-audit"'):html.index('id="tab-presets"')]
         for needle in ("记录与报告", "复核清单", "哈希链", "截图证据",
@@ -151,7 +151,7 @@ def test_unified_admin_and_independent_phone_capture_page(tmp_path):
         assert "X-Console-Token" in html
         assert "eval(" not in html
         assert "<script src=" not in html and "cdn." not in html.lower()
-        assert "先拍一张补食材" in html and "去模拟灶灵体验" in html
+        assert "先拍一张补食材" in html and "去远程控制" in html
         assert ".tab-btn{min-height:44px}" in html
         assert 'role="tab"' in html and 'aria-selected="true"' in html
         assert "aria-label=\"家里的食材本管理\"" in html

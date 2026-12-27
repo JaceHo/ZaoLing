@@ -41,13 +41,23 @@ def test_manual_patrol_button_and_voice_commands(tmp_path):
     assert "立即巡检" not in texts
     rects = ui.button_rects()
     assert "patrol" in rects and "patrol_manual" in rects
-    # 四个按钮互不重叠且在屏内
-    boxes = [rects[k] for k in ("patrol", "patrol_manual", "toggle_mode", "ack")]
+    # 正常态三个按钮互不重叠且在屏内（「确认在场」只在异常未确认时临时出现）
+    assert "ack" not in rects
+    boxes = [rects[k] for k in ("patrol", "patrol_manual", "toggle_mode")]
     for x, y, w, h in boxes:
         assert x >= 0 and y >= 0 and x + w <= 640 and y + h <= 480
     assert boxes[0][0] + boxes[0][2] <= boxes[1][0]
     assert boxes[1][0] + boxes[1][2] <= boxes[2][0]
-    assert boxes[2][0] + boxes[2][2] <= boxes[3][0]
+    ui.set_report({"ts": 1.0, "risk": "warn", "summary": "灶台温度偏高", "detail": []})
+    ui.render()
+    rects_u = ui.button_rects()
+    assert "ack" in rects_u and "确认在场" in [t[2] for t in ui._disp.last.texts]
+    boxes_u = [rects_u[k] for k in ("patrol", "patrol_manual", "toggle_mode", "ack")]
+    for (x, y, w, h) in boxes_u:
+        assert x >= 0 and y >= 0 and x + w <= 640 and y + h <= 480
+    assert boxes_u[2][0] + boxes_u[2][2] <= boxes_u[3][0]
+    assert voice_flow.classify_ui_command("确认在场") == ("ack", "")
+    ui.acknowledged = False
     assert ui.hit((rects["patrol_manual"][0] + 2,
                    rects["patrol_manual"][1] + 2)) == "patrol_manual"
 

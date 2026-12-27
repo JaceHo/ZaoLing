@@ -237,7 +237,7 @@ def test_console_http_tabs_dashboard_recipes_notify_and_exports(tmp_path):
         st, _, body = srv.get("/")
         html = body.decode("utf-8")
         assert st == 200 and "灶灵" in html
-        for tab in ("今日看板", "场景预设", "菜谱与食材", "通知与硬件", "模拟灶灵"):
+        for tab in ("今日看板", "场景预设", "菜谱与食材", "通知与硬件", "远程控制"):
             assert tab in html, tab
         assert "<script src=" not in html and "cdn." not in html.lower()
 

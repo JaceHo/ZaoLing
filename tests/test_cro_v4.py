@@ -177,8 +177,6 @@ def test_patrol_danger_promotes_ack_and_clears_alert_after_confirm(tmp_path):
     assert ui.alert is None
     assert ui.acknowledged is True
     ui.render()
-    texts = [t[2] for t in ui._disp.last.texts]
-    assert any("已确认" in t for t in texts)
     c2 = ui._disp.last
     rects2 = ui.button_rects()
 
@@ -190,7 +188,7 @@ def test_patrol_danger_promotes_ack_and_clears_alert_after_confirm(tmp_path):
         return None
 
     assert bg_of2("patrol") == board_ui.ACCENT
-    assert bg_of2("ack") == board_ui.GREY
+    assert "ack" not in rects2, "确认后告警清除，确认键应随之下线"
 
     # 新巡检结果到来后 acknowledged 复位，异常时再次提升确认键
     ui.set_report({"ts": time.time(), "risk": "warn", "summary": "灶台温度偏高",

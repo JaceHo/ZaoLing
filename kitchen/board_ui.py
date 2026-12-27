@@ -2,7 +2,7 @@
 """灶灵 ZaoLing · 松果CAM 触屏 UI（640×480 横屏，2.4" 屏）—— 按 CRO 审计重构。
 
 三种主模式（顶栏：巡检 / 烹饪 / 语音，另有记录页；退出二次确认防误触）：
-- 巡检模式（巡检页）：风险卡 + 实拍预览 + 最新判定 + 立即巡检/切到离开厨房/我在这里；
+- 巡检模式（巡检页）：风险卡 + 实拍预览 + 最新判定 + 自动巡检/手动巡检/切到离开厨房（异常未确认时临时出现「确认在场」）；
 - 烹饪模式（烹饪页）：统一食材池 + 手机补图/随口说 + 推荐 + 分步教学 + 计时；
 - 语音模式（自由问答）：左侧实时台面画面不变，右侧显示提示/识别文本/
   灶灵回答；结合当前页面/菜品/步骤/食材/计时/巡检结果/饮食与对话记忆自由问答，
@@ -1185,15 +1185,26 @@ class KitchenUI:
             # 语音输入中（主循环同步等待结果）：底部无按钮，只显示提示
             return rects
         if self.page == "patrol":
-            # 四键一排：自动巡检 / 手动巡检 / 切模式 / 我在这里（146px 各一，
-            # 4 字按钮文案在 0.85 缩放下宽约 82px，留足触控间隔）。
-            bw = (w - 32 - 24) // 4
-            rects.update({
-                "patrol": (16, y, bw, 74),
-                "patrol_manual": (16 + bw + 8, y, bw, 74),
-                "toggle_mode": (16 + 2 * (bw + 8), y, bw, 74),
-                "ack": (16 + 3 * (bw + 8), y, bw, 74),
-            })
+            # 正常态三键一排：自动巡检 / 手动巡检 / 切模式（大字、大触控区）。
+            # 只有异常/告警未确认时才临时出现第四键「确认在场」——它不再是
+            # 常驻按钮，免得用户不知道“我在这里”是干什么的。
+            urgent = ((self.risk in ("danger", "warn") or bool(self.alert))
+                      and not self.acknowledged)
+            if urgent:
+                bw = (w - 32 - 24) // 4
+                rects.update({
+                    "patrol": (16, y, bw, 74),
+                    "patrol_manual": (16 + bw + 8, y, bw, 74),
+                    "toggle_mode": (16 + 2 * (bw + 8), y, bw, 74),
+                    "ack": (16 + 3 * (bw + 8), y, bw, 74),
+                })
+            else:
+                bw = (w - 32 - 16) // 3
+                rects.update({
+                    "patrol": (16, y, bw, 74),
+                    "patrol_manual": (16 + bw + 8, y, bw, 74),
+                    "toggle_mode": (16 + 2 * (bw + 8), y, bw, 74),
+                })
         else:
             if self.cook is not None and self.cook_step:
                 # 做菜模式：下一步主导（332px），重做 + 换一道辅按钮
@@ -2031,18 +2042,18 @@ class KitchenUI:
         toggle_txt = "切到离开厨房" if self.mode != "away" else "切到在家"
         urgent = ((self.risk in ("danger", "warn") or bool(self.alert))
                   and not self.acknowledged)
-        # 单一主 CTA 随状态切换：异常时「我在这里」优先（用户先确认安全），
+        # 单一主 CTA 随状态切换：异常时「确认在场」优先（用户先确认安全），
         # 正常时「自动巡检」优先；手动巡检/切模式为次级按钮，不抢主 CTA。
         auto_bg, auto_fg = ((CARD_LIGHT, FG) if urgent else (ACCENT, BG))
-        ack_bg, ack_fg = ((ACCENT, BG) if urgent else (GREY, FG))
         self._draw_button(c, image, "patrol", rects["patrol"], "自动巡检",
-                          auto_bg, auto_fg, scale=0.78)
+                          auto_bg, auto_fg, scale=0.80)
         self._draw_button(c, image, "patrol_manual", rects["patrol_manual"],
-                          "手动巡检", CARD_LIGHT, BLUE, scale=0.78)
+                          "手动巡检", CARD_LIGHT, BLUE, scale=0.80)
         self._draw_button(c, image, "toggle_mode", rects["toggle_mode"],
                           toggle_txt, CARD_LIGHT, BLUE, scale=0.66)
-        self._draw_button(c, image, "ack", rects["ack"], "我在这里",
-                          ack_bg, ack_fg, scale=0.78)
+        if "ack" in rects:
+            self._draw_button(c, image, "ack", rects["ack"], "确认在场",
+                              ACCENT, BG, scale=0.78)
 
     def _render_recipe(self, c, image, w, h):
         top = 58
@@ -6275,17 +6286,17 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 on_state(state)
             ui.alert = None
             ui.acknowledged = True
-            ui.set_status("已确认：我在这里（90s 内降级）")
-            _ack_voice = "好，记下了，我在这里。"
+            ui.set_status("已确认在场（90s 内降级）")
+            _ack_voice = "好，已确认你在场。"
             ui.emit_feedback("ack", source="voice", voice=_ack_voice)
             _append_ui_event(ui_log, "ack", source="voice")
-            _record_audit("patrol", "ack", title="我在这里",
+            _record_audit("patrol", "ack", title="确认在场",
                           summary="用户确认在场，90 秒内降级",
                           meta={"mode": state.mode, "source": "voice",
                                 "feedback": ui.feedback_meta(
                                     "ack", source="voice", voice=_ack_voice)},
                           recipe_photo=True)
-        _speak("好，记下了，我在这里。", "patrol")
+        _speak("好，已确认你在场。", "patrol")
         ui.render()
         if snapshot_path:
             ui.snapshot(snapshot_path)
@@ -7085,12 +7096,12 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             on_state(state)
         ui.alert = None
         ui.acknowledged = True
-        ui.set_status("已确认：我在这里（90s 内降级）")
+        ui.set_status("已确认在场（90s 内降级）")
         src = str((payload or {}).get("source") or "harness")
-        voice_ack = "好，记下了，我在这里。"
+        voice_ack = "好，已确认你在场。"
         ui.emit_feedback("ack", source=src, voice=voice_ack)
         _append_ui_event(ui_log, "ack", source=src)
-        _record_audit("patrol", "ack", title="我在这里",
+        _record_audit("patrol", "ack", title="确认在场",
                       summary="用户确认在场，90 秒内降级",
                       meta={"mode": state.mode,
                             "feedback": ui.feedback_meta(
@@ -7200,6 +7211,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
     hw_shots = {"seq": 0}
     hw_tap_box = {"pending": None}
     hw_state_meta = {"ts": 0.0, "seq": 0}
+    hw_remote = {"enabled": True, "checked": 0.0}
 
     def _hw_log(event: dict) -> None:
         if hw_root is not None:
@@ -7452,14 +7464,60 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             "last_sim_voice": sim_voice.get("last"),
         }
 
+    def _hw_remote_active(force: bool = False) -> bool:
+        """远程控制开关：开=0.4s 全量状态；关=5s 最小心跳（不写按钮/不截屏）。"""
+        if hw_root is None:
+            return False
+        now = time.time()
+        if force or now - float(hw_remote["checked"]) >= 0.5:
+            try:
+                enabled = bool(hw_test_mod.remote_enabled(hw_root))
+            except Exception:  # noqa: BLE001
+                enabled = True
+            if enabled != bool(hw_remote["enabled"]):
+                hw_remote["enabled"] = enabled
+                hw_state_meta["ts"] = 0.0
+                _hw_log({
+                    "type": "remote", "ok": True, "enabled": enabled,
+                    "message": ("远程控制已开启" if enabled
+                                else "远程控制已关闭（仅保留 5 秒最小心跳）"),
+                })
+            hw_remote["checked"] = now
+        return bool(hw_remote["enabled"])
+
+    def _hw_minimal_payload() -> dict:
+        page = str(getattr(ui, "page", "") or "")
+        omni = str(getattr(ui, "omni_state", "") or "")
+        return {
+            "ts": time.time(),
+            "seq": int(hw_state_meta["seq"]) + 1,
+            "page": page,
+            "mode_id": hw_test_mod.mode_id_for_state(page, omni),
+            "omni_state": omni,
+            "power_state": str(power_state or ""),
+            "mode": str(getattr(ui, "mode", "") or ""),
+            "risk": str(getattr(ui, "risk", "") or ""),
+            "minimal": True,
+            "heartbeat": True,
+            "remote_enabled": False,
+            "buttons": [],
+            "modes": [],
+        }
+
     def _hw_publish_state(force: bool = False) -> None:
         if hw_root is None:
             return
+        enabled = _hw_remote_active()
         now = time.time()
-        if not force and now - float(hw_state_meta["ts"]) < 0.4:
+        interval = 0.4 if enabled else float(hw_test_mod.REMOTE_HEARTBEAT_SEC)
+        if not force and now - float(hw_state_meta["ts"]) < interval:
             return
         try:
-            payload = _hw_state_payload()
+            if enabled:
+                payload = _hw_state_payload()
+            else:
+                payload = _hw_minimal_payload()
+            payload["remote_enabled"] = enabled
             hw_state_meta["seq"] = int(payload.get("seq") or 0)
             hw_state_meta["ts"] = now
             hw_test_mod.write_json_atomic(hw_root / "state.json", payload)
@@ -7588,6 +7646,58 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             })
             _hw_log({"type": "tap", "phase": "queued", "id": cmd_id,
                      "target": target, "ok": True})
+            return
+        if action == "tap_at":
+            try:
+                x = int(cmd.get("x"))
+                y = int(cmd.get("y"))
+            except (TypeError, ValueError):
+                res = {"ok": False, "action": "tap_at", "error": "点击坐标无效"}
+                hw_test_mod.write_result(hw_root, cmd_id, res)
+                _hw_log({"type": "tap", "phase": "error", "id": cmd_id,
+                         "action": "tap_at", "ok": False, "error": res["error"]})
+                return
+            if hw_tap_box["pending"] is not None:
+                res = {"ok": False, "action": "tap_at", "x": x, "y": y,
+                       "error": "上一条点击尚未执行完，请稍后再点"}
+                hw_test_mod.write_result(hw_root, cmd_id, res)
+                _hw_log({"type": "tap", "phase": "error", "id": cmd_id,
+                         "action": "tap_at", "x": x, "y": y,
+                         "ok": False, "error": res["error"]})
+                return
+            point = (x, y)
+            hit = None
+            try:
+                w = int(getattr(ui, "w", 0) or 0)
+                h = int(getattr(ui, "h", 0) or 0)
+                if not (w and h) or (0 <= x < w and 0 <= y < h):
+                    hit = ui.hit(point)
+            except Exception:  # noqa: BLE001
+                hit = None
+            if not hit:
+                msg = f"板端坐标 ({x}, {y}) 没有菜单（miss）"
+                res = {"ok": True, "action": "tap_at", "x": x, "y": y,
+                       "miss": True, "message": msg}
+                hw_test_mod.write_result(hw_root, cmd_id, res)
+                _hw_log({"type": "tap", "phase": "miss", "id": cmd_id,
+                         "action": "tap_at", "x": x, "y": y,
+                         "ok": True, "message": msg})
+                return
+            target = str(hit)
+            label = _hw_label(target)
+            _user_activity("admin_hw_tap")
+            hw_tap_box["pending"] = {
+                "id": cmd_id, "target": target, "pt": point,
+                "queued_ts": time.time(),
+            }
+            msg = f"已点击板端菜单：{label}"
+            res = {"ok": True, "action": "tap_at", "x": x, "y": y,
+                   "target": target, "label": label, "message": msg,
+                   "queued": True}
+            hw_test_mod.write_result(hw_root, cmd_id, res)
+            _hw_log({"type": "tap", "phase": "queued", "id": cmd_id,
+                     "action": "tap_at", "x": x, "y": y,
+                     "target": target, "ok": True, "message": msg})
             return
         if action == "mode":
             mode = str(cmd.get("mode") or "").strip().lower()
@@ -7728,6 +7838,10 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
 
     def _hw_poll_commands() -> None:
         if hw_root is None or hw_tap_box["pending"] is not None:
+            return
+        # 远程控制关闭时不再扫描 inbox（低功耗）：开启开关走 remote.json 标志位，
+        # 不依赖命令队列，所以关闭期间随时可被管理台重新打开。
+        if not _hw_remote_active():
             return
         cmd = hw_test_mod.take_one_command(hw_root)
         if cmd is None:
@@ -8498,11 +8612,11 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                         on_state(state)
                     ui.alert = None
                     ui.acknowledged = True
-                    ui.set_status("已确认：我在这里（90s 内降级）")
-                    _ack_voice = "好，记下了，我在这里。"
+                    ui.set_status("已确认在场（90s 内降级）")
+                    _ack_voice = "好，已确认你在场。"
                     ui.emit_feedback("ack", source="button", voice=_ack_voice)
                     _append_ui_event(ui_log, "ack")
-                    _record_audit("patrol", "ack", title="我在这里",
+                    _record_audit("patrol", "ack", title="确认在场",
                                   summary="用户确认在场，90 秒内降级",
                                   meta={"mode": state.mode,
                                         "feedback": ui.feedback_meta(

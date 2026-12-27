@@ -10,7 +10,8 @@
 目录布局（位于 data/hw_test/，由 console 与 board app 共用 data 目录）：
   inbox/<id>.json       管理台 → 板端 命令
   results/<id>.json     板端 → 管理台 命令结果
-  state.json            板端最新 UI 状态 + 当前屏幕可点按钮
+  state.json            板端最新 UI 状态 + 当前屏幕可点按钮（远程控制开启时约 0.4s 刷新；关闭后仅 5s 最小心跳）
+  remote.json           远程控制开关（管理台写，板端读；缺省开启，关闭后板端只保留最小心跳）
   screen.json           最近一次截屏元数据
   events.jsonl          追加式调试日志（板端写，管理台读）
 
@@ -47,7 +48,7 @@ BUTTON_LABELS = {
     "patrol": "自动巡检",
     "patrol_manual": "手动巡检",
     "toggle_mode": "切换在家/离开厨房",
-    "ack": "我在这里",
+    "ack": "确认在场",
     "audit_prev": "更早",
     "audit_filter": "筛选",
     "audit_next": "较新",
@@ -88,7 +89,11 @@ BUTTON_GROUPS = {
 }
 
 DANGER_BUTTONS = {"exit"}
-VALID_ACTIONS = ("tap", "mode", "voice_text", "screenshot")
+VALID_ACTIONS = ("tap", "mode", "voice_text", "screenshot", "tap_at")
+
+# 远程控制关闭后，板端只保留最小状态心跳（只写几十字节 JSON，不截屏、不刷全量按钮）
+REMOTE_HEARTBEAT_SEC = 5.0
+REMOTE_FILE = "remote.json"
 
 
 class HwTestError(ValueError):
@@ -215,7 +220,40 @@ def build_command(payload: dict) -> dict:
         if trigger not in ("manual", "timer", "init"):
             trigger = "manual"
         cmd["trigger"] = trigger
+    elif action == "tap_at":
+        try:
+            x = int(round(float(payload.get("x"))))
+            y = int(round(float(payload.get("y"))))
+        except (TypeError, ValueError):
+            raise HwTestError("点击画面坐标无效（需要 x / y 像素坐标）") from None
+        if not (0 <= x < 4096 and 0 <= y < 4096):
+            raise HwTestError("点击画面坐标超出范围")
+        cmd["x"] = x
+        cmd["y"] = y
     return cmd
+
+
+def remote_state(root: str | Path) -> dict:
+    """远程控制开关状态。缺省开启（保持旧版/首次部署即用），关闭后板端只发最小心跳。"""
+    obj = read_json(Path(root) / REMOTE_FILE) or {}
+    return {
+        "enabled": bool(obj.get("enabled", True)),
+        "ts": obj.get("ts"),
+        "heartbeat_sec": REMOTE_HEARTBEAT_SEC,
+    }
+
+
+def remote_enabled(root: str | Path) -> bool:
+    return bool(remote_state(root)["enabled"])
+
+
+def set_remote_enabled(root: str | Path, enabled: bool) -> dict:
+    root = ensure_layout(root)
+    enabled = bool(enabled)
+    obj = {"enabled": enabled, "ts": time.time()}
+    write_json_atomic(root / REMOTE_FILE, obj)
+    return {"enabled": enabled, "ts": obj["ts"],
+            "heartbeat_sec": REMOTE_HEARTBEAT_SEC}
 
 
 def enqueue_command(root: str | Path, payload: dict) -> dict:
