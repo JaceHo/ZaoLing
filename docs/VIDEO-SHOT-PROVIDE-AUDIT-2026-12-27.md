@@ -1,0 +1,101 @@
+# 灶灵 ZaoLing · 视频与素材缺口审计（需你提供什么）
+
+> 日期：2026-12-27 ｜ 对应分镜：`docs/DEMO-SCRIPT.md`（170s ≤ 3min）｜ 当前草稿：`video/zaoling_demo_animatic_draft.mp4`
+> 结论先说：**架构一页图不用你提供**——我已从 `docs/MODEL-CONTRIBUTION.md` + `docs/LOCAL-MODEL.md` 生成 `assets/demo/architecture_one_pager.png`，并插入 **08 后半段（10s）**；你只需要补下面表中带有具体文件名的真拍镜头/真实截图 + W2 真实厨房动态帧集。
+
+## 0. 一页看懂（最小动作集）
+
+| 层级 | 要你做什么 | 数量 | 预计耗时 | 现金成本 | 解锁的评审项 |
+|---|---|---|---|---|---|
+| **P0 必拍** | 5 段真板/真实厨房镜头：`01.mp4`、`02.mp4`、`04a_danger_board.mp4`、`04b_phone_push.mp4`、`05.mp4` | 5 段 | 1–2h 拍摄 + 0.5h 整理 | ≈0 | **F5 真板实拍成片** + W4 传播力（去掉 “animatic 草稿” 感） |
+| **P1 强烈建议** | 6 段增强镜头：`03.mp4`、`06_usb_barge.mp4`、`07a_pool.mp4`、`07b_cook.mp4`、`07c_suspend_resume.mp4`、`08_a.mp4` | 6 段 | 1–2h 拍摄 | ≈0 | W1/W3/W4/W5：边做边问、任务挂起/恢复、动作验证与事件链 |
+| **P1 数据（W2）** | 真实厨房 6 场景 × ≥10 帧，带标签清单（≥60 张） | ≥60 帧 + 1 份 CSV/JSON | 4–8h（含厨房时段） | ≈0 | **W2 最高性价比升级**：真实动态 unknown 率/预筛跳过率 |
+| **P2 可选** | `07d_phone_capture.mp4`、`09.mp4`、新界面备用截图 | 2 段 + 若干图 | 0.5–1h | ≈0 | 传播细节 / 答辩补充；不做也不卡投稿 |
+| **无需你提供** | 架构一页图 + 全部分镜卡/草稿重渲 | 已生成 | 0 | 0 | 08 架构段、SHOTLIST、草稿 |
+
+> 拍摄顺序建议：先把 **P0 五段**一次拍完（同一厨房机位、同一板端系统版本），发给助手重渲一版“真板实拍 + 自动架构图”的候选终稿；再决定是否补 P1 与 W2。这样最快在 2027-01-10 内部截止前形成可投版本。
+
+## 1. 现状盘点（2026-12-27 审计时）
+
+| 类别 | 现状 | 说明 |
+|---|---|---|
+| `video/shots/` 真拍替换文件 | **0 个（只有 README）** | 因此当前 `video/zaoling_demo_animatic_draft.mp4` 仍是分镜草稿，不冒充 F5 成片 |
+| 自动分镜卡 | `video/slides/01.png` … `09.png` + `08_architecture.png` | 由 `scripts/make_demo_animatic.py` 生成；明确标注 ANIMATIC DRAFT |
+| 真实界面/管理台截图 | `assets/demo/` 6 张旧截图 | `audit_records.png`、`board_patrol_ui.png`、`console_home.png`、`notify_feishu.png`、`recipe_detail_modal.png`、`capture_mobile.png`；分辨率/时间不一，仅作兜底 |
+| 架构一页图 | **已生成**：`assets/demo/architecture_one_pager.png`（1920×1080） | 来源：`docs/MODEL-CONTRIBUTION.md` + `docs/LOCAL-MODEL.md`；脚本：`scripts/make_architecture_onepager.py`；内容：板端边缘小模型 / 本地 MiniCPM（可选 LAN）/ 云端 MAP 默认 / 断网兜底 + 447MB 边界 |
+| 08 分段 | 前 8s 管理台事件链 + 动作验证；后 10s 架构一页图 | 08 总时长仍 18s；支持 `08_a.mp4` 只替换前 8s，或 `08.mp4` 整段 18s 替换 |
+| 草稿规格 | 170.05s / 1920×1080 / 24fps / 合成配音 | 重渲命令：`/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/make_demo_animatic.py` |
+
+## 2. 分镜镜头审计表（按编号 → 文件名）
+
+**规格统一要求**：横屏 16:9，优先 1920×1080（4K 也可以，脚本会自动缩放裁切到 1920×1080）；帧率 24/30fps 均可；**镜头时长 ≥ 表中时长**（脚本按分镜截断/循环补齐，太长会截断，关键动作请放在前 80%）；有环境声/人声更好，没有也可由草稿配音覆盖。文件名必须**完全一致**，放入 `video/shots/`。
+
+| 优先级 | 文件名 | 分镜 / 时长 | 现在用的兜底画面 | 你要拍 / 截什么（具体动作） | 验收口径（怎样算过） |
+|---|---|---|---|---|---|
+| **P0** | `01.mp4` | 01 · 12s | 品牌 Logo 发光分镜卡 | 真实厨房台面：松果 CAM 放在台面/支架，640×480 屏显示实时相机；手入镜/侧拍说“我出门了”；屏幕切到 away 状态 | 板子本体 + 屏幕实时画面 + 厨房环境同框；away 触发可见；不要只拍 Mac 屏幕 |
+| **P0** | `02.mp4` | 02 · 25s | `board_patrol_ui.png` 静态卡 | 真板巡检屏特写：同帧三目标判定卡（灶台/水槽/人在场）与置信度/事件出现；可切 1–2 个镜头：厨房全景 → 板端屏幕特写 | 1080p 下屏幕文字可读；三目标/结构化字段真实出现；无证据时允许显示 unknown，不伪造 safe |
+| **P0** | `04a_danger_board.mp4` | 04 前段 · ≥15s | `notify_feishu.png` 静态卡 | 真实厨房反例：away + 灶台有余温/灶热 + 画面无人 → 真板升级 `danger`：红屏告警 + 语音喊话（可录到声音/扬声器） | 真板 + 真实厨房；danger UI 与语音/告警可辨；**不要为拍摄制造无人看管明火**，可用关火余温/受控演示并如实说明 |
+| **P0** | `04b_phone_push.mp4` | 04 后段 · ≥8s | `notify_feishu.png` 静态卡 | 真实手机收到飞书机器人 danger 推送（时间/事件与板端对得上）；可切管理台事件页；**打码手机号/头像/群名/飞书 ID** | 推送正文可读、与 danger 事件一致；明确是单向推送，不出现“手机点我在这里确认”的假入口 |
+| **P0** | `05.mp4` | 05 · ≥15s | `board_patrol_ui.png` 静态卡 | 设备旁真人说“我在这里”（或触屏确认）→ 确认窗内屏幕从 danger/warn 降级 `safe` | 必须设备旁语音/触屏；屏幕降级可见；不拍/不口播“手机远程确认”（规划中） |
+| **P1** | `03.mp4` | 03 · ≥10s | `console_home.png` 静态卡 | 真板主动语音汇报“今天厨房一切正常”；板端屏幕 + 管理台正常态；环境音可听清 | 语音可辨；板端/管理台状态一致、非合成字幕假吹 |
+| **P1** | `06_usb_barge.mp4` | 06 · ≥15s | 品牌 Logo 分镜卡 | 语音模式顺序多轮问答（问“鸡蛋要煎多久” → 回答 → 再追问）；若拍打断，**只拍 QA USB 近端输入路径**并让字幕/口播注明“近端输入路径” | 屏幕出现“你问/灶灵回答”与连续轮次；**不把内置麦声学打断拍成已通过**；qa 默认 MAP `MiniCPM-o 5.5 Realtime` |
+| **P1** | `07a_pool.mp4` | 07 前段 · ≥8s | `recipe_detail_modal.png` + `capture_mobile.png` 缩略 | 说“今天吃什么” → 拍台面（或手机补图）→ 食材池确认页（chips/数量可见） | 确认页真实出现；三源入口至少展示板端拍台面；手机补图可另给 `07d` |
+| **P1** | `07b_cook.mp4` | 07 中段 · ≥7s | `recipe_detail_modal.png` 静态卡 | 推荐两菜 → 选菜 → 分步做菜页 + 语音 + 计时；镜头能看清菜名/步骤 | 菜名、步骤、计时至少两项可读；体现 163 道本地菜谱确定性检索 |
+| **P1** | `07c_suspend_resume.mp4` | 07 后段 · ≥10s | 无（当前仅文案+分镜卡） | 做菜中真人说“先等等 / 接个电话” → 屏幕出现“⏸ 挂起 1 项 · 回来继续” → 说“回来继续” → 回到原步骤并恢复计时 | 挂起徽标与恢复后的步骤/计时可见；**对比 PineType 的关键镜头**；不要用裸“暂停”（那是计时暂停） |
+| **P1** | `08_a.mp4` | 08 前段 · ≥8s | `audit_records.png` 静态卡 | 手机 `/capture` 或管理台“记录与报告”：今日事件/SHA-256 哈希链校验通过 + 动作验证（ack/state_ok）审计详情；可现场点“刷新复核” | 哈希链/复核结果可读；有 `verify`/动作留痕细节；**后 10s 架构图自动保留**；若给 `08.mp4` 则整段 18s 替换（需自行包含架构段） |
+| **P2** | `07d_phone_capture.mp4` | 07 可选 · ≥6s | `capture_mobile.png` 缩略 | 手机打开 `/capture` 拍冰箱内腔上传 → 板端“收补图”并入食材池 | 手机页与板端确认同框可证；手机只上传不决策 |
+| **P2** | `09.mp4` | 09 · ≥5s | 品牌 Logo 分镜卡 | 真实厨房温暖收束镜头（一餐/家人背影/灶台），配结尾字幕 | 无隐私泄露；画面不抢台词；不做假字幕 |
+
+### 2.1 备用截图（P2，只在没有视频时补位；不强制）
+
+| 文件名（建议） | 内容 | 用途 | 时间 |
+|---|---|---|---|
+| `board_task_stack.png` | 真板菜谱页右上角“⏸ 挂起 1 项 · 回来继续”徽标 | 07 备用 / 答辩 | 5min |
+| `audit_verify_detail.png` | 审计事件展开 `meta.verify`（ack/state_ok/action_id） | 08 备用 / W1 证据 | 10min |
+| `board_danger_ui.png` | 真板 danger 红屏告警（含可读文案） | 04 备用 | 5min |
+| `board_ack_safe.png` | 设备旁确认后的 safe 降级屏 | 05 备用 | 5min |
+| `board_omni_ui.png` | 真板语音模式“你问 / 灶灵回答 / 操作提示” | 06 备用 | 5min |
+| `phone_push.png` | 脱敏后的真实手机推送截图 | 04 备用 | 5min |
+| `phone_capture.png` | 手机 `/capture` 页（脱敏） | 07 备用 | 5min |
+
+> 这些截图放到 `assets/demo/` 或 `video/shots/` 均可；如果已有同内容视频，可跳过。
+
+## 3. W2 真实厨房动态帧标签集（最高性价比升级，不是视频镜头）
+
+| 项 | 要求 |
+|---|---|
+| 目的 | 回答终评 W2：真实厨房动态帧的 **unknown 率**、预筛跳过率、条件边界，替换“历史统计主要来自办公桌”的软肋 |
+| 场景（6 类） | ① 空灶 ② 沸腾蒸汽 ③ 明火离人（安全替代见下） ④ 人进出 ⑤ 弱光/逆光 ⑥ 水槽/线缆干扰 |
+| 数量 | 每类 **≥10 帧**，合计 **≥60 帧**（建议每类 12 帧，留 2 帧冗余） |
+| 采集口径 | 松果 CAM 原机位、默认 qa 配置（MAP `MiniCPM-V-4.7-1B` + 板端预筛）；同一场景连续帧间隔 2–5s；原图 640×480 JPEG；不要裁切/美颜/加水印 |
+| 标签清单 | 同目录放 `manifest.csv`（或 `.json`）：`file,scene,expected_risk,expected_targets,note`；`scene` 用上述 6 类；`expected_risk` = `safe/warn/danger/unknown`；`note` 写是否蒸汽/反光/遮挡等 |
+| 安全边界 | **不要为拍“明火离人”制造无人看管明火**。可用关火余温、受控小演示（人在安全距离/有人监护并如实注明）或历史真实帧替代；如实标注场景条件，不冒充 |
+| 交付与复算 | 放 `video/w2_frames/`（或某网盘链接）；助手跑 `scripts/board_dynamic_eval.py` + 标签评测脚本，输出 `data/board_dynamic_eval_real_kitchen.json`（只含聚合数字/不公开原图）并回填 `docs/EVAL.md`/`docs/METRICS.md` |
+| 耗时 / 成本 | 4–8h（含厨房时段）；0 现金 |
+
+## 4. 口径红线（拍摄/剪辑/字幕都必须守）
+
+1. **手机远程确认 = 规划中**：手机只做补图、单向推送、只读回看；不能拍“手机点我在这里确认”。
+2. **内置麦声学打断 = 2026-12-27 复测未通过**：统一口径“近端输入路径支持随时打断；内置麦声学打断未通过”；如拍打断只拍 QA USB 近端路径，不夸大。
+3. **模型不是 API 套壳**：板端小模型做听/看/时序/兜底；MiniCPM-V 4.7-1B 做视觉判定；MiniCPM-o 5.5 Realtime（qa 云）/ 4.5 GGUF（dev 本地）做实时问答；菜谱 163 道为本地确定性检索，非模型生成。
+4. **447MB 板端内存是硬约束**：不写“板上本地跑大模型”；本地 MiniCPM 跑在 Mac mini 局域网（可选），qa 默认 MAP。
+5. **危险场景安全第一**：不摆设真实无人看管明火/不伪造火情；安全替代并如实说明。
+6. **隐私**：手机号、头像、群名、飞书 ID、家庭成员正脸、门牌/快递信息一律打码；audit 原图不提交公开仓。
+7. **草稿不冒充成片**：真拍镜头未齐前，文件名保持 `zaoling_demo_animatic_draft.mp4`；齐后重渲再改名/更新 README、REVIEW-PACKET、SUBMISSION-READINESS。
+
+## 5. 你拍完发我后，我固定做的收口流程
+
+1. 校验文件名/时长/分辨率/是否覆盖关键动作；不合规格先退回或自动兼容；
+2. 文件放入 `video/shots/` → 运行 `/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/make_demo_animatic.py` 重渲草稿/候选终稿；
+3. 检查 `video/slides/`、`video/storyboard_contact_sheet.png`、`video/SHOTLIST.md`、`video/shots/README.md` 与总时长（≤180s）；
+4. 若收到 W2 标签帧：跑动态评测 → 生成可复算 JSON → 更新 `docs/EVAL.md`、`docs/METRICS.md`、`docs/SUBMISSION-READINESS-2026-12-27.md`；
+5. 重跑门禁：`claims_lint.py`、`metrics_report.py`、`coverage_report.py`、`review_packet.py`、全量 `pytest -q tests`（需要时）；
+6. commit + push `github/main`（代理 `127.0.0.1:7890`），匿名 raw 校验关键文件 HTTP 200。
+
+## 6. 当前仍未完成（截至 2026-12-27，如实保留）
+
+- [ ] F5 真板实拍成片：等待 P0 五段镜头；当前只有 170.05s 分镜草稿（08 已含自动架构一页图）。
+- [ ] W2 真实厨房 6 场景 × ≥10 帧标签化动态评测：等待 ≥60 帧 + manifest。
+- [ ] W6 post-fix 24h soak 满时长：当前仅 clean 362s 短测（0 重启，WARN 为省电熄屏后审计静默）；旧 24h FAIL 保留。
+- [ ] 任务栈真板真人语音验收录屏：随 `07c_suspend_resume.mp4` 一并完成。
+- [ ] 真机内置麦声学打断：2026-12-27 复测未通过；暂不把修复列入投稿硬依赖（可选 1–2d DSP 返工）。

@@ -184,17 +184,49 @@ SCENES = [
         "id": "08",
         "tag": "EVIDENCE · 过程可查",
         "duration": 18,
-        "title": "每一步，都留证据",
+        "title": "每一步，都留证据 + 架构一页图",
         "image": "assets/demo/audit_records.png",
         "image_fit": "contain",
-        "status": "真实管理台截图 · 事件链可现场复核",
+        "status": "真实管理台截图 + 自动生成架构图 · 真板实拍待补（仍可整段替换）",
         "notes": [
-            "动作验证链：动作 → 验证（ack / state_ok）→ 哈希链留痕",
-            "带图事件 + SHA-256 哈希链，管理台与手机 /capture 同一入口",
-            "可回看、可导出、可复核",
+            "动作验证：ack / state_ok → SHA-256 哈希链留痕",
+            "带图事件，管理台与手机 /capture 同一入口",
+            "08 后半自动插入本地 MiniCPM 三层混合架构一页图（无需用户提供）",
         ],
-        "caption": "手机看今日事件列表（SHA-256 哈希链可复核）+ 仓库地址",
-        "vo": "做完的每一步、每一次巡检，都有带图事件和 SHA-256 哈希链。管理台和手机同一入口，可回看、可导出、可复核。",
+        "caption": "事件链 + 动作验证 → 本地 MiniCPM 三层混合架构一页图（08 后半）",
+        "vo": "每一步都有带图事件和 SHA-256 哈希链，可回看、可复核。模型不是 API 套壳：板端小模型听和看，MiniCPM 做判定和问答。",
+        "segments": [
+            {
+                "duration": 8,
+                "slide_suffix": "",
+                "override_key": "08_a",
+                "tag": "EVIDENCE · 过程可查",
+                "title": "每一步，都留证据",
+                "image": "assets/demo/audit_records.png",
+                "image_fit": "contain",
+                "status": "真实管理台截图 · 事件链可现场复核",
+                "notes": [
+                    "动作验证：ack / state_ok → SHA-256 哈希链留痕",
+                    "带图事件，管理台与手机 /capture 同一入口",
+                    "可回看、可导出、可复核",
+                ],
+                "caption": "手机看今日事件列表（SHA-256 哈希链可复核）+ 仓库地址",
+                "vo": "每一步都有带图事件和 SHA-256 哈希链，可回看、可复核。",
+            },
+            {
+                "duration": 10,
+                "slide_suffix": "architecture",
+                "tag": "ARCH · 本地 MiniCPM 三层混合",
+                "title": "模型不是 API 套壳",
+                "image": "assets/demo/architecture_one_pager.png",
+                "image_fit": "contain",
+                "layout": "full_image",
+                "status": "架构一页图 · 由 docs 自动生成",
+                "notes": [],
+                "caption": "",
+                "vo": "模型不是 API 套壳：板端小模型听和看，MiniCPM 做判定和问答。",
+            },
+        ],
     },
     {
         "id": "09",
@@ -230,21 +262,48 @@ def _gradient() -> Image.Image:
     return im
 
 
+def _wrap_tokens(text: str) -> list[str]:
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch == " ":
+            out.append(" ")
+            i += 1
+        elif ch.isascii() and (ch.isalnum() or ch in "_./:+-–%×"):
+            j = i
+            while j < n and text[j].isascii() and (text[j].isalnum() or text[j] in "_./:+-–%×"):
+                j += 1
+            out.append(text[i:j])
+            i = j
+        else:
+            tok = ch
+            i += 1
+            while i < n and text[i] in "，。、；：）】」》%！？,.;:)]":
+                tok += text[i]
+                i += 1
+            out.append(tok)
+    return out
+
+
 def _wrap(draw: ImageDraw.ImageDraw, text: str, f, max_w: int) -> list[str]:
     lines: list[str] = []
     cur = ""
-    for ch in str(text):
-        if ch == "\n":
-            lines.append(cur)
+    for ch_line in str(text).split("\n"):
+        if cur and ch_line:
+            pass
+        for tok in _wrap_tokens(ch_line):
+            if tok == " " and not cur:
+                continue
+            if draw.textlength(cur + tok, font=f) <= max_w or not cur:
+                cur += tok
+            else:
+                lines.append(cur.rstrip())
+                cur = tok.lstrip()
+        if cur.strip() or not ch_line:
+            lines.append(cur.rstrip())
             cur = ""
-            continue
-        if draw.textlength(cur + ch, font=f) > max_w and cur:
-            lines.append(cur)
-            cur = ch
-        else:
-            cur += ch
-    if cur:
-        lines.append(cur)
     return lines
 
 
@@ -261,9 +320,9 @@ def _rounded_paste(canvas: Image.Image, img: Image.Image, box, radius=22):
     canvas.paste(img, (ox, oy), mask)
 
 
-def render_slide(scene: dict, idx: int, out_path: Path) -> None:
+def render_slide(scene: dict, idx: int, out_path: Path, elapsed_offset: int = 0) -> None:
     total_dur = sum(s["duration"] for s in SCENES)
-    elapsed = sum(s["duration"] for s in SCENES[:idx])
+    elapsed = sum(s["duration"] for s in SCENES[:idx]) + int(elapsed_offset)
     canvas = _gradient()
     d = ImageDraw.Draw(canvas)
 
@@ -280,6 +339,40 @@ def render_slide(scene: dict, idx: int, out_path: Path) -> None:
     tw = d.textlength(tc, font=font(24))
     d.text((W - 72 - tw, 62), tc, font=font(24), fill=ACCENT)
     d.line((64, 132, W - 64, 132), fill=LINE, width=2)
+
+    # full-image layout: 08 后半段直接展示一页图（architecture one-pager）
+    if scene.get("layout") == "full_image":
+        hero_rel = scene.get("image")
+        hero_path = ROOT / hero_rel if hero_rel else None
+        if hero_path and hero_path.exists():
+            try:
+                hero = Image.open(hero_path).convert("RGB")
+                area_w, area_h = W - 128, 864
+                hero.thumbnail((area_w, area_h), Image.LANCZOS)
+                ox = (W - hero.width) // 2
+                oy = 148 + (area_h - hero.height) // 2
+                mask = Image.new("L", hero.size, 0)
+                ImageDraw.Draw(mask).rounded_rectangle((0, 0, hero.width - 1, hero.height - 1),
+                                                       radius=20, fill=255)
+                canvas.paste(hero, (ox, oy), mask)
+                d.rounded_rectangle((ox, oy, ox + hero.width - 1, oy + hero.height - 1),
+                                    radius=20, outline=LINE, width=2)
+            except Exception as e:
+                d.text((96, 220), f"图片读取失败: {e}", font=font(30), fill=RED)
+        else:
+            d.text((96, 220), "[架构一页图待生成]", font=font(42), fill=AMBER)
+        # progress bar
+        py = 1034
+        px = 64
+        gap = 8
+        usable = W - 128 - gap * (len(SCENES) - 1)
+        for i, s_item in enumerate(SCENES):
+            sw = int(usable * s_item["duration"] / total_dur)
+            color = ACCENT if i == idx else (LINE if i < idx else (32, 48, 50))
+            d.rounded_rectangle((px, py, px + sw, py + 10), radius=5, fill=color)
+            px += sw + gap
+        canvas.save(out_path)
+        return
 
     # left visual card
     box = (64, 166, 1200, 676)
@@ -417,14 +510,61 @@ def build_scene_clip(scene: dict, idx: int, tmp: Path, use_voice: bool) -> Path:
     dur = float(scene["duration"])
     slide = SLIDES_DIR / f"{scene['id']}.png"
     render_slide(scene, idx, slide)
+    override = _shot_override(scene["id"])
+    clip = tmp / f"clip_{scene['id']}.mp4"
+
+    # 分段镜头（如 08：前 8s 事件链 + 后 10s 架构一页图）；若用户提供整段 08.mp4 则整段替换。
+    if scene.get("segments") and not override:
+        seg_files: list[Path] = []
+        offset = 0.0
+        for j, seg in enumerate(scene["segments"]):
+            seg_scene = {k: v for k, v in scene.items() if k != "segments"}
+            seg_scene.update(seg)
+            seg_dur = float(seg["duration"])
+            suffix = str(seg.get("slide_suffix", "" if j == 0 else j))
+            seg_slide = SLIDES_DIR / (f"{scene['id']}.png" if not suffix else f"{scene['id']}_{suffix}.png")
+            render_slide(seg_scene, idx, seg_slide, elapsed_offset=offset)
+            seg_wav = tmp / f"vo_{scene['id']}_{j}.wav"
+            if use_voice and not _say_voice(seg_scene.get("vo", ""), seg_wav, seg_dur):
+                _silent_wav(seg_wav, seg_dur)
+            elif not use_voice:
+                _silent_wav(seg_wav, seg_dur)
+            seg_clip = tmp / f"clip_{scene['id']}_{j}.mp4"
+            seg_override = _shot_override(str(seg.get("override_key") or f"{scene['id']}_{j}"))
+            if seg_override and seg_override.suffix.lower() in (".mp4", ".mov", ".m4v"):
+                vf = ("scale=1920:1080:force_original_aspect_ratio=increase,"
+                      "crop=1920:1080,fps=24,format=yuv420p")
+                subprocess.run([
+                    "ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1",
+                    "-i", str(seg_override), "-i", str(seg_wav), "-t", f"{seg_dur}",
+                    "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
+                    "-c:a", "aac", "-b:a", "160k", "-shortest", str(seg_clip),
+                ], check=True)
+            else:
+                seg_src = seg_override if (seg_override and seg_override.suffix.lower() in (".png", ".jpg", ".jpeg")) else seg_slide
+                subprocess.run([
+                    "ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", "24",
+                    "-i", str(seg_src), "-i", str(seg_wav), "-t", f"{seg_dur}",
+                    "-vf", "scale=1920:1080,format=yuv420p",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
+                    "-c:a", "aac", "-b:a", "160k", "-shortest", str(seg_clip),
+                ], check=True)
+            seg_files.append(seg_clip)
+            offset += seg_dur
+        seg_list = tmp / f"segments_{scene['id']}.txt"
+        seg_list.write_text("".join(f"file '{x}'\n" for x in seg_files), encoding="utf-8")
+        subprocess.run([
+            "ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
+            "-i", str(seg_list), "-c", "copy", str(clip),
+        ], check=True)
+        return clip
+
     wav = tmp / f"vo_{scene['id']}.wav"
     if use_voice and not _say_voice(scene.get("vo", ""), wav, dur):
         _silent_wav(wav, dur)
     elif not use_voice:
         _silent_wav(wav, dur)
 
-    clip = tmp / f"clip_{scene['id']}.mp4"
-    override = _shot_override(scene["id"])
     if override and override.suffix.lower() in (".mp4", ".mov", ".m4v"):
         # 用户提供的真实视频镜头：裁切到 1920×1080，按分镜时长截断/补齐。
         vf = ("scale=1920:1080:force_original_aspect_ratio=increase,"
@@ -465,6 +605,9 @@ def write_docs() -> None:
             f"| {s['id']} | {s['duration']}s | {s['title']} | {s['caption']} | {s['status']} |")
     lines += [
         "",
+        "> **08 分段说明**：前 8s 管理台事件链 + 动作验证；后 10s 自动插入 `assets/demo/architecture_one_pager.png`（由 `scripts/make_architecture_onepager.py` 从 `docs/MODEL-CONTRIBUTION.md` + `docs/LOCAL-MODEL.md` 生成，**无需用户提供**）；可只给 `video/shots/08_a.mp4` 替换前 8s 证据镜头、保留后 10s 架构一页图；给 `08.mp4` 则整段 18s 替换。",
+        "> 完整素材缺口审计与拍摄清单（P0/P1/P2 + 验收口径）：`docs/VIDEO-SHOT-PROVIDE-AUDIT-2026-12-27.md`。",
+        "",
         "## 替换真拍镜头（后续优化）",
         "",
         "把要替换的镜头命名为 `video/shots/01.mp4` … `video/shots/09.mp4`（或同编号 `.png/.jpg`），",
@@ -489,6 +632,8 @@ def write_docs() -> None:
         "/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/make_demo_animatic.py\n"
         "```\n\n"
         "未放入的段继续使用 `video/slides/` 的自动分镜卡。\n"
+        "08 默认分段：前 8s 管理台事件链 + 后 10s 自动生成的架构一页图（`assets/demo/architecture_one_pager.png`，无需提供）；放入 `08_a.mp4` 可只替换前 8s 证据镜头，放入 `08.mp4` 可整段 18s 替换。\n"
+        "完整素材缺口与验收口径见 `docs/VIDEO-SHOT-PROVIDE-AUDIT-2026-12-27.md`。\n"
         "注意：`docs/DEMO-SCRIPT.md` 约束手机远程确认=规划中、真机内置麦声学打断=2026-12-27 复测未通过。\n",
         encoding="utf-8")
 

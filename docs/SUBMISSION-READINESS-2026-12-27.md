@@ -82,7 +82,7 @@
 |---|---|---|---|---|---|
 | W1 机制主张 | 一句可复述、别家没有的机制 | ✅ 强 | 三层护栏：① 决策时序（盘点→推荐→拿菜）② 双模式时序状态机（离画框≠离开厨房，30/60s 宽限）③ SHA-256 哈希链；本轮新增「动作→验证→留痕」与「任务挂起/恢复会话栈」 | 首屏只说「厨房安全摄像头」会被同质化 | 首屏固定讲「一块板，三种模式：巡检 / 烹饪 / 语音」+「离画框 ≠ 离开厨房」；第二幕加「先等等 / 回来继续」 |
 | W2 数字与失败路径 | 可复算数字、条件、失败降级 | 🟡 中强（历史统计已补，真实厨房动态仍缺） | 板端 MAP 3/3 p50 1.29s/max 1.62s；静态预筛 58.3%/75.0%；历史审计 822 轮/45.3h unknown 3.53%（目标 3.68%）、预筛 94.3%、帧差动态 5.1%；断网→unknown；MAP 抖动→TimeoutError unknown；163 菜谱/82 覆盖；本轮新增内置麦失败实验 5 组 JSON | 历史场景是**办公桌**不是厨房；不能把 5.1% 当真实厨房动态率；评委追问小时费用 | **最高性价比升级（4–8h，0 现金）**：现场采真实厨房 6 场景×≥10 帧（开火/关火/蒸汽/人进出/遮挡/断网），出标签化可复算 JSON + unknown 率；视频保留 5–8s 失败路径 |
-| W3 模型相关性 | MiniCPM 是承重墙，不是贴牌 | ✅ 强 | VLM MiniCPM-V 4.7-1B；Omni MiniCPM-o 5.5 Realtime；SenseVoice ASR；YOLO11 Pose 本地旁证；`model_contrib` 逐轮记录；本轮内置麦复测揭示 AEC 真实限制并如实记录 | 菜谱确定性检索可能被误读「不用模型」；内置麦不通过 | 视频明确「模型做看/听/问，确定性工程做菜谱与兜底」；保留 MAP 抖动 unknown 与内置麦失败证据 |
+| W3 模型相关性 | MiniCPM 是承重墙，不是贴牌 | ✅ 强 | VLM MiniCPM-V 4.7-1B；Omni qa 默认 MiniCPM-o 5.5 Realtime（2026-12-24 起 4.5 Realtime 已 404 下线）/ dev 本机 MiniCPM-o 4.5 GGUF；SenseVoice ASR；YOLO11 Pose 本地旁证；`model_contrib` 逐轮记录；本轮内置麦复测揭示 AEC 真实限制并如实记录 | 菜谱确定性检索可能被误读「不用模型」；内置麦不通过 | 视频明确「模型做看/听/问，确定性工程做菜谱与兜底」；保留 MAP 抖动 unknown 与内置麦失败证据；08 后半自动架构一页图如实分三层 |
 | W4 传播价值 | 故事、画面、记忆点 | 🟡 中 | 170s 分镜草稿 v2（真实管理台/手机/板端截图+合成配音）；「省 15–25 元/顿」「先等等 / 回来继续」 | 草稿无真人/真板实拍，传播力弱 | 补 6–8 个真拍镜头（板端三目标、danger 喊话、设备旁确认、做菜步骤、挂起恢复）；开头 5 秒真实厨房钩子 |
 | W5 文档-代码-演示一致 | 数字/日志/视频能互相对上 | ✅ 强 | `claims_lint` 19 文件 0 违规；事件哈希链 + 动作验证 meta；`review_packet` 自动汇总；本轮新增 `docs/SUBMISSION-READINESS-2026-12-27.md` 与 5 组 barge 证据 | 成片剪辑后忘重跑门禁 | 成片后更新 REVIEW-PACKET/METRICS/READINESS 再跑 strict；本文件为内部作战表 |
 | W6 完整度/成熟度 | 真正常驻，不掉链子 | 🟡 中强（自恢复/soak 工具/吞吐修复已补，24h 未满） | 后台巡检解耦；看门狗 kill -9 **3.523s 恢复**；soak 发现并修管理台 OOM（`data/board_soak_*.json`，API 1.37–1.66s）；post-fix 短测（294s SMOKE + 本轮 362s clean 板端 soak：0 重启/0 console 失败、WARN 仅来自熄屏休眠后巡检审计静默，见 `data/board_soak_postfix_20261227.json`）；省电真板实测背光 49.47→24.21→0、预览 4.66→1.06fps；24h 旧测 FAIL 如实保留（`board_soak_24h.json`） | **24h post-fix 长稳未满**；内置麦声学打断未通过（2026-12-27）；手机远程确认未做 | **第二优先（4–8h 过夜，0 现金）**：真板跑 post-fix 24h soak 并落盘 JSON（看门狗/退避 + 日志轮转），用真实日志回答「会不会挂」；手机远程确认保持「规划中」不吹 |
@@ -112,7 +112,7 @@
 | 13 | 真实厨房动态评测（6 场景×≥10 帧） | ❌ **未完成**：已有历史审计 unknown/预筛/帧差（办公桌为主）+ 厨房静态小样本 + 断网轮，不能冒充真实厨房动态 | 现场采 6 场景各 ≥10 帧，固定标签跑默认 VLM/预筛，出可复算 JSON | 4–8h + 厨房时段；0 现金 | **W2 最高性价比升级**：把「真实厨房动态未测」补成小样本统计 + 条件 |
 | 14 | 长稳 / 看门狗 / 异常自恢复 | 🟡 中强：看门狗 kill -9 **3.523s**；soak 工具 + OOM 修复；post-fix 294s SMOKE + 本轮 362s clean 板端 soak（0 重启/0 console 失败；WARN=熄屏休眠审计静默）；**post-fix 24h 未满**；旧 24h FAIL 保留 | 跑满 post-fix 24h soak 并落盘 JSON；补日志轮转/内存趋势结论 | 过夜；0 现金 | **W6 第二优先（4–8h 过夜）**：用「发现 OOM→修复→复测」回答「会不会挂」；不把短测写成 24h 通过 |
 | 15 | 模型贡献可查 `model_contrib` | ✅ 已加：视觉调用/预筛复用/到期重判/本地 CV 旁证/音频接口状态 | 视频/答辩引用该字段；补真实巡检事件例子 | 0.5h | W3 防「贴牌」：哪个模型做了哪一步逐轮可查 |
-| 16 | 视频 / 传播素材 | 🟡 分镜草稿 v2 已重渲（170s 左右，9 段，合成配音，明确标 draft）；真拍成片缺 | 按 `video/SHOTLIST.md` 补 01/02/03/04/05/06/07/08 真拍镜头；用户后续提供镜头后重跑脚本 | 拍摄 2–4h + 重渲 1–2h；0 现金 | **F5/W4 第一优先级**：真板实拍 + 真实厨房故事；前 5 秒钩子；加挂起/恢复镜头 |
+| 16 | 视频 / 传播素材 | 🟡 分镜草稿 v2 已重渲（170.05s，9 段，合成配音，明确标 draft）；**08 后半 10s 已自动插入本地 MiniCPM 三层架构一页图（由 docs 生成，无需用户提供）**；`video/shots/` 真拍文件仍为 0 | 按 `docs/VIDEO-SHOT-PROVIDE-AUDIT-2026-12-27.md` 补 P0 5 段 + P1 6 段真拍镜头；`08_a.mp4` 可只替换 08 前 8s 证据镜头；用户提供后重跑脚本 | 拍摄 2–4h + 重渲 1–2h；0 现金 | **F5/W4 第一优先级**：真板实拍 + 真实厨房故事；前 5 秒钩子；加挂起/恢复镜头 |
 | 17 | 文档与口径 | ✅ 本轮刷新 README/PITCH/EVAL/ENVIRONMENTS/USE-CASE-MATRIX/THREE-MODES/DEMO-SCRIPT + 本文件；claims_lint PASS | 跑 metrics/coverage/review_packet 回填；成片后同步视频名/评测数字 | 0.5–1h | W5：「数字—证据—视频」一一对应 |
 | 18 | GitHub / 许可 / 可复现 | ✅ 公开、MIT；本轮新增内核/测试/证据/文档待 commit/push（需处理 github/main behind 1） | 提交本次改动并验匿名 raw；提交前敏感扫描 + strict | 20min | F4：审核可匿名复跑 |
 | 19 | 投稿流程（问卷/回执/截止） | ⏳ 待提交 | 填作品问卷、存回执、盯 2 工作日初审反馈；最晚 2027-01-15 | 1h | 设 2027-01-10 内部截止，避免流程淘汰 |
@@ -133,7 +133,8 @@
 | `docs/ENVIRONMENTS.md` | dev/qa/板端环境与声学边界 | ✅ 本轮更新内置麦复测未通过细节 | 无 | 评委复现入口 |
 | `docs/USE-CASE-MATRIX.md` | 用例矩阵（H3 语音/打断） | ✅ 本轮更新口径 | 无 | 强调近端路径可用 + 内置麦边界 |
 | `docs/THREE-MODES.md` | 巡检/烹饪/语音三模式 | ✅ 本轮更新口径 | 无 | 三模式对外统一说法 |
-| `docs/DEMO-SCRIPT.md` | 170s 分镜与拍摄约束 | ✅ 与视频草稿 v2 一致 | 补真拍镜头按此拍 2–4h | 前 5 秒加真实钩子；加挂起/恢复台词 |
+| `docs/DEMO-SCRIPT.md` | 170s 分镜与拍摄约束 | ✅ 与视频草稿 v2 一致（08 含自动架构一页图） | 补真拍镜头按此拍 2–4h | 前 5 秒加真实钩子；加挂起/恢复台词 |
+| `docs/VIDEO-SHOT-PROVIDE-AUDIT-2026-12-27.md` | 视频/截图/W2 帧缺口审计：P0/P1/P2 文件名、拍什么、验收口径、口径红线 | ✅ 本轮新增 | 用户按表补 P0/P1 与 W2 数据 | 把「缺素材」变成可直接执行的拍摄清单；架构一页图明确无需用户提供 |
 | `docs/SUBMISSION-READINESS-2026-12-27.md` | 本文件：淘汰阶段复审 + 总表 + 总览 | ✅ 本轮新增 | 每次阶段推进更新 | 内部作战表 |
 | `docs/SUBMISSION-READINESS-2026-12-23.md` | 12-23 历史快照 | ✅ 保留（12-27 版本为准） | 无 | 历史对照 |
 | `docs/COMPETITION*.md` / `docs/README-SOTA-AUDIT-2026-12-26.md` / `docs/S2-EDGE-SOTA-AUDIT-2026-12-22.md` | 历史竞争/ SOTA 审计 | ✅ 历史审计；README-SOTA 注记已更新 | 无 | 答辩引用「多轮自审」 |
@@ -149,8 +150,9 @@
 | `data/board_watchdog_restart_test.json` | W6 kill -9 自恢复实测 3.523s | ✅ | 可多次采样取 p95 | W6 硬证据 |
 | `data/board_soak*.json` | soak 工具 + pre-fix FAIL + post-fix SMOKE/快照/本轮 362s clean | ✅/🟡 | 补 post-fix 24h | W6 发现→修复→复测 |
 | `data/board_soak_24h.json`（板端） | 12-23 24h FAIL 证据（console 失败/内存低） | ✅ 如实保留 | 不用它冒充当前通过 | 历史失败 → 修复对照 |
-| `video/zaoling_demo_animatic_draft.mp4` | 170s 分镜草稿 v2 | 🟡 已重渲（draft） | 真拍镜头替换 `video/shots/01..09.*` 后重跑 | F5 第一缺口 |
-| `video/SHOTLIST.md` / `video/shots/README.md` / `video/storyboard_contact_sheet.png` / `video/slides/*` | 分镜表与替换说明 | ✅ 更新口径 | 随真拍镜头更新 | 拍摄清单 |
+| `video/zaoling_demo_animatic_draft.mp4` | 170.05s 分镜草稿 v2（08 前 8s 事件链 + 后 10s 自动架构一页图） | 🟡 已重渲（draft） | 真拍镜头替换 `video/shots/01..09.*`（08 可用 `08_a.mp4`）后重跑 | F5 第一缺口 |
+| `video/SHOTLIST.md` / `video/shots/README.md` / `video/storyboard_contact_sheet.png` / `video/slides/*` | 分镜表与替换说明 | ✅ 更新口径（含 `08_architecture.png`） | 随真拍镜头更新 | 拍摄清单 |
+| `assets/demo/architecture_one_pager.png` | 从 `docs/MODEL-CONTRIBUTION.md` + `docs/LOCAL-MODEL.md` 自动生成的本地 MiniCPM 三层混合架构一页图（1920×1080） | ✅ 本轮新增（08 后半自动插入，无需用户提供） | 模型/数字口径更新时重跑 `scripts/make_architecture_onepager.py` | W3 防贴牌；答辩一页图 |
 | `assets/demo/*.png` / `assets/brand/*` | 真实界面截图/品牌素材 | ✅ | 无 | 视频/答辩素材 |
 | `LICENSE` / `data/metrics.json` / `data/golden_path.dev.json` / `data/map_latency.json` / `data/board_offline_failure.json` 等 | 许可/硬数字/黄金链路/延迟/断网证据 | ✅ | 随门禁刷新 | F4 可复算 |
 
@@ -164,7 +166,8 @@
 | `scripts/board_dynamic_eval.py` | 历史/真实动态帧评测与未知率/帧差聚合 | ✅ 历史 822 轮 JSON；缺真实厨房 6 场景 | 现场采 6×≥10 帧 4–8h | **W2 最高性价比升级** |
 | `scripts/board_watchdog.py` | 看门狗（interval 5s/退避 5–60s/死 PID 清理） | ✅ kill -9 3.523s 恢复 | 补真板日志轮转 | W6 成熟度证据 |
 | `scripts/board_soak.py` | 板端长稳采样（内存/RSS/console/audit） | ✅ 工具稳定；post-fix 362s clean 已落盘（0 重启，WARN=休眠审计静默）；24h 未满 | 过夜跑满 24h | W6「会不会挂」 |
-| `scripts/make_demo_animatic.py` | 分镜草稿生成与真拍替换重渲 | ✅ v2 已重渲（draft）；待真拍镜头 | 用户补镜头后 1h 重渲 | F5/W4 第一优先 |
+| `scripts/make_demo_animatic.py` | 分镜草稿生成与真拍替换重渲（支持 08 分段 + `08_a.mp4` 分段替换 + full_image 架构页） | ✅ v2 已重渲（draft）；待真拍镜头 | 用户补镜头后 1h 重渲 | F5/W4 第一优先 |
+| `scripts/make_architecture_onepager.py` | 从 `docs/MODEL-CONTRIBUTION.md` + `docs/LOCAL-MODEL.md` 确定性绘制 1920×1080 架构一页图 | ✅ 本轮新增 | 模型/数字口径更新时重跑 | W3 模型贡献一页看懂；08 自动插入 |
 | `scripts/qa_usb_capture.py` | QA USB 输入路径近端声学验证 | ✅ 历史 3 轮通过 | 录近端演示 30min | 支撑「近端可用 + 内置麦未通过」 |
 | `scripts/claims_lint.py` | 对外口径守卫（禁词/必含句/旧数字） | ✅ PASS 19 文件；新口径入守卫 | 改文案后随手跑 | W5/F6 防夸大 |
 | `scripts/metrics_report.py` / `coverage_report.py` / `review_packet.py` | 硬数字/菜谱覆盖/评审证据包生成 | ✅ 待本轮重跑回填 | 5–10min | 提交闸门 |

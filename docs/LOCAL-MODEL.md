@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | 边缘本地层 | 松果CAM（qa） | SenseVoice ASR、YOLO11 Pose、状态机、预筛、屏幕/扬声器/提示音、SHA-256 事件链 | 采集/唤醒/本地旁证/时序升级/离线告警 | `data/board_evidence.json`、`data/board_prefilter_bench.json` |
 | 本地 MiniCPM 层（可选/局域网） | Mac mini M4 Pro（llama.cpp :8081）+ LAN 桥 :18081 | **MiniCPM-V 4.7-1B Q4** 视觉判定（2026-12-23 自 4.6 升级）；**MiniCPM-o 4.5 GGUF** 实时问答（dev 全 mimic） | 不进公网完成理解/识别/问答；作为本地模型贡献证据与隐私优先模式 | `data/lan_local_vlm_board.json`、`docs/EVAL.md`、`./misc_service/dev.sh mimic check --services` |
-| 云模型层（默认 qa 低延迟） | 官方 MAP API | MiniCPM-V-4.7-1B、VoxCPM2 TTS、MiniCPM-o Realtime | 官方松果CAM 推荐 API 路径；板上 210MB 内存下获得低延迟（p50 1.29s） | `data/map_latency.json`、`docs/EVAL.md` |
+| 云模型层（默认 qa 低延迟） | 官方 MAP API | MiniCPM-V-4.7-1B、VoxCPM2 TTS、**MiniCPM-o 5.5 Realtime**（2026-12-24 起 4.5 Realtime 已 404 下线） | 官方松果CAM 推荐 API 路径；板上 210MB 内存下获得低延迟（p50 1.29s） | `data/map_latency.json`、`docs/EVAL.md` |
 | 断网兜底层 | 松果CAM 本地 | 状态机 + 本地屏幕/提示音 + TTS 缓存；VLM 失败标 unknown 转人工 | 断网不假报 safe；证据链仍落盘 | `data/board_offline_failure.json` |
 
 ## 实测：板端真实相机帧 → 局域网本地 MiniCPM-V → 动作/证据链
@@ -62,7 +62,7 @@ ssh camai 'cd /maixapp/zaoling && KITCHEN_ENV=qa \
 - **Mac dev VLM**：`MiniCPM-V-4_6-Q4_K_M.gguf` → **`MiniCPM-V-4_7-1B-Q4_K_M.gguf`**（`~/code/ai/minicpm-v-4.7/models/`，GGUF 672,003,680 B + `mmproj-model-f16.gguf` 1,110,117,984 B），与官方 MAP 默认 `MiniCPM-V-4.7-1B` 同代。
 - **llama.cpp**：Homebrew `9180` 不识别 4.7 的 `minicpmv4_7` projector，升级到 `1.2.0`（build 13368）；`llama-server` 约 8s ready，`:8081` `/v1/models` 返回 4.7-1B；夹具 `tests/fixtures/ingredients1.jpg` 冷启首图实测 3.47s；热态三张夹具 0.44–0.62s，分别命中「西红柿+鸡蛋 / 西红柿+鸡蛋 / 土豆+鸡蛋」（4.7 会吐英文与「土豆块/煎蛋」别名，已在 `kitchen/cooking.py` 做标准名归一与全滤空重试）。
 - **保留 4.6 旧目录**：`~/code/ai/minicpm-v-4.6/` 未删除，用于回退；`KITCHEN_VLM_DIR` / `KITCHEN_VLM_MODEL` / `KITCHEN_VLM_MMPROJ` 可显式覆盖。
-- **Omni 不换**：本机开源最新 GGUF 仍为 MiniCPM-o 4.5；MAP 虽已上线 `MiniCPM-o-5.5`，但 `o5V5` 不支持 `force_listen` 打断（见 `docs/CRO-AUDIT-2026-12-23-BARGE-IN-FEASIBILITY-ROUND13.md`），qa 保持 `MiniCPM-o-4.5-Realtime`。
+- **Omni 模型分层**：qa/prod 默认已切 MAP **`MiniCPM-o-5.5` Realtime**（`kitchen/omni_realtime.py` `DEFAULT_MODEL`；2026-12-24 实测 `MiniCPM-o-4.5-Realtime` 已 404 下线，`docs/MODEL-UPGRADE-AUDIT-2026-12-23.md` 顶部更新）；dev 本机仍为 **MiniCPM-o 4.5 GGUF**。注意 `o5V5` 不支持 `force_listen`（见 `docs/CRO-AUDIT-2026-12-23-BARGE-IN-FEASIBILITY-ROUND13.md`），当前打断口径保持：**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**。
 - **松果CAM 不升级**：`/boot/ver` = `maixcam2-2026-11-20-maixpy-v4.12.6`（MaixPy 最新 4.12.6），`map_*` 应用 1.0.6，模型目录已含 `sensevoice-maixcam2` / `yolo11s_pose` / `yolo26n`；447MiB 内存不能装 MiniCPM-V，继续走「板端小模型 + MAP 云 VLM」混合。详见 `docs/MODEL-UPGRADE-AUDIT-2026-12-23.md`。
 
 - 常驻方式：原 LaunchAgent `com.minicpm.v46.server` 会把旧 4.6 拉回 `:8081`，已卸载备份到 `~/code/ai/run/disabled-launchagents/`，改为 `com.minicpm.v47.server`（`~/code/ai/minicpm-v-4.7/start_server.sh`）。
