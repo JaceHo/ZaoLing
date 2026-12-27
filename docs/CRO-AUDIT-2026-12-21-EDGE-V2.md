@@ -48,7 +48,7 @@
 
 ### 4.2 真机（camai / MaixCAM2 640×480）
 
-- `./scripts/deploy_qa.sh --apply` 走 USB 部署成功，`APP_REGISTERED=kitchen_agent`。
+- `./scripts/deploy_qa.sh --apply` 走 USB 部署成功，`APP_REGISTERED=zaoling`。
 - 板端停止 launcher 后用 `KitchenUI.snapshot()` 实际渲染并拉回核对 8 个状态：
   - 巡检危险态（`cro2_patrol_danger.png`）：368×276 台面 + 右侧 228 窄栏，6px 红色风险条 + 大字「危险」+ 2 行摘要 + 3 条完整详情；
   - 推荐（`cro2_dishes.png` / `cro2_dishes_missing.png`）：菜名、推荐序号/时长、`缺 3 样`+缺料清单、`需要`+完整清单，无冗余提示；

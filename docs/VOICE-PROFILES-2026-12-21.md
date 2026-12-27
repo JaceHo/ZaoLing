@@ -82,7 +82,7 @@ VoxCPM2 都走同一模型接口，因此用同一套文本前缀即可覆盖三
 ### 真机（松果CAM WiFi `192.168.31.186`）
 
 部署：`PINECAM_WIFI_SSH=root@192.168.31.186 ./scripts/deploy_qa.sh --apply`；
-停 launcher 直启 `/maixapp/apps/kitchen_agent/main.py`，aplay 回放真实口令 WAV：
+停 launcher 直启 `/maixapp/apps/zaoling/main.py`，aplay 回放真实口令 WAV：
 
 - 说「今晚吃什么」→ `ui_events.jsonl`：
   `voice_mode_switch target=recipe changed=true`；日志：

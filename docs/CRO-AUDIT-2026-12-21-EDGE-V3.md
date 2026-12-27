@@ -45,7 +45,7 @@
 
 ### 3.2 真机（camai / MaixCAM2 640×480）
 
-- `./scripts/deploy_qa.sh --apply` 部署成功（`APP_REGISTERED=kitchen_agent`），板端 `board_ui.py` / `board.py` 与本地一致。
+- `./scripts/deploy_qa.sh --apply` 部署成功（`APP_REGISTERED=zaoling`），板端 `board_ui.py` / `board.py` 与本地一致。
 - 板端停止 launcher 后用 `KitchenUI.snapshot()` 渲染核对 7 个状态（截图从板端拉回 `/tmp/cro3_*.png`）：
   - `cro3_patrol.png`：顶栏降噪、「危险」红条 + `[!] 灶台` 红色异常详情；
   - `cro3_dishes.png` / `cro3_dishes_missing.png`：tags + 缺料/需要 + 底部「预计比外卖省 15～25 元」；

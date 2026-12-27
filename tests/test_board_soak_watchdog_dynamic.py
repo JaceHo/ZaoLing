@@ -91,7 +91,7 @@ def _fake_proc(tmp_path, *, with_app=True):
         pid = proc / "4242"
         pid.mkdir()
         (pid / "cmdline").write_bytes(
-            b"python3\x00/maixapp/apps/kitchen_agent/main.py\x00")
+            b"python3\x00/maixapp/apps/zaoling/main.py\x00")
         (pid / "status").write_text(
             "Name:\tpython3\nVmHWM:\t  40960 kB\nVmRSS:\t  20480 kB\n"
             "Threads:\t6\n", encoding="utf-8")
@@ -265,10 +265,10 @@ def test_default_restart_writes_run_app_before_launcher_restart(tmp_path, monkey
     assert res["steps"][0]["method"] == "prepare_run_app"
     assert res["steps"][0]["result"]["written"] is True
     content = run_file.read_text(encoding="utf-8").splitlines()
-    assert content[0] == "/maixapp/apps/kitchen_agent/main.py"
-    assert content[1] == "kitchen_agent"
+    assert content[0] == "/maixapp/apps/zaoling/main.py"
+    assert content[1] == "zaoling"
     assert order[0][0] == "restart"
-    assert "kitchen_agent" in order[0][2]
+    assert "zaoling" in order[0][2]
 
 
 def test_verify_photos_cache_and_start_line(tmp_path, monkeypatch):

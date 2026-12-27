@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""灶灵 ZaoLing 松果CAM 应用入口（/maixapp/apps/kitchen_agent/main.py）。
+"""灶灵 ZaoLing 松果CAM 应用入口（/maixapp/apps/zaoling/main.py）。
 
 由系统 launcher 启动：切到已部署仓库 /maixapp/zaoling，
 加载 /root/.config/zaoling/map.env（个人 MAP Key，600 权限），

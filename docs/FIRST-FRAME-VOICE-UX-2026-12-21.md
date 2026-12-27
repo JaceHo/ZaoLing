@@ -42,7 +42,7 @@
 ## 真机验证记录（WiFi，192.168.31.186）
 
 - 部署：`PINECAM_WIFI_SSH=root@192.168.31.186 ./scripts/deploy_qa.sh --apply`
-- 应用直启验证（`systemctl stop launcher.service` 后直启 `/maixapp/apps/kitchen_agent/main.py`）：
+- 应用直启验证（`systemctl stop launcher.service` 后直启 `/maixapp/apps/zaoling/main.py`）：
   - `[kitchen] 首帧预览已就绪（867ms）`
   - 播放「今晚吃什么」WAV（板载声卡回环）→ `ui_events.jsonl`：
     `voice_mode_switch text="今晚吃什么？" target="recipe" changed=true`；

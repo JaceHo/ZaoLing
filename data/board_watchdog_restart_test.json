@@ -46,7 +46,7 @@
             "result": {
               "written": true,
               "path": "/tmp/run_app.txt",
-              "app_id": "kitchen_agent"
+              "app_id": "zaoling"
             }
           },
           {

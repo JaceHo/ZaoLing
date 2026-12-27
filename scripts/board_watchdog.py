@@ -2,14 +2,14 @@
 """灶灵 ZaoLing · 板端 App 看门狗（W6 崩溃自恢复 / 退避 / 清理陈旧 busy 锁）。
 
 背景：
-- 板端 `launcher.service` 的 `Restart=no`，`kitchen_agent` App 进程退出后不会自动拉起；
+- 板端 `launcher.service` 的 `Restart=no`，`zaoling` App 进程退出后不会自动拉起；
 - App 单实例依赖 `/maixapp/modelbest/run/busy` 锁，若进程被 kill -9，锁文件可能残留；
 - 本看门狗作为独立 systemd 服务运行，周期检查 App 进程：
   1. 进程存活 → 重置失败计数；
   2. `launcher.service` 非 active → 跳过（尊重 power_bench/维护态，避免抢屏抢相机）；
   3. 连续 `--dead-threshold` 次发现 App 不在 → 先清理 PID 已死的陈旧 busy 锁，
-     写 `/tmp/run_app.txt`（launcher 启动时据此立即拉起 kitchen_agent），再重启
-     `launcher.service`；若仍无进程再 `maix.app.switch_app('kitchen_agent')` 兜底；
+     写 `/tmp/run_app.txt`（launcher 启动时据此立即拉起 zaoling），再重启
+     `launcher.service`；若仍无进程再 `maix.app.switch_app('zaoling')` 兜底；
   4. 连续失败按 `--backoff-base` 指数退避，上限 `--backoff-max`；成功后清零；
   5. 状态写入 JSON，事件写 JSONL，便于 soak/评审复算。
 
@@ -35,8 +35,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_BUSY_LOCK = "/maixapp/modelbest/run/busy"
-DEFAULT_APP_ID = "kitchen_agent"
-DEFAULT_APP_ENTRY = "/maixapp/apps/kitchen_agent/main.py"
+DEFAULT_APP_ID = "zaoling"
+DEFAULT_APP_ENTRY = "/maixapp/apps/zaoling/main.py"
 DEFAULT_RUN_APP_FILE = "/tmp/run_app.txt"
 DEFAULT_MEDIA_LOG = "/maixapp/tmp/last_run.log"
 
@@ -186,13 +186,13 @@ def _wait_app(proc_root: Path, pattern: str, timeout: float, sleep_fn) -> list[i
 
 
 def default_restart_fn(*, proc_root: Path = Path("/proc"),
-                       app_pattern: str = "kitchen_agent/main.py",
+                       app_pattern: str = "zaoling/main.py",
                        launcher_service: str = "launcher.service",
                        sleep_fn=time.sleep,
                        run_app_path: Path = Path(DEFAULT_RUN_APP_FILE),
                        run_app_fn=None) -> dict:
     """App 被 kill -9 后：先写 `/tmp/run_app.txt`，再重启 launcher。
-    实测 launcher 启动时读 run_app.txt 立即拉起 kitchen_agent（约 0.7s）；若没有该文件
+    实测 launcher 启动时读 run_app.txt 立即拉起 zaoling（约 0.7s）；若没有该文件
     launcher 只停在桌面（之前 restart 失败/耗时 25s 的根因）。失败再 switch_app 兜底。"""
     steps = []
     writer = run_app_fn or (lambda: write_run_app(run_app_path))
@@ -210,7 +210,7 @@ def default_restart_fn(*, proc_root: Path = Path("/proc"),
 
 class Watchdog:
     def __init__(self, *, out_path: Path | None = None, event_log: Path | None = None,
-                 app_pattern: str = "kitchen_agent/main.py",
+                 app_pattern: str = "zaoling/main.py",
                  proc_root: Path = Path("/proc"),
                  busy_lock: Path = Path(DEFAULT_BUSY_LOCK),
                  launcher_service: str = "launcher.service",
@@ -412,7 +412,7 @@ def main(argv=None) -> int:
     ap.add_argument("--max-checks", type=int, default=0)
     ap.add_argument("--out", default=str(ROOT / "data" / "board_watchdog.json"))
     ap.add_argument("--event-log", default=str(ROOT / "data" / "board_watchdog.jsonl"))
-    ap.add_argument("--app-pattern", default="kitchen_agent/main.py")
+    ap.add_argument("--app-pattern", default="zaoling/main.py")
     ap.add_argument("--proc-root", default="/proc")
     ap.add_argument("--busy-lock", default=DEFAULT_BUSY_LOCK)
     ap.add_argument("--launcher-service", default="launcher.service")

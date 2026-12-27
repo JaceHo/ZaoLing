@@ -980,11 +980,11 @@ def handoff_target_available(config: OmniConfig) -> bool:
 
 
 HANDOFF_PARAM_PREFIX = "omni_handoff:"
-DEFAULT_BRIDGE_APP = "kitchen_agent"
+DEFAULT_BRIDGE_APP = "zaoling"
 
 
 def handoff_start_param(app_id: str) -> str:
-    """经 kitchen_agent 入口桥接官方应用时携带的目标 app id（launcher start_param）。"""
+    """经 zaoling 入口桥接官方应用时携带的目标 app id（launcher start_param）。"""
     return f"{HANDOFF_PARAM_PREFIX}{app_id}"
 
 
@@ -993,7 +993,7 @@ def switch_app(app_id: str) -> bool:
 
     真板实测：launcher 用独立进程启动下一个 app，不会继承当前进程刚设置的
     `MODELBEST_API_KEY`；直接把 `map_omni_cam2` 交给 launcher，官方应用在未绑定
-    设备时只能停在绑定页。因此有个人 key 时，改为切回 `kitchen_agent`
+    设备时只能停在绑定页。因此有个人 key 时，改为切回 `zaoling`
     并带 `start_param="omni_handoff:<官方app>"`：入口在同一进程里注入
     `MODELBEST_API_KEY` 后再 runpy 官方 main.py（官方代码不修改）。旧 SDK 不支持
     start_param 或桥接入口缺失时回退直连官方 app。

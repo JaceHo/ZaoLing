@@ -95,7 +95,7 @@ def main() -> int:
             ssh(args, "systemctl stop zaoling-watchdog.service 2>/dev/null || true",
                 check=False)
             watchdog_stopped = True
-            r = ssh(args, "pgrep -f '^python3 /maixapp/apps/kitchen_agent/main.py' | head -1 || true",
+            r = ssh(args, "pgrep -f '^python3 /maixapp/apps/zaoling/main.py' | head -1 || true",
                     check=False)
             paused_pid = r.stdout.strip()
             if paused_pid:

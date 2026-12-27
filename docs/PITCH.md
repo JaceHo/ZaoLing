@@ -4,7 +4,7 @@
 
 **灶灵 ZaoLing —— 一块板，三种模式：巡检模式盯灶台，烹饪模式教做菜，语音模式带上下文自由问答**
 
-> 项目目录 `~/code/zaoling`；板端 app id `kitchen_agent`、Python 包名 `kitchen` 与 `KITCHEN_*` 环境变量为兼容保留，对外统一使用「灶灵 ZaoLing」。
+> 项目目录 `~/code/zaoling`；板端 app id `zaoling`、Python 包名 `kitchen` 与 `KITCHEN_*` 环境变量为兼容保留，对外统一使用「灶灵 ZaoLing」。
 
 ## 0. 一句话差异定位（对照同类在册作品与市售产品）
 

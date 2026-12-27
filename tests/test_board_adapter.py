@@ -387,8 +387,8 @@ def test_deploy_app_id_and_icon_match_launcher_contract():
     app_dir = ROOT / "board_app"
     cfg = (app_dir / "app.yaml").read_text(encoding="utf-8")
     parsed = yaml.safe_load(cfg)               # 设备端 gen_app_info.py 依赖合法 YAML
-    assert parsed["id"] == "kitchen_agent" and parsed["icon"] == "icon.json"
-    assert "id: kitchen_agent" in cfg and "icon: icon.json" in cfg
+    assert parsed["id"] == "zaoling" and parsed["icon"] == "icon.json"
+    assert "id: zaoling" in cfg and "icon: icon.json" in cfg
     assert "icon.json" in parsed["files"] and "icon.png" in parsed["files"]
     # 身份是「灶灵 ZaoLing」双技能厨房智能体，不是单一「厨房安全」巡检器
     assert parsed["name"] == "ZaoLing"
@@ -404,7 +404,7 @@ def test_deploy_app_id_and_icon_match_launcher_contract():
     assert lottie.get("assets", []) == []             # rlottie 纯 shape，不依赖位图 image layer
     assert all(layer.get("ty") == 4 for layer in lottie["layers"])
     sh = (ROOT / "scripts" / "deploy_zaoling.sh").read_text(encoding="utf-8")
-    assert 'APP_ID="kitchen_agent"' in sh       # 目录名必须等于 app id，launcher 才能找到图标/入口
+    assert 'APP_ID="zaoling"' in sh       # 目录名必须等于 app id，launcher 才能找到图标/入口
 
 
 def test_board_app_main_uses_ui_mode_and_docs_cover_it():
