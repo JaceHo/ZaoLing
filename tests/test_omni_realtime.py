@@ -603,9 +603,10 @@ def test_ui_single_voice_entry_and_active_layout():
     assert rects2["omni_stop"][3] >= 74
     ui.render()
     texts = [t[2] for t in ui._disp.last.texts]
-    # 语音模式标题保持简短（只留「语音模式」）；右栏是「你问 / 灶灵回答 / 记忆」
+    # 语音模式短标题「语音模式 · 自由问答」；右栏是「你问 / 灶灵回答 / 记忆」
     assert any("语音模式" in t for t in texts)
-    assert not any("自由问答" in t for t in texts)
+    assert any("自由问答" in t for t in texts)
+    assert not any("带上下文的 AI" in t for t in texts)
     assert any("你问" in t for t in texts) and any("灶灵回答" in t for t in texts)
     assert not any("MiniCPM" in t for t in texts)
     assert any("返回" in t for t in texts)

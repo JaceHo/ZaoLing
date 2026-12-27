@@ -4,7 +4,7 @@
 三种主模式（顶栏：巡检 / 烹饪 / 语音，另有记录页；退出二次确认防误触）：
 - 巡检模式（巡检页）：风险卡 + 实拍预览 + 最新判定 + 立即巡检/切到离开厨房/我在这里；
 - 烹饪模式（烹饪页）：统一食材池 + 手机补图/随口说 + 推荐 + 分步教学 + 计时；
-- 语音模式（带上下文的 AI 自由问答）：左侧实时台面画面不变，右侧显示提示/识别文本/
+- 语音模式（自由问答）：左侧实时台面画面不变，右侧显示提示/识别文本/
   灶灵回答；结合当前页面/菜品/步骤/食材/计时/巡检结果/饮食与对话记忆自由问答，
   问完自动回到进入前的巡检/烹饪模式；首次使用会在屏上介绍三种模式；
 - 记录页：复盘回看（见下）。
@@ -1678,7 +1678,7 @@ class KitchenUI:
         return brand.BRAND_NAME
 
     def _render_omni(self, c, image, w, h):
-        """语音模式（带上下文的 AI 自由问答）：左侧 368×276 实时台面画面与巡检/烹饪页一致，
+        """语音模式（自由问答）：左侧 368×276 实时台面画面与巡检/烹饪页一致，
         右侧 228px 上下显示「你问」（用户）与「灶灵回答」（AI），可问提示与记忆摘要；
         顶栏保持主界面布局，语音按钮在原始次级位置并仅高亮（无角标），底部一键返回进入前的模式。"""
         self._draw_topbar(c, image, self._main_topbar_title(), omni=True)
@@ -1702,11 +1702,13 @@ class KitchenUI:
         status = friendly_omni_status(
             self.omni_status or ("连接中…" if self.omni_state == "connecting"
                                  else "正在听你说…"))[:8]
-        # 228px 窄栏标题只留「语音模式」，状态右对齐；不再堆「自由问答」副标题。
+        # 228px 窄栏标题：语音模式 · 自由问答（用短口径，不堆「带上下文的 AI」）。
         c.draw_string(right_x + 12, top + 9, "语音模式",
                       self._color(image, ACCENT), scale=0.56)
+        c.draw_string(right_x + 76, top + 12, "自由问答",
+                      self._color(image, MUTED), scale=0.44)
         sw = self._text_width(status, 0.42)
-        c.draw_string(max(right_x + 96, right_x + right_w - 10 - sw), top + 13,
+        c.draw_string(max(right_x + 128, right_x + right_w - 10 - sw), top + 13,
                       status, self._color(image,
                                           ACCENT if self.omni_state == "active" else WARN),
                       scale=0.42)
@@ -1750,7 +1752,7 @@ class KitchenUI:
                                       or "不可用" in str(self.omni_status)):
                 hint = str(self.omni_status)
             else:
-                hint = "直接说，我在听。\n比如：\n" + "\n".join(
+                hint = "自由问答，直接说。\n比如：\n" + "\n".join(
                     f"· {h}" for h in hints[:3])
             sc, mc, lh, ml = fit_reading_layout(
                 hint, right_w - 24, memory_y - body_y - 4,
@@ -1794,7 +1796,7 @@ class KitchenUI:
         rows = [
             (MODE_PATROL, "自动盯灶台：有危险会喊你、发提醒", BLUE),
             (MODE_COOKING, "放食材 / 手机补图 / 随口说 → 推荐菜、分步教做", ORANGE),
-            (MODE_VOICE, "带上下文的 AI 自由问答：随便问，结合当前巡检/做菜上下文", ACCENT),
+            (MODE_VOICE, "自由问答：随便问，结合当前巡检/做菜上下文", ACCENT),
         ]
         ry = y + 58
         for label, desc, color in rows:
