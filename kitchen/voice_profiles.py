@@ -250,10 +250,9 @@ def normalize_voice_mode(mode_or_page: str | None) -> str:
     return "patrol"
 
 
-def voice_profile(mode_or_page: str | None = None) -> VoiceProfile:
-    mode = normalize_voice_mode(mode_or_page)
+def _configured_voice_base(mode: str) -> dict[str, str]:
+    """读取 env yaml 的默认音色配置（未叠加管理台 household 与显式 env 覆盖）。"""
     base = dict(DEFAULT_PROFILES[mode])
-    # env 配置（可能含 `${VAR}` 展开）与 env 变量覆盖 instruction / 参考音频
     cfg_id = settings.get(f"voice.profiles.{mode}.id", None)
     cfg_label = settings.get(f"voice.profiles.{mode}.label", None)
     cfg_gender = settings.get(f"voice.profiles.{mode}.gender", None)
@@ -269,6 +268,23 @@ def voice_profile(mode_or_page: str | None = None) -> VoiceProfile:
         base["instruction"] = str(cfg_instruction).strip()
     if cfg_ref is not None:
         base["reference_audio"] = _resolve_reference_audio(cfg_ref)
+    return base
+
+
+def _apply_env_voice_overrides(mode: str, base: dict[str, str]) -> dict[str, str]:
+    env_instruction = os.environ.get(_ENV_KEYS[mode], "").strip()
+    if env_instruction:
+        base["instruction"] = env_instruction
+    env_ref = os.environ.get(_ENV_REF_KEYS[mode], "").strip()
+    if env_ref:
+        base["reference_audio"] = _resolve_reference_audio(env_ref)
+    return base
+
+
+def voice_profile(mode_or_page: str | None = None) -> VoiceProfile:
+    mode = normalize_voice_mode(mode_or_page)
+    # env 配置（可能含 `${VAR}` 展开）与 env 变量覆盖 instruction / 参考音频
+    base = _configured_voice_base(mode)
     # 管理台用户选择（household.json）介于 env yaml 默认与显式环境变量之间：
     # 改选中其他音色时必须丢掉默认音色的参考音频，否则参考音频会锁死原说话人、
     # 让「换音色」听不出变化；仍选默认音色则保留参考音频稳定短告警。
@@ -287,23 +303,45 @@ def voice_profile(mode_or_page: str | None = None) -> VoiceProfile:
             base["reference_audio"] = hh_ref
         elif not same_as_cfg:
             base["reference_audio"] = ""
-    env_instruction = os.environ.get(_ENV_KEYS[mode], "").strip()
-    if env_instruction:
-        base["instruction"] = env_instruction
-    env_ref = os.environ.get(_ENV_REF_KEYS[mode], "").strip()
-    if env_ref:
-        base["reference_audio"] = _resolve_reference_audio(env_ref)
+    base = _apply_env_voice_overrides(mode, base)
     return VoiceProfile(mode=mode, **base)
+
+
+def preview_voice_profile(mode_or_page: str | None, voice_id: str) -> VoiceProfile:
+    """管理台「测试播放」用：按“如果保存该音色”的运行时配置生成 VoiceProfile。
+
+    不读 household.json、不写盘；与 voice_profile 保持同一套参考音频规则：
+    选默认音色保留配置的参考音频（qa 巡检男声），换其他音色时丢掉默认参考音频，
+    否则参考音频会锁死原说话人，试听听不出音色差别。
+    """
+    mode = normalize_voice_mode(mode_or_page)
+    opt = find_voice_option(mode, voice_id)
+    if opt is None:
+        raise ValueError(f"不支持的音色：{voice_id!r}")
+    base = _configured_voice_base(mode)
+    if opt["id"] != base["id"]:
+        base.update({
+            "id": opt["id"],
+            "label": opt["label"],
+            "gender": opt["gender"],
+            "instruction": opt["instruction"],
+            "reference_audio": _resolve_reference_audio(opt.get("reference_audio", "")),
+        })
+    base = _apply_env_voice_overrides(mode, base)
+    return VoiceProfile(mode=mode, **base)
+
+
+def apply_profile_instruction(text: str, profile: VoiceProfile) -> str:
+    """给指定 VoiceProfile 的待合成文本加 Voice Design 前缀（试听与运行时同规则）。"""
+    raw = str(text or "").strip()
+    if not raw or raw.startswith("("):
+        return raw
+    instruction = str(getattr(profile, "instruction", "") or "").strip()
+    if not instruction:
+        return raw
+    return f"{instruction} {raw}"
 
 
 def apply_voice_instruction(text: str, mode_or_page: str | None = None) -> str:
     """给待合成文本加上 VoxCPM2 音色/风格前缀；已带 `(` 自定义描述则原样保留。"""
-    raw = str(text or "").strip()
-    if not raw:
-        return raw
-    if raw.startswith("("):
-        return raw
-    instruction = voice_profile(mode_or_page).instruction.strip()
-    if not instruction:
-        return raw
-    return f"{instruction} {raw}"
+    return apply_profile_instruction(text, voice_profile(mode_or_page))

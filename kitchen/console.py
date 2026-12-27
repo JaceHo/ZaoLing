@@ -58,6 +58,112 @@ DEFAULT_HOST = "127.0.0.1"
 MAX_BODY = 64 * 1024
 HEARTBEAT_FRESH_SEC = 90.0     # board_state / audit / ui_events 任一心跳在该窗口内 → 板端在线
 LOGO_PATH = ROOT / "board_app" / "icon.png"
+VOICE_PREVIEW_TEXT = "你好，我是小灵，你的厨房助理。"
+VOICE_PREVIEW_TIMEOUT_SEC = 45.0
+
+
+def _is_valid_wav_path(path: str | Path) -> bool:
+    """最小 WAV 校验：RIFF/WAVE 头 + 长度 > 44；坏文件不能返回给浏览器或当缓存。"""
+    try:
+        p = Path(path)
+        if p.stat().st_size <= 44:
+            return False
+        with p.open("rb") as f:
+            head = f.read(12)
+        return len(head) == 12 and head[:4] == b"RIFF" and head[8:12] == b"WAVE"
+    except OSError:
+        return False
+
+
+def _normalize_wav_bytes(raw: bytes) -> bytes:
+    """修正流式 TTS 返回的占位长度（MAP 常见 data size=0xFFFFFFFF）。
+
+    board 侧 aplay 能吃流式 WAV，但浏览器 <audio> 的时长/进度会异常；按实际字节数
+    回填 RIFF 与 data chunk 长度，音频字节原样保留。
+    """
+    if len(raw) < 44 or raw[:4] != b"RIFF" or raw[8:12] != b"WAVE":
+        return raw
+    buf = bytearray(raw)
+    pos = 12
+    while pos + 8 <= len(buf):
+        cid = bytes(buf[pos:pos + 4])
+        size = int.from_bytes(buf[pos + 4:pos + 8], "little")
+        if cid == b"data":
+            actual = len(buf) - (pos + 8)
+            buf[pos + 4:pos + 8] = actual.to_bytes(4, "little")
+            buf[4:8] = (len(buf) - 8).to_bytes(4, "little")
+            return bytes(buf)
+        if size == 0xFFFFFFFF or size > len(buf) - pos - 8:
+            break
+        pos += 8 + size + (size & 1)
+    return raw
+
+
+def _voice_preview_ref_ok(raw: str) -> bool:
+    val = str(raw or "").strip()
+    if not val:
+        return False
+    try:
+        p = Path(val).expanduser()
+        return p.is_file() and p.stat().st_size > 0
+    except OSError:
+        return False
+
+
+def _voice_preview_ref_sig(raw: str) -> str:
+    val = str(raw or "").strip()
+    if not val:
+        return "-"
+    try:
+        p = Path(val).expanduser().resolve()
+        st = p.stat()
+        return f"{p}:{st.st_size}:{st.st_mtime_ns}"
+    except OSError:
+        return "-"
+
+
+def _voice_preview_error_message(exc: Exception) -> str:
+    """把 TTS 合成异常翻成中文可操作提示；细节只写服务端日志，不回显密钥。"""
+    raw = f"{type(exc).__name__}: {exc}"
+    low = raw.lower()
+    if "map_api" in low or "tts 配置不全" in raw:
+        return "试听合成未配置语音凭据（请检查板端 MAP_API_BASE / MAP_API_KEY）"
+    if "timeout" in low or "超时" in raw:
+        return "语音合成超时，请稍后再试"
+    if "未就绪" in raw or "voxcpm" in low:
+        return "语音合成服务未就绪，请稍后再试"
+    return "试听语音合成失败，请稍后再试"
+
+
+def _synthesize_voice_preview(text: str, out_wav: str | Path, profile) -> str:
+    """按运行时同一套 VoxCPM2 参数合成试听 WAV（不播放）。
+
+    qa/prod 走 MAP /audio/speech（与 board.VoiceSink 相同的参考音频/前缀规则）；
+    dev 本地 VoxCPM2（voice.tts=local_voxcpm2）走 kitchen.local_voice。
+    """
+    from kitchen import settings
+
+    raw_text = str(text or "").strip()
+    if not raw_text:
+        raise ValueError("试听文本为空")
+    ref = str(getattr(profile, "reference_audio", "") or "").strip()
+    ref_ok = _voice_preview_ref_ok(ref)
+    backend = str(os.environ.get("KITCHEN_VOICE_TTS")
+                  or settings.get("voice.tts", "") or "").strip().lower()
+    is_local = (settings.profile() == "dev"
+                and backend in ("local", "local_voxcpm2", "voxcpm2"))
+    synth_text = voice_profiles_mod.apply_profile_instruction(raw_text, profile)
+    if is_local:
+        from kitchen import local_voice
+        return local_voice.synthesize_speech_local(synth_text, out_wav)
+    from kitchen import board
+    kwargs: dict[str, object] = {"timeout": VOICE_PREVIEW_TIMEOUT_SEC}
+    if ref_ok:
+        # 与 board.VoiceSink 一致：参考音频锁说话人时只送纯文本，避免和 Voice Design
+        # 前缀同时出现把音色带成气声（2026-12-26 真机实测）。
+        synth_text = raw_text
+        kwargs["reference_audio"] = ref
+    return board.synthesize_speech(synth_text, out_wav, **kwargs)
 
 
 def _safe_error_message(exc, fallback: str = "请求没成功，请检查后再试") -> str:
@@ -562,6 +668,7 @@ class ConsoleApp:
         self._photo_inbox_lock = threading.Lock()
         self._pantry_lock = threading.Lock()
         self._review_lock = threading.Lock()
+        self._voice_preview_lock = threading.Lock()
         self._audit_cache: dict = {"key": None, "identity": None, "offset": 0,
                                   "prefix_sha": "", "entries": [], "history_id": 0}
         self._audit_history_seq = 0
@@ -1640,6 +1747,81 @@ class ConsoleApp:
             self.simulator._sync_preset()
             return dict(res, report=self.notify_payload())
 
+    def voice_preview_wav(self, mode: str, voice_id: str) -> dict:
+        """管理台音色「测试播放」：合成固定自我介绍句，返回 WAV 字节。
+
+        预览的是下拉框当前选中的音色（尚未保存也生效），不修改 household.json；
+        合成结果按 音色/指令/参考音频/模型/文本 缓存在 data/voice_preview/，
+        同一音色第二次点击直接命中缓存。合成失败抛出 RuntimeError(中文提示)。
+        """
+        want_mode = str(mode or "").strip().lower()
+        if want_mode not in ("patrol", "recipe"):
+            raise ValueError("音色类型不正确，请重新选择")
+        want_id = str(voice_id or "").strip()
+        profile = voice_profiles_mod.preview_voice_profile(want_mode, want_id)
+        text = VOICE_PREVIEW_TEXT
+        ref = str(profile.reference_audio or "").strip()
+        ref_ok = _voice_preview_ref_ok(ref)
+        model = str(os.environ.get("VOXCPM_MODEL")
+                    or os.environ.get("KITCHEN_TTS_MODEL")
+                    or "voxcpm2")
+        material = "\0".join([
+            "voice-preview-v2", model, profile.mode, profile.id,
+            profile.instruction, _voice_preview_ref_sig(ref) if ref_ok else "-",
+            text, os.environ.get("KITCHEN_ENV") or "",
+        ])
+        digest = hashlib.sha256(material.encode("utf-8")).hexdigest()[:24]
+        cache_dir = self.data_dir / "voice_preview"
+        dst = cache_dir / f"{profile.mode}_{profile.id}_{digest}.wav"
+        with self._voice_preview_lock:
+            if _is_valid_wav_path(dst):
+                return {
+                    "ok": True, "mode": profile.mode, "voice_id": profile.id,
+                    "voice_label": profile.label, "text": text,
+                    "wav": dst.read_bytes(), "cached": True,
+                }
+            try:
+                cache_dir.mkdir(parents=True, exist_ok=True)
+            except OSError as e:
+                print(f"[console] 试听缓存目录不可用：{type(e).__name__}: {e}",
+                      file=sys.stderr)
+                raise RuntimeError("试听缓存目录不可用，请稍后再试") from e
+            out = cache_dir / f".preview_{profile.mode}_{profile.id}_{os.getpid()}_{time.time_ns()}.wav"
+            src: Path = out
+            tmp_dst: Path | None = None
+            try:
+                res = _synthesize_voice_preview(text, out, profile)
+                src = Path(res) if res else out
+                if not _is_valid_wav_path(src):
+                    raise RuntimeError("TTS 未返回有效音频")
+                data = _normalize_wav_bytes(src.read_bytes())
+                tmp_dst = dst.with_name(f".{dst.name}.{os.getpid()}.{time.time_ns()}.tmp")
+                tmp_dst.write_bytes(data)
+                os.replace(tmp_dst, dst)
+            except ValueError:
+                raise
+            except Exception as e:  # noqa: BLE001 — 不把内部堆栈/密钥回显给浏览器
+                print(f"[console] 音色试听合成失败 ({profile.mode}/{profile.id})："
+                      f"{type(e).__name__}: {e}", file=sys.stderr)
+                raise RuntimeError(_voice_preview_error_message(e)) from e
+            finally:
+                for p in {out, src}:
+                    if p != dst:
+                        try:
+                            p.unlink()
+                        except OSError:
+                            pass
+                if tmp_dst is not None:
+                    try:
+                        tmp_dst.unlink()
+                    except OSError:
+                        pass
+            return {
+                "ok": True, "mode": profile.mode, "voice_id": profile.id,
+                "voice_label": profile.label, "text": text,
+                "wav": dst.read_bytes(), "cached": False,
+            }
+
     def recipe_detail(self, name: str) -> dict | None:
         """单道菜谱完整做法（供管理台点击卡片查看详情）。"""
         target = str(name or "").strip()
@@ -1820,6 +2002,7 @@ class ConsoleApp:
             "wake_preview": wake_ms,
             "voice": cfg["voice"],
             "voice_options": voice_options,
+            "voice_preview_text": VOICE_PREVIEW_TEXT,
             "voice_examples": {
                 mode: next(
                     (str(o.get("example_text") or "")
@@ -2326,6 +2509,11 @@ footer{margin-top:22px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
 .hw-field input[type=number],.hw-field select{width:100%;box-sizing:border-box;background:rgba(7,28,27,.65);border:1px solid var(--line2);border-radius:9px;color:var(--text);padding:8px 10px;font-size:13px;outline:none}
 .hw-field input[type=number]:focus,.hw-field select:focus{border-color:var(--orange)}
 .hw-example{font-style:normal;font-size:11.5px;color:var(--orange2);background:rgba(242,154,74,.08);border-left:2px solid var(--orange);padding:5px 8px;border-radius:0 7px 7px 0;line-height:1.5}
+.hw-voice-row{display:flex;gap:6px;align-items:stretch}
+.hw-voice-row select{flex:1 1 auto;min-width:0}
+.hw-voice-row .btn{flex:0 0 auto;min-height:36px;padding:6px 10px;font-size:12px;white-space:nowrap}
+.hw-voice-preview{width:100%;height:34px;margin-top:2px;border-radius:8px;color-scheme:dark}
+.hw-voice-status{font-size:10.5px;color:var(--muted);line-height:1.45}
 </style>
 </head>
 <body>
@@ -2520,10 +2708,30 @@ footer{margin-top:22px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
           </div>
           <div class="hw-block">
             <div class="hw-blockhead"><b>音色</b><span class="chip muted" id="hwVoiceNow">—</span></div>
-            <p class="hw-hint">默认：巡检/告警用沉稳男声，做菜/菜谱用亲切女声；下面每种音色都带默认使用示例句，可直接换选，保存后下一次播报生效。</p>
+            <p class="hw-hint">默认：巡检/告警用沉稳男声，做菜/菜谱用亲切女声；选好音色后点「测试播放」可直接试听当前选择（尚未保存也会先试听），保存后下一次播报生效。</p>
             <div class="hw-grid">
-              <label class="hw-field"><span>巡检 / 告警音色（默认：沉稳男声）</span><select id="hwVoicePatrol" onchange="updateVoiceHint()"></select><small id="hwVoicePatrolDesc"></small><em class="hw-example" id="hwVoicePatrolEg"></em></label>
-              <label class="hw-field"><span>菜谱 / 做菜音色（默认：亲切女声）</span><select id="hwVoiceRecipe" onchange="updateVoiceHint()"></select><small id="hwVoiceRecipeDesc"></small><em class="hw-example" id="hwVoiceRecipeEg"></em></label>
+              <div class="hw-field">
+                <span>巡检 / 告警音色（默认：沉稳男声）</span>
+                <div class="hw-voice-row">
+                  <select id="hwVoicePatrol" onchange="updateVoiceHint()"></select>
+                  <button type="button" class="btn sm ghost" id="btnVoicePatrolPreview" onclick="previewVoice('patrol')">测试播放</button>
+                </div>
+                <small id="hwVoicePatrolDesc"></small>
+                <em class="hw-example" id="hwVoicePatrolEg"></em>
+                <audio id="hwVoicePatrolAudio" class="hw-voice-preview" controls preload="none" hidden></audio>
+                <small class="hw-voice-status" id="hwVoicePatrolStatus">试听句：你好，我是小灵，你的厨房助理。</small>
+              </div>
+              <div class="hw-field">
+                <span>菜谱 / 做菜音色（默认：亲切女声）</span>
+                <div class="hw-voice-row">
+                  <select id="hwVoiceRecipe" onchange="updateVoiceHint()"></select>
+                  <button type="button" class="btn sm ghost" id="btnVoiceRecipePreview" onclick="previewVoice('recipe')">测试播放</button>
+                </div>
+                <small id="hwVoiceRecipeDesc"></small>
+                <em class="hw-example" id="hwVoiceRecipeEg"></em>
+                <audio id="hwVoiceRecipeAudio" class="hw-voice-preview" controls preload="none" hidden></audio>
+                <small class="hw-voice-status" id="hwVoiceRecipeStatus">试听句：你好，我是小灵，你的厨房助理。</small>
+              </div>
             </div>
           </div>
           <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:2px">
@@ -3383,6 +3591,7 @@ function renderNotify(n){
   };
   fillVoice('patrol', 'hwVoicePatrol');
   fillVoice('recipe', 'hwVoiceRecipe');
+  S.voicePreviewText = n.voice_preview_text || '你好，我是小灵，你的厨房助理。';
   updateVoiceHint();
   const s = document.getElementById('hwSaveState');
   if(s && !s.textContent) s.textContent = '保存后板端约 1–2 秒自动生效';
@@ -3396,6 +3605,31 @@ function renderNotify(n){
   ).join('');
   document.getElementById('feedbackNote').textContent = n.feedback_note || '';
 }
+function _voicePreviewState(){
+  if(!S.voicePreview) S.voicePreview = {patrol:{url:'',seq:0,busy:false,ctrl:null}, recipe:{url:'',seq:0,busy:false,ctrl:null}};
+  return S.voicePreview;
+}
+function _voicePreviewEls(mode){
+  const p = mode === 'recipe' ? 'recipe' : 'patrol';
+  const cap = p === 'recipe' ? 'Recipe' : 'Patrol';
+  return {
+    sel: document.getElementById('hwVoice' + cap),
+    btn: document.getElementById('btnVoice' + cap + 'Preview'),
+    audio: document.getElementById('hwVoice' + cap + 'Audio'),
+    status: document.getElementById('hwVoice' + cap + 'Status')
+  };
+}
+function resetVoicePreview(mode){
+  const st = _voicePreviewState()[mode]; if(!st) return;
+  st.seq++;
+  st.busy = false;
+  if(st.ctrl){ try{ st.ctrl.abort(); }catch(e){} st.ctrl = null; }
+  if(st.url){ try{ URL.revokeObjectURL(st.url); }catch(e){} st.url = ''; }
+  const el = _voicePreviewEls(mode);
+  if(el.audio){ el.audio.pause(); el.audio.removeAttribute('src'); el.audio.hidden = true; try{ el.audio.load(); }catch(e){} }
+  if(el.btn){ el.btn.disabled = false; el.btn.textContent = '测试播放'; }
+  if(el.status) el.status.textContent = '试听句：' + (S.voicePreviewText || '你好，我是小灵，你的厨房助理。');
+}
 function updateVoiceHint(){
   const n = S.notify || {}, opts = n.voice_options || {};
   const hint = (mode, selId, descId, egId) => {
@@ -3408,6 +3642,56 @@ function updateVoiceHint(){
   };
   hint('patrol', 'hwVoicePatrol', 'hwVoicePatrolDesc', 'hwVoicePatrolEg');
   hint('recipe', 'hwVoiceRecipe', 'hwVoiceRecipeDesc', 'hwVoiceRecipeEg');
+  resetVoicePreview('patrol');
+  resetVoicePreview('recipe');
+}
+async function previewVoice(mode){
+  const p = mode === 'recipe' ? 'recipe' : 'patrol';
+  const st = _voicePreviewState()[p], el = _voicePreviewEls(p);
+  const voiceId = el.sel ? String(el.sel.value || '').trim() : '';
+  if(!voiceId){ if(el.status) el.status.textContent = '请先选择音色'; return; }
+  if(st.busy) return;
+  const seq = ++st.seq;
+  st.busy = true;
+  if(el.btn){ el.btn.disabled = true; el.btn.textContent = '合成中…'; }
+  const sample = S.voicePreviewText || '你好，我是小灵，你的厨房助理。';
+  if(el.status) el.status.textContent = '正在用所选音色合成：' + sample + '（首次约需几秒）';
+  const ctrl = new AbortController(); st.ctrl = ctrl;
+  const timer = setTimeout(() => ctrl.abort(), 60000);
+  const headers = {'Accept':'audio/wav'};
+  const t = token(); if(t) headers['X-Console-Token'] = t;
+  try{
+    const url = apiUrl('/api/voice/preview.wav?mode=' + encodeURIComponent(p) + '&voice_id=' + encodeURIComponent(voiceId));
+    const r = await fetch(url, {headers, signal: ctrl.signal, cache:'no-store'});
+    clearTimeout(timer);
+    if(seq !== st.seq) return;
+    if(!r.ok){
+      let msg = '试听生成失败，请稍后再试';
+      try{ const j = await r.json(); if(j && j.error) msg = j.error; }catch(e){}
+      throw new Error(msg);
+    }
+    const blob = await r.blob();
+    if(seq !== st.seq) return;
+    if(st.url){ try{ URL.revokeObjectURL(st.url); }catch(e){} st.url = ''; }
+    st.url = URL.createObjectURL(blob);
+    if(el.audio){ el.audio.src = st.url; el.audio.hidden = false; try{ el.audio.load(); }catch(e){} }
+    if(el.btn){ el.btn.disabled = false; el.btn.textContent = '重新试听'; }
+    if(el.status) el.status.textContent = '已合成：' + sample + '（点下方播放器可重播 / 暂停）';
+    if(el.audio){ try{ await el.audio.play(); }catch(e){} }
+  }catch(err){
+    clearTimeout(timer);
+    if(seq !== st.seq) return;
+    const msg = (err && err.name === 'AbortError') ? '语音合成超时，请稍后再试' : ((err && err.message) || '试听生成失败');
+    if(el.status) el.status.textContent = '试听失败：' + msg;
+    if(el.btn){ el.btn.disabled = false; el.btn.textContent = '测试播放'; }
+    toast('试听失败：' + msg);
+  }finally{
+    if(st.ctrl === ctrl) st.ctrl = null;
+    if(seq === st.seq){
+      st.busy = false;
+      if(el.btn) el.btn.disabled = false;
+    }
+  }
 }
 function fillHardwareDefaults(){
   const n = S.notify || {}, d = n.defaults || {}, safe = d.safety || {}, pw = d.power || {}, v = d.voice || {};
@@ -4531,6 +4815,21 @@ class ConsoleHandler(BaseHTTPRequestHandler):
                 self._json(200, self.app.pantry_payload())
             elif path == "/api/notify":
                 self._json(200, self.app.notify_payload())
+            elif path == "/api/voice/preview.wav":
+                # 管理台硬件设置「音色 → 测试播放」：返回所选音色的试听 WAV（按音色缓存）。
+                try:
+                    out = self.app.voice_preview_wav(first("mode"),
+                                                     first("voice_id") or first("voice"))
+                except ValueError as e:
+                    self._err(400, _safe_error_message(
+                        e, "音色参数不正确，请重新选择后再试")); return
+                except RuntimeError as e:
+                    self._err(502, str(e) or "试听语音合成失败，请稍后再试"); return
+                self._send(200, out["wav"], "audio/wav", {
+                    "Content-Disposition":
+                        f'inline; filename="{out["mode"]}_{out["voice_id"]}.wav"',
+                    "X-Voice-Preview-Cache": "hit" if out.get("cached") else "miss",
+                })
             elif path == "/api/sim":
                 self._json(200, self.app.sim_query())
             elif path == "/api/report/daily.md":
