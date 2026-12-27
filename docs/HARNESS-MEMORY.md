@@ -114,3 +114,11 @@ python3 scripts/claims_lint.py
 
 - 以上 Mac dev 结果为 fake 硬件/Mock 视觉函数验证；板端 P1 覆盖部署、关系索引板端评测与一轮真实巡检冒烟，**尚未**在真机麦克风/TTS 上复验语音相似换菜/替代提示/经验查询/清空，也尚未在板端触发真实的 VLM 步骤/风险复核（需构造步骤切换或风险变化，会走 MAP 调用）。
 - 未引入向量库、未新增云端依赖；经验/饮食/审计均落本地文件并支持清空。
+
+### 2026-12-27 增补：动作验证链 + 任务挂起/恢复会话栈
+
+- **动作验证链**（`kitchen/action_verify.py`）：`VerifiedActionRunner` 统一做 before/after 快照，验证方式只有 `ack`（外部反馈/队列接收确认）、`state_ok`（执行后状态谓词成立）、`failed`（动作异常）、`unverified`（无证据，如实记未验证，不冒充成功）。每条动作写入哈希链审计 `meta.verify`（含 `action_id`、`verified`、`method`、`state_ok`、`ack`、`before`、`after`、`latency_ms`）并返回审计 `hash`，`audit_log.verify_audit_chain` 可复核；篡改任一条正文即链校验失败（`tests/test_action_verify.py` 覆盖）。
+- **产品接线**：harness `acknowledge_alert` 走验证链（`ui.emit_feedback("ack")` 的反馈 ack + `acknowledged/acked_until` 状态 state_ok + 哈希审计）；任务挂起/恢复审计 `meta.verify` 用 `verify_state` 验证「cook 已退出且任务进栈」「cook 恢复到期望步数」；`_speak` 返回入队 ack。
+- **任务挂起/恢复会话栈**（`kitchen/task_stack.py`）：LIFO 最多 4 层，原子写 `task_stack.json`；口令覆盖「停一下 / 先等等 / 暂停一下 / 接个电话 / 停一停」挂起，及「回来继续 / 回到刚才的任务 / 恢复挂起的任务」恢复，支持「刚才做到第几步 / 挂起了什么」查询与清空；不抢裸「继续 / 下一步」原语义。挂起保存 `CookSession` 快照/食材池/偏好，恢复走既有 `_continue_resume_from_offer`（`CookSession.restore` + `rearm_current` 重新计时）；做菜中嵌套恢复会先压栈当前任务。菜谱首页 live 预览右上角显示挂起徽标。
+- 验证：`tests/test_action_verify.py` + `tests/test_task_stack.py` + `tests/test_agent_harness.py` + `tests/test_harness_ui_integration.py` + `tests/test_cro_v4.py` 共 38 passed；板端已部署并通过 `py_compile`。
+- 边界：VoiceFlow（非板端 UI 路径）未接任务栈；Omni 实时模式下由 RealtimeEngine 接管本地 ASR，直接说「先等等」尚未截获；真板真实麦克风语音验收仍需录屏复核。

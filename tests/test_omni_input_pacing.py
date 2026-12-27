@@ -73,7 +73,12 @@ def test_barge_frames_wait_for_send_slot_before_fl_and_replay():
     """force_listen 和前缀重放也必须走同一个限速器，不能紧贴上一帧连发。"""
     async def go():
         cfg = omni_realtime.OmniConfig(
-            input_pace_s=0.05, barge_replay_gap_s=0.0, barge_listen_wait_s=0.01)
+            input_pace_s=0.05, barge_replay_gap_s=0.05, barge_listen_wait_s=0.01)
+
+        class Ring:
+            def snapshot(self, onset, now, pre_roll_s=0.5):
+                return PCM16_1S
+
         engine = omni_realtime.RealtimeEngine(
             config=cfg, frame_fn=lambda: JPEG, audio_factory=None,
             ws_connect=lambda _k, _u: None,
@@ -86,7 +91,7 @@ def test_barge_frames_wait_for_send_slot_before_fl_and_replay():
         units.put_nowait(PCM16_1S)
         t0 = time.monotonic()
         async with engine._send_lock:
-            await engine._send_barge_frames(session, units, PCM16_1S, JPEG)
+            await engine._send_barge_frames(session, units, Ring(), 0.0, JPEG)
         assert [fl for _, fl in session.sends] == [True, False]
         assert session.sends[0][0] - t0 >= 0.04
         assert session.sends[1][0] - session.sends[0][0] >= 0.04

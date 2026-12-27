@@ -401,7 +401,7 @@ def gap_recommendations(summary: dict, *, available=None, avoid_tags=(),
             "tags": list(rec.get("tags") or []),
             "mins": rec.get("mins", 15),
             "per_serving": ps,
-            "reasons": list(dict.fromkeys(reasons))[:3] or ["均衡搭配"],
+            "reasons": list(dict.fromkeys(reasons))[:4] or ["均衡搭配"],
         })
     scored.sort(key=lambda x: (-x["score"], x["mins"], x["name"]))
     if avail:

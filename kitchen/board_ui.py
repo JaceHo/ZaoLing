@@ -42,11 +42,12 @@ from pathlib import Path
 from typing import Callable
 
 from . import agent_harness
+from . import action_verify
 from . import audit_log as audit_mod
 from . import board
 from . import brand
 from . import camera as camera_mod
-from . import continuity, context_router, cooking, diet_dialogue, diet_memory, interaction, nutrition, recipe_qa, relation_index, social, voice_attention
+from . import continuity, context_router, cooking, diet_dialogue, diet_memory, interaction, nutrition, recipe_qa, relation_index, social, task_stack, voice_attention
 from . import experience_memory
 from . import log_health
 from . import notifier
@@ -243,6 +244,8 @@ class KitchenUI:
             normalizer=cooking.normalize_ingredient)
         # SOTA 第六轮：重启后待确认的续做提议（不自动开做；必须用户说「继续做」）
         self.resume_offer: dict | None = None
+        # SOTA 第七轮：会话内任务挂起/恢复栈（停一下→办别的→回来继续）
+        self.task_stack = task_stack.TaskStack()
         self.cook: CookSession | None = None
         self.cook_step = ""
         self.cook_idx = 0
@@ -1703,6 +1706,15 @@ class KitchenUI:
                            placeholder, live=True)
         if self.has_live_view():
             self._draw_live_badge(c, image, px, py)
+            _stack_n = len(getattr(self, "task_stack", []) or [])
+            if _stack_n > 0:
+                _sw = 188
+                _sx = px + pw - _sw - 8
+                c.draw_rect(_sx, py + 8, _sw, 26,
+                            self._color(image, BG), thickness=-1)
+                c.draw_string(_sx + 8, py + 13,
+                              f"⏸ 挂起 {_stack_n} 项 · 回来继续",
+                              self._color(image, ACCENT), scale=0.52)
         elif self.live_error:
             c.draw_string(px + 12, py + ph - 28,
                           f"台面：{friendly_live_error(self.live_error)}",
@@ -1845,6 +1857,15 @@ class KitchenUI:
         self._draw_preview(c, image, px, py, pw, ph, preview, "等待画面…", live=True)
         if self.has_live_view():
             self._draw_live_badge(c, image, px, py)
+            _stack_n = len(getattr(self, "task_stack", []) or [])
+            if _stack_n > 0:
+                _sw = 188
+                _sx = px + pw - _sw - 8
+                c.draw_rect(_sx, py + 8, _sw, 26,
+                            self._color(image, BG), thickness=-1)
+                c.draw_string(_sx + 8, py + 13,
+                              f"⏸ 挂起 {_stack_n} 项 · 回来继续",
+                              self._color(image, ACCENT), scale=0.52)
         elif self.live_error:
             c.draw_string(px + 12, py + ph - 28,
                           f"台面：{friendly_live_error(self.live_error)}",
@@ -2023,6 +2044,15 @@ class KitchenUI:
                            "等待第一张实拍画面…", live=True)
         if self.has_live_view():
             self._draw_live_badge(c, image, px, py)
+            _stack_n = len(getattr(self, "task_stack", []) or [])
+            if _stack_n > 0:
+                _sw = 188
+                _sx = px + pw - _sw - 8
+                c.draw_rect(_sx, py + 8, _sw, 26,
+                            self._color(image, BG), thickness=-1)
+                c.draw_string(_sx + 8, py + 13,
+                              f"⏸ 挂起 {_stack_n} 项 · 回来继续",
+                              self._color(image, ACCENT), scale=0.52)
         elif self.live_error:
             c.draw_string(px + 12, py + ph - 28,
                           f"台面：{friendly_live_error(self.live_error)}",
@@ -2180,6 +2210,15 @@ class KitchenUI:
         self._draw_preview(c, image, px, py, pw, ph, preview, "实时台面…", live=True)
         if self.has_live_view():
             self._draw_live_badge(c, image, px, py)
+            _stack_n = len(getattr(self, "task_stack", []) or [])
+            if _stack_n > 0:
+                _sw = 188
+                _sx = px + pw - _sw - 8
+                c.draw_rect(_sx, py + 8, _sw, 26,
+                            self._color(image, BG), thickness=-1)
+                c.draw_string(_sx + 8, py + 13,
+                              f"⏸ 挂起 {_stack_n} 项 · 回来继续",
+                              self._color(image, ACCENT), scale=0.52)
         elif self.live_error:
             c.draw_string(px + 12, py + ph - 28,
                           f"台面：{friendly_live_error(self.live_error)}",
@@ -2306,6 +2345,15 @@ class KitchenUI:
                            "把食材放到镜头下…", live=True)
         if self.has_live_view():
             self._draw_live_badge(c, image, px, py)
+            _stack_n = len(getattr(self, "task_stack", []) or [])
+            if _stack_n > 0:
+                _sw = 188
+                _sx = px + pw - _sw - 8
+                c.draw_rect(_sx, py + 8, _sw, 26,
+                            self._color(image, BG), thickness=-1)
+                c.draw_string(_sx + 8, py + 13,
+                              f"⏸ 挂起 {_stack_n} 项 · 回来继续",
+                              self._color(image, ACCENT), scale=0.52)
         elif self.live_error:
             c.draw_string(px + 12, py + ph - 28,
                           f"台面：{friendly_live_error(self.live_error)}",
@@ -2949,6 +2997,15 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
     resume_file = (str(resume_path) if resume_path
                    else (str(Path(log_path).with_name(continuity.DEFAULT_FILENAME))
                          if log_path else None))
+    # SOTA 第七轮：同目录加载会话挂起栈（跨重启也不丢；无文件/损坏时安全为空栈）
+    _stack_file = (str(Path(resume_file).with_name(task_stack.DEFAULT_FILENAME))
+                   if resume_file else None)
+    ui.task_stack = (task_stack.TaskStack.load(_stack_file) if _stack_file
+                     else task_stack.TaskStack())
+    if len(ui.task_stack):
+        _append_ui_event(ui_log, "task_stack_loaded",
+                         count=len(ui.task_stack),
+                         top=str((ui.task_stack.peek() or {}).get("title", "")))
     _loaded_resume = continuity.load_resume(resume_file) if resume_file else None
     if _loaded_resume is not None:
         ui.preferences.restore(_loaded_resume.get("preferences"))
@@ -2974,6 +3031,8 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             age_bucket=_loaded_age.get("bucket", "unknown"))
     elif resume_file and os.path.isfile(resume_file):
         _append_ui_event(ui_log, "resume_load_failed", source="startup")
+    if ui.resume_offer is None and len(ui.task_stack):
+        ui.recipe_status = ui.task_stack.status_line()
     def _sync_pantry_from_file(source_tag: str = "tab") -> bool:
         """进入/切回烹饪页时把管理台或其它进程写入的最新食材本同步进内存池。
 
@@ -3205,10 +3264,11 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
     # 命令处理：真实切页/执行 + 真实反馈（提示音/补光）+ 板端喇叭语音回应。
     sim_voice = {"mute": False, "capture": False, "replies": [], "last": None}
 
-    def _speak(msg: str, mode: str | None = None, *, record: bool = True) -> None:
+    def _speak(msg: str, mode: str | None = None, *, record: bool = True) -> bool:
+        """播报入队；返回是否已被语音 sink 接收（ack，不代表已播完）。"""
         text = friendly_spoken_text(str(msg or "").strip())
         if not text:
-            return
+            return False
         # 在入队时捕获当前模式（切页/口令提示按目标模式选音色）；
         # 队列异步播报期间页面再变也不会串音色。
         resolved = mode if mode is not None else (
@@ -3216,7 +3276,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         if sim_voice.get("capture"):
             sim_voice["replies"].append({"mode": resolved, "text": text})
         if sim_voice["mute"]:
-            return
+            return False
         if record:
             ledger.remember(text, source="tts", mode=resolved)
         if callable(voice_callout):
@@ -3229,6 +3289,8 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 except Exception:  # noqa: BLE001
                     pass
             voice_out_q.put((text, resolved, _enq))
+            return True
+        return False
 
     ui.voice_out = _speak
     deferred_patrol_voice: list[str] = []
@@ -3493,6 +3555,10 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         except Exception:  # noqa: BLE001
             pass
         return rec
+
+    # 动作验证链：动作 → 验证（ack / state_ok）→ 哈希链审计留痕
+    action_runner = action_verify.VerifiedActionRunner(
+        audit_fn=lambda kind, action, **kw: _record_audit(kind, action, **kw))
 
     def _should_diet_preempt_mode(text: str) -> bool:
         """窄饮食/经验口令优先于“烹饪模式”的宽匹配（避免「常吃什么」被切页吞掉）。
@@ -5304,6 +5370,215 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             return continuity.with_preferences(ui.resume_offer, prefs)
         return continuity.build_state(preferences=prefs)
 
+    def _handle_task_stack_voice(text: str, source: str) -> str | None:
+        """SOTA 第七轮：会话内任务挂起/恢复栈的语音入口。
+
+        「停一下 / 先等等」把当前做菜任务（含暂停的计时与进度快照）压栈并退出
+        做菜态；「回来继续 / 回到刚才的任务」弹栈并复用跨重启续做路径恢复
+        （计时按恢复当下重新计满）。不抢裸「继续=下一步」与「继续刚才的=跨重启」。
+        """
+        stack = getattr(ui, "task_stack", None)
+        raw_text = str(text or "").strip()
+        if stack is None or not raw_text:
+            return None
+        active_cook = ui.cook is not None and bool(ui.cook_step)
+
+        def _finish_stack(msg: str, *, notice: str = "", event: str = "",
+                          payload: dict | None = None) -> None:
+            ui.recipe_status = msg
+            if notice:
+                ui.set_notice(notice, seconds=4.0)
+            if event:
+                _append_ui_event(ui_log, event, text=raw_text, source=source,
+                                 **(payload or {}))
+            _speak(msg)
+            ui.render()
+            if snapshot_path:
+                ui.snapshot(snapshot_path)
+
+        def _suspend_active(*, announce: bool = True) -> dict | None:
+            if ui.cook is None or not ui.cook_step:
+                return None
+            dish = ui.dishes[ui.dish_idx] if ui.dishes else {}
+            dname = str(dish.get("name", "") if isinstance(dish, dict)
+                        else "") or "这道菜"
+            idx = int(ui.cook.idx)
+            total = int(ui.cook_total or len(ui.cook.steps or []))
+            summary = str(ui.cook_step or "")
+            try:
+                ui.cook.pause_timer()
+            except Exception:  # noqa: BLE001 — 没有运行中的计时也不影响挂起
+                pass
+            state = _capture_continuity()
+            before_snap = {"cook_active": True, "idx": idx,
+                           "stack": len(stack)}
+            task = stack.push(
+                kind="cook", title=dname, resume_state=state,
+                meta={"idx": idx, "total": total, "dish": dname,
+                      "step": summary[:80], "timer_paused": True},
+                source_text=raw_text)
+            # 退出当前做菜态，让用户可以切任务（问 AI / 重新选菜 / 处理别的事）
+            ui.cook = None
+            ui.cook_step = ""
+            ui.cook_idx = ui.cook_total = 0
+            ui.resume_offer = None
+            ui.pool_confirm = False
+            ui.recipe_confirmed = True
+            _persist_continuity()   # resume.json 清掉活跃 cook；进度已存进 task_stack.json
+            after_snap = {
+                "cook_active": bool(ui.cook is not None and ui.cook_step),
+                "idx": int(ui.cook_idx or 0), "stack": len(stack),
+                "top_id": str((stack.peek() or {}).get("id") or ""),
+            }
+            _verify = action_verify.verify_state(
+                before_snap, after_snap,
+                predicate=lambda b, a, _tid=task["id"]: (
+                    not a["cook_active"] and a["stack"] == b["stack"] + 1
+                    and a["top_id"] == _tid),
+                evidence={"action": "task_suspend", "task_id": task["id"]})
+            _record_audit(
+                "cook", "task_suspend", title=f"挂起任务 · {dname}",
+                summary=summary,
+                meta={"task_id": task["id"], "dish": dname, "idx": idx,
+                      "total": total, "via": "voice", "source": source,
+                      "text": raw_text,
+                      "action_id": f"task-{task['id']}",
+                      "verify": _verify},
+                recipe_photo=True)
+            if announce:
+                msg = (f"好，先挂起「{dname}」第{idx}/{total}步；"
+                       "去做别的，回来说「回来继续」。")
+                _finish_stack(
+                    msg,
+                    notice=f"已挂起 · {dname} 第{idx}/{total}步 · 说「回来继续」",
+                    event="task_suspended",
+                    payload={"ok": True, "task_id": task["id"], "kind": "cook",
+                             "dish": dname, "idx": idx, "total": total,
+                             "stack": len(stack)})
+            return task
+
+        def _restore_task(task: dict | None) -> str:
+            if (isinstance(task, dict) and task.get("kind") == "cook"
+                    and isinstance(task.get("resume_state"), dict)):
+                expected_idx = int(((task.get("meta") or {}).get("idx") or 0))
+                before_snap = {"cook_active": bool(ui.cook is not None and ui.cook_step),
+                               "stack": len(stack), "expected_idx": expected_idx}
+                ui.resume_offer = task["resume_state"]
+                ui.page = "recipe"
+                _continue_resume_from_offer(raw_text, source)
+                if ui.cook is not None:
+                    after_snap = {
+                        "cook_active": bool(ui.cook is not None and ui.cook_step),
+                        "idx": int(ui.cook_idx or 0), "stack": len(stack),
+                    }
+                    _verify = action_verify.verify_state(
+                        before_snap, after_snap,
+                        predicate=lambda b, a: (
+                            a["cook_active"] and a["idx"] == b["expected_idx"]),
+                        evidence={"action": "task_resume",
+                                  "task_id": task.get("id", ""),
+                                  "expected_idx": expected_idx})
+                    dish = ui.dishes[ui.dish_idx] if ui.dishes else {}
+                    dname = str(dish.get("name", "") if isinstance(dish, dict)
+                                else "") or str(task.get("title") or "这道菜")
+                    ui.recipe_status = f"{dname} · 第{ui.cook_idx}/{ui.cook_total}步"
+                    ui.set_notice(
+                        f"已恢复挂起任务 · {dname} 第{ui.cook_idx}/{ui.cook_total}步",
+                        seconds=4.0)
+                    _append_ui_event(
+                        ui_log, "task_restored", text=raw_text, source=source,
+                        task_id=task.get("id", ""), kind="cook", title=dname,
+                        idx=ui.cook_idx, total=ui.cook_total, stack=len(stack))
+                    _record_audit(
+                        "cook", "task_resume", title=f"恢复挂起任务 · {dname}",
+                        summary=ui.cook_step,
+                        meta={"task_id": task.get("id", ""), "dish": dname,
+                              "idx": ui.cook_idx, "total": ui.cook_total,
+                              "via": "voice", "source": source,
+                              "text": raw_text,
+                              "action_id": f"task-{task.get('id', '')}",
+                              "verify": _verify},
+                        recipe_photo=True)
+                    ui.render()
+                    if snapshot_path:
+                        ui.snapshot(snapshot_path)
+                    return "task_resume"
+            title = str((task or {}).get("title") or "未命名任务")
+            _finish_stack(
+                f"挂起任务「{title}」记录不完整，先不乱接；说「今天吃什么」开新的。",
+                event="task_resume",
+                payload={"ok": False, "reason": "invalid",
+                         "task_id": str((task or {}).get("id") or ""),
+                         "stack": len(stack)})
+            return "task_resume"
+
+        if task_stack.is_stack_drop_request(raw_text):
+            if stack.is_empty():
+                _finish_stack("现在没有挂起的任务。",
+                              event="task_stack_drop",
+                              payload={"ok": False, "reason": "empty"})
+            else:
+                n = stack.clear()
+                _finish_stack(
+                    f"已清空{n}个挂起任务；当前进度不受影响。",
+                    notice=f"已清空 {n} 个挂起任务",
+                    event="task_stack_drop",
+                    payload={"ok": True, "count": n})
+            return "task_stack"
+
+        if task_stack.is_stack_resume_request(raw_text):
+            if stack.is_empty():
+                _finish_stack(
+                    "现在没有挂起的任务；说「今天吃什么」或「开始做」开新的。",
+                    event="task_resume",
+                    payload={"ok": False, "reason": "empty", "stack": 0})
+                return "task_resume"
+            target = stack.pop()
+            if active_cook:
+                # 嵌套切换：当前任务先压栈（不播报），再恢复刚弹出的旧任务
+                _suspend_active(announce=False)
+            return _restore_task(target)
+
+        if task_stack.is_suspend_request(raw_text):
+            if active_cook:
+                _suspend_active(announce=True)
+                return "task_suspend"
+            if not stack.is_empty():
+                _finish_stack(
+                    "现在没有正在进行的任务。" + stack.status_reply(),
+                    event="task_suspend",
+                    payload={"ok": False, "reason": "no_active",
+                             "stack": len(stack)})
+                return "task_stack"
+            # 无任务可挂起时交给既有「停一下=停止播报」处理
+            return None
+
+        if task_stack.is_stack_status_query(raw_text):
+            stack_explicit = any(w in raw_text for w in (
+                "挂起", "任务栈", "暂停", "停在哪", "还有哪些任务",
+                "还剩什么任务"))
+            if stack.is_empty() and not stack_explicit:
+                # 例：无挂起时的「刚才做到第几步」交给 continuity 当前进度口径
+                return None
+            active_text = ""
+            if active_cook:
+                dish = ui.dishes[ui.dish_idx] if ui.dishes else {}
+                dname = str(dish.get("name", "") if isinstance(dish, dict)
+                            else "") or "这道菜"
+                active_text = continuity.current_step_summary(
+                    dname, ui.cook.idx, ui.cook_total, ui.cook_step)
+            if stack.is_empty():
+                msg = "现在没有挂起的任务。"
+                if active_text:
+                    msg += f"现在在做：{active_text}"
+            else:
+                msg = stack.status_reply(active_text=active_text)
+            _finish_stack(msg, event="task_stack_status",
+                          payload={"count": len(stack),
+                                   "active_cook": bool(active_cook)})
+            return "task_stack"
+        return None
+
     def _persist_continuity() -> None:
         if not resume_file:
             return
@@ -5405,6 +5680,10 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 text = _wake_rest
                 directed = True
                 explicit_request = True
+        # SOTA 第七轮：任务挂起/恢复栈先于停播口令；无活跃任务/无栈时回落到停播
+        _stack_out = _handle_task_stack_voice(text, source)
+        if _stack_out:
+            return _stack_out
         # SOTA：用户叫停播报——清空未播队列 + 可选 sink stop 钩子；只给视觉反馈，不再 TTS
         if interaction.is_stop_request(text):
             cleared = _flush_spoken_queue()
@@ -6552,6 +6831,10 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             qa_trace.emit("flow.branch", branch="ui_button_voice",
                           text=text, page=ui.page, source=source)
             return "ui_button"
+        if ui.page != "recipe":
+            _stack_out = _handle_task_stack_voice(route_text, source)
+            if _stack_out:
+                return _stack_out
         target = (None if _should_diet_preempt_mode(route_text)
                   else classify_mode_command(route_text))
         if target:
@@ -7090,25 +7373,58 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 "reply": str(res.get("reply") or "")[:200]}
 
     def _harness_action_acknowledge_alert(payload: dict) -> dict:
+        """确认在场：走动作验证链（语音队列 ack + 状态 state_ok + 哈希链审计）。"""
         nonlocal state
-        state = acknowledge(state, time.time())
-        if on_state is not None:
-            on_state(state)
-        ui.alert = None
-        ui.acknowledged = True
-        ui.set_status("已确认在场（90s 内降级）")
         src = str((payload or {}).get("source") or "harness")
         voice_ack = "好，已确认你在场。"
-        ui.emit_feedback("ack", source=src, voice=voice_ack)
-        _append_ui_event(ui_log, "ack", source=src)
-        _record_audit("patrol", "ack", title="确认在场",
-                      summary="用户确认在场，90 秒内降级",
-                      meta={"mode": state.mode,
-                            "feedback": ui.feedback_meta(
-                                "ack", source=src, voice=voice_ack)},
-                      recipe_photo=True)
-        ui.render()
-        return {"executed": True, "acknowledged": True, "mode": state.mode}
+
+        def _snap() -> dict:
+            return {"acknowledged": bool(ui.acknowledged),
+                    "alert": bool(ui.alert), "mode": state.mode,
+                    "acked_until": float(getattr(state, "acked_until", 0.0) or 0.0)}
+
+        def _act(_p: dict) -> dict:
+            nonlocal state
+            state = acknowledge(state, time.time())
+            if on_state is not None:
+                on_state(state)
+            ui.alert = None
+            ui.acknowledged = True
+            ui.set_status("已确认在场（90s 内降级）")
+            fb = ui.emit_feedback("ack", source=src, voice=voice_ack)
+            _append_ui_event(ui_log, "ack", source=src)
+            ui.render()
+            return {"executed": True, "acknowledged": True, "mode": state.mode,
+                    "feedback_ok": bool(fb), "voice": voice_ack,
+                    "source": src,
+                    "feedback": ui.feedback_meta(
+                        "ack", source=src, voice=voice_ack)}
+
+        rec = action_runner.run(
+            "acknowledge_alert", _act, payload=payload,
+            before_fn=_snap, after_fn=_snap,
+            predicate=lambda b, a, r: (
+                a["acknowledged"] and not a["alert"]
+                and a["acked_until"] > b["acked_until"]),
+            ack_fn=lambda r, b, a: {"ok": bool(r.get("feedback_ok")),
+                                    "sink": "feedback_ack",
+                                    "text": voice_ack},
+            audit_kind="patrol", audit_action="ack", title="确认在场",
+            summary="用户确认在场，90 秒内降级",
+            meta_fn=lambda r, b, a: {"mode": a.get("mode"),
+                                     "feedback": r.get("feedback")},
+            capture_photo=True)
+        out = dict(rec.get("result") or {}) if isinstance(rec.get("result"), dict) else {}
+        out.update({
+            "executed": bool(rec.get("executed")),
+            "verify_ok": bool(rec.get("verify_ok")),
+            "verified": (rec.get("verify") or {}).get("verified"),
+            "verify": rec.get("verify"),
+            "audit_hash": rec.get("audit_hash"),
+        })
+        if not rec.get("executed") and rec.get("error"):
+            out["error"] = rec.get("error")
+        return out
 
     def _refresh_experience(reason: str = "") -> dict | None:
         try:

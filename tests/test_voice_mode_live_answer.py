@@ -450,7 +450,7 @@ def test_send_loop_blocks_user_asr_while_speaker_plays_and_after_tail():
         recv_task = asyncio.create_task(asyncio.sleep(60))
 
         async def feed():
-            for _ in range(10):
+            for _ in range(30):
                 units.put_nowait(b"\x01\x00" * 16000)
                 await asyncio.sleep(0.10)
             stop.set()
@@ -459,7 +459,7 @@ def test_send_loop_blocks_user_asr_while_speaker_plays_and_after_tail():
         try:
             await asyncio.wait_for(
                 eng._send_loop(Session(), Audio(), units, recv_task, player=Player()),
-                timeout=2.0)
+                timeout=5.0)
         finally:
             feeder.cancel()
             recv_task.cancel()

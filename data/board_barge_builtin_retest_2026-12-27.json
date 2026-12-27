@@ -1,0 +1,336 @@
+{
+  "schema": "zaoling.board_barge_builtin_retest.v1",
+  "date": "2026-12-27",
+  "host": "maixcam2-943c (ssh camai)",
+  "board_script": "scripts/board_barge_probe.py",
+  "method": {
+    "path": "内置麦 + 板载扬声器（AudioIO subband AEC + duck）；非 QA USB 麦克风路径",
+    "external_voice": "Mac 扬声器在板端首个回答音频（SPEAK_MARKER）后约 2.1s 播放美佳 TTS「盐什么时候放？」(1.49s, loudnorm -9, Mac 音量 85 临时后恢复 50)",
+    "question": "round1/vol25/vol8/dyn0 播放首问；gate0 为不插外部人声的假打断对照（BARGE_MIN_AEC_SUPPRESS_DB=0）",
+    "board_config": "KITCHEN_ENV=qa；探针直起 RealtimeEngine + 官方 AudioIO；每次测试前 stop launcher.service，结束后恢复 active",
+    "models": "MiniCPM-o-5.5 / protocol=map"
+  },
+  "conclusion": {
+    "builtin_mic_barge_in": "NOT_VERIFIED / BLOCKED",
+    "reason": "subband AEC 在 TTS 播放期间常态抑制约 0.3–8.1 dB（gate 10 dB 下 ready_frames=0），round1 外部喊话未能触发 interrupted；强制降 gate 到 0 后由 TTS 回声自触发假打断并 resumed（gate0，中位抑制 5.76 dB、峰值 10.29 dB）；动态延迟 fixed=0 15s 不锁定（dyn0）",
+    "honest_claim": "内置麦声学打断当前固件/声学回采下未通过，仅保留 QA USB 麦克风路径的近端探针口径；不把未通过作为卖点。",
+    "followups": [
+      "排查 far 参考缩放/对齐（far 仅 0.01–0.07 vs raw 0.9）或更强 AEC",
+      "硬件声学隔离 / 专用近场麦",
+      "继续用 QA USB 输入路径演示可打断并单列口径"
+    ]
+  },
+  "runs": {
+    "round1": {
+      "source_tmp_json": "/tmp/zbarge/round1.json",
+      "ok": false,
+      "error": "",
+      "duration_sec": 27.1,
+      "config": {
+        "model": "MiniCPM-o-5.5",
+        "output_volume": 50,
+        "aec_mode": "subband",
+        "aec_fixed_delay_ms": 160.0,
+        "barge_threshold": 0.12,
+        "barge_min_aec_suppress_db": 10.0,
+        "barge_require_aec": true,
+        "barge_min_speech_s": 0.35
+      },
+      "event_counts": {
+        "barge_probe": 72,
+        "initial_question": 1,
+        "listen": 5,
+        "ready": 1,
+        "speaking": 1,
+        "status": 2,
+        "stopped": 1,
+        "text": 16
+      },
+      "speaking_probe_frames": 51,
+      "raw": {
+        "n": 51,
+        "median": 0.87,
+        "p90": 0.962,
+        "max": 0.981
+      },
+      "post_aec_rms": {
+        "n": 51,
+        "median": 0.202,
+        "p90": 0.576,
+        "max": 0.933
+      },
+      "far_ref": {
+        "n": 51,
+        "median": 0.046,
+        "p90": 0.065,
+        "max": 0.111
+      },
+      "aec_suppress_db": {
+        "n": 53,
+        "median": 5.81,
+        "p90": 6.89,
+        "max": 6.95
+      },
+      "ready_frames": 0,
+      "locked_samples": 53,
+      "adapted_samples": 49,
+      "playing_aec_samples": 53,
+      "special_events": []
+    },
+    "vol25": {
+      "source_tmp_json": "/tmp/zbarge/vol25.json",
+      "ok": false,
+      "error": "",
+      "duration_sec": 16.14,
+      "config": {
+        "model": "MiniCPM-o-5.5",
+        "output_volume": 25,
+        "aec_mode": "subband",
+        "aec_fixed_delay_ms": 160.0,
+        "barge_threshold": 0.12,
+        "barge_min_aec_suppress_db": 10.0,
+        "barge_require_aec": true,
+        "barge_min_speech_s": 0.35
+      },
+      "event_counts": {
+        "barge_probe": 41,
+        "initial_question": 1,
+        "listen": 6,
+        "ready": 1,
+        "speaking": 1,
+        "status": 2,
+        "stopped": 1,
+        "text": 5
+      },
+      "speaking_probe_frames": 19,
+      "raw": {
+        "n": 19,
+        "median": 0.505,
+        "p90": 0.816,
+        "max": 0.857
+      },
+      "post_aec_rms": {
+        "n": 19,
+        "median": 0.139,
+        "p90": 0.47,
+        "max": 0.546
+      },
+      "far_ref": {
+        "n": 19,
+        "median": 0.013,
+        "p90": 0.018,
+        "max": 0.024
+      },
+      "aec_suppress_db": {
+        "n": 16,
+        "median": 7.07,
+        "p90": 7.98,
+        "max": 8.1
+      },
+      "ready_frames": 0,
+      "locked_samples": 16,
+      "adapted_samples": 13,
+      "playing_aec_samples": 16,
+      "special_events": []
+    },
+    "vol8": {
+      "source_tmp_json": "/tmp/zbarge/vol8.json",
+      "ok": false,
+      "error": "",
+      "duration_sec": 17.1,
+      "config": {
+        "model": "MiniCPM-o-5.5",
+        "output_volume": 8,
+        "aec_mode": "subband",
+        "aec_fixed_delay_ms": 160.0,
+        "barge_threshold": 0.12,
+        "barge_min_aec_suppress_db": 10.0,
+        "barge_require_aec": true,
+        "barge_min_speech_s": 0.35
+      },
+      "event_counts": {
+        "barge_probe": 43,
+        "initial_question": 1,
+        "listen": 5,
+        "ready": 1,
+        "speaking": 1,
+        "status": 2,
+        "stopped": 1,
+        "text": 10
+      },
+      "speaking_probe_frames": 25,
+      "raw": {
+        "n": 25,
+        "median": 0.069,
+        "p90": 0.212,
+        "max": 0.269
+      },
+      "post_aec_rms": {
+        "n": 25,
+        "median": 0.059,
+        "p90": 0.153,
+        "max": 0.212
+      },
+      "far_ref": {
+        "n": 25,
+        "median": 0.002,
+        "p90": 0.004,
+        "max": 0.004
+      },
+      "aec_suppress_db": {
+        "n": 25,
+        "median": 0.45,
+        "p90": 0.97,
+        "max": 0.99
+      },
+      "ready_frames": 0,
+      "locked_samples": 25,
+      "adapted_samples": 21,
+      "playing_aec_samples": 25,
+      "special_events": []
+    },
+    "dyn0": {
+      "source_tmp_json": "/tmp/zbarge/dyn0.json",
+      "ok": false,
+      "error": "",
+      "duration_sec": 16.18,
+      "config": {
+        "model": "MiniCPM-o-5.5",
+        "output_volume": 50,
+        "aec_mode": "subband",
+        "aec_fixed_delay_ms": 0.0,
+        "barge_threshold": 0.12,
+        "barge_min_aec_suppress_db": 10.0,
+        "barge_require_aec": true,
+        "barge_min_speech_s": 0.35
+      },
+      "event_counts": {
+        "barge_probe": 42,
+        "initial_question": 1,
+        "listen": 5,
+        "ready": 1,
+        "speaking": 1,
+        "status": 2,
+        "stopped": 1,
+        "text": 7
+      },
+      "speaking_probe_frames": 23,
+      "raw": {
+        "n": 23,
+        "median": 0.867,
+        "p90": 0.957,
+        "max": 0.981
+      },
+      "post_aec_rms": {
+        "n": 23,
+        "median": 0.864,
+        "p90": 0.953,
+        "max": 0.976
+      },
+      "far_ref": {
+        "n": 23,
+        "median": 0.043,
+        "p90": 0.069,
+        "max": 0.105
+      },
+      "aec_suppress_db": {
+        "n": 23,
+        "median": 0.0,
+        "p90": 0.0,
+        "max": 0.0
+      },
+      "ready_frames": 0,
+      "locked_samples": 0,
+      "adapted_samples": 0,
+      "playing_aec_samples": 23,
+      "special_events": []
+    },
+    "gate0": {
+      "source_tmp_json": "/tmp/zbarge/gate0.json",
+      "ok": false,
+      "error": "",
+      "duration_sec": 19.06,
+      "config": {
+        "model": "MiniCPM-o-5.5",
+        "output_volume": 50,
+        "aec_mode": "subband",
+        "aec_fixed_delay_ms": 160.0,
+        "barge_threshold": 0.12,
+        "barge_min_aec_suppress_db": 0.0,
+        "barge_require_aec": true,
+        "barge_min_speech_s": 0.35
+      },
+      "event_counts": {
+        "barge_probe": 49,
+        "initial_question": 1,
+        "interrupted": 1,
+        "listen": 5,
+        "ready": 1,
+        "resumed": 1,
+        "speaking": 2,
+        "status": 3,
+        "stopped": 1,
+        "text": 9
+      },
+      "speaking_probe_frames": 31,
+      "raw": {
+        "n": 31,
+        "median": 0.768,
+        "p90": 0.939,
+        "max": 0.981
+      },
+      "post_aec_rms": {
+        "n": 31,
+        "median": 0.104,
+        "p90": 0.608,
+        "max": 0.903
+      },
+      "far_ref": {
+        "n": 31,
+        "median": 0.047,
+        "p90": 0.064,
+        "max": 0.076
+      },
+      "aec_suppress_db": {
+        "n": 29,
+        "median": 5.76,
+        "p90": 7.28,
+        "max": 10.29
+      },
+      "ready_frames": 23,
+      "locked_samples": 29,
+      "adapted_samples": 25,
+      "playing_aec_samples": 29,
+      "special_events": [
+        {
+          "t": 12.56,
+          "kind": "interrupted",
+          "payload": {
+            "reason": "voice",
+            "rms": 0.1288,
+            "raw": 0.3967,
+            "far": 0.0134,
+            "base": 0.0,
+            "thr": 0.12,
+            "probe": "aec",
+            "aec_delay": 160.0,
+            "far_s": 11.1,
+            "near_s": 10.9,
+            "locked": true,
+            "adapted": true,
+            "sup": 7.2,
+            "deep": false
+          }
+        },
+        {
+          "t": 13.513,
+          "kind": "resumed",
+          "payload": {
+            "chunks": 5,
+            "reason": "false_interruption"
+          }
+        }
+      ]
+    }
+  }
+}

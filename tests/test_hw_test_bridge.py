@@ -22,8 +22,15 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from kitchen import audit_log, board_ui, console, hw_test  # noqa: E402
+from kitchen import audit_log, board_ui, console, hw_test, state as state_mod  # noqa: E402
 from kitchen.state import KitchenState  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _restore_state_limits():
+    state_mod.reset_runtime_limits()
+    yield
+    state_mod.reset_runtime_limits()
 
 
 # ---------------------------------------------------------------- fake maix
@@ -149,7 +156,7 @@ class _ConsoleServer:
         self.srv = console.make_server(
             "127.0.0.1", 0, data_dir=data_dir,
             recipes_path=ROOT / "kitchen" / "recipes.json",
-            now_fn=lambda: 1766380000.0, token=token)
+            now_fn=None, token=token)
         self.port = self.srv.server_address[1]
         self.thread = threading.Thread(target=self.srv.serve_forever, daemon=True)
         self.thread.start()

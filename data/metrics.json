@@ -2,14 +2,14 @@
   "schema": 1,
   "git": {
     "branch": "main",
-    "commit": "71facc9",
-    "dirty": false
+    "commit": "03a144d",
+    "dirty": true
   },
   "recipes": {
     "total": 163,
     "file": "kitchen/recipes.json",
-    "file_bytes": 85462,
-    "file_kib": 83.5,
+    "file_bytes": 155403,
+    "file_kib": 151.8,
     "coverage": {
       "pool": 82,
       "covered": 82,
@@ -268,10 +268,10 @@
     "spec_doc": "docs/FEEDBACK-SPEC.md"
   },
   "tests": {
-    "collected": 1927,
+    "collected": 2259,
     "command": "pytest --collect-only -q",
     "ok": true
   },
-  "generated_at": "2026-12-23T18:33:31+0800",
+  "generated_at": "2026-12-27T20:16:03+0800",
   "recompute": "python3 scripts/metrics_report.py"
 }

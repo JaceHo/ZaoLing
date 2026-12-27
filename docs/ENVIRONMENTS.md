@@ -87,7 +87,7 @@ Mac 侧夹具路由，不改变板端播放/录音设备。
 - 板端无 USB 音频 host/card，Mac 的 UGREEN USB 声卡输出实测不发声；改用 **Mac USB 麦克风**（EMEET SmartCam C60E 4K）采集人声，`scripts/qa_usb_capture.py` 归一成 16k S16 PCM 后经近端注入链路送入板端 AEC 之后、duck 之前。
 - 板端固定延迟 160ms（`reset()` 后重钉），纯回声 12s 回归无假打断。
 - USB 采音连续 3 轮（`usb_r1/r2/r3.pcm`）：AEC `locked=160ms/adapted=1` → VAD 触发 `rms=0.350/0.286/0.485` → `interrupted` → `WS_SEND_FL` → 重放 → 新回答均包含放盐时机。
-- 结论：QA USB 输入路径 3 轮通过；统一口径为**近端输入路径支持随时打断；内置麦声学路径复测中**。路线 1 已把固定 160ms 声学延迟、低延迟 aplay、参考能量归一化 VAD、300–500ms 持续语音门控、1.5–2s 假打断恢复做进产品代码；真机内置麦声学路径仍待连续 3 轮复测与纯回声/咳嗽误触验收。
+- 结论：QA USB 输入路径 3 轮通过；统一口径为**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**。路线 1 已把固定 160ms 声学延迟、低延迟 aplay、参考能量归一化 VAD、300–500ms 持续语音门控、1.5–2s 假打断恢复做进产品代码；2026-12-27 内置麦复测未通过：TTS 期间 AEC 常态抑制约 0.3–8.1dB（gate 10dB 下 ready_frames=0），强制降 gate 到 0 出现回声自触发假打断并 resumed，动态延迟不锁定；证据 `data/board_barge_builtin_retest_2026-12-27.json`，不再宣称内置麦可打断。
 - **dev 全 mimic（`KITCHEN_DEV_MIMIC=full`）**：把全部运行时 I/O 都切到 `~/code/ai` 本机模型替身 + 虚拟设备，任何云端出口重开都会被 audit 判 FAIL。
 
 ```bash
