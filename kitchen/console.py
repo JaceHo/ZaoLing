@@ -58,6 +58,7 @@ DEFAULT_HOST = "127.0.0.1"
 MAX_BODY = 64 * 1024
 HEARTBEAT_FRESH_SEC = 90.0     # board_state / audit / ui_events 任一心跳在该窗口内 → 板端在线
 LOGO_PATH = ROOT / "board_app" / "icon.png"
+LOGO_GIF_PATH = ROOT / "assets" / "brand" / "zaoling-icon-animated.gif"
 VOICE_PREVIEW_TEXT = "你好，我是小灵，你的厨房助理。"
 VOICE_PREVIEW_TIMEOUT_SEC = 45.0
 
@@ -214,6 +215,7 @@ def _logo_bytes() -> bytes:
 
 
 def _logo_data_uri() -> str:
+    """静态透明 PNG（favicon / 动图缺失时兜底）。"""
     data = _logo_bytes()
     if data:
         return "data:image/png;base64," + base64.b64encode(data).decode("ascii")
@@ -221,6 +223,17 @@ def _logo_data_uri() -> str:
            "<rect width='64' height='64' rx='14' fill='#ffb56b'/>"
            "<text x='32' y='44' text-anchor='middle' font-size='34' font-weight='700' fill='#0b2423'>灶</text></svg>")
     return "data:image/svg+xml;base64," + base64.b64encode(svg.encode("utf-8")).decode("ascii")
+
+
+def _logo_gif_data_uri() -> str:
+    """管理台页头动态 logo：与板载 launcher 同一个 Lottie 渲染出的 GIF。"""
+    try:
+        data = LOGO_GIF_PATH.read_bytes()
+    except OSError:
+        data = b""
+    if data:
+        return "data:image/gif;base64," + base64.b64encode(data).decode("ascii")
+    return _logo_data_uri()
 
 KIND_LABELS = {"patrol": "巡检", "pool": "食材池", "select": "选菜", "cook": "做菜", "diet": "饮食"}
 RISK_LABELS = {"safe": "安全", "warn": "留意", "danger": "危险", "unknown": "待判定"}
@@ -2190,7 +2203,7 @@ PAGE_HTML = r"""<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>灶灵 ZaoLing · 管理台</title>
-<link rel="icon" id="favicon" type="image/png">
+<link rel="icon" id="favicon" type="image/png" href="__ZAOLING_FAVICON_DATA_URI__">
 <style>
 :root{
   --bg:#071c1b; --bg2:#0a2523; --panel:#0e302d; --panel2:#123a36;
@@ -2520,7 +2533,7 @@ footer{margin-top:22px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <div class="logo"><img id="brandLogo" src="__ZAOLING_LOGO_DATA_URI__" alt="灶灵 ZaoLing"></div>
+      <div class="logo"><img id="brandLogo" src="__ZAOLING_LOGO_GIF_DATA_URI__" alt="灶灵 ZaoLing"></div>
       <div>
         <h1>灶灵 ZaoLing <span>管理台</span></h1>
         <p>巡检模式（灶台哨兵）+ 烹饪模式（灶台私厨）+ 语音模式（自由问答） & 后台 / 接口 / 数据 / 多端页面（手机补拍）· 同一个入口</p>
@@ -4098,9 +4111,6 @@ function copyCaptureLink(btn){
 }
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeView(); });
 
-const _fav = document.getElementById('favicon');
-const _logoImg = document.getElementById('brandLogo');
-if(_fav && _logoImg) _fav.href = _logoImg.src;
 const _capLink = document.getElementById('captureLink');
 if(_capLink){ _capLink.textContent = captureUrl(); _capLink.href = captureUrl(); }
 window.addEventListener('offline', () => { S.link.err = true; renderConnectionPill(); });
@@ -4114,7 +4124,7 @@ setInterval(() => { if(S.tab === 'recipes'){ loadPhotoStatus(); loadPhotoHistory
 </script>
 </body>
 </html>
-""".replace("__ZAOLING_LOGO_DATA_URI__", _logo_data_uri())
+""".replace("__ZAOLING_LOGO_GIF_DATA_URI__", _logo_gif_data_uri()).replace("__ZAOLING_FAVICON_DATA_URI__", _logo_data_uri())
 
 # ---------------------------------------------------------------------------
 # 手机补拍独立页（/capture）——不在管理台里，只保留上传与照片记录；
@@ -4126,7 +4136,7 @@ CAPTURE_PHONE_HTML = r"""<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>灶灵 ZaoLing · 手机补拍</title>
-<link rel="icon" id="favicon" type="image/png">
+<link rel="icon" id="favicon" type="image/png" href="__ZAOLING_FAVICON_DATA_URI__">
 <style>
 :root{
   --bg:#071c1b; --bg2:#0a2523; --panel:#0e302d; --panel2:#123a36;
@@ -4225,7 +4235,7 @@ footer{margin-top:18px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <div class="logo"><img id="brandLogo" src="__ZAOLING_LOGO_DATA_URI__" alt="灶灵 ZaoLing"></div>
+      <div class="logo"><img id="brandLogo" src="__ZAOLING_LOGO_GIF_DATA_URI__" alt="灶灵 ZaoLing"></div>
       <div>
         <h1>灶灵 ZaoLing <span>手机补拍</span></h1>
         <p>拍冰箱 / 橱柜，传回灶灵记进食材本</p>
@@ -4589,9 +4599,6 @@ async function up(){
   }
 }
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeView(); });
-const _fav = document.getElementById('favicon');
-const _logoImg = document.getElementById('brandLogo');
-if(_fav && _logoImg) _fav.href = _logoImg.src;
 loadPhotoStatus();
 loadPhotoHistory();
 setInterval(loadPhotoStatus, 6000);
@@ -4599,7 +4606,7 @@ setInterval(loadPhotoHistory, 6000);
 </script>
 </body>
 </html>
-""".replace("__ZAOLING_LOGO_DATA_URI__", _logo_data_uri())
+""".replace("__ZAOLING_LOGO_GIF_DATA_URI__", _logo_gif_data_uri()).replace("__ZAOLING_FAVICON_DATA_URI__", _logo_data_uri())
 
 
 # ---------------------------------------------------------------------------

@@ -208,3 +208,23 @@ def test_ui_and_notifier_use_brand_constant():
     assert "brand.BRAND_NAME" in ui_src
     assert "brand.BRAND_NAME" in notifier_src
     assert "{brand.BRAND_NAME}" in voice_src
+
+def test_brand_animated_gif_matches_board_lottie_loop():
+    from PIL import Image
+
+    p = ROOT / "assets" / "brand" / "zaoling-icon-animated.gif"
+    raw = p.read_bytes()
+    assert raw[:6] in (b"GIF89a", b"GIF87a")
+    im = Image.open(p)
+    assert im.size == (192, 192)
+    assert im.n_frames == 60                      # 2.4s @25fps，与 Lottie 2.4s 循环一致
+    assert im.info.get("loop") == 0
+    im.seek(0)
+    assert im.info.get("duration") == 40
+    first = im.convert("RGBA")
+    assert first.getpixel((0, 0))[3] == 0
+    assert first.getpixel((96, 96))[3] > 200
+    im.seek(im.n_frames // 2)
+    mid = im.convert("RGBA")
+    assert mid.getpixel((0, 0))[3] == 0
+    assert first.tobytes() != mid.tobytes(), "GIF 必须是真的动画而不是首帧静态图"
