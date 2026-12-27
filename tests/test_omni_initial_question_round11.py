@@ -761,3 +761,73 @@ def test_engine_paces_map_warmup_and_initial_units(monkeypatch):
     iq = [p for k, p in events if k == "initial_question"]
     assert iq and iq[0]["ok"] is True and iq[0]["units"] == 2
     assert audio.speaker.puts
+
+
+def test_engine_drains_duplex_greeting_before_sending_initial_question(monkeypatch):
+    """真板 2026-12-27：MAP 全双工欢迎语随输入推进；必须喂完静音推完欢迎语再送首问。
+
+    模拟：第 3 个热身静音触发欢迎语第 1 片，之后每喂 1 个静音多出 1 片，第 5 个
+    输入才回到 listen。若停喂干等/force_listen，后续首问会只收到欢迎语残片。
+    """
+    monkeypatch.setenv("KITCHEN_OMNI_INITIAL_PACE_S", "0.12")
+
+    class DrainWS(RecWS):
+        async def send(self, raw):
+            msg = json.loads(raw)
+            self.sent.append(msg)
+            if msg.get("type") == "session.init":
+                await self.incoming.put(json.dumps({
+                    "type": "session.created", "session_id": "s-drain"}))
+                return
+            if msg.get("type") != "input.append":
+                return
+            if (msg.get("input") or {}).get("force_listen"):
+                await self.incoming.put(json.dumps({
+                    "type": "response.output.delta", "kind": "listen"}))
+                return
+            self.inputs += 1
+            self.input_times.append(time.monotonic())
+            if self.inputs in (1, 2):
+                await self.incoming.put(json.dumps({
+                    "type": "response.output.delta", "kind": "listen"}))
+            elif self.inputs == 3:
+                await self.incoming.put(json.dumps({
+                    "type": "response.output.delta", "kind": "text",
+                    "text": "你好呀，今天家"}, ensure_ascii=False))
+                await self.incoming.put(json.dumps({
+                    "type": "response.output.delta", "kind": "audio",
+                    "audio": base64.b64encode(struct.pack("<4f", 0.2, 0.1, 0.0, 0.0))
+                    .decode("ascii")}))
+            elif self.inputs == 4:
+                await self.incoming.put(json.dumps({
+                    "type": "response.output.delta", "kind": "text",
+                    "text": "里一切正常，"}, ensure_ascii=False))
+            elif self.inputs == 5:
+                await self.incoming.put(json.dumps({
+                    "type": "response.output.delta", "kind": "text",
+                    "text": "有什么想聊的吗？"}, ensure_ascii=False))
+                await self.incoming.put(json.dumps({
+                    "type": "response.output.delta", "kind": "listen"}))
+            elif self.inputs == 6:
+                await self.incoming.put(json.dumps({
+                    "type": "response.output.delta", "kind": "text",
+                    "text": self.text}, ensure_ascii=False))
+                await self.incoming.put(json.dumps({
+                    "type": "response.output.delta", "kind": "audio",
+                    "audio": base64.b64encode(struct.pack("<4f", 0.2, 0.1, 0.0, 0.0))
+                    .decode("ascii")}))
+
+    cfg = omni_realtime.OmniConfig(
+        protocol="map", api_key="k", ready_timeout_s=1.0, poll_s=0.01,
+        audio_settle_s=0.0, initial_tts_timeout_s=3.0)
+    ws = DrainWS(reply_at=999)
+    audio, ws, events, order = _run_engine(
+        cfg, ws, initial_audio_fn=lambda q: _f32_pcm(1), reply_at=999)
+    texts = [p.get("text") for k, p in events if k == "text"]
+    assert texts == ["先炒鸡蛋更容易定型。"], texts
+    assert not any("你好呀" in (t or "") or "想聊" in (t or "") for t in texts)
+    iq = [p for k, p in events if k == "initial_question"]
+    assert len(iq) == 1 and iq[0]["ok"] is True
+    # 3 warmup + 2 drain silences + 1 首问（收到回答后剩余尾静音不再发）
+    assert ws.inputs == 6, ws.inputs
+    assert audio.speaker.puts, "真正回答音频应播放"

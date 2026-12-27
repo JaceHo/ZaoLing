@@ -1374,7 +1374,7 @@ USER_ASR_PREROLL_FRAMES = 2
 USER_ASR_MIN_SPEECH_S = 0.45
 USER_ASR_MAX_SPEECH_S = 7.0
 USER_ASR_TRAILING_SILENCE_S = 0.60
-USER_ASR_PLAYBACK_TAIL_S = 0.5     # 播完后再等 0.5s 才允许采本地用户 ASR
+USER_ASR_PLAYBACK_TAIL_S = 1.5     # 播完后再等 1.5s 才允许采本地用户 ASR（防尾音回声被 SenseVoice 收成“出播了”写进你问）
 USER_ASR_ECHO_TEXT_WINDOW_S = 8.0  # 最近 8s 的 AI 回答文本用于回声相似度过滤
 
 
