@@ -3854,7 +3854,11 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             if omni_session["id"] is None or sid != omni_session["id"]:
                 continue
             now = time.time()
-            omni_session["last_activity"] = now
+            # 只有真实进展才刷新 idle 计时；服务端/引擎可能在空闲态重复发
+            # listen/status 心跳，若也刷新 last_activity，25s 自动回主界面永远
+            # 不会触发（实测回答完停在“正在听你说…”超过 60s）。
+            if kind not in ("status", "listen"):
+                omni_session["last_activity"] = now
             if kind == "status":
                 if ui.omni_state:
                     _st_new = friendly_omni_status(
@@ -3877,6 +3881,9 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                     omni_render_pending = False
             elif kind == "listen":
                 if ui.omni_state:
+                    if not omni_session.get("turn_done"):
+                        # 本轮回答结束后的首个 listen：从此刻开始计自动返回时间。
+                        omni_session["last_activity"] = now
                     ui.omni_state = "active"
                     ui.omni_status = "正在听你说…"
                     ui.omni_hints = ui._voice_mode_hints()
