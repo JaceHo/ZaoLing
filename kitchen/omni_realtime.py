@@ -126,7 +126,7 @@ class OmniConfig:
     barge_threshold: float = 0.06      # 绝对下限（原 0.22 仅适合 USB 注入）
     barge_max_threshold: float = 0.25
     barge_echo_ratio: float = 1.6
-    barge_far_ratio: float = 4.0       # far 参考能量归一化门限（AEC 残余回声经验 2-3×far）
+    barge_far_ratio: float = 6.0       # far 参考能量归一化门限（真板 AEC 残余回声实测 5×far）
     barge_min_speech_s: float = 0.35   # 300–500ms 持续语音才触发
     barge_gap_s: float = 0.35          # 欠载/停顿容忍（实机块间可达 300ms）
     barge_warmup_s: float = 0.35
@@ -138,6 +138,7 @@ class OmniConfig:
     barge_false_timeout_s: float = 1.6     # 1.5–2s 假打断恢复窗（LiveKit false_interruption_timeout）
     barge_resume_false: bool = True        # 超时无用户续说时恢复被停播的剩余回答
     barge_followup_min_speech_s: float = 0.20  # 停播后确认用户真的在说（短句也能确认）
+    barge_post_stop_guard_s: float = 0.35  # 停播后 aplay 管道尾音保护窗，防尾音被当续说
     ready_timeout_s: float = 60.0
     poll_s: float = 0.2
     input_pace_s: float = 0.0       # 实时 input.append 最小间隔；from_settings 默认 1.02
@@ -243,7 +244,7 @@ class OmniConfig:
             barge_echo_ratio=max(1.0, _float_env("KITCHEN_OMNI_BARGE_RATIO",
                                                  _num("barge_echo_ratio", 1.6, float))),
             barge_far_ratio=max(0.0, _float_env("KITCHEN_OMNI_BARGE_FAR_RATIO",
-                                                _num("barge_far_ratio", 4.0, float))),
+                                                _num("barge_far_ratio", 6.0, float))),
             barge_min_speech_s=max(0.05, _float_env("KITCHEN_OMNI_BARGE_MIN_SPEECH",
                                                     _num("barge_min_speech_s", 0.35, float))),
             barge_gap_s=max(0.02, _float_env("KITCHEN_OMNI_BARGE_GAP",
@@ -270,6 +271,9 @@ class OmniConfig:
             barge_followup_min_speech_s=max(0.05, _float_env(
                 "KITCHEN_OMNI_BARGE_FOLLOWUP_MIN_SPEECH",
                 _num("barge_followup_min_speech_s", 0.20, float))),
+            barge_post_stop_guard_s=max(0.0, _float_env(
+                "KITCHEN_OMNI_BARGE_POST_STOP_GUARD",
+                _num("barge_post_stop_guard_s", 0.35, float))),
             ready_timeout_s=max(0.05, _num("ready_timeout_s", 60.0, float)),
             poll_s=max(0.01, _num("poll_s", 0.2, float)),
             input_pace_s=max(0.0, min(5.0, _float_env(
@@ -1487,6 +1491,7 @@ class RealtimeEngine:
         self._barge_gen = 0
         self._barge_listen_evt: asyncio.Event | None = None
         self._await_false_check = False
+        self._followup_ignore_until = 0.0
         self._barge_user_spoke = False
         self._last_jpeg: bytes | None = None
 
@@ -2002,6 +2007,11 @@ class RealtimeEngine:
             await asyncio.to_thread(player.interrupt)
             interrupt_ms = round((time.monotonic() - t_int) * 1000.0, 1)
             # 停播后开始确认用户是否真的继续说（fake interruption 检测窗）。
+            # 前 guard 秒忽略 followup：aplay 已写缓冲的尾音还在播，且 AEC 尚未
+            # 收敛，这段高电平不是用户续说（真板实测尾音可把假打断误确认）。
+            guard_s = max(0.0, float(getattr(
+                self.config, "barge_post_stop_guard_s", 0.35) or 0.0))
+            self._followup_ignore_until = time.monotonic() + guard_s
             if vad is not None:
                 vad.reset_followup()
                 self._await_false_check = True
@@ -2253,7 +2263,8 @@ class RealtimeEngine:
                             # 纯能量 VAD 会把 TTS 回声当真打断；先只缓冲不触发。
                             playing = False
                         far_rms = _far_rms_for(len(pre))
-                        if not playing and self._await_false_check:
+                        if (not playing and self._await_false_check
+                                and now >= self._followup_ignore_until):
                             if _vad.feed_followup(pre, now, far_rms=far_rms,
                                                   deep=bool(deep)):
                                 self._barge_user_spoke = True
