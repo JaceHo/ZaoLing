@@ -330,7 +330,7 @@ def test_voice_mode_described_as_contextual_free_qa():
 
 
 def test_voice_mode_auto_return_not_blocked_by_barge_probe_heartbeat(tmp_path):
-    """barge_probe 诊断心跳不能刷新 last_activity，否则空闲自动返回永不触发。"""
+    """barge_probe / 重复 listen 心跳不能刷新 last_activity，否则空闲自动返回永不触发。"""
     import threading
     import time as _time
     ui, touch = _make_ui()
@@ -347,8 +347,12 @@ def test_voice_mode_auto_return_not_blocked_by_barge_probe_heartbeat(tmp_path):
         ctx["on_event"](sid, "text", {"text": "先热锅再倒油。"})
 
         def beat():
+            n = 0
             while not hb_stop.is_set():
                 ctx["on_event"](sid, "barge_probe", {"rms": 0.01, "play": False})
+                if n >= 2:
+                    ctx["on_event"](sid, "listen", {})
+                n += 1
                 _time.sleep(0.05)
         threading.Thread(target=beat, daemon=True).start()
         return {"ok": True, "session_id": sid, "mode": "inline"}

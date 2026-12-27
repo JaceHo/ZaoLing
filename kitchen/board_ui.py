@@ -3707,9 +3707,13 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             if omni_session["id"] is None or sid != omni_session["id"]:
                 continue
             now = time.time()
-            # barge_probe 是引擎每 ~0.3s 的声学诊断心跳，不代表用户有交互；
-            # 若它也刷新 last_activity，空闲自动返回计时器永远不会到期（12-27 真板实测）。
-            if kind != "barge_probe":
+            # barge_probe 是引擎每 ~0.3s 的声学诊断心跳；listen 也会在等待期间
+            # 重复下发。两者都不代表用户有交互，不能刷新空闲自动返回的 last_activity
+            # （12-27 真板实测：listen 心跳导致语音模式永不自动返回）。
+            if kind == "listen":
+                if not omni_session.get("turn_done"):
+                    omni_session["last_activity"] = now
+            elif kind != "barge_probe":
                 omni_session["last_activity"] = now
             if kind == "status":
                 if ui.omni_state:
@@ -3737,6 +3741,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             elif kind == "speaking":
                 if ui.omni_state:
                     if payload.get("on"):
+                        omni_session["turn_done"] = False
                         ui.omni_status = "正在回答…"
                     elif str(ui.omni_status).startswith("正在回答"):
                         ui.omni_status = "正在听你说…"
@@ -3764,6 +3769,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                     _append_ui_event(ui_log, "omni_barge_probe", **_safe)
             elif kind == "resumed":
                 if ui.omni_state:
+                    omni_session["turn_done"] = False
                     ui.omni_status = "继续刚才的回答…"
                     _append_ui_event(
                         ui_log, "omni_resumed",
@@ -3806,6 +3812,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                     txt = str(payload.get("text") or "").strip()
                     if txt:
                         first = not ui.omni_reply
+                        omni_session["turn_done"] = False
                         ui.omni_reply = friendly_status(txt)[:300]
                         _remember_voice("assistant", ui.omni_reply)
                         ledger.remember(txt, source="omni",
@@ -6611,6 +6618,13 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                                            or time.time())
             _limit_s = (ui.omni_auto_return_sec if ui.omni_state == "active"
                         else max(ui.omni_auto_return_sec * 2.0, 15.0))
+            _answering = (not bool(omni_session.get("turn_done"))
+                          and (str(ui.omni_status).startswith("正在回答")
+                               or str(ui.omni_status).startswith("继续刚才")))
+            if _answering:
+                # 作答中给双倍宽限：文本增量会持续刷新 last_activity；
+                # 纯音频长回答即使没有文本事件，也不会在 25s 就被误切走。
+                _limit_s = max(_limit_s, ui.omni_auto_return_sec * 2.0)
             if _idle_s > _limit_s:
                 _ret_to = str(omni_session.get("return_page") or "patrol")
                 _append_ui_event(ui_log, "omni_auto_return",
