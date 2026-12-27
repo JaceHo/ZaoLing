@@ -124,3 +124,25 @@ def test_resume_splits_large_held_chunk_into_100ms_frames(tmp_path):
     rec.close()
     assert sum(spk.sizes) == len(big)
     assert max(spk.sizes) <= 4800 and len(spk.sizes) == 13, f"resume 后应切成 ≤100ms 帧，实际 {spk.sizes}"
+
+
+def test_paced_speaker_anchors_grid_no_cumulative_drift(tmp_path):
+    """100ms 帧必须按 100ms 网格喂，不能每帧把调度过冲累加进去。"""
+    class Speaker:
+        def __init__(self):
+            self.ts = []
+
+        def put(self, pcm, rate):
+            self.ts.append(time.monotonic())
+
+    spk = Speaker()
+    ps = PacedSpeaker(spk)
+    for _ in range(12):
+        ps.put(_tone(4800), 24000)
+    deadline = time.time() + 3.0
+    while len(spk.ts) < 12 and time.time() < deadline:
+        time.sleep(0.02)
+    ps.stop()
+    assert len(spk.ts) == 12
+    wall = spk.ts[-1] - spk.ts[0]
+    assert 1.02 <= wall <= 1.20, f"12×100ms 帧应按 ~1.1s 网格喂完，实际 {wall:.3f}s"

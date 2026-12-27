@@ -1105,7 +1105,14 @@ class PacedSpeaker:
                     rec.put_done(len(pcm), put_ms, gen=gen)
             now = time.monotonic()
             dur = (len(pcm) / 2.0) / max(1, rate)
-            next_at = max(next_at, now) + max(dur, 0.001)
+            # 网格锚定节奏：下一片目标 = 上一片目标 + 片时长，而不是“唤醒后的 now + 时长”。
+            # 板端单次 wait 唤醒有 ~10–20ms 调度过冲，旧写法每片都把它累加进去：
+            # 12-27 真板录音实测 100ms 帧实际 ~117ms 才喂一次，4.24s 音频拖成 5.15s，
+            # aplay 管道周期性欠载 → 听感像“卡在帧上/一顿一顿”。锚定后过冲被下一片吸收。
+            if next_at <= 0.0 or next_at < now - 0.25:
+                next_at = now + max(dur, 0.001)
+            else:
+                next_at = next_at + max(dur, 0.001)
 
     def flush(self) -> list[tuple[bytes, int]]:
         """清空尚未喂给设备的排队分片，但不销毁播放设备。
