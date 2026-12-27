@@ -2327,7 +2327,7 @@ class RealtimeEngine:
                 self._audio_recorder = recorder
                 try:
                     prebuffer_s = float(os.environ.get(
-                        "KITCHEN_OMNI_PREBUFFER_MS", "1000") or 0) / 1000.0
+                        "KITCHEN_OMNI_PREBUFFER_MS", "1500") or 0) / 1000.0
                 except Exception:  # noqa: BLE001
                     prebuffer_s = 1.0
                 player = InterruptiblePlayer(audio, speaker, recorder=recorder,

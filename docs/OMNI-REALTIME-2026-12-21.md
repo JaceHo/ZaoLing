@@ -28,7 +28,7 @@
      不允许任何路径把服务端 1s+ 大 chunk 直接塞给 aplay（曾导致 61440B 单帧“卡一下再猛播一段”）；
    - **网格锚定节流**：下一帧目标时间 = 上一帧目标 + 帧时长（不累加 `wait()` 的 10–20ms 唤醒过冲）；
    - **新回答预缓冲**：新 burst（首帧或空闲 >1.5s）首帧前等待 `KITCHEN_OMNI_PREBUFFER_MS`
-     （默认 1000ms），吸收 MAP 约 1.0–1.3s 才到一片 1s 音频的到达抖动，避免 chunk 边界 ~310ms
+     （默认 1500ms），吸收 MAP 约 1.0–1.3s 才到一片 1s 音频的到达抖动，避免 chunk 边界 ~310ms
      欠载空洞；打断恢复走 `fast=True` 不重复预缓冲；`flush()`/`stop()` 会立即唤醒预缓冲等待；
    - **打断安全**：进入假打断确认窗前先置 `_await_false_check` 再 `interrupt()`，确认窗内在途旧
      音频一律 `hold` 不播放；`flush()` 只清队列不重建 aplay；`playing()` 按真实喂设备时间计算到
@@ -48,7 +48,7 @@
    现已把切片下沉到 `PacedSpeaker.put()` 单一入口，任何调用方都无法绕过。
 2. **预缓冲/唤醒**：`_run` 改用每帧 `next_at` 网格锚定；打断发生在预缓冲窗时 `flush()/stop()`
    通过 `_wake` 立即唤醒，不等旧帧睡满。
-3. **服务端 1s chunk 到达抖动**：`KITCHEN_OMNI_PREBUFFER_MS=1000`（默认）让新回答先攒缓冲再起播，
+3. **服务端 1s chunk 到达抖动**：`KITCHEN_OMNI_PREBUFFER_MS=1500`（默认）让新回答先攒缓冲再起播，
    真板 out 帧最大 gap 从 310ms/985ms 降到 ~118ms，且 out WAV 与 recv WAV 字节一致。
 4. **AEC 弱抑制回声假打断**：回放期真板 AEC `suppress_db` 实测 5–9dB；`barge_min_aec_suppress_db`
    默认从 3dB 提到 **12dB**（低于门槛不信任近端 barge 触发），并修复 `await interrupt()` 期间旧音频
@@ -147,7 +147,7 @@ KITCHEN_NO_OMNI=1
 # 语音模式空闲自动返回秒数（默认 25；0 关闭自动返回）
 KITCHEN_OMNI_AUTO_RETURN_SEC=25
 # 新回答起播前的 jitter 预缓冲（毫秒，默认 1000；0 关闭）
-KITCHEN_OMNI_PREBUFFER_MS=1000
+KITCHEN_OMNI_PREBUFFER_MS=1500
 # 近端 barge 信任门槛：AEC 抑制低于此 dB 不触发（默认 12.0）
 KITCHEN_OMNI_BARGE_MIN_AEC_SUPPRESS_DB=12.0
 # 固定声学延迟（毫秒，默认 160）
