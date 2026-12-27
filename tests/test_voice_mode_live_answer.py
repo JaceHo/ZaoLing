@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from kitchen import board_ui, cooking, omni_realtime  # noqa: E402
 from kitchen.voice_flow import classify_voice_mode_command  # noqa: E402
+from kitchen import voice_attention  # noqa: E402
 from test_recipe_voice_sota_p0_p1 import (  # noqa: E402
     _base_kwargs, _events, _make_ui, _press,
 )
@@ -317,3 +318,155 @@ def test_voice_mode_patrol_command_exits_overlay_to_patrol_page(tmp_path):
     assert any(e.get("event") == "voice_mode_switch"
                and e.get("target") == "patrol" and e.get("source") == "omni"
                for e in ev), ev
+
+
+def test_echo_text_matcher_catches_previous_reply_but_not_new_question():
+    reply = "今天可以吃番茄炒蛋或者蒸蛋，冰箱里有鸡蛋和番茄。"
+    assert voice_attention.looks_like_echo_text("可以吃番茄炒蛋或者蒸蛋", reply)
+    assert voice_attention.looks_like_echo_text("今天可以吃番茄炒蛋或者蒸蛋", reply)
+    # ASR 小噪声（个别字错/多字）仍应判回声
+    assert voice_attention.looks_like_echo_text("可以吃番茄炒蛋或者蒸蛋呢", reply)
+    assert not voice_attention.looks_like_echo_text("今天吃点啥", reply)
+    assert not voice_attention.looks_like_echo_text("那要炒几分钟", reply)
+    assert not voice_attention.looks_like_echo_text("好", reply)
+
+
+def test_realtime_engine_filters_previous_reply_echo_after_listen_cleared():
+    got = []
+    evt = threading.Event()
+
+    def on_event(kind, payload):
+        got.append((kind, dict(payload or {})))
+        evt.set()
+
+    def asr(_pcm):
+        return asr.next_text
+
+    eng = omni_realtime.RealtimeEngine(
+        config=omni_realtime.OmniConfig(),
+        frame_fn=lambda: None,
+        audio_factory=lambda: None,
+        on_event=on_event,
+        user_asr_fn=asr,
+    )
+    reply = "今天可以吃番茄炒蛋或者蒸蛋，冰箱里有鸡蛋和番茄。"
+    # 模拟 listen 事件已经清空 _text_buf，但上一轮回答快照仍在 8s 回声窗内
+    eng._assistant_echo_history.append((time.monotonic(), reply))
+
+    asr.next_text = "可以吃番茄炒蛋或者蒸蛋"
+    eng._transcribe_user_segment(_frame(2500) * 6)
+    time.sleep(0.25)
+    assert not any(k == "user_text" for k, _ in got), got
+    assert any(k == "user_text" for k, _ in got) is False
+
+    # 新的真实问题不能被误过滤
+    eng._user_asr_busy = False
+    evt.clear()
+    asr.next_text = "那需要炒几分钟"
+    eng._transcribe_user_segment(_frame(2500) * 6)
+    assert evt.wait(2.0)
+    assert any(k == "user_text" and p.get("text") == "那需要炒几分钟"
+               for k, p in got), got
+
+    # 模式口令即使与上一轮回答文本有重叠也必须放行
+    got.clear()
+    evt.clear()
+    eng._user_asr_busy = False
+    eng._assistant_echo_history.append((time.monotonic(), "你可以说烹饪模式来切换。"))
+    asr.next_text = "烹饪模式"
+    eng._transcribe_user_segment(_frame(2500) * 6)
+    assert evt.wait(2.0)
+    assert any(k == "user_text" and p.get("text") == "烹饪模式" for k, p in got), got
+
+
+def test_voice_ui_does_not_write_assistant_echo_into_question_area(tmp_path):
+    ui, touch = _make_ui()
+    ui.omni_available = True
+    ui.pool.clear()
+    ui.add_ingredients(["鸡蛋", "番茄"], "camera")
+    touch.events = _press(ui.button_rects()["voice_btn"])
+    state = {"t0": time.time()}
+
+    def start_fn(ctx):
+        sid = 71
+        ctx["on_event"](sid, "ready", {})
+        ctx["on_event"](sid, "text", {
+            "text": "今天可以吃番茄炒蛋或者蒸蛋，冰箱里有鸡蛋和番茄。"})
+        # 上一轮回答被扬声器回收后本地 ASR 误识别成「用户问题」：引擎已过滤，
+        # UI 再兜底一次，绝不能写入「你问」并清空「灶灵回答」。
+        ctx["on_event"](sid, "user_text", {"text": "可以吃番茄炒蛋或者蒸蛋"})
+        return {"ok": True, "session_id": sid, "mode": "inline"}
+
+    board_ui.run_ui_loop(
+        ui, lambda t: "", lambda p: {"normal": True},
+        need_exit=lambda: time.time() - state["t0"] > 0.4,
+        **_base_kwargs(
+            tmp_path, voice_mode_button=True, first_use_guide=False,
+            sinks={"voice_callout": lambda m: None, "log_only": lambda m: None},
+            omni_start_fn=start_fn, omni_stop_fn=lambda: None,
+        ),
+    )
+    assert ui.omni_question == "", "回答回声不得出现在「你问」"
+    assert "番茄炒蛋" in ui.omni_reply, "上一轮 AI 回答应保留在「灶灵回答」"
+    ev = _events(tmp_path)
+    assert any(e.get("event") == "omni_user_text_echo"
+               and e.get("text") == "可以吃番茄炒蛋或者蒸蛋" for e in ev), ev
+    assert not any(e.get("event") == "omni_user_text"
+                   and e.get("text") == "可以吃番茄炒蛋或者蒸蛋" for e in ev), ev
+
+
+def test_send_loop_blocks_user_asr_while_speaker_plays_and_after_tail():
+    import asyncio
+
+    async def go():
+        jpeg = b"\xff\xd8kitchen\xff\xd9"
+
+        class Session:
+            async def send_input(self, pcm, frame, *, force_listen=False):
+                return None
+
+        class Audio:
+            def mic_healthy(self):
+                return True
+
+        class Player:
+            def __init__(self):
+                self.until = time.monotonic() + 0.10
+
+            def playing(self):
+                return time.monotonic() < self.until
+
+        cfg = omni_realtime.OmniConfig(input_pace_s=0.0, poll_s=0.01)
+        stop = threading.Event()
+        eng = omni_realtime.RealtimeEngine(
+            config=cfg, frame_fn=lambda: jpeg, audio_factory=None,
+            ws_connect=lambda _k, _u: None, stop_event=stop,
+        )
+        eng._send_lock = asyncio.Lock()
+        eng._user_tap = object()
+        seen = []
+        eng._feed_user_asr = lambda pcm, can_listen: seen.append(bool(can_listen))
+        units: asyncio.Queue = asyncio.Queue()
+        recv_task = asyncio.create_task(asyncio.sleep(60))
+
+        async def feed():
+            for _ in range(10):
+                units.put_nowait(b"\x01\x00" * 16000)
+                await asyncio.sleep(0.10)
+            stop.set()
+
+        feeder = asyncio.create_task(feed())
+        try:
+            await asyncio.wait_for(
+                eng._send_loop(Session(), Audio(), units, recv_task, player=Player()),
+                timeout=2.0)
+        finally:
+            feeder.cancel()
+            recv_task.cancel()
+        assert len(seen) >= 8, seen
+        assert seen[0] is False, "扬声器播放期间绝不能采本地用户 ASR"
+        assert seen[-1] is True, "播放结束并过尾音窗后应恢复采集"
+        first_ok = seen.index(True)
+        assert first_ok >= 3, f"尾音窗未生效：{seen}"
+
+    asyncio.run(go())

@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import urlencode, urlsplit, urlunsplit
 
-from . import brand, omni_barge, settings
+from . import brand, omni_barge, settings, voice_attention
 
 DEFAULT_MODEL = "MiniCPM-o-5.5"
 DEFAULT_REALTIME_URL = "wss://api.modelbest.cn/v1/realtime"
@@ -1343,6 +1343,8 @@ USER_ASR_PREROLL_FRAMES = 2
 USER_ASR_MIN_SPEECH_S = 0.45
 USER_ASR_MAX_SPEECH_S = 7.0
 USER_ASR_TRAILING_SILENCE_S = 0.60
+USER_ASR_PLAYBACK_TAIL_S = 0.5     # 播完后再等 0.5s 才允许采本地用户 ASR
+USER_ASR_ECHO_TEXT_WINDOW_S = 8.0  # 最近 8s 的 AI 回答文本用于回声相似度过滤
 
 
 class UserSpeechTap:
@@ -1473,6 +1475,11 @@ class RealtimeEngine:
         self._user_last_text = ""
         self._user_last_text_ts = 0.0
         self._user_ignore_until = 0.0
+        # 上一轮 AI 回答的回声参考（listen 后 _text_buf 会清空，必须留最近几轮快照）
+        self._assistant_last_text = ""
+        self._assistant_echo_history: deque = deque(maxlen=8)
+        self._last_playback_ts = 0.0
+        self._active_player = None
         self._loop: asyncio.AbstractEventLoop | None = None
         # barge-in 共享状态（发送锁在 run() 里绑定当前事件循环创建）
         self._send_lock: asyncio.Lock | None = None
@@ -1529,8 +1536,9 @@ class RealtimeEngine:
                 if (cleaned == self._user_last_text
                         and now - self._user_last_text_ts < 3.0):
                     return
-                if cleaned in self._text_buf and len(cleaned) >= 4:
-                    # 过滤扬声器尾音被本地 ASR 误收成用户问题
+                if self._is_assistant_echo(cleaned):
+                    # 过滤扬声器尾音/上一轮回答被本地 ASR 误收成用户问题：
+                    # 即使 listen 已清空 _text_buf，也对照最近几轮回答快照。
                     return
                 self._user_last_text = cleaned
                 self._user_last_text_ts = now
@@ -1549,6 +1557,42 @@ class RealtimeEngine:
                              daemon=True).start()
         except Exception:  # noqa: BLE001
             self._user_asr_busy = False
+
+    def _is_assistant_echo(self, text: str) -> bool:
+        """本地 ASR 文本是否像当前/最近几轮 AI 回答的回声。"""
+        # 模式切换/退出语音模式是 UI 控制口令，宁可放行也不能被回声过滤吞掉
+        # （AI 回答里可能刚好提到「烹饪模式」）。
+        try:
+            from .voice_flow import classify_voice_mode_command
+            if classify_voice_mode_command(text):
+                return False
+        except Exception:  # noqa: BLE001
+            pass
+        refs: list[str] = []
+        if self._text_buf:
+            refs.append(self._text_buf)
+        if self._assistant_last_text:
+            refs.append(self._assistant_last_text)
+        now_m = time.monotonic()
+        for ts, ref in list(self._assistant_echo_history):
+            if now_m - float(ts) <= USER_ASR_ECHO_TEXT_WINDOW_S:
+                refs.append(ref)
+        for ref in refs:
+            if voice_attention.looks_like_echo_text(text, ref):
+                return True
+        return False
+
+    def _speaker_still_playing(self, player=None) -> bool:
+        """扬声器是否仍在播放（含 PacedSpeaker 排队音频），用于门控本地用户 ASR。"""
+        obj = player if player is not None else self._active_player
+        if obj is not None:
+            try:
+                fn = getattr(obj, "playing", None)
+                if callable(fn):
+                    return bool(fn())
+            except Exception:  # noqa: BLE001
+                pass
+        return bool(self._speaking)
 
     def _latest_jpeg(self) -> bytes | None:
         fn = self.frame_fn
@@ -1620,9 +1664,14 @@ class RealtimeEngine:
                     shown = (_local_display_text(self._text_buf)
                              if session.is_local else self._text_buf)
                     if shown:
+                        self._assistant_last_text = shown
                         self._emit("text", {"text": shown})
             elif kind == "listen":
                 self._drop_until_listen = False
+                if self._assistant_last_text:
+                    self._assistant_echo_history.append(
+                        (time.monotonic(), self._assistant_last_text))
+                self._assistant_last_text = ""
                 self._text_buf = ""
                 # 作答刚结束的 0.5s 尾音窗不采本地 ASR，避免把扬声器余音当成用户提问
                 self._user_ignore_until = time.monotonic() + 0.5
@@ -1694,7 +1743,7 @@ class RealtimeEngine:
         self._last_input_ts = time.monotonic()
 
     async def _send_loop(self, session: RealtimeSession, audio, units: asyncio.Queue,
-                         recv_task: asyncio.Task) -> None:
+                         recv_task: asyncio.Task, player=None) -> None:
         poll = max(0.01, float(self.config.poll_s))
         missing = 0
         while not self._stop.is_set() and not recv_task.done():
@@ -1711,11 +1760,17 @@ class RealtimeEngine:
             if self._stop.is_set():
                 break
             if self._user_tap is not None:
-                self._feed_user_asr(
-                    unit,
-                    can_listen=(not self._speaking and not self._drop_until_listen
-                                and not self._barge_pending
-                                and time.monotonic() >= self._user_ignore_until))
+                now_m = time.monotonic()
+                playing_now = self._speaker_still_playing(player)
+                if playing_now:
+                    self._last_playback_ts = now_m
+                can_listen = (
+                    not self._speaking and not playing_now
+                    and not self._drop_until_listen
+                    and not self._barge_pending
+                    and now_m >= self._user_ignore_until
+                    and now_m - self._last_playback_ts >= USER_ASR_PLAYBACK_TAIL_S)
+                self._feed_user_asr(unit, can_listen=can_listen)
             jpeg = self._latest_jpeg()
             if jpeg is None:
                 missing += 1
@@ -2172,6 +2227,7 @@ class RealtimeEngine:
                 player = InterruptiblePlayer(
                     audio, speaker,
                     prebuffer_s=float(getattr(self.config, "audio_prebuffer_s", 0.0) or 0.0))
+                self._active_player = player
                 loop = asyncio.get_running_loop()
                 self._loop = loop
                 units: asyncio.Queue = asyncio.Queue(maxsize=8)
@@ -2370,7 +2426,7 @@ class RealtimeEngine:
                             units.get_nowait()
                         except asyncio.QueueEmpty:
                             break
-                await self._send_loop(session, audio, units, recv_task)
+                await self._send_loop(session, audio, units, recv_task, player=player)
         except asyncio.CancelledError:
             raise
         except Exception as e:  # noqa: BLE001 — 失败结构化上报，UI 转人工/交接
@@ -2402,6 +2458,7 @@ class RealtimeEngine:
             if player is not None:
                 with suppress(Exception):
                     player.stop()
+            self._active_player = None
             if audio is not None:
                 with suppress(Exception):
                     audio.stop_mic()

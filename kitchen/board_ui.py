@@ -3967,6 +3967,17 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                                           page_after=ui.page)
                             need_render = False
                             break
+                        _last_reply_ts = float(omni_session.get("last_text_ts") or 0.0)
+                        if (ui.omni_reply
+                                and _last_reply_ts
+                                and time.time() - _last_reply_ts <= 8.0
+                                and voice_attention.looks_like_echo_text(
+                                    q_new, ui.omni_reply)):
+                            # 防御性兜底：引擎已过滤回声；若仍有上一轮回答被本地 ASR
+                            # 误识别成用户话术，绝不写进右侧「你问」测试区。
+                            _append_ui_event(ui_log, "omni_user_text_echo",
+                                             text=q_new[:80])
+                            continue
                         ui.omni_question = q_new
                         ui.omni_reply = ""
                         ui.omni_status = "正在听你说…"
@@ -3989,6 +4000,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                                         mode=str(omni_session.get("return_page") or "patrol"))
                         ui.omni_status = "正在回答…"
                         omni_session["turn_done"] = False
+                        omni_session["last_text_ts"] = time.time()
                         need_render = True
                         if first:
                             _append_ui_event(ui_log, "omni_text", chars=len(txt))

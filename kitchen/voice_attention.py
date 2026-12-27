@@ -99,3 +99,40 @@ def is_voice_mode_wake(text: str) -> bool:
     """文本是否以「语音模式」类口令开头（不消耗后续话语）。"""
     woke, _rest = strip_voice_mode_wake(text)
     return woke
+
+
+# ---------------------------------------------------------------- 语音模式回显过滤
+# Omni 语音模式用板载麦做本地 ASR 仅为了在「你问」上屏用户刚说的话；扬声器尾音
+# 被麦克风收回时，ASR 常把上一轮 AI 回答/其中半句再识别成一条「用户问题」。
+# 这里只做确定性的文本回声相似度判定（不依赖模型），音频门控见 omni_realtime。
+_ECHO_NORM_RE = re.compile(r"[^0-9a-z\u4e00-\u9fff]+")
+
+
+def normalize_echo_text(text: str) -> str:
+    """归一化用于回声对比：小写、去空白/标点/符号，只留中英文数字。"""
+    return _ECHO_NORM_RE.sub("", str(text or "").lower())
+
+
+def looks_like_echo_text(text: str, ref_text: str, *, min_chars: int = 4) -> bool:
+    """判断一段本地 ASR 文本是否像 ``ref_text``（AI 回答）被扬声器回收的回声。
+
+    规则刻意保守，避免把用户真正的新问题吞掉：
+    - 归一化后完整包含（用户文本 >= min_chars 且是回答的子串/回答是子串）→ 回声；
+    - 用户文本 >= min_chars 且其相邻字符 bigram 有 >=60% 出现在回答里 → 回声；
+    - 短句（< min_chars）不做模糊判断，只认完全相同。
+    """
+    a = normalize_echo_text(text)
+    b = normalize_echo_text(ref_text)
+    if not a or not b:
+        return False
+    if a == b:
+        return len(a) >= 2
+    if len(a) < min_chars:
+        return False
+    if a in b or b in a:
+        return True
+    grams = [a[i:i + 2] for i in range(len(a) - 1)]
+    if not grams:
+        return False
+    hit = sum(1 for g in grams if g in b)
+    return (hit / len(grams)) >= 0.6
