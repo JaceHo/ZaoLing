@@ -134,7 +134,7 @@ class OmniConfig:
     barge_listen_wait_s: float = 0.45
     barge_replay_gap_s: float = 0.95
     barge_require_aec: bool = True
-    barge_min_aec_suppress_db: float = 3.0  # AEC 锁定后仍需有效抑制，防错锁假打断
+    barge_min_aec_suppress_db: float = 9.0  # AEC 锁定后仍需有效抑制（真板回放期实测仅 5–7dB，3dB 会放行回声假打断）
     barge_false_timeout_s: float = 1.6     # 1.5–2s 假打断恢复窗（LiveKit false_interruption_timeout）
     barge_resume_false: bool = True        # 超时无用户续说时恢复被停播的剩余回答
     barge_followup_min_speech_s: float = 0.20  # 停播后确认用户真的在说（短句也能确认）
@@ -261,7 +261,7 @@ class OmniConfig:
                                         bool(_get("barge_require_aec", True))),
             barge_min_aec_suppress_db=max(0.0, _float_env(
                 "KITCHEN_OMNI_BARGE_MIN_AEC_SUPPRESS_DB",
-                _num("barge_min_aec_suppress_db", 3.0, float))),
+                _num("barge_min_aec_suppress_db", 9.0, float))),
             barge_false_timeout_s=max(0.0, _float_env(
                 "KITCHEN_OMNI_BARGE_FALSE_TIMEOUT",
                 _num("barge_false_timeout_s", 1.6, float))),
@@ -2100,7 +2100,9 @@ class RealtimeEngine:
             self._drop_until_listen = False
             self._text_buf = ""
             self._barge_user_spoke = False
-            self._await_false_check = False
+            # 先进入确认窗，再 await 打断：否则 await 期间 _receive_loop 仍会把
+            # 在途旧音频直接 put 进播放器（绕过 flush，旧回答在停播窗内继续播/乱序）。
+            self._await_false_check = True
             if vad is not None:
                 vad.reset_followup()
             payload = {"reason": "voice"}
@@ -2119,7 +2121,6 @@ class RealtimeEngine:
             self._followup_ignore_until = time.monotonic() + guard_s
             if vad is not None:
                 vad.reset_followup()
-                self._await_false_check = True
             confirm_s = float(getattr(self.config, "barge_confirm_s", 0.9) or 0.0)
             resume_false = bool(getattr(self.config, "barge_resume_false", True))
             deadline = time.monotonic() + confirm_s
@@ -2337,7 +2338,7 @@ class RealtimeEngine:
                             st = _aec_obj.stats()
                             _aec_cache[2] = st
                             min_sup = float(getattr(
-                                self.config, "barge_min_aec_suppress_db", 3.0))
+                                self.config, "barge_min_aec_suppress_db", 9.0))
                             sup = float(st.get("suppress_db", 999.0))
                             _aec_cache[1] = (bool(st.get("locked"))
                                              and bool(st.get("adapted"))
