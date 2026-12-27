@@ -19,7 +19,7 @@
 | 赛事 | MiniCPM 火种计划 S2 · 智能硬件赛道（2026.12.11–2027.01.15） |
 | 硬件 | 松果 CAM AI 开发板（摄像头 / 640×480 触屏 / 麦克风 / 扬声器 / 按键） |
 | 当前状态 | **真板已部署验收**（`maixcam2-943c`，`qa` profile；launcher、8770 管理台/手机补拍、Omni、语音在线） |
-| 仓库与许可 | 公开仓库 [JaceHo/zaoling](https://github.com/JaceHo/zaoling) · MIT（`LICENSE`） |
+| 仓库与许可 | 公开仓库 [JaceHo/ZaoLing](https://github.com/JaceHo/ZaoLing) · MIT（`LICENSE`） |
 | 硬数字唯一真源 | [`docs/METRICS.md`](docs/METRICS.md)（`scripts/metrics_report.py` 自动生成；本页不手写散落计数） |
 | 先看这四份 | [`docs/JUDGE-QUICKSTART.md`](docs/JUDGE-QUICKSTART.md) · [`docs/EVAL.md`](docs/EVAL.md) · [`docs/PITCH.md`](docs/PITCH.md) · [`docs/METRICS.md`](docs/METRICS.md) |
 

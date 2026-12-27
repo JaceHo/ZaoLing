@@ -1,6 +1,6 @@
 # README SOTA 对标审计（2026-12-26）
 
-> 对象：`JaceHo/zaoling` 的 `README.md`。本轮只改 README 与新增本审计记录，不改业务代码/证据。
+> 对象：`JaceHo/ZaoLing` 的 `README.md`。本轮只改 README 与新增本审计记录，不改业务代码/证据。
 > 目标：按 OpenBMB「MiniCPM 火种计划 S2 · 智能硬件赛道」的初审/终评口径，并对照 S1 官方获奖案例与获奖仓库的公开写法，把 README 从「工程内部长文档」改成「评委 30 秒能判断价值与可复现性的竞赛入口」。
 
 ## 1. 外部对标来源
