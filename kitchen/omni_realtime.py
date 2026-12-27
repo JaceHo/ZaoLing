@@ -24,7 +24,9 @@ import json
 import math
 import os
 import queue
+import shutil
 import struct
+import subprocess
 import sys
 import tempfile
 import threading
@@ -32,7 +34,7 @@ import time
 import wave
 from collections import deque
 from contextlib import asynccontextmanager, suppress
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import urlencode, urlsplit, urlunsplit
@@ -2699,6 +2701,119 @@ def _isolated_omni_worker(*, config, prompt, frame_paths, audio_factory,
             send_conn.close()
 
 
+class _SpawnedOmniProc:
+    """把 fresh ``subprocess.Popen`` 包装成与 ``multiprocessing.Process`` 相同的接口。
+
+    真板根因（2026-12-27）：父进程持有 maix 相机/显示状态时，fork 出来的语音
+    子进程第一次使用 ``maix.audio.Recorder`` 正常；该子进程退出后，下一个 fork
+    子进程的 Recorder 永远返回空（ALSA RUNNING 但不给数据）。每次用全新解释器
+    启动就与单独运行 python 进程一致——实测连续多次都能收到麦克风数据。
+    """
+
+    def __init__(self, popen, event_file, workdir: str):
+        self._popen = popen
+        self._event_file = event_file
+        self._workdir = workdir
+        self._stop_sent = False
+        self._cleaned = False
+
+    def recv(self):
+        line = self._event_file.readline()
+        if not line:
+            raise EOFError
+        obj = json.loads(line)
+        if not isinstance(obj, (list, tuple)) or len(obj) != 2:
+            raise ValueError("bad omni worker event")
+        return obj[0], obj[1]
+
+    def request_stop(self) -> None:
+        if self._stop_sent:
+            return
+        self._stop_sent = True
+        with suppress(Exception):
+            if self._popen.stdin is not None:
+                self._popen.stdin.write(b"\n")
+                self._popen.stdin.flush()
+        with suppress(Exception):
+            if self._popen.stdin is not None:
+                self._popen.stdin.close()
+
+    def is_alive(self) -> bool:
+        return self._popen.poll() is None
+
+    def join(self, timeout=None) -> None:
+        with suppress(Exception):
+            self._popen.wait(timeout=timeout)
+        if self._popen.poll() is not None:
+            self._cleanup()
+
+    def terminate(self) -> None:
+        with suppress(Exception):
+            self._popen.terminate()
+
+    def close(self) -> None:
+        with suppress(Exception):
+            self._event_file.close()
+        self.request_stop()
+
+    def _cleanup(self) -> None:
+        if self._cleaned:
+            return
+        self._cleaned = True
+        with suppress(Exception):
+            self._event_file.close()
+        if self._popen.stdin is not None:
+            with suppress(Exception):
+                self._popen.stdin.close()
+        with suppress(Exception):
+            shutil.rmtree(self._workdir, ignore_errors=True)
+
+
+def _spawn_omni_subprocess(*, config, prompt: str, frame_paths: list[str],
+                           initial_question: str, initial_pcm: bytes,
+                           enable_user_asr: bool) -> _SpawnedOmniProc:
+    root = Path(__file__).resolve().parent.parent
+    workdir = tempfile.mkdtemp(prefix="zaoling-omni-")
+    pcm_path = ""
+    raw_pcm = bytes(initial_pcm) if isinstance(initial_pcm, (bytes, bytearray, memoryview)) else b""
+    if raw_pcm:
+        pcm_path = os.path.join(workdir, "initial.pcm")
+        Path(pcm_path).write_bytes(raw_pcm)
+    spec = {
+        "config": asdict(config),
+        "prompt": prompt,
+        "frame_paths": [str(x) for x in frame_paths],
+        "initial_question": initial_question,
+        "initial_pcm_path": pcm_path,
+        "enable_user_asr": bool(enable_user_asr),
+    }
+    spec_path = os.path.join(workdir, "spec.json")
+    Path(spec_path).write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+    r_fd, w_fd = os.pipe()
+    env = os.environ.copy()
+    root_s = str(root)
+    prev_pp = env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = root_s + ((os.pathsep + prev_pp) if prev_pp else "")
+    env.setdefault("PYTHONUNBUFFERED", "1")
+    try:
+        popen = subprocess.Popen(
+            [sys.executable, "-m", "kitchen.omni_worker", spec_path, str(w_fd)],
+            stdin=subprocess.PIPE, pass_fds=(w_fd,), cwd=root_s, env=env,
+            close_fds=True)
+    except Exception:
+        with suppress(Exception):
+            os.close(r_fd)
+        with suppress(Exception):
+            os.close(w_fd)
+        with suppress(Exception):
+            shutil.rmtree(workdir, ignore_errors=True)
+        raise
+    with suppress(Exception):
+        os.close(w_fd)
+    event_file = os.fdopen(r_fd, "r", encoding="utf-8")
+    return _SpawnedOmniProc(popen, event_file, workdir)
+
+
 class OmniMode:
     """实时会话管理：板端语音引擎独立进程（隔离相机/UI），不可用/连接前失败交接到官方应用。"""
 
@@ -2842,32 +2957,51 @@ class OmniMode:
                 recv_conn = send_conn = None
                 pause_called = False
                 try:
-                    import multiprocessing as _mp
-                    mp_ctx = _mp.get_context("fork")
-                    stop = mp_ctx.Event()
-                    self._stop_event = stop
-                    recv_conn, send_conn = mp_ctx.Pipe(duplex=False)
-                    self._pause_audio_once()
-                    pause_called = True
-                    target = self._isolated_target or _isolated_omni_worker
-                    worker_kw = dict(
-                        config=self.config, prompt=prompt,
-                        frame_paths=list(self.frame_paths),
-                        audio_factory=self.audio_factory,
-                        ws_connect=self.ws_connect,
-                        initial_question=initial_question,
-                        initial_pcm=ctx.get("initial_pcm") or b"",
-                        initial_audio_fn=self.initial_audio_fn,
-                        user_asr_fn=(_isolated_http_user_asr
-                                     if callable(ctx.get("user_asr_fn")) else None),
-                        send_conn=send_conn, stop_event=stop,
-                    )
-                    proc = mp_ctx.Process(
-                        target=target, kwargs=worker_kw,
-                        name=f"kitchen-omni-proc-{sid}", daemon=True)
-                    proc.start()
-                    send_conn.close()
-                    send_conn = None
+                    spawn_mode = (self._isolated_target is None
+                                  and self.audio_factory is not None
+                                  and str(os.environ.get("KITCHEN_OMNI_SPAWN", "1")).strip().lower()
+                                  not in ("0", "false", "no", "off"))
+                    if spawn_mode:
+                        # fresh 解释器子进程：避开“父进程 maix 相机状态下第二次 fork
+                        # 子进程 maix.audio.Recorder 永远无数据”的驱动级问题。
+                        stop = threading.Event()
+                        self._stop_event = stop
+                        self._pause_audio_once()
+                        pause_called = True
+                        proc = _spawn_omni_subprocess(
+                            config=self.config, prompt=prompt,
+                            frame_paths=list(self.frame_paths),
+                            initial_question=initial_question,
+                            initial_pcm=ctx.get("initial_pcm") or b"",
+                            enable_user_asr=callable(ctx.get("user_asr_fn")))
+                        recv_conn = proc
+                    else:
+                        import multiprocessing as _mp
+                        mp_ctx = _mp.get_context("fork")
+                        stop = mp_ctx.Event()
+                        self._stop_event = stop
+                        recv_conn, send_conn = mp_ctx.Pipe(duplex=False)
+                        self._pause_audio_once()
+                        pause_called = True
+                        target = self._isolated_target or _isolated_omni_worker
+                        worker_kw = dict(
+                            config=self.config, prompt=prompt,
+                            frame_paths=list(self.frame_paths),
+                            audio_factory=self.audio_factory,
+                            ws_connect=self.ws_connect,
+                            initial_question=initial_question,
+                            initial_pcm=ctx.get("initial_pcm") or b"",
+                            initial_audio_fn=self.initial_audio_fn,
+                            user_asr_fn=(_isolated_http_user_asr
+                                         if callable(ctx.get("user_asr_fn")) else None),
+                            send_conn=send_conn, stop_event=stop,
+                        )
+                        proc = mp_ctx.Process(
+                            target=target, kwargs=worker_kw,
+                            name=f"kitchen-omni-proc-{sid}", daemon=True)
+                        proc.start()
+                        send_conn.close()
+                        send_conn = None
                     self._proc = proc
                     self._event_recv = recv_conn
                     terminal = {"seen": False}
@@ -2971,6 +3105,9 @@ class OmniMode:
             with suppress(Exception):
                 stop.set()
         if proc is not None:
+            if hasattr(proc, "request_stop"):
+                with suppress(Exception):
+                    proc.request_stop()
             with suppress(Exception):
                 proc.join(max(0.1, float(timeout)))
             if proc.is_alive():
