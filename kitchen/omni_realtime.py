@@ -1671,6 +1671,20 @@ class RealtimeEngine:
             except asyncio.TimeoutError:
                 continue
             kind = event.get("type")
+            if kind in ("text", "listen", "audio"):
+                try:
+                    if os.path.exists("/tmp/zaoling_omni_debug"):
+                        extra = ""
+                        if kind == "text":
+                            extra = f" text={str(event.get('text',''))[:40]!r}"
+                        elif kind == "audio":
+                            extra = f" audio_bytes={len(event.get('pcm_f32_24k', b''))}"
+                        print(f"[omni-debug] recv {kind}{extra} drop={self._drop_until_listen} "
+                              f"suppress={self._suppress_before_initial} "
+                              f"reply_seen={self._initial_reply_seen} "
+                              f"t={time.monotonic():.3f}", file=sys.stderr, flush=True)
+                except Exception:
+                    pass
             if kind == "text":
                 if self._drop_until_listen or self._suppress_before_initial:
                     continue
@@ -2041,6 +2055,12 @@ class RealtimeEngine:
                         jpeg = self._latest_jpeg() or jpeg
                         async with self._send_lock:
                             await self._send_input_locked(session, silence, jpeg)
+                        try:
+                            if os.path.exists("/tmp/zaoling_omni_debug"):
+                                print(f"[omni-debug] send warmup idx={idx}/{warmup} "
+                                      f"t={time.monotonic():.3f}", file=sys.stderr, flush=True)
+                        except Exception:
+                            pass
                         if pace > 0 and idx < warmup - 1:
                             await asyncio.sleep(pace)
                     if pace > 0:
@@ -2059,6 +2079,13 @@ class RealtimeEngine:
                     jpeg = self._latest_jpeg() or jpeg
                     async with self._send_lock:
                         await self._send_input_locked(session, unit, jpeg)
+                    try:
+                        if os.path.exists("/tmp/zaoling_omni_debug"):
+                            print(f"[omni-debug] send initial idx={idx}/{len(units)} "
+                                  f"reply_seen={self._initial_reply_seen} "
+                                  f"t={time.monotonic():.3f}", file=sys.stderr, flush=True)
+                    except Exception:
+                        pass
                     sent += 1
                     if idx == 0:
                         # 首问已真正开始送入：此后到达的 text/audio 是回答不是欢迎语；
