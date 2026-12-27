@@ -592,6 +592,79 @@ _VOICE_MODE_COOK_EXIT_RE = re.compile(
 )
 
 
+# ---------------------------------------------------------------- UI 按钮语音指令
+# 二级指令：用户念出当前界面按钮上的文字（或口语近义）时，按“点击那个按钮”
+# 处理，和触摸共用同一套 action。这里只做纯文本→action 映射，是否在当前页面
+# 可用由 board_ui 按 button_rects() 再校验（避免巡检页说“下一步”误触烹饪动作）。
+_UI_CMD_PUNCT = re.compile(r"[\s，。！？!?、,.~～…：:；;\"'“”‘’]+")
+_UI_CMD_TAIL = re.compile(r"(?:吧|呀|啊|哦|呢|嘛|啦|了|谢谢)+$")
+_UI_PATROL_RE = re.compile(
+    r"^(?:(?:立即|马上|立刻|现在|重新|再|赶紧|快点|帮我|给我|请|去)"
+    r"(?:再)?(?:巡检|检查)(?:一下|一次|一遍|一轮)?"
+    r"|(?:巡检|检查)(?:一下|一次|一遍|一轮))$")
+_UI_ACK_RE = re.compile(
+    r"^(?:我在这里|我在这|我在这儿|我在呢|确认我在这里|确认我在|人在这里|人在呢)$")
+_UI_TOGGLE_AWAY_RE = re.compile(
+    r"^(?:切到|切换到|切回|换到|回到|进入|设为|设置成|设置|打开|变成)?"
+    r"(?:离开厨房|离开厨房模式|离开模式|离开)$")
+_UI_TOGGLE_HOME_RE = re.compile(
+    r"^(?:切到|切换到|切回|换到|回到|进入|设为|设置成|设置|打开|变成)?"
+    r"(?:在家|在家模式|在家状态|回到厨房|回到家)$")
+_UI_AUDIT_RE = re.compile(
+    r"^(?:记录|打开记录|看记录|查看记录|复盘|复盘回看|打开复盘|查看复盘|看复盘)$")
+_UI_VOICE_RE = re.compile(r"^(?:语音|打开语音|点语音|按语音|语音入口)$")
+_UI_UPLOAD_RE = re.compile(
+    r"^(?:手机补图|手机补拍|补图|补拍|收补图|收手机补图|收图|收补拍)$")
+_UI_SPEAK_RE = re.compile(r"^(?:随口说|口述|我要口述|语音输入)$")
+_UI_PREV_PAGE_RE = re.compile(r"^(?:上页|上一页|往前翻|前一页)$")
+_UI_NEXT_PAGE_RE = re.compile(r"^(?:下页|下一页|往后翻|后一页)$")
+
+
+def classify_ui_command(text: str) -> tuple[str, str] | None:
+    """把用户念出的 UI 按钮文字映射成按钮 action：(action, arg) / None。
+
+    二级指令示例：
+    - 立即巡检 / 巡检一下 → ('patrol', '')
+    - 我在这里 → ('ack', '')
+    - 切到离开厨房 / 切到在家 → ('toggle_mode', 'away'/'home')
+    - 记录 / 复盘回看 → ('tab_audit', '')
+    - 语音 → ('voice_btn', '')
+    - 手机补图 / 收补图 → ('recipe_upload_btn', '')
+    - 随口说 → ('recipe_voice_btn', '')
+    - 上页 / 下页 → ('pool_prev', '') / ('pool_next', '')
+    普通闲聊/问题返回 None，绝不误吞。
+    """
+    t = _UI_CMD_PUNCT.sub("", str(text or "")).lower()
+    while True:
+        new = _UI_CMD_TAIL.sub("", t)
+        if new == t:
+            break
+        t = new
+    if not t:
+        return None
+    if _UI_PATROL_RE.match(t):
+        return ("patrol", "")
+    if _UI_ACK_RE.match(t):
+        return ("ack", "")
+    if _UI_TOGGLE_AWAY_RE.match(t):
+        return ("toggle_mode", "away")
+    if _UI_TOGGLE_HOME_RE.match(t):
+        return ("toggle_mode", "home")
+    if _UI_AUDIT_RE.match(t):
+        return ("tab_audit", "")
+    if _UI_VOICE_RE.match(t):
+        return ("voice_btn", "")
+    if _UI_UPLOAD_RE.match(t):
+        return ("recipe_upload_btn", "")
+    if _UI_SPEAK_RE.match(t):
+        return ("recipe_voice_btn", "")
+    if _UI_PREV_PAGE_RE.match(t):
+        return ("pool_prev", "")
+    if _UI_NEXT_PAGE_RE.match(t):
+        return ("pool_next", "")
+    return None
+
+
 def classify_voice_mode_command(text: str) -> str | None:
     """语音模式用户话术里的控制口令：``patrol`` / ``recipe`` / ``exit`` / ``None``。
 

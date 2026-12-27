@@ -17,10 +17,10 @@ import re
 # 「小灵通」这种普通词，避免环境聊天误唤醒。
 # ASR 同音变体（小琳/晓霖/小麟/晓林 等）一并收；仅「小灵通」这类普通词排除误唤醒。
 _OMNI_WAKE_NAMES = (
-    r"(?:小灵(?!通)|小(?:玲|铃|伶|林|琳|霖|麟|临|苓|龄)|"
-    r"晓(?:灵|玲|铃|伶|林|琳|霖|麟|临|苓|龄))"
+    r"(?:小灵(?!通)|小(?:玲|铃|伶|林|琳|霖|麟|临|苓|龄|宁)|"
+    r"晓(?:灵|玲|铃|伶|林|琳|霖|麟|临|苓|龄|宁))"
 )
-_BRAND_WAKE_NAMES = r"(?:小灶灵|灶灵|小灶|造灵|灶玲|灶零|zaoling|zhaoling)"
+_BRAND_WAKE_NAMES = r"(?:小灶灵|灶灵|小灶|造灵|造宁|灶宁|造玲|造铃|灶玲|灶零|zaoling|zhaoling)"
 _WAKE_RE = re.compile(
     r"^\s*(?:你好[\s,，]*)?(?:" + _OMNI_WAKE_NAMES + "|" + _BRAND_WAKE_NAMES + ")"
     r"[\s,，。.!！?？:：、-]*(.*)$",
@@ -41,6 +41,19 @@ _VOICE_MODE_WAKE_RE = re.compile(
     re.I | re.S,
 )
 _VOICE_MODE_PARTICLE_RE = re.compile(r"^[吧啊呀哦呢嘛]+$")
+
+
+_BARE_BRAND_WAKE_RE = re.compile(
+    r"^\s*(?:你好[\s,，]*)?(?:" + _BRAND_WAKE_NAMES + r")"
+    r"[\s,，。.!！?？:：、-]*$", re.I)
+
+
+def is_bare_brand_wake(text: str) -> bool:
+    """裸「灶灵 / 造宁」等唤醒词（没有后续口令）。
+
+    带后续的「灶灵，下一步」仍走原本地确定性路由；裸唤醒来则进入语音模式。
+    """
+    return bool(_BARE_BRAND_WAKE_RE.match(str(text or "")))
 
 
 def strip_wake_word(text: str) -> tuple[bool, str]:

@@ -70,7 +70,7 @@ from .user_text import (friendly_live_error, friendly_notice,
                         friendly_recipe_text, friendly_spoken_text,
                         friendly_status, looks_technical)
 from .voice_flow import (classify_intent, classify_mode_command,
-                         classify_voice_mode_command,
+                         classify_ui_command, classify_voice_mode_command,
                          classify_recipe_choice, format_substitute_reply,
                          is_change_dish_command, is_food_tendency,
                          is_similar_dish_command, parse_substitute_request)
@@ -610,10 +610,37 @@ class KitchenUI:
         same_report = bool(old_risk and self.risk == old_risk
                            and self.summary == old_summary)
         self.acknowledged = old_ack if same_report else False
+        # 旧「暂时没看清画面…」红条是瞬态判定失败留下的；新报告明确 safe 且无
+        # 异常/未知点位时自动撤销，不能等用户点「我在这里」才消失。
+        if self.alert and self.report_is_clearly_resolved(report):
+            self.alert = None
         if frame:
             self.frame_path = frame
         if state is not None:
             self.mode = state.mode
+
+    @staticmethod
+    def report_is_clearly_resolved(report: dict | None) -> bool:
+        """巡检报告是否明确安全/清晰（无可疑点位、无 unknown/异常）。"""
+        rep = report if isinstance(report, dict) else {}
+        if str(rep.get("risk") or "") != "safe":
+            return False
+        if rep.get("abnormal"):
+            return False
+        detail = rep.get("detail")
+        if isinstance(detail, list):
+            for d in detail:
+                if isinstance(d, dict) and not bool(d.get("normal", True)):
+                    return False
+        return True
+
+    def clear_alert_if_resolved(self, report: dict | None) -> bool:
+        """安全/清晰巡检返回后自动清掉旧红条；返回是否真的清了。"""
+        if not self.alert or not self.report_is_clearly_resolved(report):
+            return False
+        self.alert = None
+        self.acknowledged = False
+        return True
 
     def set_status(self, text: str) -> None:
         self.status = friendly_status(text)
@@ -2694,6 +2721,9 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                           "turn_seq": 0, "turn_done": False, "question": ""}
     pending_omni_wake: dict = {"active": False, "until": 0.0, "wake": "",
                                "source": "", "text": ""}
+    # 语音二级指令（念 UI 按钮文字）→ 下一帧当作点击该按钮执行，与触摸共用同一
+    # 分发链（含按压反馈/审计/状态机），避免语音和点击两套逻辑漂移。
+    voice_tap_meta: dict = {"pt": None, "act": "", "text": "", "source": ""}
     handoff_req: dict = {"app": None}
     cap = _RoundCapture(capture_fn)
     need_exit = need_exit or (lambda: False)
@@ -3956,6 +3986,42 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                     q_new = clean_voice_question(
                         str(payload.get("text") or ""))[:80]
                     if q_new:
+                        # 语音模式内也响应 UI 按钮文字：立即巡检/切到在家/记录/我在这里
+                        # 与点击等价；先在 Omni 里识别，退出实时会话后执行并播报。
+                        _omni_ui_cmd = classify_ui_command(q_new)
+                        if _omni_ui_cmd:
+                            _oui_act, _oui_arg = _omni_ui_cmd
+                            if _oui_act == "voice_btn":
+                                ui.omni_status = "正在听你说…"
+                                need_render = True
+                                continue
+                            if _oui_act in ("patrol", "toggle_mode", "tab_audit") or (
+                                    _oui_act == "ack" and bool(ui.alert)):
+                                _ret_page = ("patrol" if _oui_act == "patrol"
+                                             else str(omni_session.get("return_page")
+                                                      or getattr(ui, "last_main_page", "patrol")
+                                                      or "patrol"))
+                                if _ret_page not in ("patrol", "recipe"):
+                                    _ret_page = "patrol"
+                                _page_before_ui = ui.page
+                                _append_ui_event(ui_log, "omni_ui_command",
+                                                 text=q_new[:80],
+                                                 action=_oui_act,
+                                                 arg=_oui_arg)
+                                _return_from_voice_mode(
+                                    "voice_button", target_page=_ret_page,
+                                    quiet=True, apply_mode=False)
+                                _user_activity("voice")
+                                _handle_ui_voice_command(q_new, "omni",
+                                                         manual=False)
+                                qa_trace.emit("flow.branch",
+                                              branch="omni_ui_button_voice",
+                                              text=q_new, action=_oui_act,
+                                              arg=_oui_arg,
+                                              page_before=_page_before_ui,
+                                              page_after=ui.page)
+                                need_render = False
+                                break
                         _cmd = classify_voice_mode_command(q_new)
                         if _cmd:
                             _page_before_switch = ui.page
@@ -4321,7 +4387,8 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
           OMNI_WAKE_FOLLOWUP_GRACE_S，把拆出来的问题合并成首问再启动；超时无后续
           才按裸唤醒启动（模型回「我在，你说」并保持聆听）。
         - 手动按钮/触摸来源不等待（一次 listen 已结束），直接启动。
-        未命中/「灶灵」唤醒不走此函数，仍由原有本地确定性路由处理。
+        - 裸「灶灵 / 造宁」也无条件进入语音模式；带后续的「灶灵，下一步」不劫持，
+          仍由原有本地确定性路由处理。
         """
         wake_text = str(text or "")
         woke, rest = voice_attention.strip_omni_wake_word(wake_text)
@@ -4330,7 +4397,12 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             woke, rest = voice_attention.strip_voice_mode_wake(wake_text)
             wake_label = "语音模式"
         if not woke:
-            return False
+            # 裸「灶灵 / 造宁」也进入语音模式（任何页面都响应）；带后续口令的
+            # 「灶灵，下一步」不在此拦截，继续走本地确定性路由。
+            if voice_attention.is_bare_brand_wake(wake_text):
+                woke, rest, wake_label = True, "", "灶灵"
+            else:
+                return False
         rest = str(rest or "").strip()
         _append_ui_event(ui_log, "voice_wake", text=wake_text,
                          source=source, ok=True, wake=wake_label,
@@ -6155,6 +6227,204 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             ui.snapshot(snapshot_path)
         return "empty"
 
+    def _queue_voice_ui_tap(action: str, text: str, source: str, *,
+                            reply: str = "", reply_mode: str | None = None) -> bool:
+        """把按钮语音指令排成“下一帧点击该按钮”，复用触摸分发链。"""
+        rect = ui.button_rects().get(action)
+        if not rect:
+            return False
+        x, y, _w, _h = rect
+        voice_tap_meta.update(pt=(int(x) + 2, int(y) + 2), act=action,
+                              text=str(text or "")[:80],
+                              source=str(source or ""))
+        _user_activity("voice")
+        _append_ui_event(ui_log, "voice_ui_command", action=action,
+                         text=str(text or "")[:60], source=str(source or ""),
+                         outcome="tap")
+        if reply:
+            _speak(reply, reply_mode)
+        return True
+
+    def _voice_acknowledge(text: str = "") -> None:
+        """语音「我在这里」：与点确认按钮同一状态机 + 语音应答。"""
+        nonlocal state
+        _ack_res = None
+        if harness is not None:
+            _ack_res = harness.actions.dispatch("acknowledge_alert",
+                                                {"source": "voice"})
+        if not (_ack_res and _ack_res.get("ok")):
+            state = acknowledge(state, time.time())
+            if on_state is not None:
+                on_state(state)
+            ui.alert = None
+            ui.acknowledged = True
+            ui.set_status("已确认：我在这里（90s 内降级）")
+            _ack_voice = "好，记下了，我在这里。"
+            ui.emit_feedback("ack", source="voice", voice=_ack_voice)
+            _append_ui_event(ui_log, "ack", source="voice")
+            _record_audit("patrol", "ack", title="我在这里",
+                          summary="用户确认在场，90 秒内降级",
+                          meta={"mode": state.mode, "source": "voice",
+                                "feedback": ui.feedback_meta(
+                                    "ack", source="voice", voice=_ack_voice)},
+                          recipe_photo=True)
+        _speak("好，记下了，我在这里。", "patrol")
+        ui.render()
+        if snapshot_path:
+            ui.snapshot(snapshot_path)
+
+    def _voice_toggle_mode(desired: str, text: str = "") -> None:
+        """语音「切到离开厨房 / 切到在家」：按明确目标切，不盲目取反。"""
+        nonlocal state
+        mode = "away" if desired == "away" else "home"
+        state.mode = mode
+        ui.mode = mode
+        if on_state is not None:
+            on_state(state)
+        if mode == "away":
+            _grace = max(1.0, float(state_mod.AWAY_RETURN_GRACE_SEC))
+            _msg = (f"好，已切到离开厨房模式。灶台还热的话，"
+                    f"{_grace:g} 秒内没看到人回来，我就升级告警并喊你；"
+                    "平时继续巡检，你不用守着屏幕。")
+            _notice = "已切到离开厨房模式 · 灶台仍盯着"
+            _cue_key = "mode_away"
+        else:
+            _msg = ("好，回到在家模式。我就在灶台边守着，"
+                    "有明火离人或异常会马上提醒你。")
+            _notice = "已切到在家模式 · 我继续盯着灶台"
+            _cue_key = "mode_home"
+        ui.set_status(f"已切到{MODE_TEXT[mode]}")
+        ui.set_notice(_notice, seconds=4.0)
+        ui.emit_feedback(_cue_key, source="voice", voice=_msg)
+        _speak(_msg, "patrol")
+        _append_ui_event(ui_log, "mode_toggle", mode=mode,
+                         feedback=_cue_key, source="voice",
+                         text=str(text or "")[:40])
+        _record_audit("patrol", "mode_toggle",
+                      title=f"切到{MODE_TEXT[mode]}",
+                      summary=f"语音切换：{MODE_TEXT[mode]}",
+                      meta={"mode": mode, "source": "voice",
+                            "feedback": ui.feedback_meta(
+                                _cue_key, source="voice", voice=_msg)},
+                      recipe_photo=True)
+        ui.render()
+        if snapshot_path:
+            ui.snapshot(snapshot_path)
+
+    def _handle_ui_voice_command(text: str, source: str, *,
+                                 manual: bool = True) -> bool:
+        """二级指令：念当前 UI 按钮文字 = 点击该按钮（含语音确认应答）。
+
+        返回 True 表示已处理，调用方不应再把它送去模式分类/闲聊/模型。
+        """
+        nonlocal manual_patrol_pending, next_due
+        cmd = classify_ui_command(text)
+        if not cmd:
+            return False
+        action, arg = cmd
+        if action == "patrol":
+            if patrol_job["thread"] is not None and patrol_job["thread"].is_alive():
+                msg = "已经在巡检了，请稍等。"
+                if ui.page == "patrol":
+                    ui.set_status("正在巡检中…")
+                ui.set_notice("正在巡检中 · 稍等", seconds=2.5)
+                _speak(msg, "patrol")
+                _append_ui_event(ui_log, "voice_ui_command", action="patrol",
+                                 text=str(text or "")[:60], source=source,
+                                 outcome="already_running")
+                ui.render()
+                if snapshot_path:
+                    ui.snapshot(snapshot_path)
+                return True
+            _user_activity("voice")
+            manual_patrol_pending = True
+            next_due = 0.0
+            if ui.page == "patrol":
+                ui.set_status("巡检中…")
+                ui.set_notice("好，马上巡检", seconds=3.0)
+            _speak("好，马上开始巡检。", "patrol")
+            _append_ui_event(ui_log, "voice_ui_command", action="patrol",
+                             text=str(text or "")[:60], source=source,
+                             outcome="started")
+            _append_ui_event(ui_log, "patrol_manual", via="voice")
+            ui.render()
+            if snapshot_path:
+                ui.snapshot(snapshot_path)
+            return True
+        if action == "ack":
+            _user_activity("voice")
+            _append_ui_event(ui_log, "voice_ui_command", action="ack",
+                             text=str(text or "")[:60], source=source)
+            _voice_acknowledge(text)
+            return True
+        if action == "toggle_mode":
+            _user_activity("voice")
+            desired = "away" if arg == "away" else "home"
+            if state.mode == desired:
+                msg = ("已经在离开厨房模式了。" if desired == "away"
+                       else "已经在家模式了。")
+                ui.set_status(f"已在{MODE_TEXT[desired]}")
+                ui.set_notice(
+                    "就在离开厨房模式 · 灶台仍盯着" if desired == "away"
+                    else "就在在家模式 · 灶台边守着", seconds=3.0)
+                _speak(msg, "patrol")
+                _append_ui_event(ui_log, "voice_ui_command",
+                                 action="toggle_mode", text=str(text or "")[:60],
+                                 source=source, outcome="already", mode=desired)
+                ui.render()
+                if snapshot_path:
+                    ui.snapshot(snapshot_path)
+                return True
+            _append_ui_event(ui_log, "voice_ui_command", action="toggle_mode",
+                             text=str(text or "")[:60], source=source,
+                             mode=desired)
+            _voice_toggle_mode(desired, text)
+            return True
+        if action == "tab_audit":
+            if not getattr(ui, "audit_path", None):
+                _speak("还没有记录可看。", "patrol")
+                _append_ui_event(ui_log, "voice_ui_command", action="tab_audit",
+                                 text=str(text or "")[:60], source=source,
+                                 outcome="unavailable")
+                return True
+            if ui.page == "audit" and not ui.omni_state:
+                ui.set_notice("正在复盘回看", seconds=2.0)
+                _speak("正在复盘回看。", "patrol")
+                return True
+            return _queue_voice_ui_tap("tab_audit", text, source,
+                                       reply="好，打开复盘回看。",
+                                       reply_mode="patrol")
+        if action == "voice_btn":
+            if ui.omni_state:
+                ui.omni_status = "正在听你说…"
+                ui.render()
+                return True
+            if "voice_btn" not in ui.button_rects():
+                _speak("复盘回看页没有语音入口，说巡检或烹饪模式返回。",
+                       "patrol")
+                return True
+            return _queue_voice_ui_tap("voice_btn", text, source)
+        # 烹饪页/食材池按钮：只有当页确实画出该按钮时才执行，避免跨页误触
+        if ui.omni_state or ui.page != "recipe":
+            return False
+        rects = ui.button_rects()
+        if action not in rects:
+            return False
+        if action in ("recipe_upload_btn", "recipe_voice_btn"):
+            return _queue_voice_ui_tap(action, text, source)
+        if action in ("pool_prev", "pool_next"):
+            pages = max(1, int(ui.pool_page_count()))
+            if pages <= 1:
+                return False
+            if action == "pool_prev" and ui.pool_page <= 0:
+                _speak("已经是第一页了。", "recipe")
+                return True
+            if action == "pool_next" and ui.pool_page >= pages - 1:
+                _speak("已经是最后一页了。", "recipe")
+                return True
+            return _queue_voice_ui_tap(action, text, source)
+        return False
+
     def _handle_manual_text(raw, source: str) -> str:
         text = raw.get("text", "") if isinstance(raw, dict) else str(raw or "")
         text = str(text or "").strip()
@@ -6168,37 +6438,46 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
     def _handle_manual_text_inner(text: str, source: str, confidence) -> str:
         if _handle_omni_wake(text, source):
             return "ai"
+        # 「灶灵，<指令>」剥掉本地唤醒词再路由，避免带前缀时模式/按钮口令失灵。
+        _woke_brand, _brand_rest = voice_attention.strip_wake_word(text)
+        route_text = (_brand_rest if _woke_brand
+                      and _brand_rest.strip(" ，,。.!！?？") else text)
         # 显式问AI口令优先于模式口令：否则「教学模式」会被「模式」后缀误判成切菜谱页。
-        if recipe_qa.is_explicit_ai_request(text):
-            _ok = _start_omni_session("voice", text)
+        if recipe_qa.is_explicit_ai_request(route_text):
+            _ok = _start_omni_session("voice", route_text)
             _append_ui_event(ui_log, "voice_ai_request", text=text,
                              source=source, trigger="explicit", ok=bool(_ok))
             return "ai"
-        target = (None if _should_diet_preempt_mode(text)
-                  else classify_mode_command(text))
+        # 二级指令：念当前 UI 按钮文字（立即巡检/我在这里/切到离开厨房/记录/手机补图…）
+        if _handle_ui_voice_command(route_text, source, manual=True):
+            qa_trace.emit("flow.branch", branch="ui_button_voice",
+                          text=text, page=ui.page, source=source)
+            return "ui_button"
+        target = (None if _should_diet_preempt_mode(route_text)
+                  else classify_mode_command(route_text))
         if target:
-            _apply_voice_mode(text, target, source)
+            _apply_voice_mode(route_text, target, source)
             return "mode"
         if ui.page == "recipe":
-            outcome = _handle_recipe_voice(text, source, manual=True,
+            outcome = _handle_recipe_voice(route_text, source, manual=True,
                                            confidence=confidence)
             if outcome not in ("ignored", "empty", "ai", "unknown"):
                 _open_cook_dialog_window()
             return outcome
         # 巡检页常驻 only-output；但用户明确点的饮食口令（今天营养怎么样/记一下这顿）
         # 是窄意图查询，提供即时回答，不打开巡检页闲聊。
-        _diet_intent = _handle_diet_voice(text, source, manual=True)
+        _diet_intent = _handle_diet_voice(route_text, source, manual=True)
         if _diet_intent is not None:
             return _diet_intent
-        if (recipe_qa.is_open_question(text) and callable(omni_start_fn)
+        if (recipe_qa.is_open_question(route_text) and callable(omni_start_fn)
                 and not ui.omni_state):
-            _ok = _start_omni_session("voice_auto", text)
+            _ok = _start_omni_session("voice_auto", route_text)
             _append_ui_event(ui_log, "voice_ai_request", text=text,
                              source=source, trigger="auto", ok=bool(_ok))
             return "ai"
-        # 巡检页 only-output：除模式切换外，手动语音不执行任何操作、不播报
-        if text:
-            ui.set_status(f"没听出模式：{text[:12]}——说「巡检/烹饪/今天吃什么」")
+        # 巡检页 only-output：除模式切换/按钮指令外，手动语音不执行任何操作、不播报
+        if route_text:
+            ui.set_status(f"没听出模式：{route_text[:12]}——说「巡检/烹饪/今天吃什么」")
             _append_ui_event(ui_log, "voice_empty", text=text, source=source)
         else:
             ui.set_status("没听清——说「巡检/烹饪/今天吃什么」")
@@ -6294,30 +6573,43 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 qa_trace.emit("flow.branch", branch="voice_mode_wake", text=text,
                               ok=bool(_q_ok), page=ui.page)
                 continue
+            # 裸「灶灵/造宁」任意页面进入语音模式（带后续的「灶灵，下一步」仍走本地）。
+            if voice_attention.is_bare_brand_wake(text):
+                _q_ok = _handle_omni_wake(text, "ambient")
+                qa_trace.emit("flow.branch", branch="brand_wake", text=text,
+                              ok=bool(_q_ok), page=ui.page)
+                continue
             _woke_ai, _wake_ai_rest = voice_attention.strip_wake_word(text)
-            _ai_text = _wake_ai_rest if _woke_ai and _wake_ai_rest else text
+            _cmd_text = (_wake_ai_rest
+                         if _woke_ai and _wake_ai_rest.strip(" ，,。.!！?？")
+                         else text)
             # 显式问AI口令优先于模式口令，避免「教学模式」被当成切页。
-            if recipe_qa.is_explicit_ai_request(_ai_text):
+            if recipe_qa.is_explicit_ai_request(_cmd_text):
                 _user_activity("voice")
-                _ok = _start_omni_session("voice", _ai_text)
+                _ok = _start_omni_session("voice", _cmd_text)
                 _append_ui_event(ui_log, "voice_ai_request", text=text,
                                  source="ambient", ok=bool(_ok))
                 qa_trace.emit("flow.branch", branch="ai_explicit", text=text,
                               ok=bool(_ok), page=ui.page)
                 continue
-            target = (None if _should_diet_preempt_mode(text)
-                      else classify_mode_command(text, ambient=True))
+            # 二级指令：念 UI 按钮文字（立即巡检/我在这里/切到在家/手机补图…）与点击等价。
+            if _handle_ui_voice_command(_cmd_text, "ambient", manual=False):
+                qa_trace.emit("flow.branch", branch="ui_button_voice",
+                              text=text, page=ui.page, source="ambient")
+                continue
+            target = (None if _should_diet_preempt_mode(_cmd_text)
+                      else classify_mode_command(_cmd_text, ambient=True))
             if target:
                 _user_activity("voice")
                 _page_before = ui.page
-                _apply_voice_mode(text, target, "ambient")
+                _apply_voice_mode(_cmd_text, target, "ambient")
                 qa_trace.emit("flow.branch", branch="mode_switch", text=text,
                               target=target, page_before=_page_before,
                               page_after=ui.page, cook_idx=ui.cook_idx)
                 continue
             # 饮食口令（查询/记账/缺口/清空/档案）是窄意图命令，任何页面都明确响应；
             # 其它闲聊仍遵守巡检页 only-output，只记 voice_heard 不执行/不播报。
-            _diet_intent = _handle_diet_voice(text, "ambient", manual=False)
+            _diet_intent = _handle_diet_voice(_cmd_text, "ambient", manual=False)
             if _diet_intent is not None:
                 _user_activity("voice")
                 qa_trace.emit("flow.branch", branch="diet", text=text,
@@ -6709,7 +7001,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         src = str((payload or {}).get("source") or "harness")
         voice_ack = "好，记下了，我在这里。"
         ui.emit_feedback("ack", source=src, voice=voice_ack)
-        _append_ui_event(ui_log, "ack")
+        _append_ui_event(ui_log, "ack", source=src)
         _record_audit("patrol", "ack", title="我在这里",
                       summary="用户确认在场，90 秒内降级",
                       meta={"mode": state.mode,
@@ -6960,10 +7252,22 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 if no_new:
                     # 同画面且判定结论未变化：保留上次屏显与审计，不重复告警/播报，
                     # 只把状态栏更新为「本轮无新事件」，避免静态画面刷屏刷日志。
-                    if ui.page == "patrol":
+                    # 但若旧红条是瞬态「没看清画面」且本轮画面/判定已明确 safe，
+                    # 必须自动撤掉，不能永远挂在视频下方等用户点确认。
+                    if (not job["alerts"]
+                            and ui.clear_alert_if_resolved(report)):
+                        _append_ui_event(ui_log, "alert_auto_cleared",
+                                         reason="patrol_no_new",
+                                         risk=str(report.get("risk") or ""))
+                        if ui.page == "patrol":
+                            ui.set_status("待机 · 画面已清晰")
+                            ui.set_notice("画面清晰了，已撤下提醒", seconds=2.5)
+                    elif ui.page == "patrol":
                         ui.set_status("待机 · 本轮无新事件")
                 else:
+                    _alert_before_report = bool(ui.alert)
                     ui.set_report(report, frame=cap.frame, state=state)
+                    _cleared_by_report = _alert_before_report and not ui.alert
                     risk = str(report.get("risk") or "unknown")
                     _prev_reported_risk = last_reported_risk["value"]
                     last_reported_risk["value"] = risk
@@ -6976,6 +7280,11 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                         _user_activity("patrol_alert" if new_alert else "patrol_risk")
                     if job["alerts"]:
                         ui.alert_sink(job["alerts"][-1])
+                    elif _cleared_by_report and not ui.alert:
+                        _append_ui_event(ui_log, "alert_auto_cleared",
+                                         reason="patrol_clear", risk=risk)
+                        if ui.page == "patrol":
+                            ui.set_notice("画面清晰了，已撤下提醒", seconds=2.5)
                     if ui.page == "patrol":
                         ui.set_status("待机")
                     # 声光电屏反馈：只在风险等级跃变到 warn/danger/unknown 时触发，
@@ -7185,6 +7494,12 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             next_live = time.time() + max(0.05, live_interval)
         if pt is None:
             pt = ui.consume_touch()
+        _voice_tap = None
+        if pt is None and voice_tap_meta.get("pt") is not None:
+            # 上一帧语音识别到“念按钮文字”的二级指令：本帧按点击同一坐标分发。
+            _voice_tap = dict(voice_tap_meta)
+            voice_tap_meta.update(pt=None, act="", text="", source="")
+            pt = _voice_tap["pt"]
         if pt:
             was_inactive = power_state != "active"
             _user_activity("touch")
@@ -7198,8 +7513,15 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                     ui.snapshot(snapshot_path)
                 continue
             act = ui.hit(pt)
+            if _voice_tap is not None and act != _voice_tap.get("act"):
+                _vt_act = str(_voice_tap.get("act") or "")
+                if _vt_act and _vt_act in ui.button_rects():
+                    act = _vt_act
+                else:
+                    continue
             if act is None:
                 continue
+            act_source = "voice" if _voice_tap is not None else "button"
             # 按压反馈：先画按下态 80ms 再执行动作
             ui.pressed = act
             ui.render()
@@ -7419,6 +7741,8 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                     ui.pool_page = new_page
                     _append_ui_event(ui_log, "pool_page",
                                      page=new_page + 1, pages=pages)
+                if act_source == "voice":
+                    _speak(f"第{ui.pool_page + 1}页，共{pages}页。", "recipe")
                 ui.render()
                 if snapshot_path:
                     ui.snapshot(snapshot_path)
@@ -7438,6 +7762,14 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 _confirm_and_recommend("button")
                 continue
             elif act == "recipe_upload_btn":
+                if act_source == "voice":
+                    if request_upload_fn is None and collect_upload_fn is None:
+                        _speak("手机补图还没准备好，先用随口说告诉我食材。",
+                               "recipe")
+                    elif ui.upload_waiting:
+                        _speak("好，正在收手机补图。", "recipe")
+                    else:
+                        _speak("好，正在请手机补图。", "recipe")
                 if not ui.upload_waiting:
                     if request_upload_fn is None and collect_upload_fn is None:
                         ui.recipe_status = "手机补图还没准备好——先用「随口说」告诉我还有哪些食材"
