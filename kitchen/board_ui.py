@@ -186,6 +186,8 @@ class KitchenUI:
         self.summary = "等待第一次巡检…"
         self.detail: list[dict] = []
         self.status = "待机"
+        # 夜间关灯/画面只剩噪点时进入低光休眠：不调 VLM/不告警/不复核
+        self.low_light_sleep = False
         self.alert: str | None = None
         self.acknowledged = False       # 刚点过「我在这里」：本轮异常横幅已确认
         self.frame_path: str | None = None
@@ -592,8 +594,25 @@ class KitchenUI:
         self.set_backlight(nominal)
 
     # ------------------------------------------------------------ 数据更新
+    def set_low_light_sleep(self, sleeping: bool, *, reason: str = "",
+                            quality: dict | None = None) -> None:
+        """低光/纯噪声画面下的休眠态：界面明确显示「休眠」而非谎报「安全」。"""
+        was = bool(getattr(self, "low_light_sleep", False))
+        self.low_light_sleep = bool(sleeping)
+        if sleeping:
+            self.set_status("低光休眠 · 开灯唤醒")
+            if not was:
+                self.summary = ("厨房没光或画面噪点过高，已休眠省电；"
+                                "开灯后自动唤醒巡检。")
+                self.detail = []
+        elif was:
+            self.set_status("待机")
+            self.summary = "光线恢复，马上巡检…"
+            self.detail = []
+
     def set_report(self, report: dict, *, frame: str | None = None,
                    state: KitchenState | None = None) -> None:
+        self.low_light_sleep = False
         old_risk = str(getattr(self, "risk", "") or "")
         old_summary = str(getattr(self, "summary", "") or "")
         old_ack = bool(getattr(self, "acknowledged", False))
@@ -2005,6 +2024,8 @@ class KitchenUI:
         risk_h = 112
         c.draw_rect(right_x, top, right_w, risk_h, self._color(image, CARD), thickness=-1)
         risk_label, risk_rgb = RISK_TEXT.get(self.risk, RISK_TEXT["unknown"])
+        if getattr(self, "low_light_sleep", False):
+            risk_label, risk_rgb = "休眠", MUTED
         # 左侧状态色条：远距/余光也能分辨安全/警告/危险，不只靠小字颜色
         c.draw_rect(right_x, top, 6, risk_h, self._color(image, risk_rgb), thickness=-1)
         c.draw_string(right_x + 16, top + 10, risk_label,
@@ -2982,7 +3003,8 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         if hw_key_obj is not None:
             _append_ui_event(ui_log, "hw_key_bound", action="screen_toggle")
     power_stats = {"dim": 0, "sleep": 0, "wake": 0, "max_wake_ms": 0}
-    ambient_last = {"ts": 0.0, "sig": None, "brightness": None, "file_key": None}
+    ambient_last = {"ts": 0.0, "sig": None, "brightness": None, "file_key": None,
+                    "quality": None, "low_light": False, "reason": ""}
     cadence_last = {"tier": None, "interval": None}
     # 复盘审计：与 events.jsonl 同目录的 audit.jsonl（照片归档到 audit_photos/）
     audit = None
@@ -3427,7 +3449,8 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             night_patrol_sec=night_patrol_sec,
             dark_patrol_sec=dark_patrol_sec,
             night_start=night_start, night_end=night_end,
-            dark_luma_threshold=dark_luma_threshold)
+            dark_luma_threshold=dark_luma_threshold,
+            quality=ambient_last.get("quality"))
         if cadence_last["tier"] != dec.tier or cadence_last["interval"] != dec.interval:
             cadence_last["tier"] = dec.tier
             cadence_last["interval"] = dec.interval
@@ -3435,23 +3458,65 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 ui_log, "patrol_cadence", tier=dec.tier,
                 interval=round(dec.interval, 2), base=round(float(interval), 2),
                 power=power_state, night=dec.night, dark=dec.dark,
+                usable=bool(dec.usable), low_light=bool(dec.low_light),
+                reason=str(dec.reason or ""),
                 brightness=(round(dec.brightness, 1)
                             if dec.brightness is not None else None),
                 threshold=dark_luma_threshold)
         return dec.interval
 
-    # 夜间/休眠下的轻量环境采样：每 4s 看一次 16×16 签名（亮度 + 画面变化），
-    # 只有明显变化（有人进厨房/开灯）才当作活动唤醒；不跑 VLM、不重开相机。
+    def _enter_low_light_sleep(q: dict) -> None:
+        """进入低光休眠：只记 ui_event/界面态，不建巡检事件、不调 VLM。"""
+        if ambient_last.get("low_light"):
+            return
+        ambient_last["low_light"] = True
+        reason = str(q.get("reason") or "unusable")
+        ambient_last["reason"] = reason
+        ui.set_low_light_sleep(True, reason=reason, quality=q)
+        _append_ui_event(
+            ui_log, "patrol_low_light_enter", reason=reason,
+            luma=q.get("luma"), contrast=q.get("contrast"),
+            noise=q.get("noise"), power=power_state, page=ui.page)
+        if power_state != "sleep" and ui.page == "patrol":
+            ui.render()
+
+    def _leave_low_light_sleep(q: dict) -> None:
+        """开灯/画面恢复可用：退出休眠并立刻补一轮巡检。"""
+        nonlocal next_due
+        if not ambient_last.get("low_light"):
+            return
+        ambient_last["low_light"] = False
+        ambient_last["reason"] = ""
+        ui.set_low_light_sleep(False)
+        _append_ui_event(
+            ui_log, "patrol_low_light_wake", reason="usable_frame",
+            luma=q.get("luma"), contrast=q.get("contrast"),
+            noise=q.get("noise"), power=power_state, page=ui.page)
+        if not manual_sleep:
+            _user_activity("motion")
+        next_due = 0.0
+        if power_state != "sleep" and ui.page == "patrol":
+            ui.render()
+
+    # 夜间/休眠/低光下的轻量环境采样：看 16×16 签名 + 帧质量指标，只有明显
+    # 变化（有人进厨房/开灯）才唤醒；夜间噪点帧进入低光休眠（不跑 VLM/告警/复核）。
     def _sample_ambient() -> None:
         nonlocal next_due
-        if power_state == "active":
-            return
         if not (sleep_patrol_sec > 0 or night_patrol_sec > 0 or dark_patrol_sec > 0):
             return
+        # 正常看屏 active 态不周期解码画面（省 CPU）；active 下进入低光休眠由
+        # 巡检启动前的质量门兜住，退出休眠（开灯）时才低频采样唤醒。
+        if power_state == "active" and not ambient_last.get("low_light"):
+            return
         now_t = time.time()
-        # 降亮态屏幕仍显示实时台面：1.2s 采样一次，移动镜头能尽快唤醒提亮；
-        # 熄屏态保持 4s 一次避免空耗。
-        _ambient_gap = 1.2 if power_state == "dim" else 4.0
+        if power_state == "active":
+            _ambient_gap = 2.0
+        elif power_state == "dim":
+            _ambient_gap = 1.2
+        else:
+            _ambient_gap = 4.0
+        if ambient_last.get("low_light") and power_state != "active":
+            _ambient_gap = max(_ambient_gap, 4.0)
         if now_t - float(ambient_last["ts"]) < _ambient_gap:
             return
         ambient_last["ts"] = now_t
@@ -3467,13 +3532,28 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 ambient_last["file_key"] = fkey
             except OSError:
                 pass
-            sig = camera_mod.frame_signature(frame)
-            lum = patrol_cadence.luma_from_signature(sig)
+            sig, metrics = camera_mod.frame_features(frame)
+            q = patrol_cadence.assess_frame_quality(
+                metrics, dark_luma_threshold=dark_luma_threshold)
+            lum = q.get("luma")
             prev_sig = ambient_last.get("sig")
             diff = (camera_mod.signature_diff(prev_sig, sig)
                     if prev_sig else None)
             ambient_last["sig"] = sig
             ambient_last["brightness"] = lum
+            ambient_last["quality"] = q
+            if not bool(q.get("usable", True)):
+                _enter_low_light_sleep(q)
+                return
+            if ambient_last.get("low_light"):
+                # 恢复可用：必须是有结构画面（防均匀亮帧/渐变误唤醒）。
+                contrast = q.get("contrast")
+                if (contrast is not None
+                        and float(contrast) >= patrol_cadence.DEFAULT_WAKE_MIN_CONTRAST):
+                    _leave_low_light_sleep(q)
+                return
+            if power_state == "active":
+                return
             if diff is not None and diff >= 14.0:
                 _append_ui_event(
                     ui_log, "ambient_motion_wake", diff=round(diff, 1),
@@ -6727,6 +6807,20 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             _start_manual_phone_patrol("voice")
             return True
         if action == "patrol":
+            if ambient_last.get("low_light"):
+                _user_activity("voice")
+                if ui.page == "patrol":
+                    ui.set_status("低光休眠 · 开灯唤醒")
+                    ui.set_notice("光线太暗，已休眠待机；开灯后自动巡检", seconds=3.5)
+                _speak("现在光线太暗，我先休眠省电，开灯后再巡检。", "patrol")
+                _append_ui_event(ui_log, "voice_ui_command", action="patrol",
+                                 text=str(text or "")[:60], source=source,
+                                 outcome="low_light_sleep",
+                                 reason=str(ambient_last.get("reason") or ""))
+                ui.render()
+                if snapshot_path:
+                    ui.snapshot(snapshot_path)
+                return True
             if patrol_job["thread"] is not None and patrol_job["thread"].is_alive():
                 msg = "已经在巡检了，请稍等。"
                 if ui.page == "patrol":
@@ -8653,13 +8747,21 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         _patrol_page_enabled = (
             ui.page == "patrol"
             or (background_patrol and (ui.page in ("recipe", "audit") or bool(ui.omni_state))))
+        if (manual_patrol_pending and ambient_last.get("low_light")
+                and pt is None and patrol_job["thread"] is None):
+            manual_patrol_pending = False
+            _append_ui_event(
+                ui_log, "patrol_low_light_manual_skip",
+                reason=str(ambient_last.get("reason") or ""))
+            if ui.page == "patrol":
+                ui.set_notice("光线太暗，已休眠待机；开灯后自动巡检", seconds=4.0)
+                ui.render()
         if (pt is None and time.time() >= next_due and _patrol_page_enabled
+                and not ambient_last.get("low_light")
                 and patrol_job["thread"] is None and not just_finished
                 and phone_patrol["phase"] == "idle"):
-            if not _bg_patrol_page:
-                ui.set_status("巡检中…")
-                ui.render()
             cap.next_round()
+            gate_frame = None
             if _bg_patrol_page:
                 # 烹饪页/Omni/复盘页后台巡检：在主线程复用实时台面帧（同一个相机源），
                 # 不在巡检线程二次开相机/抢帧；抓不到帧就稍后重试，不打断当前页面。
@@ -8675,6 +8777,48 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                     time.sleep(0.05)
                     continue
                 cap.frame = _bg_frame
+                gate_frame = _bg_frame
+            else:
+                # 巡检启动前的可用帧质量门：夜间关灯/镜头被遮挡只剩噪点时，
+                # 在调 VLM 之前就休眠，不把 noise 当结论/告警/复核。
+                try:
+                    gate_frame = _live_grab()
+                except Exception:  # noqa: BLE001
+                    gate_frame = None
+                if not gate_frame:
+                    try:
+                        gate_frame = capture_fn(targets[0] if targets else {"id": "counter"})
+                    except Exception:  # noqa: BLE001
+                        gate_frame = None
+            if gate_frame:
+                cap.frame = gate_frame
+                try:
+                    _sig_g, _metrics_g = camera_mod.frame_features(gate_frame)
+                    _q_gate = patrol_cadence.assess_frame_quality(
+                        _metrics_g, dark_luma_threshold=dark_luma_threshold)
+                    ambient_last["sig"] = _sig_g
+                    ambient_last["brightness"] = _q_gate.get("luma")
+                    ambient_last["quality"] = _q_gate
+                    ambient_last["ts"] = time.time()
+                    if not bool(_q_gate.get("usable", True)):
+                        _enter_low_light_sleep(_q_gate)
+                        if manual_patrol_pending:
+                            manual_patrol_pending = False
+                            _append_ui_event(
+                                ui_log, "patrol_low_light_manual_skip",
+                                reason=str(_q_gate.get("reason") or ""))
+                            if ui.page == "patrol":
+                                ui.set_notice("光线太暗，已休眠待机；开灯后自动巡检",
+                                              seconds=4.0)
+                                ui.render()
+                        next_due = time.time() + max(1.0, float(interval or 1.0))
+                        time.sleep(0.02)
+                        continue
+                except Exception:  # noqa: BLE001 — 质量门失败不能阻断正常巡检
+                    pass
+            if not _bg_patrol_page:
+                ui.set_status("巡检中…")
+                ui.render()
             spawn_mode = state.mode
             spawn_state = replace(state)
             alerts: list[str] = []

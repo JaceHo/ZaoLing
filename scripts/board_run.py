@@ -643,7 +643,8 @@ def _run(args) -> int:
             if args.interval > 0 and (sleep_patrol > 0 or night_patrol > 0 or dark_patrol > 0):
                 print(f"[kitchen] 智能巡检降频：基准 {args.interval:g}s · 闲时 {sleep_patrol:g}s"
                       f" · 夜间 {args.night_start}–{args.night_end} {night_patrol:g}s"
-                      f" · 暗光(≤{dark_threshold:g}) {dark_patrol:g}s；触摸/语音/画面变化即时恢复",
+                      f" · 暗光(≤{dark_threshold:g}) {dark_patrol:g}s；"
+                      f"夜间无光/满屏噪声帧自动休眠跳过 VLM，开灯恢复即时唤醒",
                       flush=True)
             with board.busy_lock(args.lock or None):
                 run_result = board_ui.run_ui_loop(

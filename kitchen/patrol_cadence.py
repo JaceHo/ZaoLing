@@ -6,10 +6,12 @@
 - 闹钟计划/时间段、报警间隔、低频使用模式降低唤醒次数（ieGeek / CloudEdge 手册）；
 - 夜间或低照度关闭/降低全彩高噪声检测，避免低质量帧反复触发误报。
 
-灶灵的安全底线是「降频不停巡检」：屏幕 truly idle（dim/sleep）时降低巡检
-频率；本地时间处于夜间安静时段或最新画面亮度低于阈值（暗光）时进一步降到
-更低频率；任何触摸、语音、模式口令、告警或画面明显变化（人来/开灯）都会
-立即把屏幕/巡检恢复到 active 的基准频率（20s）。
+灶灵的安全底线是「可用画面才巡检」：屏幕 truly idle（dim/sleep）时降低巡检
+频率；本地时间处于夜间安静时段或最新画面亮度低于阈值时进一步降频；
+当夜间关灯/镜头被遮挡导致画面只剩传感器噪声（亮度低或高频噪声爆表）时，
+直接进入「低光休眠」：不调 VLM、不建 unknown 事件、不告警、不写噪点复核；
+开灯/画面恢复可用后立即唤醒并恢复基准频率（20s）。任何触摸、语音、模式口令、
+告警仍按原有规则唤醒屏幕。
 
 纯函数模块，方便单测；不 import 板端硬件库。
 """
@@ -21,15 +23,26 @@ import time
 DEFAULT_NIGHT_START = "23:00"
 DEFAULT_NIGHT_END = "06:00"
 DEFAULT_DARK_LUMA_THRESHOLD = 35.0
+# 夜间无光全彩帧实测：luma≈93 / contrast≈19 / hf≈66（高频相邻像素差）；
+# 正常白天帧 hf≈3–15、contrast≈33–52。用 hf + contrast 组合识别「只剩噪声」。
+DEFAULT_NOISE_HF_THRESHOLD = 45.0
+DEFAULT_NOISE_HF_COMBINED = 30.0
+DEFAULT_NOISE_COMBINED_CONTRAST = 24.0
+# 唤醒低光休眠时要求画面有可见结构（防止均匀亮帧/渐变误唤醒）。
+DEFAULT_WAKE_MIN_CONTRAST = 8.0
 
 
 @dataclass(frozen=True)
 class PatrolCadence:
     interval: float
-    tier: str          # disabled / active / sleep / night / dark / night_dark
+    tier: str          # disabled / active / sleep / night / dark / night_dark / low_light / night_low_light
     night: bool
     dark: bool
     brightness: float | None
+    usable: bool = True
+    low_light: bool = False   # 画面不可用（过暗/纯噪声）→ 应休眠跳过 VLM
+    reason: str = ""
+    quality: dict | None = None
 
 
 def _parse_hm(value: str | None, default: int) -> int:
@@ -77,6 +90,49 @@ def luma_from_signature(sig: bytes | None) -> float | None:
         return None
 
 
+def assess_frame_quality(
+        metrics: dict | None, *,
+        dark_luma_threshold: float = DEFAULT_DARK_LUMA_THRESHOLD,
+        noise_hf_threshold: float = DEFAULT_NOISE_HF_THRESHOLD,
+        noise_hf_combined: float = DEFAULT_NOISE_HF_COMBINED,
+        noise_combined_contrast: float = DEFAULT_NOISE_COMBINED_CONTRAST,
+) -> dict:
+    """判断一帧是否可以送 VLM：过暗 / 满屏传感器噪声 → usable=False。
+
+    指标来自 camera.frame_features：
+    - luma：16×16 灰度均值（0–255）；
+    - contrast：16×16 灰度标准差；
+    - noise：全分辨率相邻像素平均绝对差（高频能量）。
+    夜间关灯后没有红外补光时，全彩帧平均亮度可能被增益拉高（~93），但相邻
+    像素全是绿紫椒盐噪声（noise≈66），必须靠 noise 识别，不能只看 luma。
+    """
+    out = {"usable": True, "reason": "", "luma": None,
+           "contrast": None, "noise": None}
+    if not isinstance(metrics, dict):
+        return out
+    for key in ("luma", "contrast", "noise"):
+        try:
+            val = metrics.get(key)
+            if val is not None:
+                out[key] = round(float(val), 2)
+        except (TypeError, ValueError):
+            out[key] = None
+    luma = out["luma"]
+    contrast = out["contrast"]
+    noise = out["noise"]
+    if luma is not None and luma <= float(dark_luma_threshold):
+        out["usable"] = False
+        out["reason"] = "too_dark"
+    elif noise is not None and (
+            noise >= float(noise_hf_threshold)
+            or (noise >= float(noise_hf_combined)
+                and contrast is not None
+                and contrast <= float(noise_combined_contrast))):
+        out["usable"] = False
+        out["reason"] = "sensor_noise"
+    return out
+
+
 def evaluate_cadence(base_interval: float, *, now: float, power_state: str,
                      brightness: float | None = None,
                      sleep_patrol_sec: float = 0.0,
@@ -84,31 +140,53 @@ def evaluate_cadence(base_interval: float, *, now: float, power_state: str,
                      dark_patrol_sec: float = 0.0,
                      night_start: str = DEFAULT_NIGHT_START,
                      night_end: str = DEFAULT_NIGHT_END,
-                     dark_luma_threshold: float = DEFAULT_DARK_LUMA_THRESHOLD
+                     dark_luma_threshold: float = DEFAULT_DARK_LUMA_THRESHOLD,
+                     quality: dict | None = None,
                      ) -> PatrolCadence:
     """计算本轮巡检后到下一轮的延迟（秒）与命中的降频档位。
 
-    - power_state == "active"：用户在看屏/做菜/交互，永远保持基准频率；
+    - power_state == "active"：用户在看屏/做菜/交互，保持基准频率；但传入的
+      quality 判定画面不可用（过暗/纯噪声）时标记 low_light=True，由调用方休眠
+      跳过 VLM/告警/复核，避免把噪点当结论；
     - 只有 dim/sleep（真正空闲）时才允许降频；
-    - 夜间时段、暗光画面可叠加取最大间隔（只降频，不停巡检）；
+    - 夜间时段、暗光画面可叠加取最大间隔；quality 不可用时进入低光休眠档；
     - 基准 interval <= 0 表示关闭巡检，直接返回 0。
     """
     try:
         base = float(base_interval or 0.0)
     except (TypeError, ValueError):
         base = 0.0
+    q = None
+    usable = True
+    low_light = False
+    reason = ""
+    if isinstance(quality, dict):
+        q = assess_frame_quality(quality,
+                                 dark_luma_threshold=dark_luma_threshold)
+        usable = bool(q.get("usable", True))
+        low_light = not usable
+        reason = str(q.get("reason") or "")
+        if q.get("luma") is not None:
+            brightness = q.get("luma")
     if base <= 0:
-        return PatrolCadence(0.0, "disabled", False, False, brightness)
+        return PatrolCadence(0.0, "disabled", False, False, brightness,
+                             usable=usable, low_light=low_light,
+                             reason=reason, quality=q)
 
     night = in_night_window(now, night_start, night_end)
     dark = False
-    if brightness is not None:
+    if q is not None:
+        dark = not usable
+    elif brightness is not None:
         try:
             dark = float(brightness) <= float(dark_luma_threshold)
         except (TypeError, ValueError):
             dark = False
     if str(power_state or "active") == "active":
-        return PatrolCadence(base, "active", night, dark, brightness)
+        tier = "low_light" if low_light else "active"
+        return PatrolCadence(base, tier, night, dark, brightness,
+                             usable=usable, low_light=low_light,
+                             reason=reason, quality=q)
 
     out = base
     sleep_on = float(sleep_patrol_sec or 0.0) > 0
@@ -121,7 +199,9 @@ def evaluate_cadence(base_interval: float, *, now: float, power_state: str,
     if dark_on:
         out = max(out, float(dark_patrol_sec))
 
-    if night_on and dark_on:
+    if low_light:
+        tier = "night_low_light" if night else "low_light"
+    elif night_on and dark_on:
         tier = "night_dark"
     elif night_on:
         tier = "night"
@@ -131,4 +211,6 @@ def evaluate_cadence(base_interval: float, *, now: float, power_state: str,
         tier = "sleep"
     else:
         tier = "active"
-    return PatrolCadence(out, tier, night, dark, brightness)
+    return PatrolCadence(out, tier, night, dark, brightness,
+                         usable=usable, low_light=low_light,
+                         reason=reason, quality=q)

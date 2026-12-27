@@ -14,7 +14,7 @@ import tempfile
 import threading
 from pathlib import Path
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageChops, ImageOps, ImageStat
 
 from . import settings
 
@@ -119,6 +119,38 @@ def frame_signature(src: str | Path, size: int = 16) -> bytes:
     with Image.open(src) as im:
         sig = im.convert("L").resize((n, n), Image.BILINEAR).tobytes()
     return sig
+
+
+def frame_features(src: str | Path, size: int = 16) -> tuple[bytes, dict]:
+    """一次解码同时取「16×16 视觉签名 + 画面质量指标」。
+
+    质量指标（纯 PIL，无 numpy，板端可用）：
+    - luma：16×16 灰度均值（0–255）；
+    - contrast：16×16 灰度标准差（有结构场景通常 30–55）；
+    - noise：全分辨率水平/垂直相邻像素平均绝对差（高频能量；正常 3–15，
+      夜间无光满屏传感器噪声≈60+）。
+    读图失败向上抛，由调用方决定是否降级。
+    """
+    n = max(4, int(size))
+    with Image.open(src) as im0:
+        im = im0.convert("L")
+        sig = im.resize((n, n), Image.BILINEAR).tobytes()
+        w, h = im.size
+        if w > 1 and h > 1:
+            dx = ImageChops.difference(im.crop((1, 0, w, h)),
+                                       im.crop((0, 0, w - 1, h)))
+            dy = ImageChops.difference(im.crop((0, 1, w, h)),
+                                       im.crop((0, 0, w, h - 1)))
+            noise = (float(ImageStat.Stat(dx).mean[0])
+                     + float(ImageStat.Stat(dy).mean[0])) / 2.0
+        else:
+            noise = 0.0
+        small = im.resize((n, n), Image.BILINEAR)
+        st = ImageStat.Stat(small)
+        luma = float(st.mean[0])
+        contrast = float(st.stddev[0]) if st.stddev else 0.0
+    return sig, {"luma": round(luma, 2), "contrast": round(contrast, 2),
+                 "noise": round(noise, 2)}
 
 
 def signature_diff(a: bytes, b: bytes) -> float:

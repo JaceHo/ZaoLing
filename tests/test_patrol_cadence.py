@@ -78,3 +78,38 @@ def test_disabled_and_zero_tiers():
                                   brightness=None, sleep_patrol_sec=60,
                                   night_patrol_sec=0, dark_patrol_sec=120)
     assert (unknown.interval, unknown.tier) == (60, "sleep")
+
+def test_assess_frame_quality_detects_night_noise_even_when_luma_bright():
+    # 真板 00:04 关灯帧实测量级：luma~93（全彩增益把均值抬高）、hf~66
+    q = pc.assess_frame_quality({"luma": 92.6, "contrast": 18.9, "noise": 66.2})
+    assert q["usable"] is False and q["reason"] == "sensor_noise"
+    # 真正过暗
+    qd = pc.assess_frame_quality({"luma": 20.0, "contrast": 5.0, "noise": 4.0})
+    assert qd["usable"] is False and qd["reason"] == "too_dark"
+    # 白天正常帧（实测 136.7/46.4/3.2）可用
+    qg = pc.assess_frame_quality({"luma": 136.7, "contrast": 46.4, "noise": 3.2})
+    assert qg["usable"] is True and qg["reason"] == ""
+
+
+def test_cadence_quality_unusable_enters_low_light_sleep_tier():
+    night = _local_ts(2026, 12, 24, 23, 30)
+    noise = {"luma": 92.6, "contrast": 18.9, "noise": 66.2}
+    dec = pc.evaluate_cadence(
+        20, now=night, power_state="sleep", brightness=120.0,
+        sleep_patrol_sec=60, night_patrol_sec=120, dark_patrol_sec=120,
+        quality=noise)
+    assert dec.usable is False and dec.low_light is True
+    assert dec.reason == "sensor_noise"
+    assert dec.tier == "night_low_light"
+    # active 看屏时也不得把噪点帧当正常巡检依据
+    act = pc.evaluate_cadence(
+        20, now=night, power_state="active", quality=noise,
+        night_patrol_sec=120, dark_patrol_sec=120)
+    assert act.interval == 20 and act.low_light is True and act.usable is False
+    # 白天可用帧保持原档位
+    day = _local_ts(2026, 12, 24, 12, 0)
+    good = pc.evaluate_cadence(
+        20, now=day, power_state="sleep",
+        quality={"luma": 136.7, "contrast": 46.4, "noise": 3.2},
+        sleep_patrol_sec=60, night_patrol_sec=120, dark_patrol_sec=120)
+    assert good.usable is True and good.low_light is False and good.tier == "sleep"
