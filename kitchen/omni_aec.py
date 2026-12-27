@@ -98,19 +98,122 @@ _NEW_APLAY_BLOCK = """            self._proc = subprocess.Popen(
 _MARKER = "_kitchen_lock_window_fixed"
 _AUDIO_MARKER = "_kitchen_low_latency_fixed"
 
+# 真板实测（2026-12-27）：回答播完后 Speaker 仍不关 aplay，stdin 没有新数据，
+# PCM 很快进入 XRUN，但 DAC MUTE 仍是 off（扬声器功放常开），功放会每隔几秒
+# 「滋」一下直到语音会话结束（会话等待追问时间越长越明显）。播放排空后先补
+# 少量零采样跨过句间停顿，再把 aplay 优雅关掉；下一句 put 时重建。
+_IDLE_INIT_ANCHOR = (
+    "        self._far_wall: float | None = None   # far 保活基准（上次覆盖到的墙钟）\n"
+)
+_IDLE_INIT_NEW = (
+    "        self._far_wall: float | None = None   # far 保活基准（上次覆盖到的墙钟）\n"
+    "        self._idle_since = 0.0        # 播放排空后的空闲起点（关 aplay 防 XRUN 底噪）\n"
+)
+_IDLE_CALL_ANCHOR = (
+    "                self._far_keepalive()\n"
+    "                continue\n"
+)
+_IDLE_CALL_NEW = (
+    "                self._idle_audio_tick()\n"
+    "                self._far_keepalive()\n"
+    "                continue\n"
+)
+_IDLE_ITEM_ANCHOR = (
+    "            if pcm16 is None:\n"
+    "                break\n"
+    "            try:\n"
+    "                self._ensure_player(rate)\n"
+)
+_IDLE_ITEM_NEW = (
+    "            if pcm16 is None:\n"
+    "                break\n"
+    "            self._idle_since = 0.0\n"
+    "            try:\n"
+    "                self._ensure_player(rate)\n"
+)
+_IDLE_METHOD_ANCHOR = "    def _xform(self, pcm16: bytes, fade: bool) -> bytes:\n"
+_IDLE_METHOD_NEW = '''    def _idle_audio_tick(self) -> None:
+        """空闲期收起 aplay：防 PCM 停在 XRUN 且 DAC 常开导致周期「滋」声。
+
+        播放排空后先喂 80ms 零采样跨过句间短停顿（aplay 缓冲仅 120ms），
+        空闲超过 0.45s 就优雅关闭 stdin 让 aplay 排水退出（超时才强杀）。
+        下一次有音频 put 时 _ensure_player 会重建 aplay 通道。
+        """
+        proc = self._proc
+        if proc is None:
+            return
+        now = time.monotonic()
+        with self._gate_lock:
+            until = self._play_until
+        if now < until + 0.10:
+            return                      # 估计还在排空，先不动
+        if self._idle_since <= 0.0:
+            self._idle_since = now
+        if now - self._idle_since < 0.45:
+            # 只写真正的零采样：不发声，也不推 AEC far（far 由 _far_keepalive 补零）。
+            rate = self._device_rate or FALLBACK_RATE
+            n = max(1, int(rate * 0.08))
+            if self._write_audio(b"\\x00\\x00" * n) is None:
+                return
+            # 写入失败时 _write_audio 已调用 _close_sinks()，走下面收尾。
+        self._close_idle_spk()
+
+    def _close_idle_spk(self) -> None:
+        """关掉空闲的 aplay：先关 stdin 让 aplay 播完缓冲后自然退出。"""
+        proc = self._proc
+        self._proc = None
+        self._device_rate = None
+        self._idle_since = 0.0
+        if proc is None:
+            return
+        try:
+            if proc.stdin is not None:
+                proc.stdin.close()
+        except Exception:
+            pass
+        try:
+            proc.wait(timeout=0.8)
+        except Exception:
+            try:
+                proc.terminate()
+                proc.wait(timeout=0.5)
+            except Exception:
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
+
+''' + _IDLE_METHOD_ANCHOR
+
 
 def audio_low_latency_enabled() -> bool:
     raw = str(os.environ.get("KITCHEN_OMNI_AUDIO_LOW_LATENCY", "1")).strip().lower()
     return raw not in ("0", "off", "false", "no")
 
 
-def patch_audio_io_source(source: str) -> str | None:
-    """给板端 aplay 子进程加低延迟 ALSA 缓冲，稳定 far/near 声学延迟。"""
-    if _NEW_APLAY_BLOCK in source:
+def patch_speaker_idle_close(source: str) -> str | None:
+    """补 Speaker 空闲关闭 aplay（防 XRUN 常开 DAC 周期「滋」声）；版本不符返回 None。"""
+    if "def _idle_audio_tick" in source:
         return source
-    if _OLD_APLAY_BLOCK not in source:
+    if any(source.count(a) != 1 for a in (
+            _IDLE_INIT_ANCHOR, _IDLE_CALL_ANCHOR,
+            _IDLE_ITEM_ANCHOR, _IDLE_METHOD_ANCHOR)):
         return None
-    return source.replace(_OLD_APLAY_BLOCK, _NEW_APLAY_BLOCK, 1)
+    source = source.replace(_IDLE_INIT_ANCHOR, _IDLE_INIT_NEW, 1)
+    source = source.replace(_IDLE_CALL_ANCHOR, _IDLE_CALL_NEW, 1)
+    source = source.replace(_IDLE_ITEM_ANCHOR, _IDLE_ITEM_NEW, 1)
+    source = source.replace(_IDLE_METHOD_ANCHOR, _IDLE_METHOD_NEW, 1)
+    return source
+
+
+def patch_audio_io_source(source: str) -> str | None:
+    """给板端 aplay 加低延迟 ALSA 缓冲，并在空闲时关闭 aplay 防 XRUN 滋声。"""
+    if _NEW_APLAY_BLOCK not in source:
+        if _OLD_APLAY_BLOCK not in source:
+            return None
+        source = source.replace(_OLD_APLAY_BLOCK, _NEW_APLAY_BLOCK, 1)
+    patched_idle = patch_speaker_idle_close(source)
+    return patched_idle if patched_idle is not None else source
 
 
 def apply_audio_io_low_latency_fix(audio_file: Path, app_dir: Path) -> bool:
@@ -139,6 +242,8 @@ def apply_audio_io_low_latency_fix(audio_file: Path, app_dir: Path) -> bool:
         if patched is None:
             log.warning("未识别的官方 audio_io 版本，跳过 aplay 低延迟修补：%s", path)
             return False
+        if "def _idle_audio_tick" not in patched:
+            log.warning("audio_io 版本不含 Speaker 空闲关闭锚点（仍保留低延迟修补）：%s", path)
         parent = importlib.import_module(package_name)
         spec = importlib.util.spec_from_file_location(module_name, str(path))
         if spec is None:
@@ -150,7 +255,8 @@ def apply_audio_io_low_latency_fix(audio_file: Path, app_dir: Path) -> bool:
         setattr(mod, _AUDIO_MARKER, True)
         sys.modules[module_name] = mod
         setattr(parent, rel.parts[-1][:-3], mod)
-        log.info("已应用 aplay 低延迟缓冲修补（-B 120000 -F 30000）：%s", module_name)
+        log.info("已应用 aplay 低延迟缓冲 + 空闲关闭修补（-B 120000 -F 30000）：%s",
+                 module_name)
         return True
     except Exception as e:  # noqa: BLE001
         log.warning("aplay 低延迟修补失败（继续用官方实现）：%s: %s",
