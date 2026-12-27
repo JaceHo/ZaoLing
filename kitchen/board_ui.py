@@ -2703,6 +2703,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
     manual_patrol_pending = False
     next_live = 0.0
     last_live_preview_seq = -1
+    preview_stats = {"since": time.time(), "frames": 0}
     next_omni_render = 0.0
     ui_log = str(Path(log_path).with_name("ui_events.jsonl")) if log_path else None
     # 三种模式：顶栏「语音」在板端可直接进入语音模式；问完自动回原主模式。
@@ -7041,6 +7042,17 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                         ui.render()
                     if snapshot_path:
                         ui.snapshot(snapshot_path)
+                    preview_stats["frames"] += 1
+                    _ps_now = time.time()
+                    if _ps_now - preview_stats["since"] >= 10.0:
+                        _ps_dt = max(0.001, _ps_now - preview_stats["since"])
+                        _append_ui_event(
+                            ui_log, "live_preview_stats",
+                            frames=preview_stats["frames"],
+                            fps=round(preview_stats["frames"] / _ps_dt, 2),
+                            power=power_state, seq=int(_pseq))
+                        preview_stats["since"] = _ps_now
+                        preview_stats["frames"] = 0
 
         # 实时台面元数据/识别：仍按 live_interval 刷新 live_frame 路径（供审计、
         # 识别、Omni 复用）；降亮态也保持刷新，只有熄屏才停。
