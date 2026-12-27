@@ -124,6 +124,25 @@ def test_wait_first_preview_sets_frame_before_asr(tmp_path):
     assert cam.calls >= 2
 
 
+def test_wait_first_preview_accepts_memory_preview_before_jpeg(tmp_path):
+    import board_run as br
+
+    img = object()
+
+    class Cam:
+        def latest_preview(self):
+            return 7, img
+
+        def latest(self):
+            return None
+
+    ui = _make_ui(tmp_path)
+    assert br._wait_first_preview(ui, Cam(), timeout=0.2, poll=0.001) is True
+    assert ui.live_preview_img is img
+    assert ui.live_preview_seq == 7
+    assert ui.live_frame is None, "尚未落盘时也应先用内存预览亮出首帧"
+
+
 def test_mode_switch_tonight_eat_speaks_usage_and_shows_notice(tmp_path):
     ui = _make_ui(tmp_path)
     ui.page = "patrol"

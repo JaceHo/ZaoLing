@@ -1915,6 +1915,9 @@ class RealtimeCamera:
         self._opened_at = 0.0
         self._next_save = 0.0
         self._next_preview = 0.0
+        self._reopen_lock = threading.Lock()
+        self._last_reopen_try = 0.0
+        self._last_error_log = ""
         self._lock = threading.RLock()
         self._cv = threading.Condition(self._lock)
         self._stop_ev = threading.Event()
@@ -1936,6 +1939,68 @@ class RealtimeCamera:
         except Exception:  # noqa: BLE001
             return False
 
+    def _log_camera_error(self, err: str) -> None:
+        if err and err != self._last_error_log:
+            self._last_error_log = err
+            try:
+                print(f"[kitchen] 实时相机异常：{err}", file=sys.stderr, flush=True)
+            except Exception:  # noqa: BLE001
+                pass
+
+    def _attach_cam(self, cam) -> None:
+        now = time.time()
+        with self._reopen_lock:
+            self._cam = cam
+            self._opened_at = now
+            self._next_save = now + self.warmup_sec
+            self._next_preview = now + self.warmup_sec
+        self._error = ""
+        self._wake_ev.set()
+
+    def _open_cam_main(self) -> bool:
+        """在主线程同步打开相机：preopen 模式必须主线程开，避免与 ASR 争 AX。"""
+        if threading.current_thread() is not threading.main_thread():
+            return False
+        if not self.preopen or self._pause_ev.is_set() or self._stop_ev.is_set():
+            return False
+        if not self._want():
+            return False
+        with self._reopen_lock:
+            if self._cam is not None:
+                return True
+        try:
+            if self.warm_small_first:
+                self._warm_small_camera()
+            cam = self._open_cam()
+            try:
+                cam.read(True)
+            except Exception:
+                try:
+                    cam.close()
+                except Exception:  # noqa: BLE001
+                    pass
+                raise
+        except Exception as e:  # noqa: BLE001
+            self._error = f"{type(e).__name__}: {e}"
+            self._log_camera_error(self._error)
+            return False
+        self._attach_cam(cam)
+        return True
+
+    def ensure_open(self, *, min_interval: float = 0.5) -> bool:
+        """主线程兜底重开：读帧异常关闭相机后，不让预览永久停在首帧占位。"""
+        if not self.preopen:
+            return self._cam is not None
+        if self._cam is not None:
+            return True
+        if threading.current_thread() is not threading.main_thread():
+            return False
+        now = time.time()
+        if now - self._last_reopen_try < max(0.0, float(min_interval)):
+            return False
+        self._last_reopen_try = now
+        return self._open_cam_main()
+
     def start(self) -> "RealtimeCamera":
         if self._thread is not None and self._thread.is_alive():
             return self
@@ -1944,18 +2009,8 @@ class RealtimeCamera:
             # 与常驻 ASR 共存时相机必须在主线程初始化：先 320×240 开一次小口
             # （释放/配置 AX_POOL），再开目标分辨率；后台线程里首次开相机会
             # engine init failed 甚至进程退出（2026-12-21 真机实测）。
-            try:
-                if self.warm_small_first:
-                    self._warm_small_camera()
-                self._cam = self._open_cam()
-                self._cam.read(True)
-                self._opened_at = time.time()
-                self._next_save = self._opened_at + self.warmup_sec
-                self._next_preview = self._opened_at + self.warmup_sec
-                self._error = ""
-            except Exception as e:  # noqa: BLE001
-                self._error = f"{type(e).__name__}: {e}"
-                self._close_cam()
+            self._last_reopen_try = time.time()
+            self._open_cam_main()
         self._thread = threading.Thread(target=self._loop, name="kitchen-realtime-cam",
                                         daemon=True)
         self._thread.start()
@@ -1980,18 +2035,8 @@ class RealtimeCamera:
         self._pause_ev.clear()
         if self.preopen and self._cam is None and not self._stop_ev.is_set():
             # 主线程恢复（保持与 start 相同的线程约束）
-            try:
-                if self.warm_small_first:
-                    self._warm_small_camera()
-                self._cam = self._open_cam()
-                self._cam.read(True)
-                self._opened_at = time.time()
-                self._next_save = self._opened_at + self.warmup_sec
-                self._next_preview = self._opened_at + self.warmup_sec
-                self._error = ""
-            except Exception as e:  # noqa: BLE001
-                self._error = f"{type(e).__name__}: {e}"
-                self._close_cam()
+            self._last_reopen_try = 0.0
+            self._open_cam_main()
 
     def _open_cam(self, width: int | None = None, height: int | None = None):
         camera, image = self._modules()
@@ -2021,8 +2066,14 @@ class RealtimeCamera:
             except Exception:  # noqa: BLE001
                 pass
 
-    def _close_cam(self) -> None:
-        cam, self._cam = self._cam, None
+    def _close_cam(self, expected=None) -> None:
+        with self._reopen_lock:
+            cam = self._cam
+            if expected is not None and cam is not expected:
+                # 相机线程清理自己失败的实例时，不要误关主线程刚恢复的新相机。
+                cam = expected
+            else:
+                self._cam = None
         if cam is not None:
             try:
                 cam.close()
@@ -2071,19 +2122,22 @@ class RealtimeCamera:
                     time.sleep(0.05)
                     continue
                 self._idle_ev.clear()
+                cam = self._cam
                 try:
-                    if self._cam is None:
+                    if cam is None:
                         if self.preopen:
-                            # 预开失败/关闭后不在后台线程重开（会和 ASR 打架）
+                            # 预开模式不在后台线程重开（会和 ASR 打架）；
+                            # 由主线程 latest()/latest_preview() 调 ensure_open 恢复。
                             time.sleep(0.2)
                             continue
-                        self._cam = self._open_cam()
+                        cam = self._open_cam()
+                        self._cam = cam
                         self._opened_at = time.time()
                         self._next_save = self._opened_at + self.warmup_sec
                         self._next_preview = self._opened_at + self.warmup_sec
                     eco = self._eco
                     asleep = self._sleep
-                    img = self._cam.read(True)
+                    img = cam.read(True)
                     now = time.time()
                     if now >= self._next_preview:
                         self._publish_preview(img)
@@ -2120,7 +2174,8 @@ class RealtimeCamera:
                 except Exception as e:  # noqa: BLE001 — 记错并重试，保留上一帧
                     with self._lock:
                         self._error = f"{type(e).__name__}: {e}"
-                    self._close_cam()
+                    self._log_camera_error(self._error)
+                    self._close_cam(expected=cam)
                     time.sleep(0.5)
                 finally:
                     if self._pause_ev.is_set() or not self._want():
@@ -2173,12 +2228,16 @@ class RealtimeCamera:
 
     def latest_preview(self) -> tuple[int, object] | None:
         """最新内存预览帧 (seq, maix.image.Image)；无帧返回 None。"""
+        if self._cam is None:
+            self.ensure_open()
         with self._lock:
             if self._preview_img is None:
                 return None
             return self._preview_seq, self._preview_img
 
     def latest(self) -> str | None:
+        if self._cam is None:
+            self.ensure_open()
         with self._lock:
             return self._latest
 

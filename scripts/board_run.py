@@ -240,9 +240,35 @@ def main(argv=None) -> int:
 
 def _wait_first_preview(ui, cam, *, timeout: float = 2.5,
                         poll: float = 0.05) -> bool:
-    """等待实时相机写出首帧并立刻挂到 UI（ASR 预热前先把画面亮出来）。"""
+    """等待实时相机写出首帧并立刻挂到 UI（ASR 预热前先把画面亮出来）。
+
+    内存预览帧与落盘 JPEG 任一先就绪都算首帧成功：慢盘/慢 JPEG 编码时不能
+    因为只等 live_a.jpg 而让主页停在「等待第一张实拍画面…」。
+    """
     deadline = time.time() + max(0.0, float(timeout))
     while True:
+        pv_fn = getattr(cam, "latest_preview", None) if cam is not None else None
+        if callable(pv_fn):
+            try:
+                pv = pv_fn()
+            except Exception:  # noqa: BLE001
+                pv = None
+            if pv:
+                try:
+                    seq, img = pv
+                    if img is not None:
+                        ui.set_live_preview_image(img, seq=seq, now=time.time())
+                        try:
+                            frame = cam.latest() if cam is not None else None
+                        except Exception:  # noqa: BLE001
+                            frame = None
+                        if frame:
+                            ui.set_live_frame(frame, now=time.time())
+                        # 首帧到达后让下一次完整 render 建立局部刷新骨架。
+                        ui._partial_live_valid = False
+                        return True
+                except Exception:  # noqa: BLE001
+                    pass
         try:
             frame = cam.latest() if cam is not None else None
         except Exception:  # noqa: BLE001 — 相机线程失败时交回启动流程兜底

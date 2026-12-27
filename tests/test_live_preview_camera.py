@@ -125,3 +125,86 @@ def test_realtime_camera_pause_closes_camera_and_resume_reopens(tmp_path):
         assert _wait_for(lambda: lp.latest() is not None, timeout=2.0)
     finally:
         lp.stop()
+
+
+def test_preopen_realtime_camera_heals_initial_open_failure_on_main_thread(tmp_path):
+    """preopen 启动首次开相机失败后，主线程 latest() 必须自动重试而不是永久黑屏。"""
+    state = {"opens": 0, "closes": 0}
+
+    class Img:
+        def resize(self, w, h):
+            return self
+        def to_jpeg(self, q):
+            return type("J", (), {"to_bytes": lambda self: b"\xff\xd8LIVE"})()
+
+    class Cam:
+        def read(self, block=True):
+            return Img()
+        def close(self):
+            state["closes"] += 1
+
+    class Mod:
+        def Camera(self, w, h, fmt, fps=None):
+            state["opens"] += 1
+            # _open_cam 失败后会回退 3 参构造再试一次，因此前两次都失败
+            if state["opens"] <= 2:
+                raise RuntimeError("engine init failed")
+            return Cam()
+
+    maix = (Mod(), type("F", (), {"Format": type("Fmt", (), {"FMT_RGB888": "RGB888"})})())
+    lp = board.RealtimeCamera(out_dir=tmp_path, warmup_sec=0, preopen=True,
+                              save_interval=0.05, preview_interval=0.01,
+                              frame_sleep=0.001, _maix=maix).start()
+    try:
+        assert lp._cam is None, "首次 open 失败应保持未打开状态并等待主线程恢复"
+        assert _wait_for(lambda: lp.latest_preview() is not None, timeout=2.5), \
+            "preopen 失败后主线程必须自动重开并产出预览帧"
+        assert state["opens"] >= 3
+        assert lp.status()["preview_seq"] >= 1
+    finally:
+        lp.stop()
+
+
+def test_preopen_realtime_camera_heals_after_runtime_read_failure(tmp_path):
+    """读帧异常关闭相机后，主线程快通道必须触发重开，画面不能永久停在最后一帧/占位。"""
+    state = {"opens": 0, "closes": 0, "reads": 0, "fail_at": 120}
+
+    class Img:
+        def resize(self, w, h):
+            return self
+        def to_jpeg(self, q):
+            return type("J", (), {"to_bytes": lambda self: b"\xff\xd8LIVE"})()
+
+    class Cam:
+        def __init__(self, index):
+            self.index = index
+        def read(self, block=True):
+            state["reads"] += 1
+            if self.index == 1 and state["reads"] >= state["fail_at"]:
+                raise RuntimeError("camera read timeout")
+            return Img()
+        def close(self):
+            state["closes"] += 1
+
+    class Mod:
+        def Camera(self, w, h, fmt, fps=None):
+            state["opens"] += 1
+            return Cam(state["opens"])
+
+    maix = (Mod(), type("F", (), {"Format": type("Fmt", (), {"FMT_RGB888": "RGB888"})})())
+    lp = board.RealtimeCamera(out_dir=tmp_path, warmup_sec=0, preopen=True,
+                              save_interval=0.05, preview_interval=0.01,
+                              frame_sleep=0.001, _maix=maix).start()
+    try:
+        assert _wait_for(lambda: lp.status()["preview_seq"] >= 2, timeout=2.0)
+        assert _wait_for(lambda: lp._cam is None, timeout=1.5), \
+            "读帧失败后相机线程应先 detach 坏实例"
+        before = lp.status()["preview_seq"]
+        assert _wait_for(
+            lambda: (lp.latest_preview() is not None
+                     and lp.status()["preview_seq"] > before),
+            timeout=2.5), "主线程必须自动重开相机并继续出帧"
+        assert state["opens"] >= 2, state
+        assert lp.status()["preview_seq"] > before
+    finally:
+        lp.stop()
