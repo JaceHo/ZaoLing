@@ -366,7 +366,9 @@ def test_engine_injects_tts_question_before_mic_then_plays_answer(protocol, url)
     assert base64.b64decode(inputs[warmup + 2]["input"]["audio"]) == \
         omni_realtime.pcm16_to_float16k(MIC_UNIT)
     assert all(base64.b64decode(m["input"]["video_frames"][0]) == JPEG for m in inputs)
-    assert order.index("start_speaker") < order.index("initial_question") < order.index("start_mic")
+    # 2026-12 路线1 真板修复：ready 后立即开麦（否则前几秒打断语音丢失，
+    # 且 far 时钟无法建立）；首问 TTS 注入在开麦后完成。
+    assert order.index("start_speaker") < order.index("start_mic") < order.index("initial_question")
     kinds = [k for k, _ in events]
     assert "error" not in kinds and kinds[-1] == "stopped"
     iq = [p for k, p in events if k == "initial_question"]

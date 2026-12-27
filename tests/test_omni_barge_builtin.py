@@ -239,19 +239,49 @@ def test_paced_speaker_collects_unplayed_chunks_and_interruptible_resumes():
         player.put(chunk, 16000)
     time.sleep(0.05)
     assert player.playing()
+    t0 = time.monotonic()
     assert player.interrupt() is True
-    assert audio.started_speaker == 2
+    assert time.monotonic() - t0 < 0.2
+    # 打断只 flush 队列，不 stop/重建扬声器设备
+    assert audio.started_speaker == 1
+    assert audio.stopped_speaker == 0
     assert player.has_suspended()
-    sp2 = audio.speakers[1]
+    sp1 = audio.speakers[0]
     time.sleep(0.05)
-    before = len(sp2.puts)
+    before = len(sp1.puts)
     resumed = player.resume_suspended()
     assert resumed > 0
     assert not player.has_suspended()
     deadline = time.monotonic() + 1.0
-    while time.monotonic() < deadline and len(sp2.puts) <= before:
+    while time.monotonic() < deadline and len(sp1.puts) <= before:
         time.sleep(0.02)
-    assert len(sp2.puts) > before
+    assert len(sp1.puts) > before
+
+
+def test_paced_speaker_flush_drops_queued_without_stopping_device():
+    class Collect:
+        def __init__(self):
+            self.puts = 0
+
+        def put(self, pcm, rate):
+            self.puts += 1
+
+    sp = Collect()
+    player = omni_realtime.PacedSpeaker(sp)
+    chunk = b"\x00\x00" * 24000  # 0.5s @ 24k
+    for _ in range(6):
+        player.put(chunk, 24000)
+    time.sleep(0.08)
+    before = sp.puts
+    t0 = time.monotonic()
+    dropped = player.flush()
+    assert time.monotonic() - t0 < 0.2
+    assert dropped
+    time.sleep(0.25)
+    # flush 后旧代分片不会再喂给设备（已在 aplay 管道里的尾音由设备自然播完）
+    assert sp.puts <= before + 1
+    assert player._thread.is_alive()
+    player.stop()
 
 
 class FalseRecoveryWS:
@@ -349,12 +379,14 @@ def test_false_interruption_resumes_suspended_answer_without_followup():
         assert any(e[0] == "interrupted" for e in events)
         resumed = [p for k, p in events if k == "resumed"]
         assert resumed and resumed[0]["chunks"] > 0
-        # 新扬声器在假打断恢复后继续收到剩余 TTS 分片
-        sp2 = audio.speakers[1]
-        deadline = time.monotonic() + 1.0
-        while time.monotonic() < deadline and not sp2.puts:
+        # 复用同一扬声器/播放器：假打断恢复后同一 speaker 继续收到剩余 TTS 分片
+        assert len(audio.speakers) == 1
+        sp2 = audio.speakers[0]
+        before = len(sp2.puts)
+        deadline = time.monotonic() + 1.5
+        while time.monotonic() < deadline and len(sp2.puts) <= before:
             await asyncio.sleep(0.02)
-        assert sp2.puts
+        assert len(sp2.puts) > before
         stop.set()
         await asyncio.wait_for(task, timeout=3.0)
     asyncio.run(go())

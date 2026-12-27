@@ -1029,6 +1029,7 @@ class PacedSpeaker:
         self._put_lock = threading.Lock()
         self._pending: deque = deque()
         self._pending_lock = threading.Lock()
+        self._gen = 0
         self._thread = threading.Thread(target=self._run, name=name, daemon=True)
         self._thread.start()
 
@@ -1042,8 +1043,9 @@ class PacedSpeaker:
         with self._put_lock:
             self._end_time = max(self._end_time, now) + max(dur, 0.001)
         with self._pending_lock:
-            self._pending.append((data, rate))
-        self._q.put((data, rate))
+            gen = self._gen
+            self._pending.append((gen, data, rate))
+        self._q.put((gen, data, rate))
 
     def playing(self) -> bool:
         """是否仍有音频在排队或正在播（给 barge-in 门控用）。"""
@@ -1063,7 +1065,7 @@ class PacedSpeaker:
                 continue
             if item is None or self._stop.is_set():
                 break
-            pcm, rate = item
+            gen, pcm, rate = item
             now = time.monotonic()
             if next_at > now and self._stop.wait(next_at - now):
                 break
@@ -1072,7 +1074,12 @@ class PacedSpeaker:
             with self._pending_lock:
                 if self._stop.is_set():
                     break
-                if self._pending and self._pending[0] == item:
+                # flush() 之后旧代分片一律丢弃（哪怕它已经离开队列）：
+                # 保证打断后不会再多喂一块进 aplay。
+                if gen != self._gen:
+                    continue
+                if (self._pending and self._pending[0][0] == gen
+                        and self._pending[0][1] is pcm):
                     self._pending.popleft()
             try:
                 self._speaker.put(pcm, rate)
@@ -1082,13 +1089,41 @@ class PacedSpeaker:
             dur = (len(pcm) / 2.0) / max(1, rate)
             next_at = max(next_at, now) + max(dur, 0.001)
 
+    def flush(self) -> list[tuple[bytes, int]]:
+        """清空尚未喂给设备的排队分片，但不销毁播放设备。
+
+        已写进 aplay 管道/ALSA 缓冲的尾部音频最多再响一个低延迟缓冲
+        （约 0.1–0.3s），远优于每次打断 stop/join/重建 aplay 的代价。
+        返回被丢弃的分片供假打断恢复时续播。
+        """
+        if self._stop.is_set():
+            return []
+        with self._pending_lock:
+            self._gen += 1
+            remaining = [(pcm, rate) for _gen, pcm, rate in self._pending]
+            self._pending.clear()
+        while True:
+            try:
+                item = self._q.get_nowait()
+            except queue.Empty:
+                break
+            if item is None:
+                # stop() 的哨兵放回去，避免线程退出信号丢失。
+                with suppress(Exception):
+                    self._q.put_nowait(None)
+                break
+        with self._put_lock:
+            self._end_time = time.monotonic()
+        return remaining
+
     def stop_and_collect(self, timeout: float = 1.0) -> list[tuple[bytes, int]]:
         """停止播放并返回尚未喂给设备的剩余分片（用于暂停/恢复）。"""
         self._stop.set()
         with self._put_lock:
             self._end_time = 0.0
         with self._pending_lock:
-            remaining = list(self._pending)
+            self._gen += 1
+            remaining = [(pcm, rate) for _gen, pcm, rate in self._pending]
             self._pending.clear()
         with suppress(Exception):
             self._q.put_nowait(None)
@@ -1100,13 +1135,14 @@ class PacedSpeaker:
 
 
 class InterruptiblePlayer:
-    """可随时清空队列并重置板端扬声器的播放代理。
+    """可随时清空本地排队音频的播放代理（不销毁/重建扬声器设备）。
 
-    普通 stop 只在会话结束时调用；打断（barge-in）时要保留同一个音频对象
-    继续下一轮，所以单独 stop_speaker() 清掉 aplay 设备缓冲，再 start_speaker()
-    建一条新的播放通道，并把新的 PacedSpeaker 挂到接收协程继续使用。
-    打断时把尚未播出的分片暂存在 _suspended，若 1.5–2s 内确认是假打断
-    （用户没有续说），resume_suspended() 从断点续播；用户真说话则丢弃。
+    打断（barge-in）只 flush PacedSpeaker 的未喂设备分片并递增 playback
+    generation；aplay 管道里已写入的低延迟尾音（约 0.1–0.3s）自然播完，
+    不再 stop_speaker()/start_speaker() 重建设备（官方 Speaker.stop 最长
+    join 3s + terminate 1s，且每次重置 AEC far 时钟/缓冲，是卡顿的一大来源）。
+    打断时把未播分片暂存在 _suspended，若 0.9–2s 内确认是假打断，直接从
+    同一播放器续播；真打断则丢弃。
     """
 
     def __init__(self, audio, speaker):
@@ -1125,6 +1161,16 @@ class InterruptiblePlayer:
         player = self._player
         return bool(player is not None and player.playing())
 
+    def stop(self) -> None:
+        """会话结束：停止喂流线程并丢弃暂存。"""
+        with self._lock:
+            player = self._player
+            self._player = None
+            self._suspended = []
+        if player is not None:
+            with suppress(Exception):
+                player.stop()
+
     def _cap_suspended(self, chunks: list[tuple[bytes, int]]) -> list[tuple[bytes, int]]:
         # 最多保留 ~4s，避免极端长回答占内存；保留靠近断点的尾部在前的顺序。
         out: list[tuple[bytes, int]] = []
@@ -1139,30 +1185,18 @@ class InterruptiblePlayer:
         return out
 
     def interrupt(self) -> bool:
-        """立即停播未播分片并重置播放设备；返回是否成功重建扬声器。"""
+        """立即丢弃未播分片（不重建扬声器）；返回是否仍有可用播放器。"""
         with self._lock:
-            old = self._player
-            self._player = None
-            remaining: list[tuple[bytes, int]] = []
-            if old is not None:
-                with suppress(Exception):
-                    remaining = old.stop_and_collect(timeout=0.8)
+            player = self._player
+            if player is None:
+                return False
+            try:
+                remaining = player.flush()
+            except Exception:
+                remaining = []
             if remaining:
                 self._suspended = self._cap_suspended(remaining)
-            with suppress(Exception):
-                self._audio.stop_speaker()
-            new_speaker = None
-            try:
-                new_speaker = self._audio.start_speaker()
-            except Exception:
-                new_speaker = None
-            if new_speaker is not None:
-                self._speaker = new_speaker
-                self._player = PacedSpeaker(new_speaker)
-                return True
-            # 极端情况：重建失败，保持静默而不是把旧队列放出来。
-            self._player = None
-            return False
+            return True
 
     def resume_suspended(self) -> int:
         """假打断恢复：把打断时暂存、尚未播出的分片重新排队播放。"""
@@ -1936,9 +1970,11 @@ class RealtimeEngine:
             payload = {"reason": "voice"}
             payload.update(getattr(self, "_barge_debug", {}) or {})
             self._emit("interrupted", payload)
-            # 立刻停播并重建一个新的扬声器通道（旧队列/设备缓冲一并丢掉）；
+            # 立刻 flush 本地播放队列（不重建 aplay/扬声器，避免 stop join 卡住）；
             # 未播出的分片暂存在 player._suspended 供假打断恢复。
+            t_int = time.monotonic()
             await asyncio.to_thread(player.interrupt)
+            interrupt_ms = round((time.monotonic() - t_int) * 1000.0, 1)
             # 停播后开始确认用户是否真的继续说（fake interruption 检测窗）。
             if vad is not None:
                 vad.reset_followup()
@@ -1956,7 +1992,8 @@ class RealtimeEngine:
             if not confirmed and resume_false:
                 self._drop_until_listen = False
                 resumed = player.resume_suspended()
-                self._emit("resumed", {"chunks": resumed, "reason": "false_interruption"})
+                self._emit("resumed", {"chunks": resumed, "reason": "false_interruption",
+                                       "interrupt_ms": interrupt_ms})
                 if resumed:
                     self._speaking = True
                     self._emit("speaking", {"on": True})
@@ -1969,7 +2006,8 @@ class RealtimeEngine:
             player.discard_suspended()
             if not self._barge_user_spoke:
                 self._barge_user_spoke = True
-                self._emit("barge_confirmed", {"source": "followup"})
+                self._emit("barge_confirmed", {"source": "followup",
+                                               "interrupt_ms": interrupt_ms})
             jpeg = self._latest_jpeg() or self._last_jpeg
             if jpeg is None:
                 await asyncio.sleep(0.15)
@@ -2016,7 +2054,9 @@ class RealtimeEngine:
             try:
                 await asyncio.wait_for(evt.wait(), timeout=wait_s)
             except asyncio.TimeoutError:
-                pass
+                # 服务端没在预期窗口回 listen 时记录诊断；仍继续发送重放帧
+                # （部分实现不立即回 listen），2.5s 后 _release_later 恢复接收。
+                self._emit("barge_listen_timeout", {"wait_s": wait_s})
         pause_s = 0.35
         # 打断确认后再取完整话头：onset 只覆盖 0.4s 持续语音的中间点，
         # FL/listen 等待期间用户还在说；等一小段把尾音收进快照再重放，

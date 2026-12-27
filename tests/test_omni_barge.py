@@ -283,10 +283,10 @@ def test_engine_barge_in_stops_playback_sends_fl_and_replays_user_speech():
         assert fl_idx is not None, [m.get("type") for m in ws.sent]
         fl = ws.sent[fl_idx]["input"]
         assert base64.b64decode(fl["audio"]) == b"\x00" * omni_realtime.MAX_AUDIO
-        # 打断后必须停掉旧扬声器并重建新的播放通道
-        assert first_speaker.stopped is True
-        assert audio.stopped_speaker >= 1
-        assert audio.started_speaker >= 2
+        # P0 稳定化：打断只 flush 本地队列，不 stop/重建扬声器（避免 aplay stop join 卡顿）
+        assert first_speaker.stopped is False
+        assert audio.stopped_speaker == 0
+        assert audio.started_speaker == 1
         assert any(e[0] == "interrupted" for e in events)
         # FL 后跟着重放的用户语音（非全零、非 FL）；现在 FL/listen 后要等 0.35s
         # 收全用户话尾再取快照，重放会比 FL 晚到。
