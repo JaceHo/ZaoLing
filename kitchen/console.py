@@ -2249,15 +2249,17 @@ class ConsoleApp:
                     out["error"] = res.get("error") or "板端执行失败"
                 return out
             return {"ok": True, "queued": True, "id": cid, "action": action}
+        msg = ("已发送，板端处理中（qa 真板会真实交互并语音回应）"
+               if action == "voice_text" else "已发送，板端处理中")
         return {"ok": True, "queued": True, "id": cid, "action": action,
-                "message": "已发送，板端静默处理中"}
+                "message": msg}
 
     def hw_test_screen_bytes(self) -> bytes | None:
         root = hw_test_mod.root_dir(self.data_dir)
         meta = hw_test_mod.read_json(root / "screen.json")
         if isinstance(meta, dict) and meta.get("ok") is False:
             return None
-        p = root / "screen.jpg"
+        p = hw_test_mod.screen_path(root)  # 真板 tmpfs 内存盘，不读数据盘
         try:
             if not p.is_file() or p.stat().st_size <= 0 or p.stat().st_size > 4 * 1024 * 1024:
                 return None
@@ -2900,7 +2902,7 @@ footer{margin-top:22px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
       </div>
     </div>
 
-    <h2 class="sec">真板硬件测试 <small>真板 640×480 · 指令与截屏异步执行，不影响主程序</small></h2>
+    <h2 class="sec">真板硬件测试 <small>真板 640×480 · 截屏仅内存缓存不落盘，指令异步执行不阻塞主程序</small></h2>
     <div class="card hwtest-card" id="hwTestCard">
       <div class="row spread">
         <div class="sim-status" id="hwTestStatus"></div>
@@ -2929,14 +2931,14 @@ footer{margin-top:22px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
         </div>
       </div>
       <div class="hwtest-block">
-        <h3>4. 模拟语音命令 <small>输入文字直接走语音命令处理链，不发声</small></h3>
+        <h3>4. 模拟语音命令 <small>文字直通语音命令链；输入不合成人声，dev/mimic 静默，qa 真板真实执行并语音回应</small></h3>
         <div class="searchrow">
           <input type="text" id="hwTestVoiceText" maxlength="400" placeholder="例如：今晚吃什么 / 小灵，西红柿炒鸡蛋要炒多久 / 下一步" aria-label="模拟语音命令文字">
           <button type="button" class="btn primary" id="btnHwVoiceSend">发送模拟语音</button>
           <button type="button" class="btn sm ghost" id="btnHwVoiceClear">清空</button>
         </div>
         <div class="sim-reply" id="hwTestVoiceReply">尚未发送模拟语音</div>
-        <div class="notice" id="hwTestVoiceNote">文字直接走语音命令处理链；板端静默处理（不播本地 TTS、不响提示音），结果看日志/截屏。若口令进入语音模式，实时问答由 Omni 接管。</div>
+        <div class="notice" id="hwTestVoiceNote">文字直接走语音命令处理链（输入不合成人声）。dev/mimic 静默处理不发声；qa 真板按真实语音命令执行，真实切页/反馈并由板端喇叭语音回应。</div>
       </div>
       <div class="hwtest-block">
         <h3>调试日志 <small>最近 30 条 · 真板写入 data/hw_test/events.jsonl</small></h3>
@@ -3988,6 +3990,7 @@ function renderHwScreen(screen, online){
       : screen.trigger === 'manual' ? '手动截屏' : '已截屏';
     if(metaEl) metaEl.textContent = '最近截屏 ' + fmtHwTime(screen.ts) + ' · ' + (screen.width || '?') + '×' + (screen.height || '?')
       + ' · ' + Math.round((screen.bytes || 0) / 1024) + 'KB'
+      + (screen.storage === 'ram' ? ' · 仅内存' : '')
       + ' · 拷贝 ' + (screen.copy_ms != null ? screen.copy_ms : '?') + 'ms / 编码 ' + (screen.encode_ms != null ? screen.encode_ms : '?') + 'ms';
   } else if(screen && screen.ok === false && screen.ts){
     if(stateEl) stateEl.textContent = '截屏失败';
@@ -4072,7 +4075,7 @@ function renderHwTest(st){
     if(lv && lv.text){
       replyEl.innerHTML = '<b>模拟语音：</b>' + esc(lv.text) +
         '<br><b>结果：</b>' + esc(lv.outcome || '') +
-        (lv.reply ? '<br><b>灶灵（静默）：</b>' + esc(lv.reply) : '') +
+        (lv.reply ? '<br><b>灶灵' + (lv.voice_reply ? '（语音回应）' : '（静默）') + '：</b>' + esc(lv.reply) : '') +
         (lv.error ? '<br><b>错误：</b>' + esc(lv.error) : '') +
         '<br><span style="color:var(--muted);font-size:11.5px">' + esc(lv.ms != null ? lv.ms + ' ms' : '') +
         ' · ' + esc(lv.page || '') + (lv.omni_state ? ' · omni ' + esc(lv.omni_state) : '') + '</span>';
@@ -4104,7 +4107,7 @@ function renderHwTest(st){
       } else if(e.type === 'voice_text'){
         text = '模拟语音「' + (e.text || '') + '」→ ' + (e.outcome || '')
           + (e.reply ? ' · 回复：' + e.reply : '')
-          + (e.silent ? ' · 静默' : '')
+          + (e.voice_reply ? ' · 语音回应' : (e.silent ? ' · 静默' : ''))
           + (e.ms != null ? ' · ' + e.ms + 'ms' : '')
           + (e.error ? ' · ' + e.error : '');
       } else {
@@ -4215,9 +4218,9 @@ async function hwVoiceSend(){
   const btn = hwEl('btnHwVoiceSend');
   if(btn) btn.disabled = true;
   const replyEl = hwEl('hwTestVoiceReply');
-  if(replyEl) replyEl.textContent = '已发送，板端静默处理中…';
+  if(replyEl) replyEl.textContent = '已发送，板端处理中…';
   try{
-    const r = await hwTestCommand({action:'voice_text', text}, '已发送模拟语音，板端静默处理中');
+    const r = await hwTestCommand({action:'voice_text', text}, '已发送模拟语音，板端处理中');
     if(r && r.ok){
       setTimeout(hwTestPoll, 250); setTimeout(hwTestPoll, 900);
       setTimeout(hwTestPoll, 1800); setTimeout(hwTestPoll, 3200);
@@ -4688,29 +4691,29 @@ footer{margin-top:18px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
     <div class="brand">
       <div class="logo"><img id="brandLogo" src="__ZAOLING_LOGO_DATA_URI__" alt="灶灵 ZaoLing"></div>
       <div>
-        <h1>灶灵 ZaoLing <span>手机补拍</span></h1>
-        <p>拍冰箱 / 橱柜，传回灶灵记进食材本</p>
+        <h1>灶灵 ZaoLing <span id="capTag">手机补拍</span></h1>
+        <p id="capSub">拍冰箱 / 橱柜，传回灶灵记进食材本</p>
       </div>
     </div>
   </header>
 
   <main class="card phone-card" aria-label="拍照入本 · 手机补拍上传">
     <div class="hd-row">
-      <h2>家里的食材本 <small id="stBadge"></small></h2>
+      <h2><span id="capTitleText">家里的食材本</span> <small id="stBadge"></small></h2>
       <p class="status-main" id="st">读取中…</p>
       <p class="status-sub" id="ev">正在读取上传状态…</p>
     </div>
     <ol class="steps" aria-label="补拍步骤">
-      <li id="s1" class="on"><b>1</b>拍一张</li>
-      <li id="s2"><b>2</b>传给灶灵</li>
-      <li id="s3"><b>3</b>回屏收下</li>
+      <li id="s1" class="on"><b>1</b><span id="step1">拍一张</span></li>
+      <li id="s2"><b>2</b><span id="step2">传给灶灵</span></li>
+      <li id="s3"><b>3</b><span id="step3">回屏收下</span></li>
     </ol>
-    <p class="tip">拍冰箱或橱柜里面：开门拍整层，避开反光和手指。传好后回到灶灵屏幕点「收补图」，我就把照片记进今天的食材本。</p>
+    <p class="tip" id="capTip">拍冰箱或橱柜里面：开门拍整层，避开反光和手指。传好后回到灶灵屏幕点「收补图」，我就把照片记进今天的食材本。</p>
     <input id="f" type="file" accept="image/*" capture="environment" onchange="pick(this)">
     <label for="f" class="shot" id="shot">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.2-1.6h6.6L16.5 6h2A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><circle cx="12" cy="12.5" r="3.3"/></svg>
       <span class="t" id="shotTitle">拍照 / 选择照片</span>
-      <span class="s">拍冰箱 / 橱柜，传给灶灵</span>
+      <span class="s" id="shotSub">拍冰箱 / 橱柜，传给灶灵</span>
     </label>
     <div id="prevWrap">
       <img id="prev" alt="待上传照片预览">
@@ -4718,14 +4721,15 @@ footer{margin-top:18px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
       <button type="button" class="mini" onclick="resetShot()">重选</button>
     </div>
     <button id="b" class="btn primary cap-upload" onclick="up()" disabled>上传照片</button>
+    <button id="patrolDone" class="btn primary cap-upload" style="display:none" onclick="patrolDone()" disabled>完成巡检，开始分析</button>
     <div id="msg" role="status" aria-live="polite"></div>
     <div id="done" role="status">
-      <div class="hd">✓ 收到啦，谢谢你</div>
-      <p>回到灶灵屏幕点「收补图」，我就把照片记进今天的食材本。</p>
+      <div class="hd" id="doneHd">✓ 收到啦，谢谢你</div>
+      <p id="doneText">回到灶灵屏幕点「收补图」，我就把照片记进今天的食材本。</p>
       <button type="button" id="again" onclick="resetShot()">再选一张（冰箱 / 橱柜）</button>
     </div>
     <div id="waitWrap" style="display:none">
-      <p class="wait-cap">这些已经收到啦，等灶灵点「收补图」就记进食材本（可看详情 / 删除）：</p>
+      <p class="wait-cap" id="waitCap">这些已经收到啦，等灶灵点「收补图」就记进食材本（可看详情 / 删除）：</p>
       <div id="waitRows"></div>
     </div>
     <div id="photoDetail" class="photo-detail" hidden></div>
@@ -4744,7 +4748,28 @@ footer{margin-top:18px;color:#7fa29c;font-size:11.5px;line-height:1.6;text-align
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
-const S = {photoinbox:null, photoDetail:null};
+const S = {photoinbox:null, photoDetail:null, patrolMode:false};
+function applyPhoneMode(on){
+  on = !!on;
+  if(S.patrolMode === on) return;
+  S.patrolMode = on;
+  const set = (id, t) => { const e = capEl(id); if(e) e.textContent = t; };
+  if(on){
+    set('capTag','手动巡检补拍'); set('capSub','拍灶台 / 水槽，传回灶灵合并分析');
+    set('capTitleText','手动巡检补拍'); set('step1','拍灶台/水槽'); set('step2','传给灶灵'); set('step3','点完成巡检');
+    set('capTip','围绕灶台和水槽各拍一张：灶台拍炉头/锅具，水槽拍台面/积水。传完后点「完成巡检，开始分析」，灶灵会把照片合并成一份巡检报告。');
+    set('shotTitle','拍照 / 选择照片'); set('shotSub','拍灶台或水槽，传给灶灵');
+    set('doneHd','✓ 这张收到啦'); set('doneText','继续拍另一个角度，或点「完成巡检，开始分析」。'); set('again','再拍一张（灶台 / 水槽）');
+    set('waitCap','已收到的手动巡检照片（拍完点上方「完成巡检，开始分析」）：');
+  }else{
+    set('capTag','手机补拍'); set('capSub','拍冰箱 / 橱柜，传回灶灵记进食材本');
+    set('capTitleText','家里的食材本'); set('step1','拍一张'); set('step2','传给灶灵'); set('step3','回屏收下');
+    set('capTip','拍冰箱或橱柜里面：开门拍整层，避开反光和手指。传好后回到灶灵屏幕点「收补图」，我就把照片记进今天的食材本。');
+    set('shotTitle','拍照 / 选择照片'); set('shotSub','拍冰箱 / 橱柜，传给灶灵');
+    set('doneHd','✓ 收到啦，谢谢你'); set('doneText','回到灶灵屏幕点「收补图」，我就把照片记进今天的食材本。'); set('again','再选一张（冰箱 / 橱柜）');
+    set('waitCap','这些已经收到啦，等灶灵点「收补图」就记进食材本（可看详情 / 删除）：');
+  }
+}
 function token(){ return new URLSearchParams(location.search).get('token') || ''; }
 function apiUrl(path){
   const u = new URL(path, location.origin);
@@ -4932,21 +4957,49 @@ function loadPhotoStatus(){
       const req = Number(j.upload_requests || 0), rec = Number(j.received || 0);
       const dup = Number(j.duplicates || 0), rej = Number(j.rejected || 0);
       const st = capEl('st'), ev = capEl('ev'), badge = capEl('stBadge');
-      if(pending > 0){
-        st.textContent = '已收到 ' + pending + ' 张，等灶灵点「收补图」';
-        ev.textContent = '回到灶灵屏幕点「收补图」，我就把这些照片记进食材本。';
-        badge.textContent = '待收 ' + pending + ' 张';
+      const reqObj = (j.last_request && typeof j.last_request === 'object') ? j.last_request : null;
+      const patrolOn = !!(reqObj && reqObj.target === 'patrol_manual');
+      applyPhoneMode(patrolOn);
+      const pDone = capEl('patrolDone');
+      const reqTs = Number((reqObj && reqObj.ts) || 0);
+      const doneTs = Number(j.patrol_done_ts || 0);
+      const res = (j.patrol_result && typeof j.patrol_result === 'object') ? j.patrol_result : null;
+      if(patrolOn){
+        if(res && Number(res.ts || 0) >= reqTs && Number(res.ts || 0) >= doneTs){
+          st.textContent = '手动巡检完成：' + (res.summary || '已生成报告');
+          ev.textContent = '回到灶灵屏幕查看巡检结果。';
+          badge.textContent = '已完成';
+          if(pDone){ pDone.style.display='block'; pDone.disabled=true; pDone.textContent='已完成分析'; }
+        }else if(doneTs >= reqTs && doneTs > 0){
+          st.textContent = '已提交，灶灵分析中…';
+          ev.textContent = '稍后回到灶灵屏幕查看手动巡检结果。';
+          badge.textContent = '分析中';
+          if(pDone){ pDone.style.display='block'; pDone.disabled=true; pDone.textContent='已提交，分析中…'; }
+        }else{
+          st.textContent = pending > 0 ? ('已收到 ' + pending + ' 张手动巡检照片') : '等待手机拍巡检照片';
+          ev.textContent = pending > 0 ? '可继续拍另一个角度，拍完点「完成巡检，开始分析」。' : '拍灶台和水槽各一张，传好后点「完成巡检，开始分析」。';
+          badge.textContent = pending > 0 ? ('待分析 ' + pending + ' 张') : '手动巡检';
+          if(pDone){ pDone.style.display='block'; pDone.disabled = !(pending > 0); pDone.textContent='完成巡检，开始分析'; }
+        }
         renderPending(j.waiting_rows || []);
-      }else if(merged > 0){
-        st.textContent = '已记进食材本 ' + merged + ' 张';
-        ev.textContent = '灶灵已经记下这些食材啦，下一顿缺什么再拍给我。';
-        badge.textContent = '已同步';
-        renderPending([]);
       }else{
-        st.textContent = '食材本里还没有新照片';
-        ev.textContent = '拍一张冰箱或橱柜里面的照片，传回来再回灶灵屏幕点「收补图」。';
-        badge.textContent = '';
-        renderPending([]);
+        if(pDone) pDone.style.display='none';
+        if(pending > 0){
+          st.textContent = '已收到 ' + pending + ' 张，等灶灵点「收补图」';
+          ev.textContent = '回到灶灵屏幕点「收补图」，我就把这些照片记进食材本。';
+          badge.textContent = '待收 ' + pending + ' 张';
+          renderPending(j.waiting_rows || []);
+        }else if(merged > 0){
+          st.textContent = '已记进食材本 ' + merged + ' 张';
+          ev.textContent = '灶灵已经记下这些食材啦，下一顿缺什么再拍给我。';
+          badge.textContent = '已同步';
+          renderPending([]);
+        }else{
+          st.textContent = '食材本里还没有新照片';
+          ev.textContent = '拍一张冰箱或橱柜里面的照片，传回来再回灶灵屏幕点「收补图」。';
+          badge.textContent = '';
+          renderPending([]);
+        }
       }
       if(rej > 0) ev.textContent += ' 有 ' + rej + ' 张没认出来，展开下面的技术计数看原因。';
       capEl('raw').textContent = '请求 ' + req + ' · 收到 ' + rec + ' · 重复 ' + dup + ' · 拒绝 ' + rej + ' · 合并 ' + merged;
@@ -5013,6 +5066,20 @@ async function deletePhoto(name){
     loadPhotoStatus(); loadPhotoHistory();
   }catch(err){ toast('删除失败：' + err.message); }
 }
+async function patrolDone(){
+  const b = capEl('patrolDone'); if(!b) return;
+  b.disabled = true; b.textContent = '已提交，灶灵分析中…';
+  try{
+    const r = await photoFetch('/api/photo/patrol_done', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    const j = await r.json();
+    if(!r.ok || !j.ok) throw new Error(j.message || j.error || '提交失败');
+    capShow('已提交，灶灵开始分析巡检照片…','ok');
+    loadPhotoStatus();
+  }catch(err){
+    b.disabled = false; b.textContent = '完成巡检，开始分析';
+    capShow('提交失败：' + (err.message || '请再试一次'),'err');
+  }
+}
 async function up(){
   const inp = capEl('f');
   const f = photoChosen || (inp && inp.files && inp.files[0]);
@@ -5029,12 +5096,17 @@ async function up(){
       {method:'POST', headers:hdr, body:buf});
     const j = await r.json();
     if(j.ok){
-      capShow(j.duplicate ? '这张已经收到啦，回灶灵屏幕点「收补图」' : '上传成功，回灶灵屏幕点「收补图」','ok');
+      if(S.patrolMode){
+        capShow(j.duplicate ? '这张已经收到过啦，继续拍另一张' : '上传成功，继续拍另一张，拍完点「完成巡检，开始分析」','ok');
+        capEl('fsize').textContent = '已传好 · 拍完点「完成巡检，开始分析」';
+      }else{
+        capShow(j.duplicate ? '这张已经收到啦，回灶灵屏幕点「收补图」' : '上传成功，回灶灵屏幕点「收补图」','ok');
+        capEl('fsize').textContent = '已传好 · 回灶灵屏幕点「收补图」';
+      }
       setPhotoStep(3);
       capEl('done').style.display = 'block';
       capEl('shot').style.display = 'none';
       capEl('b').style.display = 'none';
-      capEl('fsize').textContent = '已传好 · 回灶灵屏幕点「收补图」';
       loadPhotoStatus(); loadPhotoHistory();
     }else{
       capEl('b').style.display = 'block';
@@ -5405,6 +5477,9 @@ class ConsoleHandler(BaseHTTPRequestHandler):
                 name = str(body.get("name") or "")
                 out = self.app.photo_inbox.delete(name)
                 self._json(200 if out.get("ok") else 404, out)
+            elif path == "/api/photo/patrol_done":
+                out = self.app.photo_inbox.mark_patrol_done()
+                self._json(200 if out.get("ok") else 500, out)
             elif path == "/api/pantry/items":
                 names = body.get("names") if "names" in body else body.get("name")
                 out = self.app.pantry_add(names, source=str(body.get("source") or "manual"),

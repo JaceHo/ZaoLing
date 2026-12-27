@@ -550,8 +550,13 @@ class PhotoInbox:
                 continue
         return out
 
-    def request(self, reason: str, *, dishes: Iterable[str] | None = None) -> dict:
-        """设备主动请求补拍：写结构化事件，返回带 id 的请求（手机端据此拍照上传）。"""
+    def request(self, reason: str, *, dishes: Iterable[str] | None = None,
+                target: str = "fridge_or_counter") -> dict:
+        """设备主动请求补拍：写结构化事件，返回带 id 的请求（手机端据此拍照上传）。
+
+        target="patrol_manual" 时手机补拍页自动切到「手动巡检」文案（拍灶台/水槽 +
+        完成巡检按钮）；默认仍是冰箱/橱柜食材补拍，旧行为不变。
+        """
         if isinstance(dishes, str):
             raw_dishes = [dishes]
         elif isinstance(dishes, (list, tuple, set)):
@@ -569,12 +574,31 @@ class PhotoInbox:
             "kind": "upload_request",
             "id": f"req_{int(time.time() * 1000)}_{os.getpid()}_{next(_REQ_SEQ)}",
             "reason": str(reason or "")[:160],
-            "target": "fridge_or_counter",
+            "target": "patrol_manual" if str(target or "") == "patrol_manual"
+                      else "fridge_or_counter",
             "suggested_dishes": suggested[:4],
             "upload_hint": "POST JPEG/PNG to /upload?name=fridge.jpg",
         }
         _append_jsonl(self.events_path, rec)
         return rec
+
+    def mark_patrol_done(self) -> dict:
+        """手机点「完成巡检，开始分析」：写一条完成信号，板端据此收图分析。"""
+        ts = round(time.time(), 3)
+        rec = {"ts": ts, "kind": "patrol_done"}
+        _append_jsonl(self.events_path, rec)
+        return {"ok": True, **rec}
+
+    def record_patrol_result(self, risk: str, summary: str,
+                             photos: int = 0) -> dict:
+        """手动巡检分析完成：写结果事件，手机补拍页可显示「已完成」。"""
+        ts = round(time.time(), 3)
+        rec = {"ts": ts, "kind": "patrol_result",
+               "risk": str(risk or "unknown")[:24],
+               "summary": str(summary or "")[:200],
+               "photos": int(photos or 0)}
+        _append_jsonl(self.events_path, rec)
+        return {"ok": True, **rec}
 
     def receive(self, data: bytes, name: str = "upload.jpg") -> dict:
         """收一张图（线程安全）：验大小 → 验可解码 → 验后缀 → 按内容哈希去重落盘。"""
@@ -713,6 +737,12 @@ class PhotoInbox:
 
         ts_vals = [v for v in (_safe_ts(e.get("ts")) for e in ev)
                    if v is not None]
+        reqs = [e for e in ev if e.get("kind") == "upload_request"]
+        dones = [e for e in ev if e.get("kind") == "patrol_done"]
+        results = [e for e in ev if e.get("kind") == "patrol_result"]
+        done_ts = max((_safe_ts(e.get("ts")) or 0.0 for e in dones), default=0.0)
+        last_req = reqs[-1] if reqs else None
+        last_res = results[-1] if results else None
         return {
             **self.stats(),
             # stats()["pending"] 是收件箱文件数（含已消费留档，自测契约保持）；
@@ -725,6 +755,9 @@ class PhotoInbox:
             "rejected": count("upload_rejected"),
             "merged": count("upload_consumed"),
             "last_event_ts": max(ts_vals, default=0.0),
+            "last_request": last_req,
+            "patrol_done_ts": done_ts,
+            "patrol_result": last_res,
         }
 
     def history(self, limit: int = 30) -> list[dict]:

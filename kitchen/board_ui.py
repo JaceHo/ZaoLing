@@ -62,7 +62,7 @@ from . import visual_verify as visual_verify_mod
 from .cooking import CookSession
 from .ingredient_pool import (SOURCE_LABELS, IngredientPool,
                               parse_spoken_ingredients, parse_spoken_removals)
-from .patrol import KITCHEN_TARGETS, patrol
+from .patrol import KITCHEN_TARGETS, manual_photo_patrol, patrol
 from .power import IdlePowerPolicy
 from .state import KitchenState, acknowledge
 from .user_text import (friendly_live_error, friendly_notice,
@@ -1185,11 +1185,14 @@ class KitchenUI:
             # 语音输入中（主循环同步等待结果）：底部无按钮，只显示提示
             return rects
         if self.page == "patrol":
-            bw = (w - 32 - 24) // 3
+            # 四键一排：自动巡检 / 手动巡检 / 切模式 / 我在这里（146px 各一，
+            # 4 字按钮文案在 0.85 缩放下宽约 82px，留足触控间隔）。
+            bw = (w - 32 - 24) // 4
             rects.update({
                 "patrol": (16, y, bw, 74),
-                "toggle_mode": (16 + bw + 12, y, bw, 74),
-                "ack": (16 + 2 * (bw + 12), y, bw, 74),
+                "patrol_manual": (16 + bw + 8, y, bw, 74),
+                "toggle_mode": (16 + 2 * (bw + 8), y, bw, 74),
+                "ack": (16 + 3 * (bw + 8), y, bw, 74),
             })
         else:
             if self.cook is not None and self.cook_step:
@@ -2029,21 +2032,17 @@ class KitchenUI:
         urgent = ((self.risk in ("danger", "warn") or bool(self.alert))
                   and not self.acknowledged)
         # 单一主 CTA 随状态切换：异常时「我在这里」优先（用户先确认安全），
-        # 正常时「立即巡检」优先；切模式始终深底亮蓝字次级，不再抢主 CTA。
-        if urgent:
-            self._draw_button(c, image, "patrol", rects["patrol"], "立即巡检",
-                              CARD_LIGHT, FG)
-            self._draw_button(c, image, "toggle_mode", rects["toggle_mode"],
-                              toggle_txt, CARD_LIGHT, BLUE)
-            self._draw_button(c, image, "ack", rects["ack"], "我在这里",
-                              ACCENT, BG)
-        else:
-            self._draw_button(c, image, "patrol", rects["patrol"], "立即巡检",
-                              ACCENT, BG)
-            self._draw_button(c, image, "toggle_mode", rects["toggle_mode"],
-                              toggle_txt, CARD_LIGHT, BLUE)
-            self._draw_button(c, image, "ack", rects["ack"], "我在这里",
-                              GREY, FG)
+        # 正常时「自动巡检」优先；手动巡检/切模式为次级按钮，不抢主 CTA。
+        auto_bg, auto_fg = ((CARD_LIGHT, FG) if urgent else (ACCENT, BG))
+        ack_bg, ack_fg = ((ACCENT, BG) if urgent else (GREY, FG))
+        self._draw_button(c, image, "patrol", rects["patrol"], "自动巡检",
+                          auto_bg, auto_fg, scale=0.78)
+        self._draw_button(c, image, "patrol_manual", rects["patrol_manual"],
+                          "手动巡检", CARD_LIGHT, BLUE, scale=0.78)
+        self._draw_button(c, image, "toggle_mode", rects["toggle_mode"],
+                          toggle_txt, CARD_LIGHT, BLUE, scale=0.66)
+        self._draw_button(c, image, "ack", rects["ack"], "我在这里",
+                          ack_bg, ack_fg, scale=0.78)
 
     def _render_recipe(self, c, image, w, h):
         top = 58
@@ -2736,6 +2735,10 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
     done = 0
     next_due = 0.0
     manual_patrol_pending = False
+    # 手动巡检（手机补盲）：waiting 等手机点「完成巡检」；analyzing 分析中。
+    phone_patrol = {"phase": "idle", "req_ts": 0.0, "req_id": "",
+                    "handled_done_ts": 0.0, "deadline": 0.0,
+                    "last_poll": 0.0, "poll_busy": False}
     next_live = 0.0
     last_live_preview_seq = -1
     preview_stats = {"since": time.time(), "frames": 0}
@@ -3186,9 +3189,10 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 break
         return n
 
-    # 管理台「模拟语音命令（文字直通，不发声）」：处理期间只记录“本来会说的话”，
-    # 不往 voice_out_q 入队，因此板端喇叭完全静音；结果回写硬件测试日志。
-    sim_voice = {"mute": False, "replies": [], "last": None}
+    # 管理台「模拟语音命令」：文字直通语音命令链，不合成输入人声。
+    # dev/mimic 下静默（只记录本来会说的话，方便单测）；qa/prod 真板按真实语音
+    # 命令处理：真实切页/执行 + 真实反馈（提示音/补光）+ 板端喇叭语音回应。
+    sim_voice = {"mute": False, "capture": False, "replies": [], "last": None}
 
     def _speak(msg: str, mode: str | None = None, *, record: bool = True) -> None:
         text = friendly_spoken_text(str(msg or "").strip())
@@ -3198,8 +3202,9 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         # 队列异步播报期间页面再变也不会串音色。
         resolved = mode if mode is not None else (
             "recipe" if getattr(ui, "page", "patrol") == "recipe" else "patrol")
-        if sim_voice["mute"]:
+        if sim_voice.get("capture"):
             sim_voice["replies"].append({"mode": resolved, "text": text})
+        if sim_voice["mute"]:
             return
         if record:
             ledger.remember(text, source="tts", mode=resolved)
@@ -4006,9 +4011,10 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                                 ui.omni_status = "正在听你说…"
                                 need_render = True
                                 continue
-                            if _oui_act in ("patrol", "toggle_mode", "tab_audit") or (
+                            if _oui_act in ("patrol", "patrol_manual", "toggle_mode", "tab_audit") or (
                                     _oui_act == "ack" and bool(ui.alert)):
-                                _ret_page = ("patrol" if _oui_act == "patrol"
+                                _ret_page = ("patrol" if _oui_act in (
+                                    "patrol", "patrol_manual")
                                              else str(omni_session.get("return_page")
                                                       or getattr(ui, "last_main_page", "patrol")
                                                       or "patrol"))
@@ -6322,6 +6328,70 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         if snapshot_path:
             ui.snapshot(snapshot_path)
 
+    def _start_manual_phone_patrol(source: str = "button") -> None:
+        """「手动巡检」：发一条手机巡检补拍请求，等手机点完成巡检后分析照片。"""
+        if phone_patrol["phase"] == "waiting":
+            ui.set_notice("正在等手机补拍巡检照片", seconds=3.0)
+            _speak("正在等手机拍灶台和水槽，拍完点完成巡检。", "patrol")
+            ui.render()
+            return
+        if phone_patrol["phase"] == "analyzing":
+            ui.set_notice("手机巡检分析中 · 稍等", seconds=3.0)
+            _speak("正在分析手机巡检照片，请稍等。", "patrol")
+            ui.render()
+            return
+        if patrol_job["thread"] is not None and patrol_job["thread"].is_alive():
+            ui.set_notice("正在巡检中 · 稍等", seconds=2.5)
+            _speak("已经在巡检了，请稍等。", "patrol")
+            ui.render()
+            return
+        if photo_inbox is None:
+            ui.set_notice("手动巡检需要手机补拍页", seconds=4.0)
+            _speak("手动巡检需要先打开手机补拍页面。", "patrol")
+            _append_ui_event(ui_log, "patrol_manual_phone_unavailable",
+                             source=source)
+            ui.render()
+            return
+        try:
+            rec = photo_inbox.request(
+                "请用手机逐张拍灶台和水槽，拍完点「完成巡检」",
+                target="patrol_manual")
+        except Exception as e:  # noqa: BLE001
+            ui.set_notice("手动巡检请求没发出去", seconds=4.0)
+            _speak("手动巡检请求没有发出去，请再试一次。", "patrol")
+            _append_ui_event(ui_log, "patrol_manual_phone_request_failed",
+                             error=f"{type(e).__name__}: {e}"[:120],
+                             source=source)
+            ui.render()
+            return
+        req_ts = float(rec.get("ts") or time.time())
+        phone_patrol.update({
+            "phase": "waiting", "req_ts": req_ts,
+            "req_id": str(rec.get("id") or ""),
+            "handled_done_ts": 0.0,
+            "deadline": time.time() + 180.0, "last_poll": 0.0,
+            "poll_busy": False,
+        })
+        if ui.page != "patrol":
+            ui.page = "patrol"
+            ui.last_main_page = "patrol"
+        ui.set_status("等手机拍灶台和水槽…")
+        ui.set_notice("请手机拍灶台/水槽，拍完点「完成巡检」", seconds=8.0)
+        _speak("请用手机拍灶台和水槽，拍完点完成巡检。", "patrol")
+        push_fn = sinks.get("push") if isinstance(sinks, dict) else None
+        if push_fn:
+            try:
+                push_fn("灶灵：手动巡检等你补拍。请打开手机补拍页，"
+                        "拍灶台和水槽，拍完点「完成巡检」。")
+            except Exception:  # noqa: BLE001 — 推送失败不影响板端等待
+                pass
+        _user_activity("voice" if source == "voice" else "touch")
+        _append_ui_event(ui_log, "patrol_manual_phone_request",
+                         req_id=phone_patrol["req_id"], source=source)
+        ui.render()
+        if snapshot_path:
+            ui.snapshot(snapshot_path)
+
     def _handle_ui_voice_command(text: str, source: str, *,
                                  manual: bool = True) -> bool:
         """二级指令：念当前 UI 按钮文字 = 点击该按钮（含语音确认应答）。
@@ -6333,6 +6403,13 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         if not cmd:
             return False
         action, arg = cmd
+        if action == "patrol_manual":
+            _user_activity("voice")
+            _append_ui_event(ui_log, "voice_ui_command",
+                             action="patrol_manual",
+                             text=str(text or "")[:60], source=source)
+            _start_manual_phone_patrol("voice")
+            return True
         if action == "patrol":
             if patrol_job["thread"] is not None and patrol_job["thread"].is_alive():
                 msg = "已经在巡检了，请稍等。"
@@ -7141,7 +7218,13 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             t0 = time.time()
             ok = False
             err = ""
-            tmp_p = hw_root / f".screen.{os.getpid()}.{seq}.tmp.jpg"
+            shot_path = hw_test_mod.screen_path(hw_root)
+            shot_dir = shot_path.parent
+            try:
+                shot_dir.mkdir(parents=True, exist_ok=True)
+            except OSError:
+                pass
+            tmp_p = shot_dir / f".screen.{os.getpid()}.{seq}.tmp.jpg"
             try:
                 try:
                     img.save(str(tmp_p), quality=85)
@@ -7149,7 +7232,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                     img.save(str(tmp_p))
                 if not tmp_p.exists() or tmp_p.stat().st_size <= 0:
                     raise RuntimeError("截屏文件为空")
-                os.replace(tmp_p, hw_root / "screen.jpg")
+                os.replace(tmp_p, shot_path)
                 ok = True
             except Exception as e:  # noqa: BLE001 — 截屏失败不能影响主循环
                 err = f"{type(e).__name__}: {e}"
@@ -7159,7 +7242,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                     pass
             encode_ms = round((time.time() - t0) * 1000.0, 1)
             try:
-                size = (hw_root / "screen.jpg").stat().st_size if ok else 0
+                size = shot_path.stat().st_size if ok else 0
             except OSError:
                 size = 0
             screen_meta = {
@@ -7175,6 +7258,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 "encode_ms": encode_ms,
                 "capture_ms": round((time.time() - float(meta.get("queued_ts") or time.time())) * 1000.0, 1),
                 "file": "screen.jpg",
+                "storage": "ram" if str(shot_path).startswith("/dev/shm/") else "tmp",
                 "error": err,
             }
             try:
@@ -7214,6 +7298,16 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                         os.unlink(_ent.path)
                     except OSError:
                         pass
+            # 调试截屏只在内存盘；进程重启清掉上次残留图片/元数据，避免展示旧画面
+            try:
+                sp = hw_test_mod.screen_path(hw_root)
+                if sp.is_file():
+                    sp.unlink()
+                sj = hw_root / "screen.json"
+                if sj.is_file():
+                    sj.unlink()
+            except OSError:
+                pass
         except Exception:  # noqa: BLE001
             hw_root = None
         if hw_root is not None:
@@ -7531,10 +7625,15 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             t0 = time.time()
             outcome = ""
             err = ""
-            sim_voice["mute"] = True
+            # dev/mimic：静默处理（只抓回复文本，不发声不反馈）；
+            # qa/prod 真板：真实交互 + 真实反馈 + 板端喇叭语音回应。
+            _env = (os.environ.get("KITCHEN_ENV") or "").strip().lower()
+            qa_voice_real = _env in ("qa", "prod")
+            sim_voice["mute"] = not qa_voice_real
+            sim_voice["capture"] = True
             sim_voice["replies"].clear()
             prev_quiet = bool(getattr(ui, "_sim_quiet", False))
-            ui._sim_quiet = True
+            ui._sim_quiet = not qa_voice_real
             try:
                 outcome = _handle_manual_text(
                     {"text": text, "confidence": 1.0}, "admin_hw_test")
@@ -7543,6 +7642,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 err = f"{type(e).__name__}: {e}"
             finally:
                 sim_voice["mute"] = False
+                sim_voice["capture"] = False
                 ui._sim_quiet = prev_quiet
             replies = list(sim_voice["replies"])
             reply_text = " / ".join(
@@ -7565,12 +7665,16 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 "status": friendly_status(str(getattr(ui, "status", "") or "")),
                 "recipe_status": friendly_status(
                     str(getattr(ui, "recipe_status", "") or "")),
+                "silent": bool(not qa_voice_real),
+                "voice_reply": bool(qa_voice_real),
             }
             sim_voice["last"] = last
             res = {
                 "ok": not err, "action": "voice_text", "text": text,
                 "outcome": str(outcome), "reply": reply_text[:400],
-                "silent": True, "ms": ms, "page": last["page"],
+                "silent": bool(not qa_voice_real),
+                "voice_reply": bool(qa_voice_real),
+                "ms": ms, "page": last["page"],
                 "omni_state": last["omni_state"],
             }
             if err:
@@ -7578,7 +7682,9 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             hw_test_mod.write_result(hw_root, cmd_id, res)
             _hw_log({"type": "voice_text", "id": cmd_id, "ok": not err,
                      "text": text, "outcome": str(outcome),
-                     "reply": reply_text[:300], "silent": True, "ms": ms,
+                     "reply": reply_text[:300],
+                     "silent": bool(not qa_voice_real),
+                     "voice_reply": bool(qa_voice_real), "ms": ms,
                      "page": last["page"], "omni_state": last["omni_state"],
                      "error": err})
             _hw_publish_state(force=True)
@@ -7759,6 +7865,90 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             except Exception as e:  # noqa: BLE001 — 脏计时/异常不能打崩 UI 主循环
                 _append_ui_event(ui_log, "cook_timer_error",
                                  error=f"{type(e).__name__}: {e}"[:120])
+        # 手机手动巡检等待态：轮询手机页「完成巡检」信号；收到图后后台分析，
+        # 不阻塞实时预览/触摸。分析结果仍复用下方统一回收块（告警/审计/语音）。
+        if (phone_patrol["phase"] == "waiting" and photo_inbox is not None
+                and patrol_job["thread"] is None and not phone_patrol["poll_busy"]):
+            _pp_now = time.time()
+            if _pp_now > float(phone_patrol["deadline"] or 0.0):
+                phone_patrol["phase"] = "idle"
+                if ui.page == "patrol":
+                    ui.set_status("待机")
+                    ui.set_notice("手动巡检已超时，请重新点「手动巡检」", seconds=5.0)
+                _speak("手动巡检超时了，请重新点手动巡检。", "patrol")
+                _append_ui_event(ui_log, "patrol_manual_phone_timeout",
+                                 req_id=phone_patrol.get("req_id", ""))
+                ui.render()
+                if snapshot_path:
+                    ui.snapshot(snapshot_path)
+            elif _pp_now - float(phone_patrol["last_poll"] or 0.0) >= 0.35:
+                phone_patrol["last_poll"] = _pp_now
+                phone_patrol["poll_busy"] = True
+                try:
+                    _pp_st = photo_inbox.status()
+                except Exception:  # noqa: BLE001 — 收件箱读失败不能打崩 UI
+                    _pp_st = None
+                finally:
+                    phone_patrol["poll_busy"] = False
+                _pp_done = float((_pp_st or {}).get("patrol_done_ts") or 0.0)
+                if (_pp_done > float(phone_patrol["req_ts"] or 0.0)
+                        and _pp_done > float(phone_patrol["handled_done_ts"] or 0.0)):
+                    phone_patrol["handled_done_ts"] = _pp_done
+                    try:
+                        _pp_photos = photo_inbox.collect(prepare=True)
+                    except Exception as e:  # noqa: BLE001
+                        _pp_photos = []
+                        _append_ui_event(ui_log, "patrol_manual_phone_collect_failed",
+                                         error=f"{type(e).__name__}: {e}"[:120])
+                    if _pp_photos:
+                        phone_patrol["phase"] = "analyzing"
+                        _pp_alerts: list[str] = []
+
+                        def _pp_queue_alert(msg, _alerts=_pp_alerts):
+                            _alerts.append(str(msg))
+                            return True
+
+                        _pp_sinks = dict(sinks or {})
+                        if "screen_alert" in _pp_sinks:
+                            _pp_sinks["screen_alert"] = _pp_queue_alert
+                        if "manual_confirm" in _pp_sinks:
+                            _pp_sinks["manual_confirm"] = _pp_queue_alert
+
+                        def _run_manual_phone(_photos=_pp_photos, _sinks=_pp_sinks):
+                            try:
+                                patrol_job["result"] = manual_photo_patrol(
+                                    _photos, analyze_fn, _sinks,
+                                    log_path=log_path)
+                            except Exception as e:  # noqa: BLE001
+                                patrol_job["error"] = f"{type(e).__name__}: {e}"
+
+                        patrol_job.update({
+                            "spawn_mode": state.mode, "alerts": _pp_alerts,
+                            "result": None, "error": None,
+                            "manual": True, "phone_manual": True,
+                        })
+                        th = threading.Thread(target=_run_manual_phone,
+                                              name="kitchen-manual-patrol",
+                                              daemon=True)
+                        patrol_job["thread"] = th
+                        th.start()
+                        if ui.page == "patrol":
+                            ui.set_status(f"手动巡检分析中（{len(_pp_photos)} 张）…")
+                            ui.set_notice("收到手机照片，开始分析…", seconds=3.0)
+                        _append_ui_event(ui_log, "patrol_manual_phone_analyze",
+                                         photos=len(_pp_photos))
+                        ui.render()
+                        if snapshot_path:
+                            ui.snapshot(snapshot_path)
+                    else:
+                        if ui.page == "patrol":
+                            ui.set_notice("还没收到手机照片，请先拍一张", seconds=4.0)
+                        _speak("还没收到手机照片，请先拍一张再点完成巡检。", "patrol")
+                        _append_ui_event(ui_log, "patrol_manual_phone_empty",
+                                         done_ts=_pp_done)
+                        ui.render()
+                        if snapshot_path:
+                            ui.snapshot(snapshot_path)
         # 巡检完成回收（主线程统一改 state / UI；worker 只做取帧+MVP 判定）
         job = patrol_job
         just_finished = False
@@ -7767,17 +7957,33 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             job["thread"].join(timeout=0)
             job["thread"] = None
             err = job["error"]
+            _phone_manual_err = bool(job.get("phone_manual"))
             if err:
                 _user_activity("patrol_failed")
-                _append_ui_event(ui_log, "patrol_failed", error=str(err)[:120])
-                _record_audit("patrol", "failed", title="巡检失败",
-                              summary="巡检没成功，稍后会自动再确认",
+                _append_ui_event(ui_log, "patrol_failed", error=str(err)[:120],
+                                 phone_manual=_phone_manual_err)
+                _record_audit("patrol", "failed",
+                              title="手动巡检失败" if _phone_manual_err else "巡检失败",
+                              summary=("手机巡检没成功，请稍后重试"
+                                       if _phone_manual_err
+                                       else "巡检没成功，稍后会自动再确认"),
                               photo=cap.frame or _audit_live_photo(),
-                              meta={"error": str(err)[:240]})
-                ui.set_status("巡检暂时没成功，稍后会自动再确认")
+                              meta={"error": str(err)[:240],
+                                    "phone_manual": _phone_manual_err})
+                if _phone_manual_err:
+                    phone_patrol["phase"] = "idle"
+                    ui.set_status("手动巡检没成功，请重试")
+                    ui.set_notice("手机巡检没成功，请重试", seconds=4.0)
+                else:
+                    ui.set_status("巡检暂时没成功，稍后会自动再确认")
                 done += 1
             else:
                 report = job["result"] or {}
+                phone_manual = bool(job.get("phone_manual"))
+                if phone_manual:
+                    phone_patrol["phase"] = "idle"
+                    if report.get("photo"):
+                        cap.frame = report.get("photo")
                 nxt = report.pop("next_state", None)
                 if nxt is not None:
                     # 保留巡检期间用户手动改的模式 / “我在这里”确认窗
@@ -7828,6 +8034,10 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                             ui.set_notice("画面清晰了，已撤下提醒", seconds=2.5)
                     if ui.page == "patrol":
                         ui.set_status("待机")
+                        if phone_manual:
+                            ui.set_notice(
+                                f"手动巡检完成 · 已合并 {int(report.get('points') or 0)} 张",
+                                seconds=4.0)
                     # 声光电屏反馈：只在风险等级跃变到 warn/danger/unknown 时触发，
                     # 避免持续 danger 每轮重复闪灯/响铃造成告警轰炸。
                     _risk_fb_meta = None
@@ -7850,9 +8060,13 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                             "hazards": item.get("hazards", []),
                         })
                     _record_audit("patrol", "round",
-                                  title=f"巡检 · {risk_label}" + (" · 手动" if manual_run else ""),
+                                  title=(f"巡检 · {risk_label} · 手动巡检"
+                                         if phone_manual else
+                                         f"巡检 · {risk_label}"
+                                         + (" · 手动" if manual_run else "")),
                                   summary=str(report.get("summary") or ""),
-                                  photo=cap.frame or _audit_live_photo(),
+                                  photo=((report.get("photo") if phone_manual else None)
+                                         or cap.frame or _audit_live_photo()),
                                   meta={"risk": risk,
                                         "abnormal": report.get("abnormal", []),
                                         "points": report.get("points"),
@@ -7864,7 +8078,18 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                                         "suppressed_events": report.get("suppressed_events"),
                                         "frame_unchanged": report.get("frame_unchanged"),
                                         "manual": manual_run,
+                                        "phone_manual": phone_manual,
+                                        "manual_photos": [
+                                            os.path.basename(str(p))
+                                            for p in (report.get("manual_photos") or [])],
                                         "feedback": _risk_fb_meta})
+                    if phone_manual and photo_inbox is not None:
+                        try:
+                            photo_inbox.record_patrol_result(
+                                risk, str(report.get("summary") or ""),
+                                photos=int(report.get("points") or 0))
+                        except Exception:  # noqa: BLE001 — 手机页状态回写失败不影响报告
+                            pass
                     # 风险状态变化才触发按需画面复核（首轮 warn/danger 也算安全相关变化）
                     if ((_prev_reported_risk is not None and risk != _prev_reported_risk)
                             or (_prev_reported_risk is None and risk in ("warn", "danger"))):
@@ -7875,7 +8100,8 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                             risk_before=str(_prev_reported_risk or "unknown"),
                             risk_after=risk, trigger="patrol")
                 done += 1
-            job.update({"result": None, "error": None, "alerts": [], "manual": False})
+            job.update({"result": None, "error": None, "alerts": [],
+                        "manual": False, "phone_manual": False})
             ui.render()
             if snapshot_path:
                 ui.snapshot(snapshot_path)
@@ -7886,7 +8112,8 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             ui.page == "patrol"
             or (background_patrol and (ui.page in ("recipe", "audit") or bool(ui.omni_state))))
         if (pt is None and time.time() >= next_due and _patrol_page_enabled
-                and patrol_job["thread"] is None and not just_finished):
+                and patrol_job["thread"] is None and not just_finished
+                and phone_patrol["phase"] == "idle"):
             if not _bg_patrol_page:
                 ui.set_status("巡检中…")
                 ui.render()
@@ -8228,6 +8455,8 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 _append_ui_event(ui_log, "patrol_manual")
                 manual_patrol_pending = True
                 next_due = 0.0
+            elif act == "patrol_manual":
+                _start_manual_phone_patrol("button")
             elif act == "toggle_mode":
                 mode = "away" if mode == "home" else "home"
                 state.mode = mode

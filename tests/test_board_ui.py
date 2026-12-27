@@ -139,11 +139,11 @@ def test_ui_renders_status_and_buttons(tmp_path):
     texts = [t[2] for t in canvas.texts]
     assert "灶灵" in texts and "退出" in texts
     assert "巡检" in texts and "烹饪" in texts
-    assert "立即巡检" in texts and "我在这里" in texts
+    assert "自动巡检" in texts and "手动巡检" in texts and "我在这里" in texts
     assert "切到离开厨房" in texts and "模式：在家" in texts
     rects = ui.button_rects()
     assert set(rects) == {"exit", "tab_patrol", "tab_recipe", "voice_btn",
-                          "patrol", "toggle_mode", "ack"}
+                          "patrol", "patrol_manual", "toggle_mode", "ack"}
     assert ui.hit((rects["tab_recipe"][0] + 5, rects["tab_recipe"][1] + 5)) == "tab_recipe"
     assert ui.hit((rects["patrol"][0] + 5, rects["patrol"][1] + 5)) == "patrol"
     assert ui.hit((rects["exit"][0] + 5, rects["exit"][1] + 5)) == "exit"

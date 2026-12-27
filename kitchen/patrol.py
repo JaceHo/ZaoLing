@@ -613,5 +613,79 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
     return report
 
 
+def manual_photo_patrol(photo_paths, analyze_fn, sinks, *,
+                        log_path: str | None = None) -> dict:
+    """手机手动巡检：逐张分析手机补拍照片，合并成一份巡检报告。
+
+    与自动巡检共用同一分析/事件/告警管线（隐患过滤、JSON 损坏转人工、事件落盘），
+    区别只在于取帧来自手机上传而非板载相机；每张照片各算一个补拍点位，不启用
+    灶台热度时序状态机（没有固定机位连续帧）。
+    """
+    photos = [str(p) for p in (photo_paths or []) if str(p or "").strip()]
+    if not photos:
+        return {"ts": time.time(), "points": 0, "abnormal": [],
+                "summary": "没有收到手机巡检照片。", "detail": [], "risk": "unknown",
+                "new_events": 0, "suppressed_events": 0, "no_new_events": True,
+                "model_contrib": {"vision": {"calls": 0}, "local_cv": {},
+                                  "audio": {"provided": False, "events": 0}},
+                "manual_photos": [], "manual": True}
+    targets = [{"id": f"manual_{i + 1}", "label": f"补拍 {i + 1}",
+                "photo": p} for i, p in enumerate(photos)]
+    by_id = {t["id"]: t["photo"] for t in targets}
+
+    def _capture(target):
+        return by_id.get(str(target.get("id") or ""), photos[0])
+
+    report = patrol(_capture, analyze_fn, sinks, log_path=log_path,
+                    targets=targets, state=None, mode="manual", event_gate=None,
+                    alert_gate=None, prefilter=None)
+    detail = report.get("detail") or []
+    # 用模型看到的场景名当点位标签（灶台 / 水槽），重名时追加序号；
+    # 识别不出场景就保留「补拍 N」，绝不把补拍图硬标成固定机位的灶台/水槽。
+    from collections import Counter
+    scenes = []
+    for i, d in enumerate(detail):
+        if not isinstance(d, dict):
+            scenes.append("")
+            continue
+        sc = str(d.get("scene") or "").strip()
+        if sc in ("厨房", "厨房场景", "未知", "无"):
+            sc = ""
+        scenes.append(sc[:6])
+    counts = Counter(s for s in scenes if s)
+    risks = []
+    for i, d in enumerate(detail):
+        if not isinstance(d, dict):
+            continue
+        sc = scenes[i]
+        if sc:
+            d["target_label"] = sc if counts[sc] == 1 else f"{sc}{i + 1}"
+        summary_s = str(d.get("summary") or "")
+        unknown = (bool(d.get("_error")) or d.get("confidence") == "未知"
+                   or summary_s.startswith(("判定失败", "解析失败", "JSON 损坏")))
+        if unknown:
+            risks.append("unknown")
+        elif d.get("normal", True) is False:
+            hs = [h for h in (d.get("hazards") or []) if isinstance(h, dict)]
+            severe = any(float(h.get("score") or 0) >= 0.8
+                         or str(h.get("confidence") or "") == "高"
+                         for h in hs)
+            risks.append("danger" if severe else "warn")
+        else:
+            risks.append("safe")
+    report["risk"] = ("danger" if "danger" in risks else
+                      "warn" if "warn" in risks else
+                      "unknown" if "unknown" in risks else "safe")
+    report["abnormal"] = [str(d.get("target_label") or d.get("target_id") or "")
+                          for d in detail
+                          if isinstance(d, dict) and not d.get("normal", True)]
+    report["summary"] = summarize([d for d in detail if isinstance(d, dict)])
+    report["no_new_events"] = False
+    report["manual"] = True
+    report["manual_photos"] = photos
+    report["photo"] = photos[-1]
+    return report
+
+
 if __name__ == "__main__":
     print([t["id"] for t in KITCHEN_TARGETS])

@@ -612,8 +612,11 @@ _VOICE_MODE_COOK_EXIT_RE = re.compile(
 # 可用由 board_ui 按 button_rects() 再校验（避免巡检页说“下一步”误触烹饪动作）。
 _UI_CMD_PUNCT = re.compile(r"[\s，。！？!?、,.~～…：:；;\"'“”‘’]+")
 _UI_CMD_TAIL = re.compile(r"(?:吧|呀|啊|哦|呢|嘛|啦|了|谢谢)+$")
+_UI_MANUAL_PATROL_RE = re.compile(
+    r"^(?:(?:开始|现在|打开|启动|来|做|点|按|用)?"
+    r"(?:手动|手机)(?:补拍|拍照)?(?:巡检|检查)(?:一下|一次|一遍|一轮)?)$")
 _UI_PATROL_RE = re.compile(
-    r"^(?:(?:立即|马上|立刻|现在|重新|再|赶紧|快点|帮我|给我|请|去)"
+    r"^(?:(?:自动|立即|马上|立刻|现在|重新|再|赶紧|快点|帮我|给我|请|去)"
     r"(?:再)?(?:巡检|检查)(?:一下|一次|一遍|一轮)?"
     r"|(?:巡检|检查)(?:一下|一次|一遍|一轮))$")
 _UI_ACK_RE = re.compile(
@@ -657,6 +660,8 @@ def classify_ui_command(text: str) -> tuple[str, str] | None:
     if not t:
         return None
     t = _canon_patrol_asr(t)
+    if _UI_MANUAL_PATROL_RE.match(t):
+        return ("patrol_manual", "")
     if _UI_PATROL_RE.match(t):
         return ("patrol", "")
     if _UI_ACK_RE.match(t):
