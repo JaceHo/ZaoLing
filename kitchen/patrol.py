@@ -267,15 +267,18 @@ def _verdict_unknown(v: dict) -> bool:
 
 
 _COOKING_CONTEXT_WORDS = ("灶在烧", "明火")
+_UNATTENDED_HAZARD_WORDS = ("无人", "未关", "忘关", "离开", "看管")
 _STRONG_HAZARD_WORDS = ("干烧", "空烧", "焦", "冒烟", "起火", "着火", "泄漏",
                         "漏气", "儿童", "跌倒", "积水", "漏水", "未关紧")
 
 
 def _is_cooking_context_hazard(h) -> bool:
     """人在灶边时「明火/灶在烧」属于正常烹饪，不把整轮风险抬成 warn/danger；
-    干烧/冒烟/泄漏等即使人在旁边也必须升级告警。"""
+    干烧/冒烟/泄漏/无人看管等即使人在旁边也必须升级告警。"""
     text = _hazard_text(h)
     if any(w in text for w in _STRONG_HAZARD_WORDS):
+        return False
+    if any(w in text for w in _UNATTENDED_HAZARD_WORDS):
         return False
     return any(w in text for w in _COOKING_CONTEXT_WORDS)
 
@@ -303,11 +306,21 @@ def _risk_from_verdicts(verdicts: list[dict],
             continue
         if v.get("normal", True) is False:
             hs = [h for h in (v.get("hazards") or []) if isinstance(h, dict)]
+            # 人在场真值由 person 目标的 person_present 决定；person 目标
+            # 自身 normal=false 且无隐患（K2 合成场景）不能反手把安全降级。
+            if v.get("target_id") == "person" and person_present and not hs:
+                levels.append("safe")
+                continue
             if person_present and hs and all(_is_cooking_context_hazard(h) for h in hs):
                 levels.append("safe")
                 continue
-            severe = any(_safe_score(h.get("score")) >= 0.8
-                         or str(h.get("confidence") or "") == "高" for h in hs)
+            # 干烧/空烧即使模型给高置信也只升到 warn（2026-12-27 真板口径），
+            # danger 留给明火无人、泄漏、起火、儿童等强隐患或状态机时序越界。
+            severe = any(
+                (_safe_score(h.get("score")) >= 0.8
+                 or str(h.get("confidence") or "") == "高")
+                and not any(w in _hazard_text(h) for w in ("干烧", "空烧"))
+                for h in hs)
             levels.append("danger" if severe else "warn")
         else:
             levels.append("safe")

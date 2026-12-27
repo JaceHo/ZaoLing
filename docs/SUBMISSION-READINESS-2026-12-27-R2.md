@@ -16,12 +16,12 @@
    - 新增脚本：`scripts/ingest_desktop_media.py`、`scripts/build_real_footage_preview.py`；新增清单：`data/desktop_media_ingest_20261227.json`；新增记录：`docs/DESKTOP-MEDIA-INGEST-2026-12-27.md`；新增证据测试：`tests/test_desktop_media_evidence.py`。
    - 素材取舍：`d7cb…mp4`、`Weixin Videos…mp4`、4 张手机截图、3 张管理台截图采用；`e58a…mp4` 失焦整段不剪入；22:26/22:27 两张聊天窗口截图排除；**原始 Desktop 文件不入公开仓**。
 2. **全量门禁（本轮实测）**
-   - `pytest -q tests`：**2194 passed, 71 skipped, 0 failed（208.37s）**（工作区含本地未跟踪并发测试；公开仓 tracked 测试与新增 6 项均包含在内）。
+   - `pytest -q tests`：**2198 passed, 71 skipped, 0 failed（206.29s）**（含修复后最终提交树；工作区另有本地未跟踪并发测试文件，不计入本次提交）。
    - `claims_lint.py`：**PASS（19 files, 0 violations）**。
-   - `metrics_report.py`：recipes=163 · coverage=82/82 · collected tests=2266（`pytest --collect-only -q tests`，含工作区本地并发测试文件）。
-   - 说明：全量 2194 passed 记录来自本轮改动完成时、并发会话改厨房代码之前的实跑；之后同一共享工作区出现并发会话对 `kitchen/*`、`board_app/main.py` 的未提交改动（不在本次提交内），导致再次全量 3 项失败（`test_visual_risk_verify_fires_on_risk_change`、`test_m5_log_write_failure_does_not_abort_patrol`、`test_k2_person_present_true_wins_over_normal_false`）；本轮新增 `tests/test_desktop_media_evidence.py` 6 项单独通过。
+   - `metrics_report.py`：recipes=163 · coverage=82/82 · collected tests=2269（`pytest --collect-only -q tests`，含工作区本地并发测试文件）。
+   - 说明：并发会话的巡检提交（`42167a5`/`2a827ac`，已随 `90f487c` 推送到公开仓）曾使 3 项全量回归失败（`test_visual_risk_verify_fires_on_risk_change`、`test_m5_log_write_failure_does_not_abort_patrol`、`test_k2_person_present_true_wins_over_normal_false`）；本轮已在 `kitchen/patrol.py` 修复：干烧/空烧高置信封顶 warn、无人看管/未关类明火不按正常烹饪上下文降级、人在场时 person 目标无隐患不反手降级安全，修后全量 2198 passed / 71 skipped / 0 failed。
    - `coverage_report.py`：ratio=1.0 · underused=0 · demo 20/20。
-   - `review_packet.py`：**PASS** · tests=2265 · chain ok(9) · **pending=1**（仍只有真板实拍成片 F5）· fail=0。
+   - `review_packet.py`：**PASS** · tests=2269 · chain ok(9) · **pending=1**（仍只有真板实拍成片 F5）· fail=0。
 3. **唯一能直接踩死初赛的硬闸没有变：F5 真板实拍成片**
    - 已有 3 段真实素材（01/07/09）+ 66s 原声预剪，但 **P0 仍缺**：`02.mp4`（巡检同帧三目标动态）、`04a_danger_board.mp4`（danger 红屏/喊话）、`04b_phone_push.mp4`（真实手机推送脱敏）、`05.mp4`（设备旁「我在这里」确认降级）；`01.mp4` 的「我出门了」away 触发镜头也仍可补拍覆盖。
    - 两份视频文件名都带 `draft`，**不能命名终稿、不能当 F5 完成**；`review_packet.py` 的 `pending=1` 保持不变。
@@ -40,14 +40,14 @@
 | 初审 | F1 动作←判定 | ✅ PASS | `kitchen/action_verify.py` 动作验证链接入 `acknowledge_alert` 与任务挂起/恢复；`meta.verify` + SHA-256 哈希链 hash；`golden_path_demo.py` 回放 score→tier→动作；`review_packet` chain ok(9) | 低 | 视频第一幕必须拍「判定→动作」；答辩给 `verify` 证据 |
 | 初审 | F2 硬件真参与 | ✅ PASS | `hostkind=board` 证据；`video/shots/01.mp4` 真板硬件、`07.mp4` 真板完成态实拍；真板 5 组内置麦探针 + 部署验证 | 低 | 终稿保留板端实拍画面 |
 | 初审 | F3 场景具体可验证 | ✅ PASS | 灶台哨兵 + 灶台私厨双闭环；任务挂起/恢复会话栈；动作验证；原声预剪含真实「问菜→补图→核对→推荐→分步」链路（b1–b6b） | 低 | 视频按黄金链路收束；预剪只证明做饭链路，不含安全告警 |
-| 初审 | F4 过程可复现 | ✅ PASS | README 一键；`metrics_report.py` recipes=163 / tests=2265；`coverage_report.py` ratio=1.0 / demo 20/20；`ingest_desktop_media.py` + `build_real_footage_preview.py` + `make_demo_animatic.py` 可复算；manifest 带 sha256/裁剪框/隐私说明 | 低 | 提交前重跑四件套并重新生成 metrics/review |
+| 初审 | F4 过程可复现 | ✅ PASS | README 一键；`metrics_report.py` recipes=163 / tests=2269；`coverage_report.py` ratio=1.0 / demo 20/20；`ingest_desktop_media.py` + `build_real_footage_preview.py` + `make_demo_animatic.py` 可复算；manifest 带 sha256/裁剪框/隐私说明 | 低 | 提交前重跑四件套并重新生成 metrics/review |
 | 初审 | F5 流程规格 / 成片 | ⚠️ **PARTIAL（硬缺口，已从 0 真拍到 3 段真实素材）** | 已接入 `01/07/09.mp4`（真板实拍+管理台真实截图+真实灶台 B-roll）+ 66.2s 原声预剪 DRAFT；仍缺 `02.mp4`、`04a_danger_board.mp4`、`04b_phone_push.mp4`、`05.mp4`；`review_packet pending=1` | **高：F5 仍可被一票否决** | 你补 4 段 P0 镜头 → 重渲终稿（约 0.5h 机器时间）→ 跑 `review_packet.py --strict` |
 | 初审 | F6 真实性与合规 | ✅ PASS | 两份视频每个画面标 DRAFT / 真实素材来源；内置麦未通过 JSON 落盘且口径统一；失焦片不剪入；聊天截图排除；AEC 假打断证据保留；手机远程确认标规划中；Blurry/chat raw 不入仓 | 中 | 终稿保留诚实边界，不把草稿当终稿 |
 | 终评 | W1 机制主张 | ✅ 强 | 三层护栏 + 任务挂起/恢复会话栈（LIFO≤4，`task_stack.json` 原子写）+ 动作→验证→哈希链留痕；真实预剪 b5「先核对再推荐」、b3 完成态 | 易被说成普通厨房摄像头 | 首屏固定：「一块板，两个专家」+「离画框 ≠ 离开厨房」；第二幕拍「先等等 / 回来继续」 |
 | 终评 | W2 数字与失败路径 | 🟡 中强（真实厨房动态缺） | 板端 MAP p50 1.29s / max 1.62s（3/3）；预筛 58.3–75.0%；历史 822 轮/45.3h unknown 3.53%、预筛 94.3%、动态 5.1%（办公桌为主）；断网→unknown；内置麦 5 组失败 JSON；新增 `07.mp4` 第 7-8 步 unknown 真实管理台截图可作失败路径例证，但不等于评测数字 | 历史场景不是厨房；5.1% 不能当厨房动态率 | **最高性价比升级**：4–8h、0 现金——真实厨房 6 场景×≥10 帧标签化评测（开火/关火/蒸汽/人进出/遮挡/断网），出可复算 JSON + 真实 unknown 率 |
 | 终评 | W3 模型相关性 | ✅ 强 | MiniCPM-V 4.7-1B + MiniCPM-o 5.5 Realtime + VoxCPM2 + SenseVoice + YOLO11 Pose 旁证；`docs/MODEL-CONTRIBUTION.md` 逐轮记录；163 道本地菜谱确定性检索；架构一页图已插 08 后半段 | 菜谱检索被误读「不用模型」；内置麦不通过 | 视频明确「模型做看/听/问，确定性工程做菜谱与兜底」；把 AEC 失败当诚实工程证据讲 |
 | 终评 | W4 传播价值 | 🟡 中（有真实素材提升） | 170.046s 动画候选 v3（01/07/09 真素材）+ 66.217s 原声真实素材预剪 + 7 张真实管理台/手机图；仍缺真人/真板实拍危险镜头 | 缺真人/真板实拍，传播力仍偏弱 | 补 P0 镜头 + 开头 5 秒真实厨房钩子；另剪 45–60s 故事版（1–2h） |
-| 终评 | W5 文档-代码-演示一致 | ✅ 强 | `claims_lint` 19 文件 0 违规；`review_packet` PASS；`REVIEW-PACKET.md`/`METRICS.md` 已按 2265 收集数更新；新增 `DESKTOP-MEDIA-INGEST-2026-12-27.md` 记录来源/裁剪/隐私/SOTA；SHOTLIST 自动检测 01/07/09 | 成片剪辑后排重跑门禁 | 成片后更新 READINESS/METRICS/REVIEW-PACKET 并跑 `review_packet.py --strict` |
+| 终评 | W5 文档-代码-演示一致 | ✅ 强 | `claims_lint` 19 文件 0 违规；`review_packet` PASS；`REVIEW-PACKET.md`/`METRICS.md` 已按 2269 收集数更新；新增 `DESKTOP-MEDIA-INGEST-2026-12-27.md` 记录来源/裁剪/隐私/SOTA；SHOTLIST 自动检测 01/07/09；巡检干烧/人在场口径有回归测试锁定 | 成片剪辑后忘重跑门禁 | 成片后更新 READINESS/METRICS/REVIEW-PACKET 并跑 `review_packet.py --strict` |
 | 终评 | W6 完整度/成熟度 | 🟡 中强（24h 未跑） | 看门狗 kill -9 3.523s；OOM 修复；clean 362s soak 0 重启/0 console 失败；RSS 94.8–118.9MB、MemAvailable 最低 94.2MB；WARN 仅 `stale_audit_samples=3`（熄屏省电设计）；旧 24h FAIL 如实保留；内置麦未通过；手机远程确认未做 | post-fix 24h 未满；内置麦未通过；手机远程确认未做 | 第二优先：过夜挂 24h（0 现金）；今晚可先跑 8h 观察趋势，再补满 24h；用真实日志回答「会不会挂」 |
 | 获奖/传播 | 故事化叙事 | 🟡 有上升空间 | 机制 + 真板实拍 01/07/09 + 原声预剪 + 诚实边界齐全；危险/确认/语音镜头仍靠分镜卡 | 目前仍在功能清单层 | 剪「离开厨房→预警→回来继续做饭」45–60s 故事版；答辩讲 OOM→修复→复测、AEC 失败不吹 |
 
@@ -58,7 +58,7 @@
 | 方面 | 状态 | 待办 | 时间 / 成本 | 升级 / 获奖点 |
 |---|---|---|---|---|
 | 公开 GitHub 仓库 | ✅ 本轮已提交并推 `main`（提交号见 `git log -1`）；推送后匿名 raw 200 复核 | 提交前保留一次可访问截图 | 已完成，0 现金 | F4 过程可复现；评委能直接 clone |
-| 质量门禁（claims/metrics/review/pytest） | ✅ claims PASS 19/0；metrics 163 / 82-82 / 2266；coverage ratio 1.0 / demo 20/20；review PASS pending=1；pytest 2194 passed / 71 skipped / 0 failed | 成片后重跑并 `--strict` | 每次 3–5min，0 现金 | W5 文档-代码-数字一致；工程可信度 |
+| 质量门禁（claims/metrics/review/pytest） | ✅ claims PASS 19/0；metrics 163 / 82-82 / 2269；coverage ratio 1.0 / demo 20/20；review PASS pending=1；pytest 2198 passed / 71 skipped / 0 failed | 成片后重跑并 `--strict` | 每次 3–5min，0 现金 | W5 文档-代码-数字一致；工程可信度 |
 | Desktop 真素材摄入脚本 | ✅ `scripts/ingest_desktop_media.py` → 01/07/09 三段 + 7 派生图 + manifest（sha256/裁剪框/隐私说明/SOTA） | 新镜头到来后重跑；保持 DRAFT 命名 | 已跑通，0 现金 | 把「真素材回填」变成可复算流程，而不是手剪黑盒 |
 | 真实素材镜头 `01/07/09.mp4` | ✅ 已接入：01 厨房全景+真板硬件 12s；07 管理台核对/推荐/unknown + 真板完成态 25s；09 真实灶台 B-roll+outro 5s | 01 可补「我出门了」away 触发；07 可补板端全程实拍；09 可选更温暖镜头 | 已完成；补拍 0.5–1h | F5 PARTIAL 提升 + W4 真实感；评委能直接看到真板与真实管理台 |
 | 原声真实素材预剪 | ✅ 66.217s DRAFT：b1 回家 / b2 开问 / b3 完成态 / b4 手机补图 / b5 核对→推荐 / b6a 教学 / b6b 分步；保留现场原声 + 听写字幕 | 可作 45–60s 故事版底稿；需补危险/确认/语音镜头后才可当终稿 | 机器 0.5h；0 现金 | W4 传播兜底：原声比 TTS 更有现场感；答辩可放 66s 预剪 |
@@ -82,7 +82,7 @@
 | 早间复审 / 历史快照 | `docs/SUBMISSION-READINESS-2026-12-27.md`、`docs/SUBMISSION-READINESS-2026-12-23.md` | 保留历史状态，不覆盖；R2 为最新 |
 | 真实素材摄入记录 | `docs/DESKTOP-MEDIA-INGEST-2026-12-27.md`、`data/desktop_media_ingest_20261227.json` | 原始→派生映射、裁剪框、sha256、隐私排除、SOTA 选型、预剪分镜表、限制 |
 | 素材缺口审计 | `docs/VIDEO-SHOT-PROVIDE-AUDIT-2026-12-27.md`、`video/SHOTLIST.md`、`video/shots/README.md` | 已更新 01/07/09 已供、P0 仍缺 02/04a/04b/05；SHOTLIST 自动检测覆盖 |
-| 评审证据包 / 指标 | `docs/REVIEW-PACKET.md`、`docs/METRICS.md`、`data/metrics.json` | 自动生成真源；review PASS tests=2266 chain ok(9) pending=1；metrics recipes=163 coverage=82/82 |
+| 评审证据包 / 指标 | `docs/REVIEW-PACKET.md`、`docs/METRICS.md`、`data/metrics.json` | 自动生成真源；review PASS tests=2269 chain ok(9) pending=1；metrics recipes=163 coverage=82/82 |
 | 核心对外文档 | `README.md`、`docs/PITCH.md`、`docs/EVAL.md`、`docs/ENVIRONMENTS.md`、`docs/USE-CASE-MATRIX.md`、`docs/THREE-MODES.md`、`docs/DEMO-SCRIPT.md`、`docs/HARNESS-MEMORY.md`、`docs/README-SOTA-AUDIT-2026-12-26.md` | 投稿/路演/演示/环境/三模式/Harness 与记忆口径全套 |
 | 视频产物 | `video/zaoling_demo_animatic_draft.mp4`（v3 170.046s）、`video/zaoling_real_footage_preview_draft_20261227.mp4`（66.217s）、`video/shots/01.mp4`、`07.mp4`、`09.mp4`、`video/storyboard_contact_sheet.png`、`video/slides/01..09.png`、`08_architecture.png` | 两份均 DRAFT；接触表按最终 MP4 中点抽帧 |
 | 真实派生图 | `assets/demo/architecture_one_pager.png` + `console_pool_20261227.png`、`console_recommend_20261227.png`、`console_step_unknown_20261227.png`、`phone_capture_20261227.png`、`phone_capture_inbox_20261227.png`、`phone_remote_20261227.png`、`phone_remote_ready_20261227.png` + 旧 6 张 | 管理台 3 张已裁掉浏览器/Dock/通知；手机 4 张无手机号/联系人；原始 Desktop 不入仓 |
