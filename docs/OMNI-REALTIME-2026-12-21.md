@@ -50,8 +50,8 @@
    通过 `_wake` 立即唤醒，不等旧帧睡满。
 3. **服务端 1s chunk 到达抖动**：`KITCHEN_OMNI_PREBUFFER_MS=1000`（默认）让新回答先攒缓冲再起播，
    真板 out 帧最大 gap 从 310ms/985ms 降到 ~118ms，且 out WAV 与 recv WAV 字节一致。
-4. **AEC 弱抑制回声假打断**：回放期真板 AEC `suppress_db` 实测仅 5–7dB；`barge_min_aec_suppress_db`
-   默认从 3dB 提到 **9dB**（低于门槛不信任近端 barge 触发），并修复 `await interrupt()` 期间旧音频
+4. **AEC 弱抑制回声假打断**：回放期真板 AEC `suppress_db` 实测 5–9dB；`barge_min_aec_suppress_db`
+   默认从 3dB 提到 **12dB**（低于门槛不信任近端 barge 触发），并修复 `await interrupt()` 期间旧音频
    绕过 `hold` 乱序续播的竞态（`c9e3df5`）。内置麦“可随时打断”仍按下方限定口径，不因此升级承诺。
 
 QA 模式录音（`KITCHEN_ENV=qa` 或 `KITCHEN_QA_AUDIO_DIR`）自动落
@@ -148,8 +148,8 @@ KITCHEN_NO_OMNI=1
 KITCHEN_OMNI_AUTO_RETURN_SEC=25
 # 新回答起播前的 jitter 预缓冲（毫秒，默认 1000；0 关闭）
 KITCHEN_OMNI_PREBUFFER_MS=1000
-# 近端 barge 信任门槛：AEC 抑制低于此 dB 不触发（默认 9.0）
-KITCHEN_OMNI_BARGE_MIN_AEC_SUPPRESS_DB=9.0
+# 近端 barge 信任门槛：AEC 抑制低于此 dB 不触发（默认 12.0）
+KITCHEN_OMNI_BARGE_MIN_AEC_SUPPRESS_DB=12.0
 # 固定声学延迟（毫秒，默认 160）
 KITCHEN_OMNI_AEC_FIXED_DELAY_MS=160
 # 强制重看一次首用三模式引导卡
