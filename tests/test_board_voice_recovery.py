@@ -87,3 +87,47 @@ def test_transcribe_does_not_reload_when_loaded_or_silent(monkeypatch):
     assert out == ""
     assert not any(p == "/start_model" for p, _, _ in calls)
     assert v._reload_count == 0
+
+
+def test_reload_restarts_sensevoice_service_when_model_alloc_fails(monkeypatch):
+    """模型卸载后原位 /start_model 500（AX 内存分配失败）→ 重启服务再加载。"""
+    import urllib.error
+    v = BoardVoiceInput(preload=False)
+    state = {"loaded": False, "starts": 0}
+    calls = []
+
+    def fake_http(path, *, method="GET", body=None, timeout=1.5):
+        calls.append((path, method))
+        if path == "/status":
+            return json.dumps({"status": "loaded" if state["loaded"] else "not loaded"})
+        if path == "/start_model":
+            state["starts"] += 1
+            if state["starts"] == 1:
+                raise urllib.error.HTTPError(path, 500, "Internal Server Error", None, None)
+            state["loaded"] = True
+            return '{"status":"loaded"}'
+        raise AssertionError(f"unexpected path {path}")
+
+    restarts = []
+
+    def fake_restart():
+        restarts.append(True)
+        return True
+
+    monkeypatch.setattr(v, "_local_http", fake_http)
+    monkeypatch.setattr(v, "_restart_sensevoice_service", fake_restart)
+    assert v._reload_model_http() is True
+    assert restarts == [True], "500 后必须尝试重启 sensevoice.service"
+    assert state["starts"] == 2 and state["loaded"] is True
+    assert v._reload_count == 1
+
+
+def test_close_normal_exit_keeps_loaded_sensevoice_model(monkeypatch):
+    """看门狗重启/正常退出不 /stop_model，避免下次启动因 AX 内存分配 500。"""
+    v = BoardVoiceInput(preload=False)
+    v._warm_ready_ms = 1
+    calls = []
+    monkeypatch.setattr(v, "_local_http",
+                        lambda path, **kw: calls.append(path) or "{}")
+    v.close(stop_service=False)
+    assert "/stop_model" not in calls

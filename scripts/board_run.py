@@ -664,8 +664,8 @@ def _run(args) -> int:
             if voice_input is not None:
                 _handoff_planned = ((run_result or {}).get("handoff_app")
                                     if isinstance(run_result, dict) else None)
-                # 正常退出（回 launcher/看门狗重启）保留 sensevoice.service 进程只卸载模型，
-                # 下次启动无需 systemctl 冷启动；要交接到官方应用时彻底停服务释放内存。
+                # 正常退出（回 launcher/看门狗重启）保留 sensevoice.service 和已加载模型，
+                # 下次启动直接复用；要交接到官方应用时彻底停服务释放内存。
                 voice_input.close(stop_service=bool(_handoff_planned))
         # P0：主循环已退出并在 finally 释放相机/麦克风/屏幕渲染，再切官方应用
         handoff = (run_result or {}).get("handoff_app") if isinstance(run_result, dict) else None

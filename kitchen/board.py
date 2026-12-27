@@ -1021,6 +1021,7 @@ class BoardVoiceInput:
         self._keepalive_thread: threading.Thread | None = None
         self._reload_lock = threading.Lock()
         self._last_reload_attempt = 0.0
+        self._last_service_restart = 0.0
         self._reload_count = 0
         self._pcm_endpoint: bool | None = None
         if preload:
@@ -1120,6 +1121,8 @@ class BoardVoiceInput:
             self._warm_started_at = time.time()
             self._prepare_ai_isp_off()
             self._ensure_service_env()
+            # 预热/重载期间也补心跳：否则模型加载超过 30s 服务端会再次卸载。
+            self._start_keepalive()
             t = threading.Thread(target=self._warmup_worker, name="kitchen-asr-warm",
                                  daemon=True)
             self._warm_thread = t
@@ -1128,7 +1131,9 @@ class BoardVoiceInput:
 
     def _warmup_worker(self) -> None:
         started = self._warm_started_at or time.time()
-        deadline = started + 35.0
+        # 模型首次加载约 12s；失败后重启 sensevoice.service 再加载约 20s，
+        # 35s 会过早放弃并让 watchdog 误判启动失败，留足 60s。
+        deadline = started + 60.0
         last_service_try = 0.0
         try:
             while time.time() < deadline and not self._warm_stop.is_set():
@@ -1365,6 +1370,35 @@ class BoardVoiceInput:
         except Exception:  # noqa: BLE001 — 状态探测失败不打断识别
             return "unreachable"
 
+    def _restart_sensevoice_service(self) -> bool:
+        """模型卸载后无法原位重载时，重启 sensevoice.service 释放 AX/NPU 内存。
+
+        板上实测：旧模型 del 后再 POST /start_model 可能连续报
+        ``Failed to allocate memory for output`` / ``Failed to load model``；
+        重启服务进程后立刻恢复加载。带冷却避免失败时反复重启拖慢板子。
+        """
+        now = time.time()
+        if now - self._last_service_restart < 25.0:
+            return False
+        self._last_service_restart = now
+        try:
+            subprocess.run(
+                ["systemctl", "reset-failed", "sensevoice.service"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                timeout=8, check=False)
+            subprocess.run(
+                ["systemctl", "restart", "sensevoice.service"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                timeout=15, check=False)
+        except Exception:  # noqa: BLE001 — 非 systemd/无权限环境交给上层报错
+            return False
+        deadline = time.time() + 18.0
+        while time.time() < deadline:
+            if self._sense_status() != "unreachable":
+                return True
+            time.sleep(0.25)
+        return False
+
     def _reload_model_http(self) -> bool:
         """服务端模型被心跳看门狗卸载后，直接 POST /start_model 重新加载。"""
         with self._reload_lock:
@@ -1374,18 +1408,31 @@ class BoardVoiceInput:
             if now - self._last_reload_attempt < 3.0:
                 return False
             self._last_reload_attempt = now
+            body = json.dumps({
+                "model_path": self.model_path,
+                "language": "auto",
+                "stream": False,
+            }).encode("utf-8")
             try:
-                body = json.dumps({
-                    "model_path": self.model_path,
-                    "language": "auto",
-                    "stream": False,
-                }).encode("utf-8")
                 self._local_http("/start_model", method="POST", body=body,
                                  timeout=30.0)
             except Exception as e:  # noqa: BLE001
                 self._error = f"SenseVoice 重载失败：{type(e).__name__}: {e}"
-                return False
-            deadline = time.time() + 20.0
+                code = getattr(e, "code", None)
+                # 4xx（模型文件缺失/参数错）重启服务也无用；5xx/超时/连接错
+                # 则重启服务释放 AX 内存后重试一次。
+                if code in (400, 404) or not self._restart_sensevoice_service():
+                    return False
+                print("[kitchen] SenseVoice 模型重载失败，已重启 sensevoice.service 并重试",
+                      file=sys.stderr, flush=True)
+                try:
+                    self._local_http("/start_model", method="POST", body=body,
+                                     timeout=30.0)
+                except Exception as e2:  # noqa: BLE001
+                    self._error = (f"SenseVoice 重试失败："
+                                   f"{type(e2).__name__}: {e2}")
+                    return False
+            deadline = time.time() + 25.0
             while time.time() < deadline:
                 if self._sense_status() == "loaded":
                     self._reload_count += 1
@@ -1717,8 +1764,8 @@ class BoardVoiceInput:
     def close(self, *, stop_service: bool = True) -> None:
         """停止监听并释放 ASR；恢复进入前的 ai_isp 配置。
 
-        ``stop_service=False`` 时只卸载模型（/stop_model）保留 sensevoice.service
-        进程，下一次 App 启动可省去 systemctl 冷启动并直接后台加载模型。
+        ``stop_service=False`` 时保留 sensevoice.service 和已加载模型，
+        下一次 App 启动可直接复用，不需要 /stop_model + /start_model。
         """
         self.stop_watch(timeout=4.0)
         self._warm_stop.set()
@@ -1740,19 +1787,18 @@ class BoardVoiceInput:
                     self._local_http("/stop_model", method="POST", timeout=1.0)
                 except Exception:  # noqa: BLE001
                     pass
-        elif self._warm_thread is not None or self._warm_ready_ms is not None:
+        elif stop_service:
             try:
-                self._local_http("/stop_model", method="POST", timeout=1.0)
+                subprocess.run(["systemctl", "stop", "sensevoice.service"],
+                               stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL,
+                               timeout=8, check=False)
             except Exception:  # noqa: BLE001
                 pass
-            if stop_service:
-                try:
-                    subprocess.run(["systemctl", "stop", "sensevoice.service"],
-                                   stdout=subprocess.DEVNULL,
-                                   stderr=subprocess.DEVNULL,
-                                   timeout=8, check=False)
-                except Exception:  # noqa: BLE001
-                    pass
+        # stop_service=False（看门狗重启/正常退出）：保留已加载的 SenseVoice
+        # 模型，不 POST /stop_model。旧实机事故：/stop_model 后新进程再
+        # /start_model 会报 "Failed to allocate memory for output" 500，
+        # 导致语音全程无反应；留给服务端 30s 心跳超时自行释放即可。
         self._restore_ai_isp()
 
 class LiveFrameGrabber:
