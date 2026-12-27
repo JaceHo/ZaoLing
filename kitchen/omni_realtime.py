@@ -143,7 +143,7 @@ class OmniConfig:
     poll_s: float = 0.2
     input_pace_s: float = 0.0       # 实时 input.append 最小间隔；from_settings 默认 1.02
     audio_settle_s: float = 0.25
-    audio_prebuffer_s: float = 0.9  # 回答首片前预缓冲时长，抹平流式 TTS 分句到达抖动
+    audio_prebuffer_s: float = 1.8  # 回答首片前预缓冲时长：MAP 音频按 ~1s 块间隔 1.4s 到达，1.8s 可抹平块间 0.38s 空档
     barge_probe_s: float = 0.0      # >0 才发射 barge_probe 调试事件（默认关，防刷盘/拖慢主循环）
     initial_audio: bool = True     # 首问 TTS 合成后作为首轮 audio 注入
     initial_tts_timeout_s: float = 45.0
@@ -281,7 +281,7 @@ class OmniConfig:
             audio_settle_s=max(0.0, _num("audio_settle_s", 0.25, float)),
             audio_prebuffer_s=max(0.0, min(2.0, _float_env(
                 "KITCHEN_OMNI_AUDIO_PREBUFFER_S",
-                _num("audio_prebuffer_s", 0.9, float)))),
+                _num("audio_prebuffer_s", 1.6, float)))),
             barge_probe_s=max(0.0, min(30.0, _float_env(
                 "KITCHEN_OMNI_BARGE_PROBE_S",
                 _num("barge_probe_s", 0.0, float)))),
@@ -1037,13 +1037,13 @@ class PacedSpeaker:
     """
 
     def __init__(self, speaker, *, name: str = "kitchen-omni-play",
-                 prebuffer_s: float = 0.0, max_prebuffer_wait_s: float = 1.2):
+                 prebuffer_s: float = 0.0, max_prebuffer_wait_s: float = 2.0):
         self._speaker = speaker
         self._q: queue.Queue = queue.Queue()
         self._stop = threading.Event()
         self._flush = threading.Event()
         self._prebuffer_s = max(0.0, float(prebuffer_s or 0.0))
-        self._max_prebuffer_wait_s = max(0.05, float(max_prebuffer_wait_s or 1.2))
+        self._max_prebuffer_wait_s = max(0.05, float(max_prebuffer_wait_s or 2.0))
         self._first_put_at = 0.0
         self._end_time = 0.0
         self._put_lock = threading.Lock()
@@ -1700,11 +1700,20 @@ class RealtimeEngine:
                         self._emit("text", {"text": shown})
             elif kind == "listen":
                 self._drop_until_listen = False
-                if self._assistant_last_text:
-                    self._assistant_echo_history.append(
-                        (time.monotonic(), self._assistant_last_text))
-                self._assistant_last_text = ""
-                self._text_buf = ""
+                try:
+                    _still_playing = bool(
+                        speaker is not None and speaker.playing())
+                except Exception:
+                    _still_playing = False
+                if not _still_playing:
+                    # 仅在回答音频确实播完后清空文本累积。MAP 偶发在回答中途
+                    # 插入 listen（例如首问单元回执）会把 _text_buf 清掉，后续只
+                    # 收到尾片「吗？」——上一轮真板 qa 里只剩「吗？」就是这个原因。
+                    if self._assistant_last_text:
+                        self._assistant_echo_history.append(
+                            (time.monotonic(), self._assistant_last_text))
+                    self._assistant_last_text = ""
+                    self._text_buf = ""
                 # 作答刚结束的 0.5s 尾音窗不采本地 ASR，避免把扬声器余音当成用户提问
                 self._user_ignore_until = time.monotonic() + 0.5
                 if self._speaking:
