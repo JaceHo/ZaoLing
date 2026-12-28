@@ -1,0 +1,1256 @@
+#!/usr/bin/env python3
+"""Build the 2026-12-28 ZaoLing showcase film (152.5s, 1920x1080, 24fps).
+
+This is the complete story cut for the competition submission:
+  hook -> real hardware intro -> same-frame vision -> app/admin UI ->
+  danger path -> human confirmation -> voice mode -> cooking mode ->
+  task stack -> evidence/audit -> architecture -> outro.
+
+Real material is used wherever available (2026-12-27 Desktop footage and cropped
+management-console screenshots). Four beats without real-board video are clearly
+labeled `MOTION MIMIC` / `示意补位` in-frame and in metadata; they are motion
+graphics over real stills, not fake board recordings. The built-in-mic acoustic
+barge-in limitation and phone-remote-confirm "planned" status are stated plainly.
+
+The film filename intentionally contains `hybrid_draft` so repo gate
+`scripts/review_packet.py` does NOT treat it as the final real-board F5 film.
+
+Run:
+  /opt/homebrew/opt/python@3.12/bin/python3.12 scripts/build_showcase_film.py
+Outputs:
+  video/zaoling_showcase_hybrid_draft_20261228.mp4
+  video/storyboard_showcase_contact_sheet_20261228.png
+  data/showcase_film_20261228.json
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "assets" / "demo"
+BRAND = ROOT / "assets" / "brand"
+CLIPS = ROOT / "video" / "clips"
+SHOTS = ROOT / "video" / "shots"
+OUT_MP4 = ROOT / "video" / "zaoling_showcase_hybrid_draft_20261228.mp4"
+CONTACT_PNG = ROOT / "video" / "storyboard_showcase_contact_sheet_20261228.png"
+META_JSON = ROOT / "data" / "showcase_film_20261228.json"
+
+W, H, FPS = 1920, 1080, 24
+BG = (10, 18, 20)
+CARD = (15, 29, 31)
+CARD2 = (21, 40, 42)
+CARD3 = (27, 49, 51)
+FG = (238, 247, 245)
+MUTED = (164, 186, 182)
+DIM = (116, 142, 140)
+ACCENT = (46, 196, 166)
+AMBER = (242, 178, 107)
+RED = (229, 72, 77)
+LINE = (46, 78, 78)
+FONT_REG = "/System/Library/Fonts/Hiragino Sans GB.ttc"
+FONT_BOLD = "/System/Library/Fonts/Hiragino Sans GB.ttc"
+
+
+def font(size: int, bold: bool = False):
+    try:
+        return ImageFont.truetype(FONT_BOLD if bold else FONT_REG, size=size, index=2 if bold else 0)
+    except Exception:
+        return ImageFont.load_default()
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def probe_duration(path: Path) -> float:
+    out = subprocess.check_output(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)]
+    ).decode().strip()
+    return float(out)
+
+
+def cover(img: Image.Image, w: int, h: int) -> Image.Image:
+    r = max(w / img.width, h / img.height)
+    nw, nh = max(w, int(round(img.width * r))), max(h, int(round(img.height * r)))
+    resized = img.resize((nw, nh), Image.LANCZOS)
+    left, top = (nw - w) // 2, (nh - h) // 2
+    return resized.crop((left, top, left + w, top + h))
+
+
+_GRAD_CACHE: Image.Image | None = None
+
+
+def gradient_overlay() -> Image.Image:
+    global _GRAD_CACHE
+    if _GRAD_CACHE is not None:
+        return _GRAD_CACHE
+    sw, sh = 480, 270
+    small = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+    px = small.load()
+    for y in range(sh):
+        t = y / sh
+        for x in range(sw):
+            left = max(0.0, 1.0 - x / (sw * 0.58))
+            a = int(80 + 72 * t + 68 * left)
+            px[x, y] = (4, 10, 11, min(a, 205))
+    _GRAD_CACHE = small.resize((W, H), Image.BILINEAR)
+    return _GRAD_CACHE
+
+
+def base_canvas(bg_image: Path | str, *, blur: float = 24, dim: float = 0.36) -> Image.Image:
+    im = Image.open(bg_image).convert("RGB") if isinstance(bg_image, (str, Path)) else bg_image.convert("RGB")
+    im = cover(im, W, H).filter(ImageFilter.GaussianBlur(blur))
+    im = Image.eval(im, lambda v: int(v * dim))
+    canvas = im.convert("RGBA")
+    canvas = Image.alpha_composite(canvas, gradient_overlay())
+    draw = ImageDraw.Draw(canvas)
+    # subtle teal corner glow
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse((W - 620, -220, W + 160, 560), fill=(26, 140, 118, 28))
+    gd.ellipse((-260, H - 460, 420, H + 180), fill=(242, 178, 107, 16))
+    canvas = Image.alpha_composite(canvas, glow.filter(ImageFilter.GaussianBlur(60)))
+    return canvas
+
+
+def text_w(draw: ImageDraw.ImageDraw, text: str, f) -> float:
+    return draw.textlength(text, font=f)
+
+
+def wrap(draw: ImageDraw.ImageDraw, text: str, f, max_w: int) -> list[str]:
+    lines: list[str] = []
+    for para in text.split("\n"):
+        cur = ""
+        for ch in para:
+            if cur and draw.textlength(cur + ch, font=f) > max_w:
+                lines.append(cur)
+                cur = ch
+            else:
+                cur += ch
+        lines.append(cur)
+    return lines
+
+
+def draw_wrapped(draw, text: str, x: int, y: int, f, fill, max_w: int, line_h: int | None = None, max_lines: int = 3) -> int:
+    lh = line_h or int(f.size * 1.42)
+    lines = wrap(draw, text, f, max_w)
+    for line in lines[:max_lines]:
+        draw.text((x, y), line, font=f, fill=fill)
+        y += lh
+    return y
+
+
+def pill(canvas: Image.Image, x: int, y: int, text: str, *, size: int = 22, fg=ACCENT,
+         fill=(15, 46, 43), outline=None, bold: bool = False) -> int:
+    d = ImageDraw.Draw(canvas)
+    f = font(size, bold)
+    bb = d.textbbox((0, 0), text, font=f)
+    tw, th = bb[2] - bb[0], bb[3] - bb[1]
+    pad_x = max(12, int(size * 0.62))
+    w = tw + pad_x * 2 + 4
+    h = max(size + 18, th + 18)
+    d.rounded_rectangle((x, y, x + w, y + h), radius=h // 2, fill=fill, outline=outline or fg, width=2)
+    d.text((x + pad_x, y + (h - th) // 2 - bb[1]), text, font=f, fill=fg)
+    return w
+
+
+def card(canvas: Image.Image, box: tuple[int, int, int, int], *, fill=CARD, outline=LINE,
+         radius: int = 26, width: int = 2) -> None:
+    d = ImageDraw.Draw(canvas)
+    d.rounded_rectangle(box, radius=radius, fill=fill, outline=outline, width=width)
+
+
+def header(canvas: Image.Image, right_text: str, *, right_color=ACCENT) -> None:
+    d = ImageDraw.Draw(canvas)
+    logo = BRAND / "zaoling-icon-1024.png"
+    if logo.exists():
+        lg = Image.open(logo).convert("RGBA").resize((46, 46), Image.LANCZOS)
+        canvas.alpha_composite(lg, (64, 28))
+    d = ImageDraw.Draw(canvas)
+    d.text((124, 26), "灶灵 ZaoLing", font=font(28, True), fill=FG)
+    d.text((126, 64), "一块板，三种模式 · 硬件厨房 Agent · 2026-12-28", font=font(17), fill=DIM)
+    rf = font(19, True)
+    rw = d.textlength(right_text, font=rf)
+    x0 = W - 64 - int(rw) - 34
+    d.rounded_rectangle((x0, 32, W - 64, 76), radius=22, fill=(15, 40, 39), outline=right_color, width=2)
+    d.text((x0 + 17, 43), right_text, font=rf, fill=right_color)
+    d.line((64, 104, W - 64, 104), fill=LINE, width=1)
+
+
+def footer(canvas: Image.Image, progress: float, left_text: str) -> None:
+    d = ImageDraw.Draw(canvas)
+    d.text((64, 1010), left_text, font=font(18), fill=DIM)
+    right = "灶灵 ZaoLing · Showcase cut · 2026-12-28"
+    rw = d.textlength(right, font=font(17))
+    d.text((W - 64 - rw, 1011), right, font=font(17), fill=DIM)
+    x0, x1, y = 64, W - 64, 1050
+    d.rounded_rectangle((x0, y, x1, y + 4), radius=2, fill=(30, 54, 54))
+    xp = x0 + int((x1 - x0) * max(0.0, min(1.0, progress)))
+    if xp > x0:
+        d.rounded_rectangle((x0, y, xp, y + 4), radius=2, fill=ACCENT)
+
+
+def paste_image(canvas: Image.Image, src: Path | Image.Image, box: tuple[int, int, int, int], *,
+                fit: str = "contain", radius: int = 18, bg=(8, 15, 17), outline=LINE, pad: int = 0) -> None:
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(layer)
+    ld.rounded_rectangle((0, 0, w - 1, h - 1), radius=radius, fill=bg + (255,), outline=outline + (255,), width=2)
+    im = Image.open(src).convert("RGB") if isinstance(src, (str, Path)) else src.convert("RGB")
+    iw, ih = max(1, w - 2 * pad), max(1, h - 2 * pad)
+    if fit == "cover":
+        resized = cover(im, iw, ih)
+    else:
+        r = min(iw / im.width, ih / im.height)
+        nw, nh = max(1, int(im.width * r)), max(1, int(im.height * r))
+        resized = im.resize((nw, nh), Image.LANCZOS)
+    mask = Image.new("L", resized.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, resized.width - 1, resized.height - 1), radius=max(2, radius - 4), fill=255)
+    px = (w - resized.width) // 2
+    py = (h - resized.height) // 2
+    layer.paste(resized, (px, py), mask)
+    canvas.alpha_composite(layer, (x0, y0))
+
+
+def center_text(draw: ImageDraw.ImageDraw, text: str, y: int, f, fill, *, cx: int = W // 2) -> None:
+    bb = draw.textbbox((0, 0), text, font=f)
+    draw.text((cx - (bb[2] - bb[0]) // 2 - bb[0], y), text, font=f, fill=fill)
+
+
+def scene_pill_left(x: int = 64, y: int = 138) -> None:  # reserved for readability
+    pass
+
+
+def draw_pill(d: ImageDraw.ImageDraw, x: int, y: int, text: str, *, size: int = 21, fg=ACCENT,
+              fill=(15, 46, 43), outline=None, bold: bool = False) -> int:
+    f = font(size, bold)
+    bb = d.textbbox((0, 0), text, font=f)
+    tw, th = bb[2] - bb[0], bb[3] - bb[1]
+    pad_x = max(12, int(size * 0.62))
+    w = tw + pad_x * 2 + 4
+    h = max(size + 18, th + 18)
+    d.rounded_rectangle((x, y, x + w, y + h), radius=h // 2, fill=fill, outline=outline or fg, width=2)
+    d.text((x + pad_x, y + (h - th) // 2 - bb[1]), text, font=f, fill=fg)
+    return w
+
+
+def stat_row(canvas: Image.Image, x: int, y: int, w: int, h: int, tag: str, tag_color, title: str,
+             detail: str, badge: str | None = None, badge_color=None) -> None:
+    card(canvas, (x, y, x + w, y + h), fill=CARD2, outline=LINE, radius=18)
+    d = ImageDraw.Draw(canvas)
+    if tag:
+        draw_pill(d, x + 24, y + 20, tag, size=19, fg=tag_color, fill=(16, 42, 41))
+    tx = x + 24
+    if tag:
+        bb = d.textbbox((0, 0), tag, font=font(19, True))
+        tx = x + 36 + (bb[2] - bb[0] + 24)
+    d.text((tx, y + 22), title, font=font(27, True), fill=FG)
+    d.text((x + 26, y + 68), detail, font=font(22), fill=MUTED)
+    if badge:
+        bf = font(20, True)
+        bw = d.textlength(badge, font=bf) + 28
+        d.rounded_rectangle((x + w - bw - 22, y + 22, x + w - 22, y + 62), radius=20,
+                            fill=(40, 26, 22) if badge_color == AMBER else (16, 58, 52) if badge_color == ACCENT else (58, 24, 26),
+                            outline=badge_color or ACCENT, width=2)
+        d.text((x + w - bw - 8, y + 28), badge, font=bf, fill=badge_color or ACCENT)
+
+
+def build_hook(canvas: Image.Image) -> None:
+    header(canvas, "COMPETITION SHOWCASE · 2026-12-28", right_color=ACCENT)
+    d = ImageDraw.Draw(canvas)
+    draw_pill(d, 104, 168, "巡检 · 烹饪 · 语音", size=25, fg=ACCENT, fill=(14, 48, 44))
+    f_title = font(98, True)
+    d.text((100, 242), "离开厨房，", font=f_title, fill=FG)
+    x = 100
+    y = 362
+    for seg, col in (("灶还热着", AMBER), ("怎么办？", FG)):
+        d.text((x, y), seg, font=f_title, fill=col)
+        x += d.textlength(seg, font=f_title)
+    d.rounded_rectangle((104, 500, 560, 510), radius=5, fill=ACCENT)
+    draw_wrapped(d, "灶灵 ZaoLing —— 一块会盯灶、会教做菜、也能边做边问的硬件 Agent",
+                 104, 540, font(34, True), FG, 1130, 52, 2)
+    draw_wrapped(d, "松果 CAM · 640×480 · 本地优先 · 开源仓库 github.com/JaceHo/ZaoLing",
+                 104, 668, font(24), MUTED, 1120, 38, 2)
+    x = 104
+    for label, col in (("真板实拍", ACCENT), ("同帧三目标", AMBER), ("可复核证据链", ACCENT)):
+        x += draw_pill(d, x, 760, label, size=24, fg=col, fill=(16, 40, 39)) + 16
+    # right real photo card
+    card(canvas, (1328, 132, 1852, 994), fill=CARD, outline=LINE, radius=28)
+    paste_image(canvas, ASSETS / "kitchen_hero_20261227.png", (1352, 156, 1828, 946), fit="cover", radius=20)
+    draw_pill(d, 1372, 168, "2026-12-27 真拍 · 厨房全景", size=19, fg=FG, fill=(8, 18, 20), outline=LINE)
+    footer(canvas, 0.02, "真实厨房原片 + 品牌片头；后续所有示意段均在画面内明确标注")
+
+
+def render_intro_plate(canvas: Image.Image, mode: str) -> None:
+    header(canvas, "REAL FOOTAGE · 真板实拍", right_color=ACCENT)
+    d = ImageDraw.Draw(canvas)
+    card(canvas, (76, 132, 676, 994), fill=CARD, outline=LINE, radius=28)
+    # video overlay window
+    card(canvas, (98, 154, 654, 968), fill=(8, 15, 17), outline=(38, 62, 62), radius=18)
+    card(canvas, (728, 132, 1848, 994), fill=CARD, outline=LINE, radius=28)
+    if mode == "kitchen":
+        draw_pill(d, 768, 166, "01 · 真实厨房 → 真板就位", size=23, fg=ACCENT, fill=(15, 48, 44))
+        d.text((766, 226), "一块板，三种模式", font=font(70, True), fill=FG)
+        d.text((768, 320), "装在灶台上方的松果 CAM，不是电脑模拟器", font=font(28), fill=MUTED)
+        rows = [
+            ("巡", "巡检模式", "同帧看灶台、水槽和人在场", ACCENT),
+            ("烹", "灶台私厨", "食材池核对 → 推荐 → 分步教学", AMBER),
+            ("语", "语音模式", "边做边问，顺序多轮", ACCENT),
+        ]
+        y = 404
+        for glyph, title, desc, col in rows:
+            card(canvas, (768, y, 1808, y + 106), fill=CARD2, outline=LINE, radius=18)
+            d.rounded_rectangle((792, y + 20, 858, y + 86), radius=33, fill=(14, 46, 42), outline=col, width=2)
+            gb = d.textbbox((0, 0), glyph, font=font(31, True))
+            d.text((825 - (gb[2] - gb[0]) // 2 - gb[0], y + 53 - (gb[3] - gb[1]) // 2 - gb[1]), glyph, font=font(31, True), fill=col)
+            d.text((884, y + 16), title, font=font(31, True), fill=FG)
+            d.text((884, y + 58), desc, font=font(23), fill=MUTED)
+            y += 124
+        x = 768
+        for label, col in (("真板实拍 2026-12-27", ACCENT), ("松果 CAM 640×480", MUTED), ("本地优先", AMBER)):
+            x += draw_pill(d, x, 812, label, size=21, fg=col, fill=(16, 40, 39)) + 12
+        d.text((768, 902), "真实硬件 · 非渲染替身；三种模式共用同一套相机与状态机", font=font(23), fill=MUTED)
+    else:
+        draw_pill(d, 768, 166, "01 · 真板就位", size=23, fg=ACCENT, fill=(15, 48, 44))
+        draw_wrapped(d, "屏幕朝向做饭的人\n状态机常驻看护", 766, 224, font(58, True), FG, 1020, 78, 2)
+        cards = [
+            ("01", "同一套相机", "巡检 / 烹饪 / 语音共用 640×480 画面"),
+            ("02", "离开厨房模式", "「我出门了」进入 away，宽限后才升级告警"),
+            ("03", "每一眼有证据", "状态、时间、事件在管理台同步可查"),
+        ]
+        y = 414
+        for no, title, desc in cards:
+            card(canvas, (768, y, 1808, y + 106), fill=CARD2, outline=LINE, radius=18)
+            d.text((792, y + 28), no, font=font(34, True), fill=ACCENT)
+            d.text((878, y + 16), title, font=font(31, True), fill=FG)
+            d.text((878, y + 58), desc, font=font(23), fill=MUTED)
+            y += 124
+        draw_pill(d, 768, 820, "真实硬件原片 · 2026-12-27 · 720×1280 竖屏", size=21, fg=AMBER, fill=(38, 31, 20))
+        d.text((768, 904), "真机安装位置：灶台上方；屏幕面向做饭的人", font=font(23), fill=MUTED)
+    footer(canvas, 0.10, "真实素材：2026-12-27 竖屏实拍 · 厨房 → 灶台上方真板")
+
+
+def build_vision(canvas: Image.Image) -> None:
+    header(canvas, "REAL CONSOLE + STRUCTURED OUTPUT", right_color=AMBER)
+    d = ImageDraw.Draw(canvas)
+    card(canvas, (64, 132, 830, 994), fill=CARD, outline=LINE, radius=28)
+    d.text((96, 158), "真实管理台镜像 · 2026-12-27 22:53", font=font(22, True), fill=ACCENT)
+    draw_pill(d, 700, 154, "REAL", size=18, fg=ACCENT, fill=(15, 44, 41))
+    paste_image(canvas, ASSETS / "console_remote_board_20261227.png", (92, 204, 802, 930), fit="contain", radius=16, pad=4)
+    d.text((96, 946), "同帧真实相机画面 + 管理台 danger 红条", font=font(21), fill=MUTED)
+    # right
+    draw_pill(d, 882, 138, "02 · VISION / 同帧三目标", size=22, fg=ACCENT, fill=(15, 48, 44))
+    d.text((880, 192), "同一帧，三个目标一起看", font=font(62, True), fill=FG)
+    d.text((882, 274), "不是一句聊天：结构化事件 + 置信度 + 跨帧状态机", font=font(24), fill=MUTED)
+    rows = [
+        ("灶台", "锅具干烧风险 · 中", "状态 warn", AMBER, AMBER),
+        ("水槽", "未见异常", "状态 safe", ACCENT, ACCENT),
+        ("人在场", "未检测到人", "状态 unattended", AMBER, AMBER),
+    ]
+    y = 326
+    for name, desc, badge, bcol, tcol in rows:
+        card(canvas, (882, y, 1856, y + 112), fill=CARD2, outline=LINE, radius=18)
+        d.text((906, y + 20), name, font=font(29, True), fill=FG)
+        d.text((906, y + 62), desc, font=font(23), fill=MUTED)
+        bf = font(20, True)
+        bw = int(d.textlength(badge, font=bf)) + 30
+        d.rounded_rectangle((1856 - bw - 22, y + 28, 1856 - 22, y + 70), radius=21,
+                            fill=(42, 29, 20) if bcol == AMBER else (16, 58, 52), outline=bcol, width=2)
+        d.text((1856 - bw - 7, y + 35), badge, font=bf, fill=bcol)
+        y += 132
+    card(canvas, (882, 738, 1856, 892), fill=(14, 32, 34), outline=ACCENT, radius=18)
+    d.text((908, 758), "MiniCPM-V  →  结构化 verdict  →  状态机  →  告警", font=font(25, True), fill=ACCENT)
+    d.text((908, 804), "看不清 → unknown，不假报 safe；人离家后宽限升级。", font=font(25), fill=FG)
+    d.text((908, 846), "跨帧一致 + 分级处置 + 哈希留痕，都由确定性工程兜底。", font=font(22), fill=MUTED)
+    d.text((882, 924), "左：真实管理台镜像（22:53）；右：结构化输出重构示意 · 真板动态三目标待补拍",
+           font=font(19), fill=DIM)
+    footer(canvas, 0.21, "真实管理台截图 + 结构化验证逻辑；03/04/05 真板动态镜头仍在补拍清单")
+
+
+def build_app_admin(canvas: Image.Image) -> None:
+    header(canvas, "REAL APP UI + ADMIN SITE", right_color=ACCENT)
+    d = ImageDraw.Draw(canvas)
+    # left real phone /control video card
+    card(canvas, (64, 132, 488, 994), fill=CARD, outline=LINE, radius=28)
+    card(canvas, (82, 154, 470, 850), fill=(8, 15, 17), outline=(38, 62, 62), radius=18)
+    draw_pill(d, 90, 864, "真实手机 /control 录屏", size=19, fg=ACCENT, fill=(15, 44, 41))
+    d.text((90, 916), "远程查看 · 模式切换 · 快捷菜单", font=font(20), fill=MUTED)
+    d.text((90, 952), "画面来自 2026-12-27 手机实拍", font=font(18), fill=DIM)
+    # middle admin console
+    card(canvas, (520, 132, 1224, 994), fill=CARD, outline=LINE, radius=28)
+    d.text((550, 156), "电脑管理台 · 远程控制实时画面", font=font(23, True), fill=ACCENT)
+    paste_image(canvas, ASSETS / "console_remote_overview_20261227.png", (546, 204, 1198, 900), fit="contain", radius=16, pad=4)
+    d.text((550, 922), "真板镜像 · 自动刷新 1.5s · 模式与快捷菜单", font=font(21), fill=MUTED)
+    # right app UI
+    draw_pill(d, 1258, 138, "03 · APP & ADMIN", size=22, fg=ACCENT, fill=(15, 48, 44))
+    d.text((1256, 192), "同一个入口，三块屏", font=font(56, True), fill=FG)
+    d.text((1258, 272), "状态同一真源；手机只上传和查看，决策在板端", font=font(23), fill=MUTED)
+    card(canvas, (1258, 330, 1538, 832), fill=(8, 15, 17), outline=LINE, radius=22)
+    paste_image(canvas, ASSETS / "phone_capture_20261227.png", (1266, 338, 1530, 824), fit="contain", radius=18, pad=0)
+    card(canvas, (1562, 330, 1842, 832), fill=(8, 15, 17), outline=LINE, radius=22)
+    paste_image(canvas, ASSETS / "phone_capture_inbox_20261227.png", (1570, 338, 1834, 824), fit="contain", radius=18, pad=0)
+    d.text((1258, 850), "手机 /capture", font=font(22, True), fill=FG)
+    d.text((1258, 886), "拍一张 · 补充食材", font=font(20), fill=MUTED)
+    d.text((1562, 850), "已收记录", font=font(22, True), fill=FG)
+    d.text((1562, 886), "巡检 / 补食材 严格隔离", font=font(20), fill=MUTED)
+    d.text((1258, 932), "真实界面截图 2026-12-27 · 无个人聊天/账号信息", font=font(18), fill=DIM)
+    footer(canvas, 0.30, "真实手机录屏 + 真实管理台/手机截图；手机端入口只负责采集与查看")
+
+
+def build_danger(canvas: Image.Image) -> None:
+    header(canvas, "REAL CONSOLE MIRROR + NOTIFICATION MOCK", right_color=AMBER)
+    d = ImageDraw.Draw(canvas)
+    card(canvas, (64, 132, 834, 994), fill=CARD, outline=LINE, radius=28)
+    d.text((96, 158), "真实管理台镜像 · 2026-12-27 22:53", font=font(22, True), fill=ACCENT)
+    paste_image(canvas, ASSETS / "console_remote_board_20261227.png", (92, 204, 806, 916), fit="contain", radius=16, pad=4)
+    d.text((96, 940), "红色告警条：[kitchen] 锅具干烧风险（中）", font=font(22), fill=AMBER)
+    draw_pill(d, 886, 138, "04 · DANGER PATH", size=22, fg=RED, fill=(48, 20, 22))
+    d.text((884, 192), "离开厨房 ≠ 离开画框", font=font(64, True), fill=FG)
+    # timeline
+    items = [
+        ("1", "触发条件", "away + 灶热 + 无人看管 → 15s 宽限", "15s", AMBER),
+        ("2", "升级 danger", "屏幕红条 + 语音喊话 + 手机推送", "danger", RED),
+        ("3", "同一时刻留痕", "带图事件 + SHA-256 哈希链", "SHA-256", ACCENT),
+    ]
+    y = 310
+    for no, title, detail, badge, col in items:
+        h = 126 if no != "2" else 138
+        card(canvas, (886, y, 1856, y + h), fill=CARD2, outline=col if no == "2" else LINE, radius=18)
+        d.rounded_rectangle((910, y + 26, 958, y + 74), radius=24, fill=(40, 24, 24) if col == RED else (16, 44, 42), outline=col, width=2)
+        nb = d.textbbox((0, 0), no, font=font(25, True))
+        d.text((934 - (nb[2] - nb[0]) // 2 - nb[0], y + 50 - (nb[3] - nb[1]) // 2 - nb[1]), no, font=font(25, True), fill=col)
+        d.text((976, y + 22), title, font=font(29, True), fill=FG)
+        d.text((976, y + 68), detail, font=font(24), fill=MUTED)
+        bf = font(20, True)
+        bw = int(d.textlength(badge, font=bf)) + 30
+        d.rounded_rectangle((1856 - bw - 22, y + 32, 1856 - 22, y + 74), radius=21,
+                            fill=(48, 20, 22) if col == RED else (42, 30, 20) if col == AMBER else (16, 58, 52),
+                            outline=col, width=2)
+        d.text((1856 - bw - 7, y + 39), badge, font=bf, fill=col)
+        y += h + 14
+    # notification mock
+    card(canvas, (886, 762, 1856, 906), fill=(22, 28, 30), outline=AMBER, radius=18)
+    d.rounded_rectangle((886, 762, 898, 906), radius=6, fill=AMBER)
+    d.rounded_rectangle((920, 788, 972, 840), radius=26, fill=(42, 30, 20), outline=AMBER, width=2)
+    d.text((934, 798), "灶", font=font(24, True), fill=AMBER)
+    d.text((990, 784), "灶灵预警 · 灶台仍有余温，厨房无人看管", font=font(25, True), fill=FG)
+    d.text((990, 832), "飞书机器人通道已就绪 · 推送界面示意（真拍脱敏待补）", font=font(20), fill=MUTED)
+    d.text((1810, 790), "刚刚", font=font(19), fill=DIM)
+    d.text((886, 932), "左：真实管理台镜像；右下：推送界面示意 · 真实 danger 红屏与手机推送待补拍",
+           font=font(19), fill=DIM)
+    footer(canvas, 0.42, "危险路径：away + 灶热 + 无人 → 宽限 → danger → 屏幕 + 语音 + 推送 + 哈希留痕")
+
+
+def build_confirm(canvas: Image.Image) -> None:
+    header(canvas, "MOTION MIMIC · 交互示意", right_color=AMBER)
+    d = ImageDraw.Draw(canvas)
+    card(canvas, (72, 132, 636, 994), fill=CARD, outline=LINE, radius=28)
+    paste_image(canvas, ASSETS / "board_hardware_hero_20261227.png", (94, 154, 614, 938), fit="contain", radius=18, pad=4)
+    draw_pill(d, 104, 172, "示意补位", size=20, fg=AMBER, fill=(40, 30, 18))
+    d.text((94, 950), "真实真板素材 · 交互过程为示意", font=font(20), fill=MUTED)
+    draw_pill(d, 704, 138, "05 · HUMAN IN THE LOOP · 交互示意", size=22, fg=AMBER, fill=(44, 32, 18))
+    d.text((702, 192), "设备旁说一句：「我在这里」", font=font(58, True), fill=FG)
+    card(canvas, (704, 300, 1856, 466), fill=CARD2, outline=ACCENT, radius=20)
+    d.text((736, 318), "“我在这里”", font=font(58, True), fill=ACCENT)
+    # waveform
+    bx = 1070
+    heights = [20, 42, 68, 48, 88, 56, 34, 74, 96, 62, 40, 78, 52, 30, 64, 86, 46, 26]
+    for i, hh in enumerate(heights):
+        xx = bx + i * 24
+        d.rounded_rectangle((xx, 382 - hh // 2, xx + 10, 382 + hh // 2), radius=5, fill=ACCENT)
+    d.text((738, 412), "设备旁语音 / 触屏确认 · 确认窗口内降级", font=font(23), fill=MUTED)
+    card(canvas, (704, 494, 1856, 654), fill=CARD, outline=LINE, radius=20)
+    states = [
+        ("danger", "当前状态", RED, (48, 20, 22)),
+        ("确认窗口 90s", "人在环路", AMBER, (44, 32, 18)),
+        ("safe", "窗口内降级", ACCENT, (16, 58, 52)),
+    ]
+    x = 744
+    for i, (label, sub, col, fill) in enumerate(states):
+        wbox = 320
+        d.rounded_rectangle((x, 520, x + wbox, 626), radius=18, fill=fill, outline=col, width=2)
+        lb = d.textbbox((0, 0), label, font=font(32, True))
+        d.text((x + (wbox - (lb[2] - lb[0])) // 2 - lb[0], 538), label, font=font(32, True), fill=col)
+        sb = d.textbbox((0, 0), sub, font=font(20))
+        d.text((x + (wbox - (sb[2] - sb[0])) // 2 - sb[0], 586), sub, font=font(20), fill=MUTED)
+        x += wbox
+        if i < 2:
+            d.text((x + 18, 548), "→", font=font(46, True), fill=MUTED)
+            x += 80
+    d.text((704, 692), "降级在当前确认窗口内生效，事件仍如实留痕，不静默抹掉历史。", font=font(26), fill=MUTED)
+    card(canvas, (704, 794, 1856, 934), fill=(38, 31, 20), outline=AMBER, radius=18)
+    d.text((734, 816), "MOTION MIMIC · 真拍待补", font=font(24, True), fill=AMBER)
+    d.text((734, 862), "设备旁确认动作尚未拍到；手机远程确认仍为规划中，不冒充已实现。", font=font(24), fill=FG)
+    d.text((704, 952), "真拍清单：05.mp4（设备旁「我在这里」确认降级）", font=font(19), fill=DIM)
+    footer(canvas, 0.52, "交互示意：基于已验证的确认降级逻辑；真板确认动作待补拍，手机远程确认未上线")
+
+
+def build_voice(canvas: Image.Image) -> None:
+    header(canvas, "MOTION MIMIC · 交互示意", right_color=AMBER)
+    d = ImageDraw.Draw(canvas)
+    card(canvas, (64, 132, 582, 994), fill=CARD, outline=LINE, radius=28)
+    paste_image(canvas, ASSETS / "board_hardware_hero_20261227.png", (88, 154, 558, 938), fit="contain", radius=18, pad=4)
+    draw_pill(d, 96, 172, "示意补位", size=20, fg=AMBER, fill=(40, 30, 18))
+    d.text((88, 950), "真实真板素材 · 语音交互为示意", font=font(20), fill=MUTED)
+    draw_pill(d, 650, 138, "06 · VOICE MODE · 交互示意", size=22, fg=AMBER, fill=(44, 32, 18))
+    d.text((648, 192), "边做边问，顺序多轮", font=font(62, True), fill=FG)
+    # chat bubbles
+    def bubble(x, y, w, h, text, *, user=False, size=30):
+        d.rounded_rectangle((x, y, x + w, y + h), radius=22,
+                            fill=(22, 62, 58) if user else CARD2,
+                            outline=ACCENT if user else LINE, width=2)
+        f = font(size, user)
+        d.text((x + 28, y + (h - size) // 2 - 4), text, font=f, fill=FG if not user else (240, 255, 251))
+    bubble(1238, 298, 618, 84, "鸡蛋要煎多久？", user=True, size=30)
+    bubble(650, 400, 896, 98, "中火 2–3 分钟，翻面再煎 1 分钟。", size=30)
+    bubble(1288, 516, 568, 78, "火候要调吗？", user=True, size=28)
+    bubble(650, 612, 820, 92, "先中火，起泡后转小火。", size=30)
+    # status rows
+    card(canvas, (650, 734, 1240, 796), fill=(16, 50, 46), outline=ACCENT, radius=16)
+    d.ellipse((676, 756, 692, 772), fill=ACCENT)
+    d.text((704, 750), "顺序多轮 · 已验证", font=font(23, True), fill=ACCENT)
+    card(canvas, (1260, 734, 1856, 796), fill=(16, 50, 46), outline=ACCENT, radius=16)
+    d.ellipse((1286, 756, 1302, 772), fill=ACCENT)
+    d.text((1314, 750), "QA USB 近端输入 · 3 轮通过", font=font(22, True), fill=ACCENT)
+    card(canvas, (650, 814, 1856, 892), fill=(42, 28, 20), outline=AMBER, radius=16)
+    d.text((676, 832), "! 内置麦声学打断：2026-12-27 复测未通过", font=font(25, True), fill=AMBER)
+    d.text((676, 864), "统一口径：近端输入路径支持随时打断；内置麦声学打断未通过", font=font(19), fill=MUTED)
+    d.text((650, 928), "语音交互示意 · 已验证路径与未通过项分开标注，不夸大「可随时打断」",
+           font=font(19), fill=DIM)
+    footer(canvas, 0.60, "交互示意：顺序多轮 / QA USB 已通过；内置麦声学打断复测失败，如实标注")
+
+
+def build_stack(canvas: Image.Image) -> None:
+    header(canvas, "MOTION MIMIC · 交互示意", right_color=AMBER)
+    d = ImageDraw.Draw(canvas)
+    card(canvas, (64, 132, 624, 994), fill=CARD, outline=LINE, radius=28)
+    paste_image(canvas, ASSETS / "board_done_hero_20261227.png", (86, 154, 602, 938), fit="contain", radius=18, pad=4)
+    draw_pill(d, 96, 172, "示意补位", size=20, fg=AMBER, fill=(40, 30, 18))
+    d.text((86, 950), "真实完成态照片 · 任务栈交互为示意", font=font(20), fill=MUTED)
+    draw_pill(d, 700, 138, "08 · TASK STACK · 交互示意", size=22, fg=AMBER, fill=(44, 32, 18))
+    d.text((698, 192), "先等等 → 挂起；回来继续 → 接着走", font=font(54, True), fill=FG)
+    rows = [
+        ("进行中", ACCENT, "做菜：玉米炒虾仁 · 第 3/7 步", "计时 04:12 · 当前步骤上下文保留"),
+        ("用户说", AMBER, "「先等等」", "任务挂起：保留步骤、计时、会话上下文"),
+        ("用户说", ACCENT, "「回来继续」", "从第 3/7 步恢复，计时接着走"),
+    ]
+    y = 304
+    for tag, col, title, desc in rows:
+        card(canvas, (700, y, 1856, y + 132), fill=CARD2, outline=LINE, radius=18)
+        draw_pill(d, 724, y + 15, tag, size=18, fg=col, fill=(16, 42, 41) if col == ACCENT else (42, 30, 20))
+        d.text((724, y + 55), title, font=font(28, True), fill=FG)
+        d.text((724, y + 93), desc, font=font(21), fill=MUTED)
+        y += 146
+    d.text((700, 768), "长任务可中断、可恢复、可查询；不是重开一局。", font=font(27), fill=MUTED)
+    card(canvas, (700, 824, 1856, 944), fill=(38, 31, 20), outline=AMBER, radius=18)
+    d.text((730, 844), "MOTION MIMIC · 真拍待补", font=font(23, True), fill=AMBER)
+    d.text((730, 886), "会话栈实现与单测已入库；真人语音验收录屏待补拍。", font=font(23), fill=FG)
+    d.text((700, 958), "真拍清单：07c_suspend_resume.mp4（挂起 / 恢复会话栈）", font=font(19), fill=DIM)
+    footer(canvas, 0.72, "交互示意：基于已实现的挂起/恢复会话栈；真板真人语音录屏待补拍")
+
+
+def build_evidence(canvas: Image.Image) -> None:
+    header(canvas, "REAL CONSOLE + AUDIT CHAIN", right_color=ACCENT)
+    d = ImageDraw.Draw(canvas)
+    card(canvas, (64, 132, 824, 994), fill=CARD, outline=LINE, radius=28)
+    d.text((94, 158), "真实管理台 · 第 7/8 步 · 风险 unknown", font=font(22, True), fill=ACCENT)
+    paste_image(canvas, ASSETS / "console_step_unknown_20261227.png", (90, 204, 798, 892), fit="contain", radius=16, pad=4)
+    d.text((94, 920), "红条：「暂时没看清画面，请留意现场，稍后会再确认」", font=font(20), fill=AMBER)
+    draw_pill(d, 862, 138, "09 · EVIDENCE / 过程可查", size=22, fg=ACCENT, fill=(15, 48, 44))
+    d.text((860, 192), "每一步，都留证据", font=font(64, True), fill=FG)
+    cards = [
+        ("01  动作", "板端执行每一步", ACCENT),
+        ("02  验证", "ack / state_ok / unknown", ACCENT),
+        ("03  留痕", "带图事件 + SHA-256 哈希链", AMBER),
+        ("04  回看", "管理台与手机同一入口", ACCENT),
+    ]
+    coords = [(860, 310), (1362, 310), (860, 500), (1362, 500)]
+    for (title, desc, col), (x, y) in zip(cards, coords):
+        card(canvas, (x, y, x + 474, y + 162), fill=CARD2, outline=LINE, radius=18)
+        d.text((x + 26, y + 26), title, font=font(28, True), fill=col)
+        d.text((x + 26, y + 88), desc, font=font(23), fill=MUTED)
+    d.text((860, 702), "无法验证就写 unknown；旧记录不篡改、可导出复核。", font=font(26), fill=MUTED)
+    card(canvas, (860, 772, 1836, 892), fill=(14, 32, 34), outline=ACCENT, radius=18)
+    d.text((886, 790), "哈希链示意（SHA-256 · prev → next）", font=font(20, True), fill=ACCENT)
+    d.text((886, 832), "7f3a…e9c1   →   9b24…4d0a   →   2c77…1a8f", font=font(26, True), fill=FG)
+    d.text((860, 936), "真实管理台截图 + 审计链结构示意 · 对应脚本 scripts/review_packet.py / audit 模块",
+           font=font(18), fill=DIM)
+    footer(canvas, 0.80, "真实管理台第 7/8 步与 unknown 红条；动作验证与 SHA-256 链在仓库中有实现与测试")
+
+
+def build_arch(canvas: Image.Image) -> None:
+    # Full generated one-pager already 1920x1080; keep every word readable.
+    im = Image.open(ASSETS / "architecture_one_pager.png").convert("RGB")
+    if im.size != (W, H):
+        im = cover(im, W, H)
+    canvas.paste(im, (0, 0))
+
+
+def build_outro(canvas: Image.Image) -> None:
+    header(canvas, "OUTRO · 开源可复现", right_color=ACCENT)
+    d = ImageDraw.Draw(canvas)
+    logo = BRAND / "zaoling-icon-1024.png"
+    if logo.exists():
+        lg = Image.open(logo).convert("RGBA").resize((150, 150), Image.LANCZOS)
+        canvas.alpha_composite(lg, (W // 2 - 75, 148))
+        d = ImageDraw.Draw(canvas)
+    center_text(d, "灶灵 ZaoLing", 316, font(86, True), FG)
+    center_text(d, "我家厨房请了个「灶灵」——替我盯灶，也教我开小灶", 446, font(38, True), AMBER)
+    chips = ["巡检", "烹饪", "语音"]
+    widths = []
+    fchip = font(28, True)
+    for c in chips:
+        widths.append(int(d.textlength(c, font=fchip)) + 56)
+    total = sum(widths) + 28 * (len(chips) - 1)
+    x = (W - total) // 2
+    for c, wc in zip(chips, widths):
+        d.rounded_rectangle((x, 536, x + wc, 600), radius=32, fill=(16, 48, 44), outline=ACCENT, width=2)
+        cb = d.textbbox((0, 0), c, font=fchip)
+        d.text((x + (wc - (cb[2] - cb[0])) // 2 - cb[0], 568 - (cb[3] - cb[1]) // 2 - cb[1]), c, font=fchip, fill=ACCENT)
+        x += wc + 28
+    center_text(d, "本地优先 · 开源可复现 · github.com/JaceHo/ZaoLing", 646, font(30, True), FG)
+    center_text(d, "全片素材：2026-12-27 真板 / 手机 / 管理台实拍 + 明确标注的交互示意", 738, font(22), MUTED)
+    center_text(d, "真板动态补拍清单见 docs/VIDEO-SHOT-PROVIDE-AUDIT-2026-12-27.md", 780, font(19), DIM)
+    footer(canvas, 1.0, "灶灵 ZaoLing · 一块板，三种模式 · 巡检 / 烹饪 / 语音")
+
+
+def render_cook_still_plate(canvas: Image.Image, kind: str) -> None:
+    header(canvas, "REAL CONSOLE + REAL BOARD FOOTAGE", right_color=ACCENT)
+    d = ImageDraw.Draw(canvas)
+    specs = {
+        "pool": {
+            "img": ASSETS / "console_pool_20261227.png", "label": "真实管理台镜像 · 21:44 · 核对食材",
+            "pill": "07 · COOK / 灶台私厨 · 食材池", "title": "先核对，再推荐",
+            "bullets": [
+                "食材池 15 样：相机 + 手机补拍 + 口述",
+                "真实画面见生菜、鸡蛋、枸杞、冬瓜、土豆等",
+                "核对确认后才进入推荐，不替用户先拿菜",
+            ],
+            "note": "真实管理台镜像截图 · 2026-12-27 21:44 · 食材池 15 样",
+        },
+        "recommend": {
+            "img": ASSETS / "console_recommend_20261227.png", "label": "真实管理台镜像 · 21:59 · 推荐态",
+            "pill": "07 · COOK / 灶台私厨 · 推荐", "title": "推荐 3/4：玉米炒虾仁",
+            "bullets": [
+                "食材 16 样 · 缺 1 样虾仁 · 约 12 分钟",
+                "预估比外卖省 15–25 元 · 本地 163 道菜谱检索",
+                "推荐是核对食材池后的结果，不自由编菜谱",
+            ],
+            "note": "真实管理台镜像截图 · 2026-12-27 21:59 · 推荐玉米炒虾仁",
+        },
+        "step": {
+            "img": ASSETS / "console_step_unknown_20261227.png", "label": "真实管理台镜像 · 22:07 · 第 7/8 步",
+            "pill": "07 · COOK / 失败路径如实呈现", "title": "第 7/8 步 · 风险 unknown",
+            "bullets": [
+                "玉米排骨汤 · 计时 19:51 正在走",
+                "顶部状态如实显示「风险 unknown」",
+                "暂时没看清画面：提示留意现场，稍后再确认",
+            ],
+            "note": "真实管理台镜像截图 · 2026-12-27 22:07 · 失败路径也不假装 safe",
+        },
+    }
+    sp = specs[kind]
+    card(canvas, (64, 132, 904, 994), fill=CARD, outline=LINE, radius=28)
+    d.text((94, 158), sp["label"], font=font(22, True), fill=ACCENT)
+    paste_image(canvas, sp["img"], (90, 202, 878, 956), fit="contain", radius=16, pad=4)
+    card(canvas, (940, 132, 1856, 994), fill=CARD, outline=LINE, radius=28)
+    draw_pill(d, 974, 164, sp["pill"], size=22, fg=ACCENT, fill=(15, 48, 44))
+    d.text((972, 226), sp["title"], font=font(62, True), fill=FG)
+    d.line((974, 330, 1822, 330), fill=LINE, width=2)
+    y = 372
+    for b in sp["bullets"]:
+        card(canvas, (972, y, 1824, y + 104), fill=CARD2, outline=LINE, radius=18)
+        d.ellipse((998, y + 44, 1014, y + 60), fill=ACCENT)
+        draw_wrapped(d, b, 1034, y + 32, font(26), FG, 758, 40, 2)
+        y += 124
+    d.text((974, 806), "确定性工程：本地菜谱检索 + 状态机 + 计时", font=font(24), fill=MUTED)
+    d.text((974, 856), "拍照 / 手机补图 / 随口说，三源统一食材池", font=font(24), fill=MUTED)
+    d.text((974, 932), sp["note"], font=font(20), fill=DIM)
+    footer(canvas, 0.72, "真实素材：管理台镜像截图 3 拍 + 真板完成态实拍")
+
+
+def render_cook_done_plate(canvas: Image.Image) -> None:
+    header(canvas, "REAL BOARD FOOTAGE · 完成态", right_color=ACCENT)
+    d = ImageDraw.Draw(canvas)
+    card(canvas, (64, 132, 624, 994), fill=CARD, outline=LINE, radius=28)
+    d.text((92, 158), "真板实拍 · 2026-12-27 · 62.4–68.4s", font=font(21, True), fill=ACCENT)
+    card(canvas, (90, 200, 598, 956), fill=(8, 15, 17), outline=(38, 62, 62), radius=18)
+    card(canvas, (690, 132, 1856, 994), fill=CARD, outline=LINE, radius=28)
+    draw_pill(d, 724, 164, "07 · 灶台私厨 · 完成态", size=22, fg=ACCENT, fill=(15, 48, 44))
+    d.text((722, 226), "琥珀核桃仁，", font=font(64, True), fill=FG)
+    d.text((722, 310), "做好了，趁热吃", font=font(64, True), fill=AMBER)
+    d.line((724, 414, 1822, 414), fill=LINE, width=2)
+    bullets = [
+        "板端「灶台私厨」做完最后一步的真实提示",
+        "分步语音 + 计时 + 完成态，都在同一块板",
+        "画面为 2026-12-27 竖屏实拍，非管理台模拟",
+    ]
+    y = 456
+    for b in bullets:
+        card(canvas, (722, y, 1824, y + 100), fill=CARD2, outline=LINE, radius=18)
+        d.ellipse((748, y + 42, 764, y + 58), fill=AMBER)
+        d.text((782, y + 30), b, font=font(26), fill=FG)
+        y += 120
+    draw_pill(d, 724, 848, "REAL BOARD FOOTAGE · 62.4–68.4s", size=21, fg=AMBER, fill=(38, 31, 20))
+    d.text((724, 920), "真实真板完成态原片；分镜旁白覆盖原声", font=font(22), fill=MUTED)
+    footer(canvas, 0.72, "真实素材：管理台镜像截图 3 拍 + 真板完成态实拍")
+
+
+# ---------------------------------------------------------------------------
+# Timeline & encoding
+# ---------------------------------------------------------------------------
+SCENES = [
+    {
+        "id": "hook", "title": "片头钩子", "duration": 4.5, "progress": 0.02,
+        "kind": "plate", "render": build_hook, "bg": "kitchen",
+        "right": "COMPETITION SHOWCASE · 2026-12-28",
+        "footer": "真实厨房原片 + 品牌片头；后续所有示意段均在画面内明确标注",
+        "vo": "离开厨房，灶还热着怎么办？",
+        "material": "real kitchen still + typography",
+    },
+    {
+        "id": "intro", "title": "一块板，三种模式", "duration": 12.0, "progress": 0.10,
+        "kind": "intro", "bg": "kitchen",
+        "right": "REAL FOOTAGE · 真板实拍",
+        "footer": "真实素材：2026-12-27 竖屏实拍 · 厨房 → 灶台上方真板",
+        "vo": "这是灶灵，一块装在灶台上方的松果 CAM。巡检、烹饪、语音，三种模式共用同一块板、同一套状态机。",
+        "material": "real clips d7_kitchen + d7_board (2026-12-27)",
+    },
+    {
+        "id": "vision", "title": "同一帧，三个目标一起看", "duration": 17.0, "progress": 0.21,
+        "kind": "plate", "render": build_vision, "bg": "console_remote_board",
+        "right": "REAL CONSOLE + STRUCTURED OUTPUT",
+        "footer": "真实管理台截图 + 结构化验证逻辑；02/03/04 真板动态镜头仍在补拍清单",
+        "vo": "同一帧画面，它同时看灶台、水槽和人在不在场。模型输出结构化隐患与置信度，确定性状态机做跨帧判断；看不清就报 unknown，不假报 safe。",
+        "material": "real console mirror screenshot + structured-output motion graphic",
+    },
+    {
+        "id": "app_admin", "title": "同一个入口，三块屏", "duration": 14.0, "progress": 0.30,
+        "kind": "video_plate", "render": build_app_admin, "bg": "console_remote_overview",
+        "right": "REAL APP UI + ADMIN SITE",
+        "footer": "真实手机录屏 + 真实管理台/手机截图；手机端入口只负责采集与查看",
+        "vo": "电脑管理台、手机补拍页和远程控制页，看到的是同一套状态和同一份证据；手机只负责上传和查看，决策仍在板端。",
+        "clip": "weixin_phone_remote_20261227.mp4", "video_box": (88, 160, 464, 844),
+        "material": "real phone /control clip + real console & phone /capture screenshots",
+    },
+    {
+        "id": "danger", "title": "离开厨房 ≠ 离开画框", "duration": 18.0, "progress": 0.42,
+        "kind": "plate", "render": build_danger, "bg": "console_remote_board",
+        "right": "REAL CONSOLE MIRROR + NOTIFICATION MOCK",
+        "footer": "真实管理台镜像 + 推送界面示意 · 真实 danger 红屏与手机推送待补拍",
+        "vo": "真正危险的不是看到火，而是离开厨房后，灶还热、画面里又没人。十五秒宽限一过，升级为 danger：屏幕红条、语音喊话、手机推送，同一时刻写进哈希事件链。",
+        "material": "real console mirror screenshot + notification mock (labeled)",
+    },
+    {
+        "id": "confirm", "title": "设备旁说一句：我在这里", "duration": 12.0, "progress": 0.52,
+        "kind": "plate", "render": build_confirm, "bg": "board_hardware_hero",
+        "right": "MOTION MIMIC · 交互示意", "mimic": True,
+        "footer": "交互示意：基于已验证的确认降级逻辑；真板确认动作待补拍，手机远程确认未上线",
+        "vo": "设备旁一句「我在这里」，确认窗口内就降级为 safe；手机远程确认仍在规划，不冒充已实现。",
+        "material": "real board hardware still + motion-graphic mimic (labeled)",
+    },
+    {
+        "id": "voice", "title": "边做边问，顺序多轮", "duration": 15.5, "progress": 0.60,
+        "kind": "plate", "render": build_voice, "bg": "board_hardware_hero",
+        "right": "MOTION MIMIC · 交互示意", "mimic": True,
+        "footer": "交互示意：顺序多轮 / QA USB 已通过；内置麦声学打断复测失败，如实标注",
+        "vo": "回到厨房，直接问：鸡蛋要煎多久？语音模式接住追问。顺序多轮和 USB 近端输入已验证；内置麦声学打断复测未通过，如实标注。",
+        "material": "real board hardware still + motion-graphic dialogue mimic (labeled)",
+    },
+    {
+        "id": "cook", "title": "同一块板，灶台私厨", "duration": 25.0, "progress": 0.72,
+        "kind": "cook_sequence",
+        "right": "REAL CONSOLE + REAL BOARD FOOTAGE",
+        "footer": "真实素材：管理台镜像截图 3 拍 + 真板完成态实拍",
+        "vo": "同一块板，换个身份就是灶台私厨。拍台面、手机补图、随口说，三源汇成一个食材池；先核对，再推荐。一百六十三道真实菜谱本地确定性检索，不让模型自由编步骤。做菜时每一步有语音和计时；看不清就报 unknown，提醒留意现场。",
+        "material": "real console screenshots 21:44/21:59/22:07 + real board completion clip 62.4-68.4s",
+    },
+    {
+        "id": "stack", "title": "先等等 / 回来继续", "duration": 10.0, "progress": 0.80,
+        "kind": "plate", "render": build_stack, "bg": "board_done_hero",
+        "right": "MOTION MIMIC · 交互示意", "mimic": True,
+        "footer": "交互示意：基于已实现的挂起/恢复会话栈；真板真人语音录屏待补拍",
+        "vo": "做到一半被叫走？说「先等等」，任务挂起；回来说「回来继续」，它接着刚才的步骤和计时。",
+        "material": "real board completion still + motion-graphic task stack mimic (labeled)",
+    },
+    {
+        "id": "evidence", "title": "每一步，都留证据", "duration": 8.5, "progress": 0.86,
+        "kind": "plate", "render": build_evidence, "bg": "console_step_unknown",
+        "right": "REAL CONSOLE + AUDIT CHAIN",
+        "footer": "真实管理台第 7/8 步与 unknown 红条；动作验证与 SHA-256 链在仓库中有实现与测试",
+        "vo": "每一步动作都有验证、带图事件和 SHA-256 哈希链，可回看、可复核。",
+        "material": "real console step-unknown screenshot + audit chain motion graphic",
+    },
+    {
+        "id": "arch", "title": "本地 MiniCPM 三层混合架构", "duration": 14.0, "progress": 0.93,
+        "kind": "plate", "render": build_arch, "bg": "architecture_one_pager",
+        "right": "ARCH · LOCAL MINICPM",
+        "footer": "自动生成架构一页图 · 来源 docs/MODEL-CONTRIBUTION.md · docs/LOCAL-MODEL.md",
+        "vo": "模型不是 API 套壳：板端听和看，MiniCPM 做判定和问答；菜谱、计时、任务栈和失败兜底交给确定性工程。",
+        "material": "generated architecture one-pager (docs-derived)",
+    },
+    {
+        "id": "outro", "title": "片尾 · 灶灵 ZaoLing", "duration": 8.5, "progress": 1.0,
+        "kind": "plate", "render": build_outro, "bg": "kitchen",
+        "right": "OUTRO · 开源可复现",
+        "footer": "灶灵 ZaoLing · 一块板，三种模式 · 巡检 / 烹饪 / 语音",
+        "vo": "我家厨房请了个灶灵：替我盯灶，也教我开小灶。开源仓库：GitHub 搜索 JaceHo 斜杠 ZaoLing。",
+        "material": "brand outro over real kitchen still",
+    },
+]
+
+
+def asset_path(name: str) -> Path:
+    if name == "kitchen":
+        return ASSETS / "kitchen_hero_20261227.png"
+    if name == "console_remote_board":
+        return ASSETS / "console_remote_board_20261227.png"
+    if name == "console_remote_overview":
+        return ASSETS / "console_remote_overview_20261227.png"
+    if name == "console_step_unknown":
+        return ASSETS / "console_step_unknown_20261227.png"
+    if name == "board_hardware_hero":
+        return ASSETS / "board_hardware_hero_20261227.png"
+    if name == "board_done_hero":
+        return ASSETS / "board_done_hero_20261227.png"
+    if name == "architecture_one_pager":
+        return ASSETS / "architecture_one_pager.png"
+    raise KeyError(name)
+
+
+def render_plate_for(scene: dict, out_png: Path) -> None:
+    canvas = base_canvas(asset_path(scene["bg"]))
+    fn = scene.get("render")
+    if fn is not None:
+        fn(canvas)
+    else:
+        # intro pair
+        mode = scene["id"]
+        canvas = base_canvas(asset_path("kitchen" if mode == "intro_kitchen" else "board_hardware_hero"))
+        render_intro_plate(canvas, "kitchen" if mode == "intro_kitchen" else "board")
+    canvas.convert("RGB").save(out_png, optimize=True)
+
+
+def encode_plate(plate: Path, dur: float, out: Path, *, fade_in: bool = False, fade_out: bool = False,
+                 zoom: float = 0.00011) -> None:
+    frames = int(round(dur * FPS))
+    vf = (
+        f"scale=3840:2160:flags=lanczos,"
+        f"zoompan=z='min(zoom+{zoom:.5f},1.035)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+        f":d={frames}:s={W}x{H}:fps={FPS}"
+    )
+    if fade_in:
+        vf += ",fade=t=in:st=0:d=0.4"
+    if fade_out:
+        vf += f",fade=t=out:st={max(0.0, dur - 0.5):.2f}:d=0.5"
+    vf += ",format=yuv420p"
+    subprocess.run([
+        "ffmpeg", "-y", "-loglevel", "error", "-i", str(plate), "-vf", vf,
+        "-frames:v", str(frames), "-r", str(FPS), "-c:v", "libx264", "-preset", "medium",
+        "-crf", "19", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", str(out),
+    ], check=True)
+
+
+def encode_video_plate(plate: Path, clip: Path, box: tuple[int, int, int, int], dur: float, out: Path) -> None:
+    x0, y0, x1, y1 = box
+    vw, vh = x1 - x0, y1 - y0
+    frames = int(round(dur * FPS))
+    vf = (
+        f"[1:v]fps={FPS},scale={vw}:{vh}:force_original_aspect_ratio=decrease,"
+        f"pad={vw}:{vh}:(ow-iw)/2:(oh-ih)/2:color=0x0a1416,setsar=1[fg];"
+        f"[0:v][fg]overlay={x0}:{y0}:shortest=1,format=yuv420p[v]"
+    )
+    subprocess.run([
+        "ffmpeg", "-y", "-loglevel", "error",
+        "-loop", "1", "-framerate", str(FPS), "-i", str(plate),
+        "-stream_loop", "-1", "-i", str(clip),
+        "-filter_complex", vf, "-map", "[v]", "-t", f"{dur:.3f}",
+        "-frames:v", str(frames), "-r", str(FPS),
+        "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+        "-movflags", "+faststart", "-an", str(out),
+    ], check=True)
+
+
+def encode_existing_clip(clip: Path, dur: float, out: Path) -> None:
+    frames = int(round(dur * FPS))
+    subprocess.run([
+        "ffmpeg", "-y", "-loglevel", "error", "-i", str(clip), "-t", f"{dur:.3f}",
+        "-vf", f"fps={FPS},scale={W}:{H},format=yuv420p",
+        "-frames:v", str(frames), "-r", str(FPS),
+        "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+        "-movflags", "+faststart", "-an", str(out),
+    ], check=True)
+
+
+def make_tts(text: str, dur: float, out_wav: Path) -> tuple[int, float]:
+    if not shutil.which("say"):
+        raise RuntimeError("macOS say not found; run with --no-voice to skip narration")
+    with tempfile.TemporaryDirectory(prefix="zaoling_tts_") as td:
+        last = None
+        for rate in (190, 200, 210, 220):
+            aiff = Path(td) / f"vo_{rate}.aiff"
+            raw = Path(td) / f"raw_{rate}.wav"
+            subprocess.run(["say", "-v", "Tingting", "-r", str(rate), "-o", str(aiff), text], check=True)
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(aiff), "-ar", "48000", "-ac", "1", str(raw)], check=True)
+            d = probe_duration(raw)
+            last = (rate, d)
+            if d <= dur - 0.25:
+                subprocess.run([
+                    "ffmpeg", "-y", "-loglevel", "error", "-i", str(raw),
+                    "-af", f"apad=whole_dur={dur:.3f},atrim=0:{dur:.3f}",
+                    "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(out_wav),
+                ], check=True)
+                return rate, d
+        raise RuntimeError(f"VO too long for scene ({dur:.2f}s): {last} :: {text}")
+
+
+def make_music_bed(dur: float, out_wav: Path) -> Path | None:
+    """Generate a very quiet ambient pad (deterministic; no third-party asset).
+
+    Peak around -31 dBFS so it glues scene transitions under narration without
+    competing with speech. Uses numpy when available; otherwise skipped.
+    """
+    try:
+        import wave
+        import numpy as np
+    except Exception:
+        return None
+    sr = 48000
+    n = int(round(dur * sr))
+    t = np.arange(n, dtype=np.float64) / sr
+    chords = [
+        (0.0, 47.5, [73.42, 110.0, 146.83, 185.0]),      # D major: hook..vision
+        (47.5, 93.0, [61.74, 92.5, 123.47, 146.83]),     # B minor: danger/confirm/voice
+        (93.0, 136.5, [49.0, 73.42, 98.0, 123.47]),      # G major: cooking..evidence
+        (136.5, dur, [73.42, 110.0, 146.83, 185.0]),     # D major: architecture/outro
+    ]
+    left = np.zeros(n, dtype=np.float64)
+    right = np.zeros(n, dtype=np.float64)
+    xf = 3.0
+    for a, b, notes in chords:
+        env = np.clip((t - (a - xf)) / xf, 0.0, 1.0) * np.clip(((b + xf) - t) / xf, 0.0, 1.0)
+        seg_l = np.zeros(n, dtype=np.float64)
+        seg_r = np.zeros(n, dtype=np.float64)
+        for j, f in enumerate(notes):
+            lfo = 0.80 + 0.20 * np.sin(2 * np.pi * (0.055 + 0.006 * j) * t + j * 1.3)
+            ph = 2 * np.pi * f * t + j * 0.8
+            tone = (np.sin(ph) + 0.18 * np.sin(2 * ph) + 0.06 * np.sin(3 * ph)) * lfo
+            pan = 0.12 * np.sin(2 * np.pi * (0.031 + 0.004 * j) * t + j)
+            seg_l += tone * (1.0 + pan)
+            seg_r += tone * (1.0 - pan)
+        left += seg_l * env
+        right += seg_r * env
+    # gentle airy noise (very low), deterministic seed
+    rng = np.random.default_rng(20261228)
+    noise = rng.standard_normal(n)
+    # cheap one-pole low-pass to make it soft
+    alpha = 0.0025
+    air = np.zeros(n, dtype=np.float64)
+    acc = 0.0
+    for i in range(0, n, 1):
+        acc += alpha * (noise[i] - acc)
+        air[i] = acc
+    left += air * 0.22
+    right += np.roll(air, 11) * 0.22
+    # fades
+    fade = np.ones(n, dtype=np.float64)
+    fi = int(1.5 * sr)
+    fo = int(3.0 * sr)
+    fade[:fi] = np.linspace(0.0, 1.0, fi)
+    fade[-fo:] = np.linspace(1.0, 0.0, fo)
+    left *= fade
+    right *= fade
+    peak = max(np.max(np.abs(left)), np.max(np.abs(right)), 1e-9)
+    gain = 0.032 / peak  # about -30 dBFS peak
+    stereo = np.stack([left * gain, right * gain], axis=1)
+    pcm = np.int16(np.clip(stereo, -1.0, 1.0) * 32767)
+    with wave.open(str(out_wav), "wb") as wf:
+        wf.setnchannels(2)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(pcm.tobytes())
+    return out_wav
+
+
+def concat_media(paths: list[Path], out: Path, *, audio: bool = False) -> None:
+    lst = out.with_suffix(".concat.txt")
+    lst.write_text("".join(f"file '{p.resolve()}'\n" for p in paths), encoding="utf-8")
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst)]
+    if audio:
+        cmd += ["-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2"]
+    else:
+        cmd += ["-c", "copy"]
+    cmd += [str(out)]
+    subprocess.run(cmd, check=True)
+    lst.unlink(missing_ok=True)
+
+
+def make_contact_sheet(video: Path, tmp: Path, total_dur: float) -> None:
+    cols, rows = 4, 3
+    tw, th, label_h, gap = 460, 259, 44, 16
+    cw, ch = tw + gap, th + label_h + gap
+    top = 110
+    sheet_w = cols * cw + gap
+    sheet_h = top + rows * ch + gap
+    sheet = Image.new("RGB", (sheet_w, sheet_h), BG)
+    d = ImageDraw.Draw(sheet)
+    logo = BRAND / "zaoling-icon-1024.png"
+    if logo.exists():
+        lg = Image.open(logo).convert("RGBA").resize((48, 48), Image.LANCZOS)
+        sheet.paste(lg, (gap + 4, 26), lg)
+    d.text((gap + 68, 24), f"灶灵 ZaoLing · {total_dur:.1f}s 完整成片候选（含明确标注的交互示意）", font=font(27, True), fill=FG)
+    d.text((gap + 70, 64), "2026-12-28 · 1920×1080 · 24fps · 真实素材 + MOTION MIMIC 补位", font=font(18), fill=MUTED)
+    mid_frames = []
+    for i, sc in enumerate(SCENES):
+        t = sc["start"] + sc["duration"] / 2
+        fp = tmp / f"mid_{i:02d}.jpg"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{t:.3f}", "-i", str(video),
+                        "-frames:v", "1", "-q:v", "2", str(fp)], check=True)
+        mid_frames.append(fp)
+    for i, (sc, fp) in enumerate(zip(SCENES, mid_frames)):
+        r, c = divmod(i, cols)
+        x = gap + c * cw
+        y = top + r * ch
+        img = Image.open(fp).convert("RGB").resize((tw, th), Image.LANCZOS)
+        sheet.paste(img, (x, y))
+        d.rounded_rectangle((x, y + th, x + tw, y + th + label_h - 8), radius=0, fill=CARD2)
+        tag = "示意补位" if sc.get("mimic") else "真实素材" if sc.get("kind") != "plate" or sc["id"] in ("hook", "vision", "danger", "evidence") else "架构图"
+        col = AMBER if sc.get("mimic") else ACCENT
+        d.text((x + 12, y + th + 9), f"{i+1:02d} {sc['title']}", font=font(18, True), fill=FG)
+        d.text((x + tw - 96, y + th + 10), f"{sc['duration']:.1f}s", font=font(16), fill=col)
+    sheet.save(CONTACT_PNG, optimize=True)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-voice", action="store_true")
+    ap.add_argument("--plates-only", action="store_true")
+    ap.add_argument("--keep-temp", action="store_true")
+    args = ap.parse_args()
+
+    # timeline
+    t = 0.0
+    for sc in SCENES:
+        sc["start"] = t
+        t += sc["duration"]
+        sc["end"] = t
+    total = t
+    if total > 180.0:
+        raise SystemExit(f"film exceeds 180s: {total}")
+    print(f"timeline total = {total:.1f}s, scenes = {len(SCENES)}")
+
+    required = [
+        ASSETS / "kitchen_hero_20261227.png", ASSETS / "console_remote_board_20261227.png",
+        ASSETS / "console_remote_overview_20261227.png", ASSETS / "board_hardware_hero_20261227.png",
+        ASSETS / "board_done_hero_20261227.png", ASSETS / "console_step_unknown_20261227.png",
+        ASSETS / "architecture_one_pager.png", ASSETS / "phone_capture_20261227.png",
+        ASSETS / "phone_capture_inbox_20261227.png", ASSETS / "console_pool_20261227.png",
+        ASSETS / "console_recommend_20261227.png", CLIPS / "d7_kitchen_20261227.mp4",
+        CLIPS / "d7_board_20261227.mp4", CLIPS / "d7_board_done_20261227.mp4",
+        CLIPS / "weixin_phone_remote_20261227.mp4",
+    ]
+    missing = [str(p) for p in required if not p.exists()]
+    if missing:
+        raise SystemExit("missing required derived assets:\n  " + "\n  ".join(missing))
+
+    tmp = Path(tempfile.mkdtemp(prefix="zaoling_showcase_build_"))
+    print("build temp:", tmp)
+    try:
+        # plates
+        plates: dict[str, dict[str, Path]] = {}
+        for sc in SCENES:
+            sid = sc["id"]
+            if sc["kind"] == "cook_sequence":
+                dd = {}
+                for kind in ("pool", "recommend", "step"):
+                    p = tmp / f"cook_{kind}.png"
+                    canvas = base_canvas(asset_path("console_remote_board"))
+                    render_cook_still_plate(canvas, kind)
+                    canvas.convert("RGB").save(p, optimize=True)
+                    dd[kind] = p
+                p = tmp / "cook_done.png"
+                canvas = base_canvas(asset_path("board_done_hero"))
+                render_cook_done_plate(canvas)
+                canvas.convert("RGB").save(p, optimize=True)
+                dd["done"] = p
+                plates[sid] = dd
+                continue
+            if sc["kind"] == "intro":
+                pa, pb = tmp / "intro_kitchen.png", tmp / "intro_board.png"
+                for p, mode in ((pa, "intro_kitchen"), (pb, "intro_board")):
+                    canvas = base_canvas(asset_path("kitchen" if mode == "intro_kitchen" else "board_hardware_hero"))
+                    render_intro_plate(canvas, "kitchen" if mode == "intro_kitchen" else "board")
+                    p.write_bytes(b"")  # placeholder to keep type checkers calm
+                    canvas.convert("RGB").save(p, optimize=True)
+                plates[sid] = {"kitchen": pa, "board": pb}
+            else:
+                p = tmp / f"{sid}.png"
+                render_plate_for(sc, p)
+                plates[sid] = {"main": p}
+        if args.plates_only:
+            outdir = ROOT / "scratch" / "showcase_plates_preview"
+            outdir.mkdir(parents=True, exist_ok=True)
+            for sid, dd in plates.items():
+                for k, p in dd.items():
+                    shutil.copy2(p, outdir / f"{sid}_{k}.png")
+            print("plates saved to", outdir)
+            return 0
+
+        # encode scene clips + tts
+        clip_paths: list[Path] = []
+        wav_paths: list[Path] = []
+        vo_report = []
+        for i, sc in enumerate(SCENES):
+            sid = sc["id"]
+            out_clip = tmp / f"scene_{i:02d}_{sid}.mp4"
+            fade_in = i == 0
+            fade_out = i == len(SCENES) - 1
+            if sc["kind"] == "plate":
+                if sid == "arch":
+                    # architecture slide full-bleed, only slight zoom
+                    encode_plate(plates[sid]["main"], sc["duration"], out_clip, fade_in=fade_in, fade_out=fade_out, zoom=0.00005)
+                else:
+                    encode_plate(plates[sid]["main"], sc["duration"], out_clip, fade_in=fade_in, fade_out=fade_out)
+            elif sc["kind"] == "intro":
+                a = tmp / "intro_a.mp4"
+                b = tmp / "intro_b.mp4"
+                encode_video_plate(plates[sid]["kitchen"], CLIPS / "d7_kitchen_20261227.mp4", (104, 160, 648, 962), 5.5, a)
+                encode_video_plate(plates[sid]["board"], CLIPS / "d7_board_20261227.mp4", (104, 160, 648, 962), 6.5, b)
+                concat_media([a, b], out_clip)
+            elif sc["kind"] == "video_plate":
+                encode_video_plate(plates[sid]["main"], CLIPS / sc["clip"], sc["video_box"], sc["duration"], out_clip)
+            elif sc["kind"] == "cook_sequence":
+                parts = []
+                for kind, dur in (("pool", 6.5), ("recommend", 6.5), ("step", 6.0)):
+                    part = tmp / f"cook_{kind}.mp4"
+                    encode_plate(plates[sid][kind], dur, part)
+                    parts.append(part)
+                done_part = tmp / "cook_done.mp4"
+                encode_video_plate(plates[sid]["done"], CLIPS / "d7_board_done_20261227.mp4", (94, 204, 594, 952), 6.0, done_part)
+                parts.append(done_part)
+                concat_media(parts, out_clip)
+            else:
+                raise ValueError(sc["kind"])
+            clip_paths.append(out_clip)
+            d = probe_duration(out_clip)
+            if abs(d - sc["duration"]) > 0.08:
+                print(f"WARNING scene {sid} duration {d:.3f} != target {sc['duration']:.2f}")
+            if args.no_voice:
+                wav = tmp / f"silence_{i:02d}.wav"
+                subprocess.run([
+                    "ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+                    f"anullsrc=r=48000:cl=stereo:d={sc['duration']:.3f}", "-c:a", "pcm_s16le", str(wav),
+                ], check=True)
+                vo_report.append((sid, None, None))
+            else:
+                wav = tmp / f"vo_{i:02d}_{sid}.wav"
+                rate, vd = make_tts(sc["vo"], sc["duration"], wav)
+                vo_report.append((sid, rate, vd))
+                print(f"VO {sid:10s} rate={rate} dur={vd:.2f}s / scene={sc['duration']:.2f}s")
+            wav_paths.append(wav)
+
+        # concatenate video + audio
+        if args.no_voice:
+            silent_full = tmp / "full_silent.mp4"
+            concat_media(clip_paths, silent_full, audio=False)
+            cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(silent_full), "-c", "copy",
+                   "-movflags", "+faststart", str(OUT_MP4)]
+            subprocess.run(cmd, check=True)
+        else:
+            video_full = tmp / "full_video.mp4"
+            audio_full = tmp / "full_voice.wav"
+            concat_media(clip_paths, video_full, audio=False)
+            concat_media(wav_paths, audio_full, audio=True)
+            bed_wav = make_music_bed(total, tmp / "music_bed.wav")
+            if bed_wav is not None:
+                fc = (
+                    "[1:a]loudnorm=I=-16:TP=-1.5:LRA=11[vo];"
+                    "[2:a]volume=1.0[bed];"
+                    "[vo][bed]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.89[aout]"
+                )
+                subprocess.run([
+                    "ffmpeg", "-y", "-loglevel", "error", "-i", str(video_full), "-i", str(audio_full),
+                    "-i", str(bed_wav), "-filter_complex", fc,
+                    "-map", "0:v:0", "-map", "[aout]", "-c:v", "copy",
+                    "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
+                    "-shortest", "-movflags", "+faststart", str(OUT_MP4),
+                ], check=True)
+            else:
+                subprocess.run([
+                    "ffmpeg", "-y", "-loglevel", "error", "-i", str(video_full), "-i", str(audio_full),
+                    "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
+                    "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k",
+                    "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart", str(OUT_MP4),
+                ], check=True)
+        final_dur = probe_duration(OUT_MP4)
+        print(f"final: {OUT_MP4}  duration={final_dur:.3f}s  size={OUT_MP4.stat().st_size}")
+
+        make_contact_sheet(OUT_MP4, tmp, final_dur)
+
+        # metadata
+        meta = {
+            "schema": "zaoling.showcase_film.v1",
+            "date": "2026-12-28",
+            "repo": "JaceHo/ZaoLing",
+            "output": str(OUT_MP4.relative_to(ROOT)),
+            "duration_s": round(final_dur, 3),
+            "timeline_target_s": round(total, 2),
+            "resolution": "1920x1080",
+            "fps": FPS,
+            "voice": "macOS say Tingting (rate auto-fit 190-220) + loudnorm -16 LUFS" if not args.no_voice else "none",
+            "music_bed": "generated quiet ambient pad (~-30 dBFS peak) under narration; deterministic" if not args.no_voice else "none",
+            "contact_sheet": str(CONTACT_PNG.relative_to(ROOT)),
+            "sha256": sha256_file(OUT_MP4),
+            "size_bytes": OUT_MP4.stat().st_size,
+            "scenes": [
+                {
+                    "index": i + 1, "id": sc["id"], "title": sc["title"],
+                    "start_s": round(sc["start"], 2), "end_s": round(sc["end"], 2),
+                    "duration_s": sc["duration"], "kind": sc["kind"],
+                    "mimic": bool(sc.get("mimic", False)),
+                    "material": sc["material"],
+                    "vo": sc["vo"],
+                    "vo_rate": vo_report[i][1], "vo_duration_s": round(vo_report[i][2], 2) if vo_report[i][2] else None,
+                }
+                for i, sc in enumerate(SCENES)
+            ],
+            "mimic_segments": [
+                {"id": sc["id"], "start_s": round(sc["start"], 2), "end_s": round(sc["end"], 2), "label": "MOTION MIMIC · 示意补位"}
+                for sc in SCENES if sc.get("mimic")
+            ],
+            "limitations": [
+                "Film is a complete showcase cut with clearly labeled motion-mimic beats; it is NOT the final real-board F5 film and keeps `hybrid_draft` in its filename so review_packet.py stays pending=1.",
+                "No real-board dynamic footage yet for 02.mp4, 04a_danger_board.mp4, 04b_phone_push.mp4, 05.mp4, 06_usb_barge.mp4, 07c_suspend_resume.mp4, 08_a.mp4.",
+                "Built-in mic acoustic barge-in failed the 2026-12-27 retest; only near-end QA USB barge-in is claimed.",
+                "Phone remote confirmation remains planned; /control page is remote viewing/control only.",
+                "Notification card in danger scene is a labeled UI mock; only the Feishu channel readiness is verified from console config.",
+            ],
+        }
+        META_JSON.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print("metadata:", META_JSON)
+        print("contact sheet:", CONTACT_PNG)
+        return 0
+    finally:
+        if args.keep_temp:
+            print("kept temp:", tmp)
+        else:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
