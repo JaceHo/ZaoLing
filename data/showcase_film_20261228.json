@@ -10,8 +10,8 @@
   "voice": "macOS say Tingting (rate auto-fit 190-220) + loudnorm -16 LUFS",
   "music_bed": "generated quiet ambient pad (~-30 dBFS peak) under narration; deterministic",
   "contact_sheet": "video/storyboard_showcase_contact_sheet_20261228.png",
-  "sha256": "9343250d78100c6fe7d94c7f03d85416e82dc39d54d1fb6020b7f014c7f2d6a5",
-  "size_bytes": 46498806,
+  "sha256": "905b07f80933be9549b9de7c7252dd92978e0cb3eb497f512a0fc207f1efb71a",
+  "size_bytes": 45263458,
   "scenes": [
     {
       "index": 1,
