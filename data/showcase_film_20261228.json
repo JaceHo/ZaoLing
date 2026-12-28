@@ -7,12 +7,36 @@
   "timeline_target_s": 160.5,
   "resolution": "1920x1080",
   "fps": 24,
-  "voice": "macOS say Tingting (rate auto-fit 190-250) + loudnorm -16 LUFS",
-  "music_bed": "generated quiet ambient pad under narration; deterministic",
+  "voice": "edge-tts-local zf_xiaoxiao (zh-CN-XiaoxiaoNeural, speed 1.10) via vxo_tts.py; neural, not system TTS",
+  "music_bed": "original deterministic layered BGM (warm pad + felt keys + pluck arpeggio + round bass + soft shaker/kick); bed target -20.5 LUFS, sidechain ducked under VO; final -14 LUFS target",
+  "tts": {
+    "provider": "edge-tts-local",
+    "service": "http://127.0.0.1:8882",
+    "voice": "zf_xiaoxiao",
+    "model": "zh-CN-XiaoxiaoNeural",
+    "speed": 1.1,
+    "run_dir": ".vxo/tools/tts/zaoling-microbeats-edge-zf-xiaoxiao",
+    "lines_json": ".vxo/tools/tts/lines_microbeats_zaoling.json",
+    "voice_lead_s": 0.06,
+    "overflow_count": 0
+  },
+  "audio_mix": {
+    "vo_in_lufs": -19.7,
+    "vo_true_peak_db": -5.1,
+    "bed_in_lufs": -16.9,
+    "bed_true_peak_db": -4.0,
+    "bed_target_lufs": -20.5,
+    "voice_target_lufs": -16.0,
+    "final_lufs": -14.1,
+    "final_true_peak_db": -1.3,
+    "gain_vo_db": 3.7,
+    "gain_bed_db": -3.6,
+    "ducking": "sidechaincompress threshold=0.022 ratio=4 attack=18ms release=420ms"
+  },
   "contact_sheet": "video/storyboard_showcase_contact_sheet_20261228.png",
   "subtitles": "video/zaoling_showcase_20261228.zh.srt",
-  "sha256": "39519bf85feb4597fd48c7ec57236ec24d150052a3a96a338bb911eaa5125ca1",
-  "size_bytes": 32727684,
+  "sha256": "e27204ab8d37de5b7671d1a6df72ef9827939410d942d402a6d0a88686a46643",
+  "size_bytes": 32789441,
   "cro_review": "docs/CRO-SHOWCASE-VIDEO-2026-12-28.md",
   "vxo_audit": "docs/VXO-AUDIT-SHOWCASE-2026-12-28.md",
   "vxo_plan_manifest": ".vxo/optimize/optimized_manifest.json",
@@ -24,39 +48,43 @@
       "parent_scene": "s01_hook",
       "title": "片头 · 一个 Agent 帮你打理厨房",
       "start_s": 0.0,
-      "end_s": 2.9,
-      "duration_s": 2.9,
+      "end_s": 2.8,
+      "duration_s": 2.8,
       "role": "hook",
       "kicker": "HOOK",
       "mimic": false,
       "layout": "hook",
       "material": "real kitchen still + typography",
-      "vo": "灶灵：一个帮你打理厨房的 Agent。",
+      "vo": "一个 Agent，帮你打理厨房。",
       "on_screen_text": "一个 Agent，帮你打理厨房",
       "takeaway": "3 秒内知道灶灵是帮你打理厨房的 Agent",
       "notes": "真实厨房静帧 + 首屏大标题",
-      "vo_rate": 220,
-      "vo_duration_s": 2.65
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 2.62
     },
     {
       "index": 2,
       "id": "s01b",
       "parent_scene": "s01_hook",
       "title": "片头 · 3 个技能",
-      "start_s": 2.9,
+      "start_s": 2.8,
       "end_s": 6.0,
-      "duration_s": 3.1,
+      "duration_s": 3.2,
       "role": "context",
       "kicker": "3 技能",
       "mimic": false,
       "layout": "skills",
       "material": "real kitchen still + 3 skill badges",
-      "vo": "巡检、烹饪、语音，3 个技能。",
+      "vo": "巡检、烹饪、语音，都会。",
       "on_screen_text": "3 个技能：巡检 · 烹饪 · 语音",
       "takeaway": "巡检 / 烹饪 / 语音是同一个 Agent 的 3 个技能",
       "notes": "3 个技能徽章依次弹出",
-      "vo_rate": 240,
-      "vo_duration_s": 2.87
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 3.07
     },
     {
       "index": 3,
@@ -75,8 +103,10 @@
       "on_screen_text": "3 个技能，共用一块板",
       "takeaway": "三个技能共用同一个相机和状态机",
       "notes": "3 技能卡逐项高亮",
-      "vo_rate": 190,
-      "vo_duration_s": 4.27
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 3.94
     },
     {
       "index": 4,
@@ -95,8 +125,10 @@
       "on_screen_text": "管理台 / capture / control / 真实食材",
       "takeaway": "管理台 / capture / control / 真实食材都在同一条链路上",
       "notes": "4 个 live 缩略图依次放大",
-      "vo_rate": 190,
-      "vo_duration_s": 7.27
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 6.53
     },
     {
       "index": 5,
@@ -115,8 +147,10 @@
       "on_screen_text": "自动巡检：只看当前视野",
       "takeaway": "自动巡检只看当前视野，同帧三目标",
       "notes": "live 管理台 + 同帧三目标卡依次点亮",
-      "vo_rate": 190,
-      "vo_duration_s": 6.06
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 5.76
     },
     {
       "index": 6,
@@ -135,7 +169,9 @@
       "on_screen_text": "模型判断 → 状态机决策",
       "takeaway": "MiniCPM 给结构化判断，状态机做决定",
       "notes": "流程框 + 箭头",
-      "vo_rate": 190,
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
       "vo_duration_s": 3.0
     },
     {
@@ -155,8 +191,10 @@
       "on_screen_text": "看不清 → unknown，不假报 safe",
       "takeaway": "unknown 不假报 safe，低光可休眠",
       "notes": "unknown 边界提示 + 低光休眠说明",
-      "vo_rate": 190,
-      "vo_duration_s": 3.0
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 3.05
     },
     {
       "index": 8,
@@ -175,8 +213,10 @@
       "on_screen_text": "手机多图补拍：一次传多张",
       "takeaway": "手机 /capture 支持一次选多张",
       "notes": "真实手机 /capture 放大到一次选多张",
-      "vo_rate": 190,
-      "vo_duration_s": 3.94
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 3.65
     },
     {
       "index": 9,
@@ -195,8 +235,10 @@
       "on_screen_text": "逐张分析 → 合并 1 份报告",
       "takeaway": "灶台/水槽多张补拍合并为 1 份报告",
       "notes": "3 张补拍卡 → 1 份报告流程示意",
-      "vo_rate": 220,
-      "vo_duration_s": 4.34
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 4.58
     },
     {
       "index": 10,
@@ -211,12 +253,14 @@
       "mimic": false,
       "layout": "isolation",
       "material": "live capture list + control screenshots + isolation cards",
-      "vo": "补图页把巡检补拍和补充食材严格分开。",
+      "vo": "补图页把巡检补拍和补充食材分开。",
       "on_screen_text": "巡检补拍 / 补充食材：场景隔离",
       "takeaway": "巡检补拍与补充食材严格隔离，不混事件",
       "notes": "两行场景隔离卡 + 真实页面缩略图",
-      "vo_rate": 200,
-      "vo_duration_s": 3.87
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 3.6
     },
     {
       "index": 11,
@@ -235,8 +279,10 @@
       "on_screen_text": "away + 灶热 + 无人",
       "takeaway": "away + 灶有余温 + 无人是升级条件",
       "notes": "真实板端屏 + 3 条件卡",
-      "vo_rate": 190,
-      "vo_duration_s": 2.92
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 2.88
     },
     {
       "index": 12,
@@ -255,8 +301,10 @@
       "on_screen_text": "15s → danger：红条/喊话/推送",
       "takeaway": "15s 宽限后升级 danger，三端动作并留痕",
       "notes": "15s 宽限 → danger 三端动作",
-      "vo_rate": 190,
-      "vo_duration_s": 4.35
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 4.37
     },
     {
       "index": 13,
@@ -275,8 +323,10 @@
       "on_screen_text": "设备旁确认；手机远程确认未上线",
       "takeaway": "误报需在设备旁确认；手机远程确认未上线",
       "notes": "设备旁确认 + 手机边界卡",
-      "vo_rate": 190,
-      "vo_duration_s": 5.37
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 4.97
     },
     {
       "index": 14,
@@ -295,8 +345,10 @@
       "on_screen_text": "三源汇池：台面 / 补图 / 随口说",
       "takeaway": "拍台面、手机补图、随口说汇成一个食材池",
       "notes": "3 个来源标签汇入食材池",
-      "vo_rate": 200,
-      "vo_duration_s": 7.15
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 6.65
     },
     {
       "index": 15,
@@ -315,8 +367,10 @@
       "on_screen_text": "先核对 → 163 道本地菜谱推荐",
       "takeaway": "先核对食材，再从 163 道本地菜谱推荐",
       "notes": "管理台推荐 + 2×2 真实食材照片",
-      "vo_rate": 190,
-      "vo_duration_s": 7.02
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 6.29
     },
     {
       "index": 16,
@@ -335,8 +389,10 @@
       "on_screen_text": "分步教学 + 提醒；看不清报 unknown",
       "takeaway": "分步教学 + 计时提醒 + unknown 失败路径",
       "notes": "真实板端片段 + 步骤卡标注",
-      "vo_rate": 190,
-      "vo_duration_s": 7.44
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 6.79
     },
     {
       "index": 17,
@@ -355,8 +411,10 @@
       "on_screen_text": "先等等 → 挂起；回来继续 → 接着走",
       "takeaway": "可挂起任务，回来继续原步骤和计时",
       "notes": "任务暂停/恢复双卡示意",
-      "vo_rate": 200,
-      "vo_duration_s": 7.65
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 7.1
     },
     {
       "index": 18,
@@ -375,8 +433,10 @@
       "on_screen_text": "家庭档案 / 忌口 / 份量",
       "takeaway": "家庭档案、忌口、份量都能记住",
       "notes": "营养 UI + 3 家庭设置卡",
-      "vo_rate": 190,
-      "vo_duration_s": 4.23
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 3.96
     },
     {
       "index": 19,
@@ -395,8 +455,10 @@
       "on_screen_text": "只记确认餐次；营养粗估 ±30%",
       "takeaway": "只记确认餐次，营养粗估 ±30% 非医疗",
       "notes": "确认餐次 + ±30% 边界卡",
-      "vo_rate": 190,
-      "vo_duration_s": 5.8
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 5.28
     },
     {
       "index": 20,
@@ -415,8 +477,10 @@
       "on_screen_text": "说错能改、能删，不编造",
       "takeaway": "记录可改可删，不编造",
       "notes": "可改 / 可删 / 不编造三卡",
-      "vo_rate": 190,
-      "vo_duration_s": 3.07
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 3.05
     },
     {
       "index": 21,
@@ -435,8 +499,10 @@
       "on_screen_text": "带上下文：烹饪 / 饮食记忆 / 巡检",
       "takeaway": "语音是不限菜谱的事实问答，自动带入上下文",
       "notes": "三个问题气泡示意",
-      "vo_rate": 190,
-      "vo_duration_s": 6.38
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 5.93
     },
     {
       "index": 22,
@@ -451,12 +517,14 @@
       "mimic": true,
       "layout": "voice_chips",
       "material": "real board still + labeled context chips",
-      "vo": "都能顺着当前上下文答。",
+      "vo": "顺着当前上下文答。",
       "on_screen_text": "自动带入当前厨房状态",
       "takeaway": "问答自动带入当前菜、食材池、计时、巡检、饮食记忆",
       "notes": "5 个上下文标签",
-      "vo_rate": 190,
-      "vo_duration_s": 2.34
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 2.23
     },
     {
       "index": 23,
@@ -475,8 +543,10 @@
       "on_screen_text": "顺序多轮 + USB 近端打断已验证",
       "takeaway": "已验证：顺序多轮 + QA USB 近端打断",
       "notes": "两卡打勾，标明不是内置麦",
-      "vo_rate": 220,
-      "vo_duration_s": 4.31
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 4.03
     },
     {
       "index": 24,
@@ -495,8 +565,10 @@
       "on_screen_text": "内置麦声学打断未通过，如实说明",
       "takeaway": "内置麦声学打断未通过，不对外宣称随时打断",
       "notes": "红色未通过边界卡",
-      "vo_rate": 200,
-      "vo_duration_s": 3.64
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 3.65
     },
     {
       "index": 25,
@@ -511,12 +583,14 @@
       "mimic": false,
       "layout": "hash",
       "material": "real live admin records page + hash-chain flow",
-      "vo": "每一步动作都有验证和带图事件，写进 SHA-256 哈希链，可回看、可复核、可导出；",
+      "vo": "每个动作都有验证和带图事件，写进 SHA-256 哈希链，能回看、复核、导出。",
       "on_screen_text": "动作 → 验证 → 带图事件 → SHA-256",
       "takeaway": "动作→验证→带图事件→SHA-256 链可回看复核导出",
       "notes": "真实管理台 + 4 段流程卡",
-      "vo_rate": 240,
-      "vo_duration_s": 7.33
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 7.2
     },
     {
       "index": 26,
@@ -535,8 +609,10 @@
       "on_screen_text": "可回看/复核/导出；低光 unknown + 省电",
       "takeaway": "证据可回看复核导出；低光 unknown + 省电休眠",
       "notes": "真实记录页 + 3 边界卡",
-      "vo_rate": 190,
-      "vo_duration_s": 4.08
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 4.06
     },
     {
       "index": 27,
@@ -555,8 +631,10 @@
       "on_screen_text": "不是 API 套壳：板端听看 + MiniCPM",
       "takeaway": "板端听看 + MiniCPM 判定问答，不是 API 套壳",
       "notes": "架构图 + 2 个角色标签",
-      "vo_rate": 220,
-      "vo_duration_s": 6.69
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 5.64
     },
     {
       "index": 28,
@@ -575,8 +653,10 @@
       "on_screen_text": "确定性闭环：菜谱 / 计时 / 任务栈 / 兜底",
       "takeaway": "确定性工程承接菜谱/计时/任务栈/兜底，3 技能稳定闭环",
       "notes": "架构图 + 4 个确定性工程标签",
-      "vo_rate": 200,
-      "vo_duration_s": 6.85
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 6.89
     },
     {
       "index": 29,
@@ -591,12 +671,14 @@
       "mimic": false,
       "layout": "outro",
       "material": "brand outro over real kitchen still",
-      "vo": "灶灵，一个帮你打理厨房的三技能 Agent；",
+      "vo": "灶灵，三技能厨房 Agent。",
       "on_screen_text": "一个 Agent，3 个技能，帮你打理厨房",
       "takeaway": "记住一个 Agent、3 个技能、帮你打理厨房",
       "notes": "真实厨房 + 品牌记忆点",
-      "vo_rate": 220,
-      "vo_duration_s": 3.21
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 2.86
     },
     {
       "index": 30,
@@ -615,8 +697,10 @@
       "on_screen_text": "开源仓库 github.com/JaceHo/ZaoLing",
       "takeaway": "去 GitHub 看开源仓库 github.com/JaceHo/ZaoLing",
       "notes": "唯一 CTA 卡片 + 开源仓库 URL",
-      "vo_rate": 190,
-      "vo_duration_s": 3.6
+      "vo_voice": "zf_xiaoxiao",
+      "vo_speed": 1.1,
+      "vo_start_s": 0.06,
+      "vo_duration_s": 3.94
     }
   ],
   "mimic_segments": [
@@ -677,6 +761,6 @@
     "Phone remote confirmation remains planned; /control page is remote viewing/control only. Manual patrol does not use fixed-camera temporal state; each photo is a separate point merged into one report.",
     "Nutrition UI screenshot in s08a/b/c uses board-rendered sample data (not a real user's diet); estimates are rough ±30%, non-medical, and only confirmed meals are logged.",
     "Live admin records page (2026-12-28) shows 1558 audit rows with hash chain OK and 5 photo-hash mismatches actively flagged for manual review; it stays visible, not staged.",
-    "Timeline keeps 160.5s total; s01 split is 2.9s + 3.1s (instead of 3.4s + 2.6s) so the hook lands in <=3s and the 3-skill line fits narration without clipping."
+    "Timeline keeps 160.5s total; s01 split is 2.8s + 3.2s so the identity hook lands in <=3s and the 3-skill line fits neural narration without clipping."
   ]
 }

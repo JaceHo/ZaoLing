@@ -4,8 +4,8 @@
   "plan_only": false,
   "source_video": "video/zaoling_showcase_hybrid_draft_20261228.mp4",
   "rendered_video": "video/zaoling_showcase_hybrid_draft_20261228.mp4",
-  "sha256": "39519bf85feb4597fd48c7ec57236ec24d150052a3a96a338bb911eaa5125ca1",
-  "size_bytes": 32727684,
+  "sha256": "e27204ab8d37de5b7671d1a6df72ef9827939410d942d402a6d0a88686a46643",
+  "size_bytes": 32789441,
   "duration_s": 160.5,
   "before": {
     "L_VXO": 0.1254,
@@ -14,16 +14,17 @@
     "gate": "PASS"
   },
   "after": {
-    "L_VXO": 0.0586,
-    "L_top": 0.0312,
-    "L_bottom": 0.0859,
+    "L_VXO": 0.0757,
+    "L_top": 0.0545,
+    "L_bottom": 0.0968,
     "duration_s": 160.5,
     "scenes": 30,
     "frames": 3852,
     "gate": "PASS",
     "coverage": 0.9955,
     "evidence_grade": "E1-measured",
-    "note": "rendered + re-ingested + VXO loss measured; not plan-only"
+    "note": "rendered + re-ingested + VXO loss 1.1 measured; not plan-only; v1.1 adds idea_strength so not directly comparable to v1.0 reading 0.0586",
+    "loss_engine": "vxo-loss/1.1"
   },
   "auto_optimizer_rejected": {
     "manifest": ".vxo/optimize/optimized_manifest.auto_rejected.json",
@@ -41,7 +42,7 @@
     },
     {
       "type": "hook",
-      "description": "首场改为 2.9s 身份钩子 + 3.1s 3 技能总览，0s 即给「一个 Agent，帮你打理厨房」，无 logo 开场"
+      "description": "首场改为 2.8s 身份钩子 + 3.2s 3 技能总览，0s 即给「一个 Agent，帮你打理厨房」，无 logo 开场；s01b VO 缩短为「巡检、烹饪、语音，都会。」"
     },
     {
       "type": "pacing_rebalance",
@@ -69,7 +70,19 @@
     },
     {
       "type": "subtitles",
-      "description": "新增 30 条外挂中文字幕 SRT；captions_burned=false"
+      "description": "30 条外挂中文字幕 SRT 按 Edge-TTS 实测时长重写（VO 起始 +0.06s）；captions_burned=false"
+    },
+    {
+      "type": "voiceover",
+      "description": "旁白从 macOS say Tingting 全量替换为 edge-tts-local zf_xiaoxiao（zh-CN-XiaoxiaoNeural, speed 1.10），30/30 句逐句合成、overflow=0，写入 audio.tts；6 句改写为更口语/更短的定稿文案（s01a/s01b/s04c/s09b/s10a/s12a）"
+    },
+    {
+      "type": "music_bed",
+      "description": "BGM 从 -30dBFS 极弱 pad 替换为原创确定性分层配乐 scripts/showcase_music.py（96 BPM D 大调：warm pad + felt keys + pluck arpeggio + round bass + soft kick/shaker + bell + reverb/delay），bed 预混 -20.5 LUFS"
+    },
+    {
+      "type": "audio_mix",
+      "description": "VO -16 LUFS + BGM -20.5 LUFS，sidechaincompress ducking threshold=0.022 ratio=4 attack=18ms release=420ms；最终 -14.12 LUFS / -1.27 dBTP（实测）"
     }
   ],
   "artifacts": {
@@ -82,6 +95,8 @@
     "before_report": ".vxo/optimize/before_report.md",
     "after_report": ".vxo/optimize/after_report.md",
     "blueprint": ".vxo/optimize/blueprint.md",
-    "storyboard": ".vxo/optimize/storyboard.md"
+    "storyboard": ".vxo/optimize/storyboard.md",
+    "music_script": "scripts/showcase_music.py",
+    "tts_manifest": ".vxo/tools/tts/zaoling-microbeats-edge-zf-xiaoxiao/tts_manifest.json"
   }
 }

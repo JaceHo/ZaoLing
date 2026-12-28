@@ -1,7 +1,7 @@
 # VXO 审计 — 灶灵 ZaoLing 160.5s 竞赛投稿展示视频（2026-12-28）
 
 > 范围：对竞赛投稿成片 `video/zaoling_showcase_hybrid_draft_20261228.mp4` 跑完 VXO 9 步流程（init → classify → ingest → blueprint → loss → optimize → 手动微切重渲 → re-ingest/loss 复测 → export）。
-> **状态：已完成重剪/重渲染并做实际成片复测。After 的 `L_VXO=0.0586` 是实测值（不是 plan-only 预测）；基线 12 场为 `L_VXO=0.1254`。自动 optimizer 的 67s 方案已拒绝。**
+> **状态：已完成重剪/重渲染，并在 2026-12-28 完成音频修复轮（Edge-TTS 神经旁白 + 原创分层 BGM + ducking + 响度校准）后重新 ingest/loss 复测。当前 VXO 引擎为 `vxo-loss/1.1`（新增 `idea_strength` 维度），实测 `L_VXO=0.0757`、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`；旧引擎 1.0 的 30 拍读数 `0.0586` 与当前口径不同，不可直接相减。自动 optimizer 的 67s 方案已拒绝。**
 
 ## 1. 类型判定与口径
 
@@ -24,14 +24,14 @@
 |---|---|
 | 时长 / 分辨率 / 帧率 | 160.5s / 3852 帧 / 1920×1080 / 24fps |
 | 编码 | h264 + aac |
-| 文件大小 / SHA-256 | 32,727,684 bytes / `39519bf85feb4597fd48c7ec57236ec24d150052a3a96a338bb911eaa5125ca1` |
-| Loudness / True Peak | -14.86 LUFS / -1.48 dBTP |
-| black_frame_ratio / silence_ratio | 0.0 / 0.012 |
+| 文件大小 / SHA-256 | 32,789,441 bytes / `e27204ab8d37de5b7671d1a6df72ef9827939410d942d402a6d0a88686a46643` |
+| Loudness / True Peak | -14.12 LUFS / -1.27 dBTP |
+| black_frame_ratio / silence_ratio | 0.0 / 0.0042 |
 | 字幕 | 外挂 SRT 30 条；`captions_burned=false`；`caption_safe_zone=true` |
 | av_offset_ms | 未提供（未知） |
 | 场景检测 | 自动场景检测仍仅识别 2 大段；按 `data/showcase_film_20261228.json` 重建 30 拍 manifest，并抽取 30 张 beat 中点帧人工评审（`.vxo/ingest/beat_frames/`） |
 
-30 拍由 12 场原始边界微切而来：s01 2.9+3.1、s02 4.4+7.6、s03 7.0+3.4+4.6、s04 4.1+4.8+4.1、s05 3.1+5.6+6.3、s06 7.3+7.7、s07 8.0+8.0、s08 5.2+7.3+3.5、s09 6.7+2.5+4.5+3.8、s10 7.5+4.5、s11 6.9+7.1、s12 3.6+5.4，合计 160.5s。MOTION MIMIC 8 条：s05a/b/c、s07b、s09a/b/c/d；s07a 使用真实板端完成态 clip `CLIPS/d7_board_done_20261227.mp4`。
+30 拍由 12 场原始边界微切而来：s01 2.8+3.2、s02 4.4+7.6、s03 7.0+3.4+4.6、s04 4.1+4.8+4.1、s05 3.1+5.6+6.3、s06 7.3+7.7、s07 8.0+8.0、s08 5.2+7.3+3.5、s09 6.7+2.5+4.5+3.8、s10 7.5+4.5、s11 6.9+7.1、s12 3.6+5.4，合计 160.5s。MOTION MIMIC 8 条：s05a/b/c、s07b、s09a/b/c/d；s07a 使用真实板端完成态 clip `CLIPS/d7_board_done_20261227.mp4`。
 
 ## 3. 优化前蓝图审计（Baseline 12 场）
 
@@ -39,7 +39,7 @@
 |---|---|---|---|
 | 视频类型 | ready | product_demo / mixed / 1–5 分钟 | 类型已分类并确认 |
 | Timeline | ready | 12 scenes · 160.50s · 1920x1080@24fps | 平均 13.38s/场；11/12 场 >8s；首场 6s >3s |
-| Audio | ready | voice+music，BGM ducking 12/12，-14.86 LUFS，-1.48 dBTP | 技术合规 |
+| Audio | ready | 旧版 voice+music，BGM ducking 12/12，-14.86 LUFS，-1.48 dBTP | 旧版响度技术合规，但旁白为 macOS `say -v Tingting`、BGM 为约 -30dBFS 极弱 pad，存在机械音/听不到 BGM 问题（本轮修复） |
 | Scripts | 12/12 | VO 12 条、屏幕字 12 条、字幕 12 条 | s08 屏幕字 31 units、s11 30 units 过长 |
 | Scenes 文本 + Prompt | 12/12 | 场景描述与画面 prompt 完整 | 长场景视觉动作偏少，3–5s 无变化 |
 | Storyboard 分镜 | 12 镜 | 12 场完整对应镜头 | 需拆 30 拍重排，不改总时长 |
@@ -64,36 +64,55 @@
 |---|---|---|---|
 | 视频类型 | product_demo / mixed / 1–5 分钟 | 同左 | 保持一致 |
 | Timeline | 12 scenes · 160.50s | 30 scenes · 160.50s / 3852 帧 | scenes 12→30（+18）· 时长不变 |
-| Audio | voice+music · ducking 12/12 · -14.9 LUFS | voice+music · ducking 30/30 · -14.86 LUFS · TP -1.48 dBTP | 30 拍 VO 实测不截断；s03c 警告已消除 |
+| Audio | voice+music · ducking 12/12 · -14.9 LUFS | edge-tts-local `zf_xiaoxiao` 30/30（overflow=0）+ 原创分层 BGM ducking 30/30 · -14.12 LUFS · TP -1.27 dBTP | 旁白换神经 TTS；BGM 从极弱 pad 换可闻的分层配乐并 sidechain ducking；消除 robotic_tts_provider |
 | Scripts | VO 12 / 屏幕字 12 / 字幕 12 | VO 30 / 屏幕字 30 / 字幕 30 | 全部按 micro-beat 重排 |
 | Scenes text+prompt | 12/12 | 30/30 | 每拍一条视觉改写 prompt |
 | Storyboard | 12 镜 | 30 镜 | 保留原 12 场边界，场内微切 |
 | Showcase 关键点 | 8 个 explicit | 8 个 explicit | 覆盖不变 |
 
-### 5.2 VXO-Loss Before / After（实际重渲染实测）
+### 5.2 VXO-Loss 实测（vxo-loss/1.1 口径，2026-12-28 音频修复轮）
 
-| 指标 | Before（12 场基线） | After（30 拍实测） | 变化 |
-|---|---:|---:|---:|
-| L_VXO | 0.1254 | 0.0586 | -0.0668 |
-| L_top | 0.1062 | 0.0312 | -0.0750 |
-| L_bottom | 0.1447 | 0.0859 | -0.0588 |
-| gate / grade | PASS / healthy | PASS / healthy | — |
+| 指标 | Before（12 场基线，v1.0） | After（30 拍，v1.1 复测） | 说明 |
+|---|---:|---:|---|
+| L_VXO | 0.1254 | 0.0757 | 引擎 v1.0→v1.1 新增 `idea_strength`，不与旧读数直接相减 |
+| L_top | 0.1062 | 0.0545 | 同上，口径已升级 |
+| L_bottom | 0.1447 | 0.0968 | 同上，口径已升级 |
+| gate / grade | PASS / healthy | PASS / healthy | 未降 |
 | coverage / evidence | 0.9955 / E1-measured | 0.9955 / E1-measured | 未降 |
 
-| 维度 loss | Before | After（实测） | 变化 |
-|---|---:|---:|---:|
-| Promise 清晰度 | 0.0450 | 0.0450 | +0.0000 |
-| Hook 强度 | 0.1409 | 0.0191 | -0.1218 |
-| 故事结构 | 0.0000 | 0.0000 | 0 |
-| 节奏/留存 | 0.3964 | 0.0513 | -0.3451 |
-| 证明/真实性 | 0.0150 | 0.0109 | -0.0041 |
-| CTA 收尾 | 0.1425 | 0.1425 | 0（结尾 5.4s，info） |
-| 平台适配 | 0.0000 | 0.0000 | 0 |
-| 声音设计 | 0.0210 | 0.0140 | -0.0070 |
+| 维度 loss | Before（v1.0） | After（v1.1） | 说明 |
+|---|---:|---:|---|
+| idea_strength | — | 0.2324 | v1.1 新增；主蓝图为 derived，是当前 L_VXO 最大项；非音频回归 |
+| promise_clarity | 0.0450 | 0.0450 | 持平 |
+| hook_strength | 0.1409 | 0.0191 | 保持低损失 |
+| story_arc | 0.0000 | 0.0000 | 持平 |
+| pacing_retention | 0.3964 | 0.0445 | 保持低损失 |
+| proof_truth | 0.0150 | 0.0109 | 持平 |
+| cta_end | 0.1425 | 0.1425 | 结尾 5.4s，info，不影响 gate |
+| platform_fit | 0.0000 | 0.0000 | 持平 |
+| audio_design | 0.0210 | 0.0275 | 口径升级后仍仅占 0.0010 加权贡献；TTS provider 检查通过，无 `robotic_tts_provider` |
 
 - 技术项：resolution / fps / codecs / duration / loudness / true_peak / black_frames / silence / captions 全部 1.000，tech loss 0.0。
-- 唯一残余提示：`cta_end` info「ending beat is 5.4s; trim to 2-3s」；保留是为完整展示开源仓库 URL，不影响 gate。
-- 最高场景 loss：s11b 0.134, s11a 0.127, s04c 0.123, s03b 0.121, s08b 0.119, s04b 0.118；来自 appeal/retention_risk 评分，不是 gate 问题。
+- 唯一残余 info：`cta_end`「ending beat is 5.4s; trim to 2-3s」；保留是为完整展示开源仓库 URL，不影响 gate。
+- 最高场景 loss 来自 appeal/retention_risk 评分，不是 gate 问题。
+
+### 5.3 音频修复轮（2026-12-28，本轮）
+
+**问题根因**：旧构建 `make_tts_micro()` 调 macOS `say -v Tingting`（系统 TTS，机械感/语境不合）且 `base.make_music_bed()` 只有峰值约 -30dBFS 的 ambient pad，`volume=1.0` 混合后几乎听不到 BGM。
+
+**修复内容**：
+1. **神经旁白**：全部 30 句改用本机 `edge-tts-local`（`http://127.0.0.1:8882`）音色 `zf_xiaoxiao`（`zh-CN-XiaoxiaoNeural`, speed 1.10），经 `vxo_tts.py --strict-fit` 逐句合成，`tts_manifest.json` 记录 `provider=edge-tts-local`、30 句、`overflow_count=0`；VO 起始 `+0.06s`、句尾余量 `0.03s`。不再调用、也不回退到系统 TTS。
+2. **口语文案压短（6 句）**：s01a「一个 Agent，帮你打理厨房。」2.62s；s01b「巡检、烹饪、语音，都会。」3.07s；s04c「补图页把巡检补拍和补充食材分开。」3.60s；s09b「顺着当前上下文答。」2.23s；s10a「每个动作都有验证和带图事件，写进 SHA-256 哈希链，能回看、复核、导出。」7.20s；s12a「灶灵，三技能厨房 Agent。」2.86s。s01 时长由 2.9+3.1 调为 2.8+3.2（总长仍 160.5s，hook 仍 ≤3s）。
+3. **原创分层 BGM**：新增 `scripts/showcase_music.py` 确定性生成 160.5s、96 BPM、D 大调 8 小节循环配乐（warm pad + felt keys + 八分 arp pluck + round bass + soft kick + shaker + 轻 rim + bell + reverb/delay），开头 6s 轻入、结尾 9s 淡出；试听 bed 实测 -16.9 LUFS / -4.0 dBFS。
+4. **混音**：VO 拉到 -16 LUFS（+3.7dB）、BGM 预混 -20.5 LUFS（-3.6dB），`sidechaincompress`（threshold=0.022, ratio=4, attack=18ms, release=420ms）在旁白下压低 BGM，再静态校准并 limiter（`level=false`）到目标 -14 LUFS / ≤-1 dBTP。成片实测 **-14.12 LUFS / -1.27 dBTP**；旁白间隙实测 BGM 约 -19.2 dB mean volume（可闻但不抢话）。
+5. **VXO 复测**：重新 `ingest → loss`（vxo-loss/1.1），`L_VXO=0.0757`、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`；`audio_design` 无 `robotic_tts_provider` / `voice_scene_mismatch` 告警，`technical` 全 1.0。
+
+**音频产物**：
+- 构建脚本：`scripts/build_showcase_film_microbeats.py`（Edge-TTS 客户端调用 + TTS manifest 校验/复用 + `mix_audio_master()`）
+- BGM 生成器：`scripts/showcase_music.py`
+- 正式 TTS run：`.vxo/tools/tts/zaoling-microbeats-edge-zf-xiaoxiao/`（30 个 wav + `tts_manifest.json`），输入 `.vxo/tools/tts/lines_microbeats_zaoling.json`
+- 字幕：`video/zaoling_showcase_20261228.zh.srt`（按新 VO 时长与 +0.06s 起点重写）
+- 接触表：`video/storyboard_showcase_contact_sheet_20261228.png`（重渲后重新生成）
 
 ## 6. 诚实边界与缺口（不得越界宣称）
 
@@ -105,17 +124,18 @@
 
 ## 7. 产物位置
 
-- 成片：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（160.5s / 3852 帧 / 32,727,684 bytes）
+- 成片：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（160.5s / 3852 帧 / 32,789,441 bytes / SHA-256 `e27204ab8d37de5b7671d1a6df72ef9827939410d942d402a6d0a88686a46643`）
 - 字幕：`video/zaoling_showcase_20261228.zh.srt`（30 条）
 - 接触表：`video/storyboard_showcase_contact_sheet_20261228.png`（5×6 / 30 拍）
 - Metadata：`data/showcase_film_20261228.json`
-- 构建脚本：`scripts/build_showcase_film_microbeats.py` + `scripts/build_showcase_film.py`
+- 构建脚本：`scripts/build_showcase_film_microbeats.py` + `scripts/build_showcase_film.py` + `scripts/showcase_music.py`
 - 过程区（gitignored）：`.vxo/`
   - 基线 manifest：`.vxo/manifest.json`
   - 实测证据：`ingest/evidence.json`、`ingest/inventory.json`、`ingest/manifest.with-evidence.json`、`ingest/beat_frames/`
   - 分类与蓝图：`blueprint/classification.*`、`blueprint/audit.md`、`blueprint/comparison.md`
   - 基线 loss：`loss/before_report.md`、`loss/before_loss.json`
-  - 实际 After loss：`loss/report.md`、`loss/loss.json`、`optimize/after_report.md`、`optimize/after_loss.json`
+  - 实际 After loss：`loss/report.md`、`loss/loss.json`、`optimize/after_report.md`、`optimize/after_loss.json`（vxo-loss/1.1）
+  - 音频 TTS 产物：`tools/tts/zaoling-microbeats-edge-zf-xiaoxiao/`、`tools/tts/lines_microbeats_zaoling.json`
   - 优化 manifest / 故事板 / 蓝图 / 改动：`optimize/optimized_manifest.json`、`optimize/storyboard.md`、`optimize/blueprint.md`、`optimize/changes.json`
   - 自动方案反例：`optimize/*.auto_rejected.*`
   - 基线备份：`.vxo/baseline/`（重渲前的 12 场成片/SRT/meta/接触表）

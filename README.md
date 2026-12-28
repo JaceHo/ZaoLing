@@ -38,7 +38,7 @@
 | 终评 · 成熟度与质量 | 板端 MAP p50 1.29s / max 1.62s；预筛省 58.3–75.0%（历史 94.3%）；看门狗 3.523s 自恢复；OOM 修复；post-fix 362s clean soak（0 重启/0 console 失败，WARN 仅熄屏审计静默）；断网 → unknown | `docs/EVAL.md`、`data/board_watchdog_restart_test.json`、`data/board_soak_postfix_20261227.json` |
 | 终评 · 传播与创新 | 一句钩子「一块板，三种模式」；机制「离画框 ≠ 离开厨房」；「先盘点后推荐」；「unknown 不猜」；哈希链证据 | `docs/PITCH.md`、`docs/DEMO-SCRIPT.md`、`video/` |
 
-> 演示素材现状：2026-12-28 已出 **160.5s / 30 拍 micro-beat / 3 技能** 成片候选 `video/zaoling_showcase_hybrid_draft_20261228.mp4`（VXO `L_VXO 0.1254→0.0586`；8 个 `MOTION MIMIC` 示意拍共 40.5s，画面内明确标注）。文件名保留 `hybrid_draft`，**F5 真板动态实拍仍 pending=1**，不把示意补位冒充终稿；素材/脚本见 [`docs/SHOWCASE-VIDEO-2026-12-28.md`](docs/SHOWCASE-VIDEO-2026-12-28.md)，缺口见 `video/SHOTLIST.md`，当前总表见 [`docs/SUBMISSION-READINESS-2026-12-28-R3.md`](docs/SUBMISSION-READINESS-2026-12-28-R3.md)。
+> 演示素材现状：2026-12-28 已出 **160.5s / 30 拍 micro-beat / 3 技能** 成片候选 `video/zaoling_showcase_hybrid_draft_20261228.mp4`（VXO `vxo-loss/1.1` `L_VXO 0.0757` PASS/healthy，`coverage 0.9955`；32,789,441B / SHA `e27204ab…`；旁白 Edge-TTS `zf_xiaoxiao` + 原创分层 BGM，-14.12 LUFS / -1.27 dBTP；8 个 `MOTION MIMIC` 示意拍共 40.5s，画面内明确标注）。文件名保留 `hybrid_draft`，**F5 真板动态实拍仍 pending=1**，不把示意补位冒充终稿；素材/脚本见 [`docs/SHOWCASE-VIDEO-2026-12-28.md`](docs/SHOWCASE-VIDEO-2026-12-28.md)，缺口见 `video/SHOTLIST.md`，当前总表见 [`docs/SUBMISSION-READINESS-2026-12-28-R3.md`](docs/SUBMISSION-READINESS-2026-12-28-R3.md)。
 
 ## 它能做什么（效果）
 

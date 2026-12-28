@@ -1,6 +1,6 @@
 # 《灶灵 ZaoLing》演示视频镜头表（2026-12-28 · 30 拍 3 技能版）
 
-> 当前产物：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（**160.5s / 30 拍 / 1920×1080 / 24fps / 32,727,684B / SHA-256 `39519bf8…`**）；VXO `L_VXO 0.1254→0.0586` PASS/healthy；字幕 30 条；接触表 `video/storyboard_showcase_contact_sheet_20261228.png`（5×6）。
+> 当前产物：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（**160.5s / 30 拍 / 1920×1080 / 24fps / 32,789,441B / SHA-256 `e27204ab…`**）；VXO v1.1 `L_VXO 0.0757` PASS/healthy；字幕 30 条；接触表 `video/storyboard_showcase_contact_sheet_20261228.png`（5×6）。
 > **文件名保留 `hybrid_draft`，不是终稿**：30 拍中有 **8 拍 `MOTION MIMIC` 示意补位共 40.5s（25.2%）**，均画面内标注；`scripts/review_packet.py` F5 保持 `pending=1`。补 P0 真板动态镜头后按 `scripts/build_showcase_film_microbeats.py` 重渲正式终稿。
 > 历史产物（只作存档）：170s 分镜草稿 `video/zaoling_demo_animatic_draft.mp4`、66s 原声预剪 `video/zaoling_real_footage_preview_draft_20261227.mp4`、`video/shots/01/07/09.mp4`。这三段真实素材仍被 `scripts/ingest_desktop_media.py` 自动检测并接入历史动画草稿 v3；30 拍成片另用 `video/clips/d7_*_20261227.mp4` 与 live 静帧，下表保留自动检测登记。
 
@@ -14,7 +14,7 @@
 
 | 拍 | 时间 | 场景 | 素材状态 | 口径要点 |
 |---|---|---|---|---|
-| s01a–b | 0:00–0:06 | 片头 · 一个 Agent / 3 个技能 | ✅ 真实厨房静帧 + 排版 | 2.9s 身份句；3 技能徽章 6s 内完成 |
+| s01a–b | 0:00–0:06 | 片头 · 一个 Agent / 3 个技能 | ✅ 真实厨房静帧 + 排版 | 2.8s 身份句；3 技能徽章 6s 内完成 |
 | s02a–b | 0:06–0:18 | 总览 · 3 技能共用一块板 / live 入口 | ✅ 真实厨房/真板片段 + 4 张 2026-12-28 live 卡 | 管理台 / `/capture` / `/control` / 真实食材同链路 |
 | s03a–c | 0:18–0:33 | 自动巡检 · 只看当前视野 / 模型→状态机 / unknown | ✅ live 管理台远程控制 Tab + 结构化流程示意 | 同帧三目标真板动态待补拍（P0 `02.mp4`） |
 | s04a–c | 0:33–0:46 | 手动巡检 · 多图补拍 / 合并一份报告 / 场景隔离 | ✅ live 手机 `/capture` + 已收记录 + `/control` | 巡检补拍/补充食材严格隔离；手动多图合并真板录屏待补（P1） |

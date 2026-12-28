@@ -1,6 +1,6 @@
 # VXO 审计报告 — 灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）
 
-> Engine: `vxo-loss/1.0` · Platform: `competition` · L_VXO = **0.0586** · Grade: **healthy** (健康 / 可做增量优化)
+> Engine: `vxo-loss/1.1` · Platform: `competition` · L_VXO = **0.0757** · Grade: **healthy** (健康 / 可做增量优化)
 
 ## 0. 视频类型与优化模板
 
@@ -9,6 +9,11 @@
 | 目的/变现分类 | 产品演示 / 教程 `product_demo` |
 | 表现形式 | 混合形式 `mixed` |
 | 时长带 / 平台角色 | 1–5 分钟：教程 / 测评 / 深度口播 |
+| Topic（主题/对象） | 灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版） `derived:title` |
+| Idea（核心想法/角度） | 一个 Agent，帮你打理厨房。 `derived:video:s01a.script.vo` |
+| 主蓝图（Main Blueprint） | `derived`（derived；explicit 最佳） |
+| 处理确定性 | `medium`（显式 main_blueprint=high；项目上下文推导=medium；最佳匹配草案=low） |
+| 项目上下文审计 | 347 处来源：video:s01a.script.vo；video:s01a.script.on_screen_text；video:s01a.script.captions；video:s01a.visual.description；video:s01a.visual.prompt |
 | 视频任务（一件事） | 建立信任 / 成交（目标：explain） |
 | 独立开发者适配 | recommended: 产品演示+录屏 / 口播+录屏 / 对比案例，真实、快、信任高 |
 | 类型分类状态 | classified |
@@ -24,92 +29,116 @@
   - 按最接近的形式套用规则，保持每 3–5 秒一个视觉变化。
 - **提示**：`mixed` 不是 `product_demo` 的常见组合，可按实际形式优化，但需确认是否混搭。
 
+### 建议的 Main Blueprint 草案（自动审计/匹配生成，待用户确认）
+- **Topic**：灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版） `derived:title`
+- **Idea**：一个 Agent，帮你打理厨房。 `derived:video:s01a.script.vo`
+- **Promise**：灶灵用一个 Agent、3 个技能帮你打理厨房，真实 live 页面与证据链可复核
+- **Objective**：建立信任 · **Key message**：一个 Agent，帮你打理厨房。
+- **Must include**：一个 Agent，3 个技能，帮你打理厨房；3 技能总览 + 管理台 / 手机 capture / control / 真实食材 4 个 live 缩略图；live 管理台远程控制 Tab + 同帧三目标卡；手机 /capture 多图补拍 + 巡检补拍/补充食材隔离 + 真实食材缩略图 + /control；食材池 + 2×2 真实冰箱/冻柜照片 + 163 道菜谱推荐；带上下文自由问答 + 边界说明
+- **依据**：derived:title；derived:video:s01a.script.vo；video:s01a.script.vo；video:s01a.script.on_screen_text；video:s01a.script.captions；video:s01a.visual.description；video:s01a.visual.prompt；video:s01b.script.vo
+- 确认后写回 `main_blueprint`（explicit 最佳，流程更确定）；未确认前不把草案当成用户意图。
+
 ## 0.5 蓝图审计（先看蓝图，再看分数；优化前必须先对齐）
 
 | 蓝图模块 | 审计状态 | 现状证据 | 缺口 / 待对齐 |
 |---|---|---|---|
 | 视频类型（先判定） | ✅ ready | 产品演示 / 教程 / 混合形式 / 1–5 分钟：教程 / 测评 / 深度口播 | — |
+| Main Blueprint（主蓝图：Topic + Idea） | 🟡 partial | source=derived · status=derived · certainty=medium · topic=灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版） · idea=一个 Agen… | 未提供显式 main_blueprint；已审计项目上下文（derived:title / derived:video:s01a.script.vo）推导 T… |
 | Timeline 时间线 | ✅ ready | 30 scenes · 160.50s · hook → context → context → proof → proof → proof → proof → proof → proof → proof → proo… | — |
-| Audio 声音 | ✅ ready | modes=voice+music · BGM · ducking 30/30 · -14.8 LUFS · TP -1.4 dBTP | — |
+| Audio 声音 | ✅ ready | modes=voice+music · BGM · ducking 30/30 · -14.1 LUFS · TP -1.3 dBTP | — |
 | Scripts 脚本 | ✅ ready | VO 30/30 · 屏幕文字 30/30 · 字幕 30/30 | — |
 | Scenes 文本 + Prompt | ✅ ready | text 30/30 · prompt 30/30 | — |
 | Storyboard 分镜 | ✅ ready | 镜头 30/30 · 转场 30/30 · s01a:closeup → s01b:closeup → s02a:screen → s02b:screen → s03a:screen → s03b:screen → s… | — |
 | Showcase 关键点 | ✅ ready | 8 个（显式）· s01_hook @0s 一个 Agent，3 个技能，帮你打理厨房；s02_overview @6s 3 技能总览 + 管理台 / 手机 capture / control / 真实食材 4 个 l… | — |
 
+- **Main Blueprint**：`derived` · topic=`灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）` · idea=`一个 Agent，帮你打理厨房。`（显式 `main_blueprint` 最佳）
+
+## 0.8 SOTA 诊断快照（Topic/Idea · 前 5 秒/Peak–End · 素材健康）
+
+| 诊断项 | 值 | 说明 |
+|---|---|---|
+| Idea / Topic 强度 | 0.768 | source=derived · topic=derived:title · idea=derived:video:s01a.script.vo |
+| 前 5 秒 / ECR5 代理 | 0.900 | source=scene-attention-proxy · 早段留存越稳越能撑总观看深度 |
+| Peak–End 得分 | 0.904 | peak=0.920 · end=0.880（强峰 + 强结尾） |
+| 素材重复率 | 0.033 | 重复使用 1 次；未用素材 6；无素材场景 0 |
+| 时长偏差 | 0.000 | |成片/计划时长 - 目标| / 目标（0 最好） |
+
 ## 1. 总览
 
 | 项 | 值 |
 |---|---:|
-| L_VXO（含护栏，越低越好） | **0.0586** |
-| L_raw（未加护栏） | 0.0586 |
+| L_VXO（含护栏，越低越好） | **0.0757** |
+| L_raw（未加护栏） | 0.0757 |
 | Gate | PASS |
 | Grade | healthy — 健康 / 可做增量优化 |
 | Coverage / Confidence | 0.9955 / high |
 | Evidence grade / feature coverage | E1-measured / 1.0 |
 | λ (top-down 权重) / β (tech 权重) | 0.5 / 0.15 |
-| L_top（自上而下） | 0.0312 (cov 1.0) |
-| L_bottom（自下而上） | 0.0859 (scene 0.1011, tech 0.0, cov 0.991) |
+| L_top（自上而下） | 0.0545 (cov 1.0) |
+| L_bottom（自下而上） | 0.0968 (scene 0.1139, tech 0.0, cov 0.991) |
 | Guardrail penalty | 0.0 |
 
 ## 2. 自上而下（Top-down）：电影/故事整体
 
 | 维度 | 得分 | Loss | 归一权重 | 加权贡献 | 证据/问题 |
 |---|---:|---:|---:|---:|---|
-| promise_clarity | 0.955 | 0.045 | 0.141 | 0.006 | — |
-| hook_strength | 0.981 | 0.019 | 0.207 | 0.004 | — |
-| story_arc | 1.000 | 0.000 | 0.141 | 0.000 | — |
-| pacing_retention | 0.949 | 0.051 | 0.141 | 0.007 | — |
-| proof_truth | 0.989 | 0.011 | 0.147 | 0.002 | — |
-| cta_end | 0.858 | 0.142 | 0.079 | 0.011 | ending beat is 5.4s; trim to 2-3s |
-| platform_fit | 1.000 | 0.000 | 0.094 | 0.000 | — |
-| audio_design | 0.986 | 0.014 | 0.047 | 0.001 | — |
+| idea_strength | 0.768 | 0.232 | 0.119 | 0.028 | topic inferred from derived:title; confirm with user or add main_blueprint.topic; idea inferred from derived:video:s01a.script.vo; confirm with user |
+| promise_clarity | 0.955 | 0.045 | 0.123 | 0.005 | — |
+| hook_strength | 0.981 | 0.019 | 0.187 | 0.004 | — |
+| story_arc | 1.000 | 0.000 | 0.132 | 0.000 | — |
+| pacing_retention | 0.956 | 0.044 | 0.123 | 0.005 | — |
+| proof_truth | 0.989 | 0.011 | 0.135 | 0.002 | — |
+| cta_end | 0.858 | 0.142 | 0.069 | 0.010 | ending beat is 5.4s; trim to 2-3s |
+| platform_fit | 1.000 | 0.000 | 0.075 | 0.000 | — |
+| audio_design | 0.973 | 0.028 | 0.038 | 0.001 | — |
 
 ## 3. 自下而上（Bottom-up）：逐场景 + 技术交付
 
 | Scene | Role | 时间 | 权重占比 | Loss | Coverage | 最差分项 |
 |---|---|---|---:|---:|---:|---|
-| s01a | hook | 0.00–2.90s | 0.02 | 0.059 | 1.000 | appeal 0.18 |
-| s01b | context | 2.90–6.00s | 0.02 | 0.077 | 1.000 | appeal 0.22 |
-| s02a | context | 6.00–10.40s | 0.03 | 0.089 | 1.000 | appeal 0.27 |
-| s02b | proof | 10.40–18.00s | 0.05 | 0.107 | 1.000 | appeal 0.30 |
-| s03a | proof | 18.00–25.00s | 0.05 | 0.091 | 1.000 | appeal 0.27 |
-| s03b | proof | 25.00–28.40s | 0.02 | 0.121 | 1.000 | appeal 0.38 |
-| s03c | proof | 28.40–33.00s | 0.03 | 0.116 | 1.000 | appeal 0.31 |
-| s04a | proof | 33.00–37.10s | 0.03 | 0.090 | 1.000 | appeal 0.27 |
-| s04b | proof | 37.10–41.90s | 0.03 | 0.118 | 1.000 | appeal 0.35 |
+| s01a | hook | 0.00–2.80s | 0.02 | 0.054 | 1.000 | appeal 0.18 |
+| s01b | context | 2.80–6.00s | 0.02 | 0.070 | 1.000 | appeal 0.22 |
+| s02a | context | 6.00–10.40s | 0.03 | 0.111 | 1.000 | script_visual_alignment 0.33 |
+| s02b | proof | 10.40–18.00s | 0.05 | 0.103 | 1.000 | appeal 0.30 |
+| s03a | proof | 18.00–25.00s | 0.05 | 0.124 | 1.000 | script_visual_alignment 0.33 |
+| s03b | proof | 25.00–28.40s | 0.02 | 0.133 | 1.000 | appeal 0.38 |
+| s03c | proof | 28.40–33.00s | 0.03 | 0.121 | 1.000 | appeal 0.31 |
+| s04a | proof | 33.00–37.10s | 0.03 | 0.108 | 1.000 | script_visual_alignment 0.29 |
+| s04b | proof | 37.10–41.90s | 0.03 | 0.129 | 1.000 | appeal 0.35 |
 | s04c | proof | 41.90–46.00s | 0.03 | 0.123 | 1.000 | appeal 0.31 |
-| s05a | proof | 46.00–49.10s | 0.02 | 0.096 | 1.000 | retention_risk 0.26 |
-| s05b | proof | 49.10–54.70s | 0.03 | 0.102 | 1.000 | retention_risk 0.24 |
-| s05c | proof | 54.70–61.00s | 0.04 | 0.106 | 1.000 | appeal 0.29 |
-| s06a | proof | 61.00–68.30s | 0.05 | 0.089 | 1.000 | appeal 0.25 |
-| s06b | proof | 68.30–76.00s | 0.05 | 0.088 | 1.000 | retention_risk 0.26 |
-| s07a | proof | 76.00–84.00s | 0.05 | 0.082 | 1.000 | appeal 0.23 |
-| s07b | complication | 84.00–92.00s | 0.05 | 0.097 | 1.000 | retention_risk 0.26 |
-| s08a | proof | 92.00–97.20s | 0.03 | 0.114 | 1.000 | appeal 0.30 |
-| s08b | proof | 97.20–104.50s | 0.04 | 0.119 | 1.000 | appeal 0.30 |
-| s08c | proof | 104.50–108.00s | 0.02 | 0.098 | 1.000 | appeal 0.32 |
-| s09a | proof | 108.00–114.70s | 0.04 | 0.099 | 1.000 | appeal 0.27 |
-| s09b | proof | 114.70–117.20s | 0.01 | 0.111 | 1.000 | appeal 0.35 |
-| s09c | proof | 117.20–121.70s | 0.03 | 0.107 | 1.000 | appeal 0.31 |
+| s05a | proof | 46.00–49.10s | 0.02 | 0.150 | 1.000 | script_visual_alignment 0.70 |
+| s05b | proof | 49.10–54.70s | 0.03 | 0.108 | 1.000 | retention_risk 0.24 |
+| s05c | proof | 54.70–61.00s | 0.04 | 0.109 | 1.000 | appeal 0.29 |
+| s06a | proof | 61.00–68.30s | 0.05 | 0.093 | 1.000 | appeal 0.25 |
+| s06b | proof | 68.30–76.00s | 0.05 | 0.133 | 1.000 | script_visual_alignment 0.46 |
+| s07a | proof | 76.00–84.00s | 0.05 | 0.123 | 1.000 | script_visual_alignment 0.41 |
+| s07b | complication | 84.00–92.00s | 0.05 | 0.111 | 1.000 | retention_risk 0.26 |
+| s08a | proof | 92.00–97.20s | 0.03 | 0.129 | 1.000 | appeal 0.30 |
+| s08b | proof | 97.20–104.50s | 0.04 | 0.112 | 1.000 | appeal 0.30 |
+| s08c | proof | 104.50–108.00s | 0.02 | 0.129 | 1.000 | script_visual_alignment 0.44 |
+| s09a | proof | 108.00–114.70s | 0.04 | 0.090 | 1.000 | appeal 0.27 |
+| s09b | proof | 114.70–117.20s | 0.01 | 0.137 | 1.000 | script_visual_alignment 0.40 |
+| s09c | proof | 117.20–121.70s | 0.03 | 0.097 | 1.000 | appeal 0.31 |
 | s09d | proof | 121.70–125.50s | 0.02 | 0.100 | 1.000 | appeal 0.31 |
-| s10a | payoff | 125.50–133.00s | 0.05 | 0.097 | 1.000 | appeal 0.28 |
-| s10b | payoff | 133.00–137.50s | 0.03 | 0.096 | 1.000 | appeal 0.30 |
-| s11a | proof | 137.50–144.40s | 0.04 | 0.127 | 1.000 | appeal 0.33 |
-| s11b | proof | 144.40–151.50s | 0.04 | 0.134 | 1.000 | appeal 0.35 |
-| s12a | payoff | 151.50–155.10s | 0.02 | 0.083 | 1.000 | appeal 0.19 |
-| s12b | cta | 155.10–160.50s | 0.04 | 0.088 | 1.000 | appeal 0.21 |
+| s10a | payoff | 125.50–133.00s | 0.05 | 0.132 | 1.000 | script_visual_alignment 0.49 |
+| s10b | payoff | 133.00–137.50s | 0.03 | 0.088 | 1.000 | appeal 0.30 |
+| s11a | proof | 137.50–144.40s | 0.04 | 0.170 | 1.000 | script_visual_alignment 0.47 |
+| s11b | proof | 144.40–151.50s | 0.04 | 0.130 | 1.000 | appeal 0.35 |
+| s12a | payoff | 151.50–155.10s | 0.02 | 0.088 | 1.000 | appeal 0.19 |
+| s12b | cta | 155.10–160.50s | 0.04 | 0.080 | 1.000 | appeal 0.21 |
 
 **场景分项聚合**
 
 | 分项 | Loss | 归一权重 | 贡献 |
 |---|---:|---:|---:|
-| clarity | 0.011 | 0.180 | 0.002 |
-| appeal | 0.043 | 0.156 | 0.007 |
-| resource_fit | 0.001 | 0.180 | 0.000 |
-| audio_sync | 0.002 | 0.137 | 0.000 |
-| continuity | 0.001 | 0.098 | 0.000 |
-| retention_risk | 0.035 | 0.137 | 0.005 |
-| credibility | 0.009 | 0.112 | 0.001 |
+| clarity | 0.010 | 0.164 | 0.002 |
+| appeal | 0.040 | 0.142 | 0.006 |
+| resource_fit | 0.001 | 0.164 | 0.000 |
+| audio_sync | 0.005 | 0.125 | 0.001 |
+| continuity | 0.001 | 0.089 | 0.000 |
+| retention_risk | 0.032 | 0.125 | 0.004 |
+| credibility | 0.008 | 0.102 | 0.001 |
+| script_visual_alignment | 0.019 | 0.089 | 0.002 |
 
 ### 技术交付 QA
 
@@ -130,7 +159,9 @@ Tech loss: **0.0** · coverage: 0.94
 
 ## 4. 修复队列（按优先级）
 
-无明显待修项（或证据不足无法定位）。
+| 优先级 | 范围 | Scene | 维度 | 问题 | 动作 | 验收 |
+|---|---|---|---|---|---|---|
+| P2 | top_down | — | idea_strength | idea_strength loss 0.23 (weighted contribution 0.028) | 先定 Topic（主题/对象）与唯一 Idea（核心想法/角度），再写脚本；补显式 main_blueprint（topic / idea / one_line_promise / audience / must_include / proof_points），一个视频只讲一个想法。 | idea_strength loss 降到 ≤0.20 或写清不适用原因 |
 
 ## 5. 下一步（优化闭环）
 

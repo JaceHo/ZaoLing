@@ -899,14 +899,14 @@
         "id": "s01a",
         "role": "hook",
         "start_s": 0.0,
-        "end_s": 2.9,
-        "duration_s": 2.9,
+        "end_s": 2.8,
+        "duration_s": 2.8,
         "essentiality": 1.0,
         "transition": "cut",
         "script": {
-          "vo": "灶灵：一个帮你打理厨房的 Agent。",
+          "vo": "一个 Agent，帮你打理厨房。",
           "on_screen_text": "一个 Agent，帮你打理厨房",
-          "captions": "灶灵：一个帮你打理厨房的 Agent。"
+          "captions": "一个 Agent，帮你打理厨房。"
         },
         "visual": {
           "resource_ids": [
@@ -921,8 +921,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.65,
-          "av_offset_ms": 0
+          "vo_duration_s": 2.62,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.92,
@@ -932,24 +933,26 @@
           "emotion": 0.68,
           "retention_risk": 0.14
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s01_hook",
-        "vo_duration_s": 2.65
+        "vo_duration_s": 2.62,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s01b",
         "role": "context",
-        "start_s": 2.9,
+        "start_s": 2.8,
         "end_s": 6.0,
-        "duration_s": 3.1,
+        "duration_s": 3.2,
         "essentiality": 1.0,
         "transition": "cut",
         "script": {
-          "vo": "巡检、烹饪、语音，3 个技能。",
+          "vo": "巡检、烹饪、语音，都会。",
           "on_screen_text": "3 个技能：巡检 · 烹饪 · 语音",
-          "captions": "巡检、烹饪、语音，3 个技能。"
+          "captions": "巡检、烹饪、语音，都会。"
         },
         "visual": {
           "resource_ids": [
@@ -964,8 +967,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.87,
-          "av_offset_ms": 0
+          "vo_duration_s": 3.07,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.88,
@@ -975,11 +979,13 @@
           "emotion": 0.64,
           "retention_risk": 0.18
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s01_hook",
-        "vo_duration_s": 2.87
+        "vo_duration_s": 3.07,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s02a",
@@ -1007,8 +1013,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.27,
-          "av_offset_ms": 0
+          "vo_duration_s": 3.94,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.84,
@@ -1018,11 +1025,13 @@
           "emotion": 0.56,
           "retention_risk": 0.22
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s02_overview",
-        "vo_duration_s": 4.27
+        "vo_duration_s": 3.94,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s02b",
@@ -1053,8 +1062,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 7.27,
-          "av_offset_ms": 0
+          "vo_duration_s": 6.53,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.82,
@@ -1064,11 +1074,13 @@
           "emotion": 0.54,
           "retention_risk": 0.28
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s02_overview",
-        "vo_duration_s": 7.27
+        "vo_duration_s": 6.53,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s03a",
@@ -1096,8 +1108,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 6.06,
-          "av_offset_ms": 0
+          "vo_duration_s": 5.76,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.86,
@@ -1107,11 +1120,13 @@
           "emotion": 0.56,
           "retention_risk": 0.24
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s03_patrol_auto",
-        "vo_duration_s": 6.06
+        "vo_duration_s": 5.76,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s03b",
@@ -1139,8 +1154,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.89,
-          "av_offset_ms": 0
+          "vo_duration_s": 3.0,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.76,
@@ -1150,11 +1166,13 @@
           "emotion": 0.44,
           "retention_risk": 0.34
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s03_patrol_auto",
-        "vo_duration_s": 3.0
+        "vo_duration_s": 3.0,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s03c",
@@ -1182,8 +1200,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 3.0,
-          "av_offset_ms": 0
+          "vo_duration_s": 3.05,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.82,
@@ -1193,11 +1212,13 @@
           "emotion": 0.52,
           "retention_risk": 0.28
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s03_patrol_auto",
-        "vo_duration_s": 3.0
+        "vo_duration_s": 3.05,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s04a",
@@ -1225,8 +1246,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 3.94,
-          "av_offset_ms": 0
+          "vo_duration_s": 3.65,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.84,
@@ -1236,11 +1258,13 @@
           "emotion": 0.56,
           "retention_risk": 0.24
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s04_patrol_manual",
-        "vo_duration_s": 3.94
+        "vo_duration_s": 3.65,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s04b",
@@ -1269,8 +1293,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.34,
-          "av_offset_ms": 0
+          "vo_duration_s": 4.58,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.78,
@@ -1280,11 +1305,13 @@
           "emotion": 0.48,
           "retention_risk": 0.32
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s04_patrol_manual",
-        "vo_duration_s": 4.34
+        "vo_duration_s": 4.58,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s04c",
@@ -1295,9 +1322,9 @@
         "essentiality": 1.0,
         "transition": "cut",
         "script": {
-          "vo": "补图页把巡检补拍和补充食材严格分开。",
+          "vo": "补图页把巡检补拍和补充食材分开。",
           "on_screen_text": "巡检补拍 / 补充食材：场景隔离",
-          "captions": "补图页把巡检补拍和补充食材严格分开。"
+          "captions": "补图页把巡检补拍和补充食材分开。"
         },
         "visual": {
           "resource_ids": [
@@ -1313,8 +1340,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 3.87,
-          "av_offset_ms": 0
+          "vo_duration_s": 3.6,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.82,
@@ -1324,11 +1352,13 @@
           "emotion": 0.52,
           "retention_risk": 0.28
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s04_patrol_manual",
-        "vo_duration_s": 3.87
+        "vo_duration_s": 3.6,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s05a",
@@ -1356,8 +1386,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.92,
-          "av_offset_ms": 0
+          "vo_duration_s": 2.88,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.84,
@@ -1367,11 +1398,13 @@
           "emotion": 0.62,
           "retention_risk": 0.26
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": true,
         "notes": "LABELED MOTION MIMIC / 示意补位；真拍待补",
         "parent_scene": "s05_patrol_loop",
-        "vo_duration_s": 2.92
+        "vo_duration_s": 2.88,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s05b",
@@ -1399,8 +1432,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.35,
-          "av_offset_ms": 0
+          "vo_duration_s": 4.37,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.86,
@@ -1410,11 +1444,13 @@
           "emotion": 0.68,
           "retention_risk": 0.24
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": true,
         "notes": "LABELED MOTION MIMIC / 示意补位；真拍待补",
         "parent_scene": "s05_patrol_loop",
-        "vo_duration_s": 4.35
+        "vo_duration_s": 4.37,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s05c",
@@ -1442,8 +1478,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 5.37,
-          "av_offset_ms": 0
+          "vo_duration_s": 4.97,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.82,
@@ -1453,11 +1490,13 @@
           "emotion": 0.56,
           "retention_risk": 0.28
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": true,
         "notes": "LABELED MOTION MIMIC / 示意补位；真拍待补",
         "parent_scene": "s05_patrol_loop",
-        "vo_duration_s": 5.37
+        "vo_duration_s": 4.97,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s06a",
@@ -1485,8 +1524,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 7.15,
-          "av_offset_ms": 0
+          "vo_duration_s": 6.65,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.84,
@@ -1496,11 +1536,13 @@
           "emotion": 0.58,
           "retention_risk": 0.24
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s06_cook_pool",
-        "vo_duration_s": 7.15
+        "vo_duration_s": 6.65,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s06b",
@@ -1532,8 +1574,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 7.02,
-          "av_offset_ms": 0
+          "vo_duration_s": 6.29,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.86,
@@ -1543,11 +1586,13 @@
           "emotion": 0.66,
           "retention_risk": 0.26
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s06_cook_pool",
-        "vo_duration_s": 7.02
+        "vo_duration_s": 6.29,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s07a",
@@ -1575,8 +1620,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 7.44,
-          "av_offset_ms": 0
+          "vo_duration_s": 6.79,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.86,
@@ -1586,11 +1632,13 @@
           "emotion": 0.62,
           "retention_risk": 0.22
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s07_cook_teach",
-        "vo_duration_s": 7.44
+        "vo_duration_s": 6.79,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s07b",
@@ -1618,8 +1666,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 7.65,
-          "av_offset_ms": 0
+          "vo_duration_s": 7.1,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.82,
@@ -1629,11 +1678,13 @@
           "emotion": 0.66,
           "retention_risk": 0.26
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": true,
         "notes": "LABELED MOTION MIMIC / 示意补位；真拍待补",
         "parent_scene": "s07_cook_teach",
-        "vo_duration_s": 7.65
+        "vo_duration_s": 7.1,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s08a",
@@ -1661,8 +1712,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.23,
-          "av_offset_ms": 0
+          "vo_duration_s": 3.96,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.82,
@@ -1672,11 +1724,13 @@
           "emotion": 0.52,
           "retention_risk": 0.26
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s08_cook_home",
-        "vo_duration_s": 4.23
+        "vo_duration_s": 3.96,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s08b",
@@ -1704,8 +1758,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 5.8,
-          "av_offset_ms": 0
+          "vo_duration_s": 5.28,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.82,
@@ -1715,11 +1770,13 @@
           "emotion": 0.52,
           "retention_risk": 0.28
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s08_cook_home",
-        "vo_duration_s": 5.8
+        "vo_duration_s": 5.28,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s08c",
@@ -1747,8 +1804,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 3.07,
-          "av_offset_ms": 0
+          "vo_duration_s": 3.05,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.82,
@@ -1758,11 +1816,13 @@
           "emotion": 0.5,
           "retention_risk": 0.24
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s08_cook_home",
-        "vo_duration_s": 3.07
+        "vo_duration_s": 3.05,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s09a",
@@ -1790,8 +1850,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 6.38,
-          "av_offset_ms": 0
+          "vo_duration_s": 5.93,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.84,
@@ -1801,11 +1862,13 @@
           "emotion": 0.58,
           "retention_risk": 0.26
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": true,
         "notes": "LABELED MOTION MIMIC / 示意补位；真拍待补",
         "parent_scene": "s09_voice",
-        "vo_duration_s": 6.38
+        "vo_duration_s": 5.93,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s09b",
@@ -1816,9 +1879,9 @@
         "essentiality": 0.85,
         "transition": "cut",
         "script": {
-          "vo": "都能顺着当前上下文答。",
+          "vo": "顺着当前上下文答。",
           "on_screen_text": "自动带入当前厨房状态",
-          "captions": "都能顺着当前上下文答。"
+          "captions": "顺着当前上下文答。"
         },
         "visual": {
           "resource_ids": [
@@ -1833,8 +1896,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.34,
-          "av_offset_ms": 0
+          "vo_duration_s": 2.23,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.78,
@@ -1844,11 +1908,13 @@
           "emotion": 0.46,
           "retention_risk": 0.28
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": true,
         "notes": "LABELED MOTION MIMIC / 示意补位；真拍待补",
         "parent_scene": "s09_voice",
-        "vo_duration_s": 2.34
+        "vo_duration_s": 2.23,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s09c",
@@ -1876,8 +1942,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.31,
-          "av_offset_ms": 0
+          "vo_duration_s": 4.03,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.82,
@@ -1887,11 +1954,13 @@
           "emotion": 0.52,
           "retention_risk": 0.26
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": true,
         "notes": "LABELED MOTION MIMIC / 示意补位；真拍待补",
         "parent_scene": "s09_voice",
-        "vo_duration_s": 4.31
+        "vo_duration_s": 4.03,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s09d",
@@ -1919,8 +1988,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 3.64,
-          "av_offset_ms": 0
+          "vo_duration_s": 3.65,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.82,
@@ -1930,11 +2000,13 @@
           "emotion": 0.54,
           "retention_risk": 0.24
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": true,
         "notes": "LABELED MOTION MIMIC / 示意补位；真拍待补",
         "parent_scene": "s09_voice",
-        "vo_duration_s": 3.64
+        "vo_duration_s": 3.65,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s10a",
@@ -1945,9 +2017,9 @@
         "essentiality": 1.0,
         "transition": "cut",
         "script": {
-          "vo": "每一步动作都有验证和带图事件，写进 SHA-256 哈希链，可回看、可复核、可导出；",
+          "vo": "每个动作都有验证和带图事件，写进 SHA-256 哈希链，能回看、复核、导出。",
           "on_screen_text": "动作 → 验证 → 带图事件 → SHA-256",
-          "captions": "每一步动作都有验证和带图事件，写进 SHA-256 哈希链，可回看、可复核、可导出；"
+          "captions": "每个动作都有验证和带图事件，写进 SHA-256 哈希链，能回看、复核、导出。"
         },
         "visual": {
           "resource_ids": [
@@ -1962,8 +2034,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 7.33,
-          "av_offset_ms": 0
+          "vo_duration_s": 7.2,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.84,
@@ -1973,11 +2046,13 @@
           "emotion": 0.56,
           "retention_risk": 0.26
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s10_evidence",
-        "vo_duration_s": 7.33
+        "vo_duration_s": 7.2,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s10b",
@@ -2005,8 +2080,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.08,
-          "av_offset_ms": 0
+          "vo_duration_s": 4.06,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.84,
@@ -2016,11 +2092,13 @@
           "emotion": 0.52,
           "retention_risk": 0.24
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s10_evidence",
-        "vo_duration_s": 4.08
+        "vo_duration_s": 4.06,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s11a",
@@ -2048,8 +2126,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 6.69,
-          "av_offset_ms": 0
+          "vo_duration_s": 5.64,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.82,
@@ -2059,11 +2138,13 @@
           "emotion": 0.48,
           "retention_risk": 0.28
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s11_arch",
-        "vo_duration_s": 6.69
+        "vo_duration_s": 5.64,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s11b",
@@ -2091,8 +2172,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 6.85,
-          "av_offset_ms": 0
+          "vo_duration_s": 6.89,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.8,
@@ -2102,11 +2184,13 @@
           "emotion": 0.46,
           "retention_risk": 0.3
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s11_arch",
-        "vo_duration_s": 6.85
+        "vo_duration_s": 6.89,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s12a",
@@ -2117,9 +2201,9 @@
         "essentiality": 1.0,
         "transition": "cut",
         "script": {
-          "vo": "灶灵，一个帮你打理厨房的三技能 Agent；",
+          "vo": "灶灵，三技能厨房 Agent。",
           "on_screen_text": "一个 Agent，3 个技能，帮你打理厨房",
-          "captions": "灶灵，一个帮你打理厨房的三技能 Agent；"
+          "captions": "灶灵，三技能厨房 Agent。"
         },
         "visual": {
           "resource_ids": [
@@ -2134,8 +2218,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 3.21,
-          "av_offset_ms": 0
+          "vo_duration_s": 2.86,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.88,
@@ -2145,11 +2230,13 @@
           "emotion": 0.68,
           "retention_risk": 0.16
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s12_outro",
-        "vo_duration_s": 3.21
+        "vo_duration_s": 2.86,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       },
       {
         "id": "s12b",
@@ -2177,8 +2264,9 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 3.6,
-          "av_offset_ms": 0
+          "vo_duration_s": 3.94,
+          "av_offset_ms": 0,
+          "vo_start_s": 0.06
         },
         "features": {
           "attention": 0.88,
@@ -2188,11 +2276,13 @@
           "emotion": 0.66,
           "retention_risk": 0.16
         },
-        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, Edge-TTS + ducked BGM audio rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
         "parent_scene": "s12_outro",
-        "vo_duration_s": 3.6
+        "vo_duration_s": 3.94,
+        "voice": "edge-tts-local zf_xiaoxiao speed 1.10",
+        "vo_start_s": 0.06
       }
     ],
     "duration_s": 160.5
@@ -2210,15 +2300,15 @@
     "bit_rate": 2778404.0,
     "black_frame_ratio": 0.0,
     "silence_ratio": 0.012,
-    "loudness_lufs": -14.86,
-    "true_peak_db": -1.48,
+    "loudness_lufs": -14.12,
+    "true_peak_db": -1.27,
     "lra_lu": 2.4,
     "subtitle_path": "video/zaoling_showcase_20261228.zh.srt",
     "subtitle_cues": 30,
     "captions_burned": false,
     "caption_safe_zone": true,
-    "size_bytes": 32727684,
-    "sha256": "39519bf85feb4597fd48c7ec57236ec24d150052a3a96a338bb911eaa5125ca1"
+    "size_bytes": 32789441,
+    "sha256": "e27204ab8d37de5b7671d1a6df72ef9827939410d942d402a6d0a88686a46643"
   },
   "ai_disclosed": true,
   "blueprint": {
@@ -2426,5 +2516,35 @@
     ]
   },
   "notes": "Rendered 30-micro-beat cut, 160.5s exact (3852 frames @24fps); actual frame review features; VXO re-ingest/loss verified.",
-  "plan_only": false
+  "plan_only": false,
+  "audio": {
+    "mode": "voice+music",
+    "bgm": true,
+    "music_ducking": true,
+    "description": "original deterministic layered BGM (warm pad + felt keys + pluck arpeggio + round bass + soft shaker/kick); bed target -20.5 LUFS, sidechain ducked under VO; final -14 LUFS target",
+    "tts": {
+      "provider": "edge-tts-local",
+      "service": "http://127.0.0.1:8882",
+      "voice": "zf_xiaoxiao",
+      "model": "zh-CN-XiaoxiaoNeural",
+      "speed": 1.1,
+      "run_dir": ".vxo/tools/tts/zaoling-microbeats-edge-zf-xiaoxiao",
+      "lines_json": ".vxo/tools/tts/lines_microbeats_zaoling.json",
+      "voice_lead_s": 0.06,
+      "overflow_count": 0
+    },
+    "mix": {
+      "vo_in_lufs": -19.7,
+      "vo_true_peak_db": -5.1,
+      "bed_in_lufs": -16.9,
+      "bed_true_peak_db": -4.0,
+      "bed_target_lufs": -20.5,
+      "voice_target_lufs": -16.0,
+      "final_lufs": -14.1,
+      "final_true_peak_db": -1.3,
+      "gain_vo_db": 3.7,
+      "gain_bed_db": -3.6,
+      "ducking": "sidechaincompress threshold=0.022 ratio=4 attack=18ms release=420ms"
+    }
+  }
 }

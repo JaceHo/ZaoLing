@@ -1,7 +1,7 @@
 # zaoling-showcase-vxo-audit-20261228 — VXO final deliverables
 
-- exported_at: 2026-12-28T03:30:09Z
-- run_id: `20261228T032838Z-blueprint-db7c19`
+- exported_at: 2026-12-28T06:24:31Z
+- run_id: `20261228T062016Z-loss-7f79fc`
 - project: `/Users/jace/code/zaoling`
 - process/audit workspace (gitignored): `.vxo/`
 - final video: `final.mp4`
@@ -11,7 +11,7 @@
 | stage | L_VXO | gate | grade | coverage | evidence |
 |---|---|---|---|---|---|
 | before | 0.1254 | PASS | healthy | 0.9955 | E1-measured |
-| after | 0.0586 | PASS | healthy | 0.9955 | E1-measured |
+| after | 0.0757 | PASS | healthy | 0.9955 | E1-measured |
 
 ## Review files
 

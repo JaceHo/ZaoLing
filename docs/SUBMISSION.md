@@ -10,7 +10,7 @@
 
 | 材料 | 要求 | 现状（以仓库最新为准） |
 |---|---|---|
-| 演示视频 | ≤3min，真实场景完整闭环 | **160.5s / 30 拍 micro-beat / 3 技能** 成片候选：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（VXO `L_VXO 0.1254→0.0586`，`gate PASS/healthy`；8 拍 `MOTION MIMIC` 共 40.5s 画面内标注）。**F5 真板动态实拍仍 pending=1**；时间线/来源见 `docs/SHOWCASE-VIDEO-2026-12-28.md`，缺口与补拍见 `video/SHOTLIST.md`，镜头脚本见 `docs/DEMO-SCRIPT.md` |
+| 演示视频 | ≤3min，真实场景完整闭环 | **160.5s / 30 拍 micro-beat / 3 技能** 成片候选：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（VXO v1.1 `L_VXO 0.0757`，`gate PASS/healthy`，`coverage 0.9955`；32,789,441B / SHA `e27204ab…`；旁白 Edge-TTS `zf_xiaoxiao` + 原创分层 BGM；8 拍 `MOTION MIMIC` 共 40.5s 画面内标注）。**F5 真板动态实拍仍 pending=1**；时间线/来源见 `docs/SHOWCASE-VIDEO-2026-12-28.md`，缺口与补拍见 `video/SHOTLIST.md`，镜头脚本见 `docs/DEMO-SCRIPT.md` |
 | 项目说明 | 场景/用户/问题/闭环/创新点 | `docs/PROJECT.md`（3 技能厨房 Agent 口径）+ `docs/PITCH.md`；视频叙事见 `docs/CRO-SHOWCASE-VIDEO-2026-12-28.md` |
 | 开源仓库 | 提示词+Skill+配置+日志样本 | **已公开**：<https://github.com/JaceHo/ZaoLing>（main；MIT `LICENSE`）；提交前复核公开 HEAD 与匿名 raw/视频 HTTP 200 |
 | 事件日志 | 画面+判断+处置三件套 | `kitchen/events.py` 自动落盘（SHA-256 哈希链）；`scripts/golden_path_demo.py` chain ok(9)；2026-12-28 live 管理台记录页显示审计链 OK；远程控制本次真实写入 `remote_toggle/remote_mode/remote_blocked` 并有哈希（`docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`） |

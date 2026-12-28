@@ -1,8 +1,8 @@
 # 灶灵 ZaoLing · 2026-12-28 完整成片候选与脚本（3 技能厨房 Agent · 30 拍 VXO 版）
 
-> 产物：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（**160.5s / 30 micro-beats / 1920×1080 / 24fps / H.264 + AAC 48kHz 立体声 / 32,727,684 bytes（31.2 MiB）**）
-> 校验：SHA-256 `39519bf85feb4597fd48c7ec57236ec24d150052a3a96a338bb911eaa5125ca1` · 分镜接触表 `video/storyboard_showcase_contact_sheet_20261228.png`（5×6 / 30 拍）· 字幕 `video/zaoling_showcase_20261228.zh.srt`（30 条，外挂不烧录）
-> VXO 审计：`docs/VXO-AUDIT-SHOWCASE-2026-12-28.md`（`L_VXO 0.1254→0.0586`，`gate PASS / healthy`，`E1-measured`；自动 67s 方案已拒绝）
+> 产物：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（**160.5s / 30 micro-beats / 1920×1080 / 24fps / H.264 + AAC 48kHz 立体声 / 32,789,441 bytes（31.27 MiB）**）
+> 校验：SHA-256 `e27204ab8d37de5b7671d1a6df72ef9827939410d942d402a6d0a88686a46643` · 分镜接触表 `video/storyboard_showcase_contact_sheet_20261228.png`（5×6 / 30 拍）· 字幕 `video/zaoling_showcase_20261228.zh.srt`（30 条，外挂不烧录）
+> VXO 审计：`docs/VXO-AUDIT-SHOWCASE-2026-12-28.md`（当前 `vxo-loss/1.1`：`L_VXO=0.0757`、`gate PASS / healthy`、`coverage 0.9955`、`E1-measured`；v1.1 新增 `idea_strength`，与旧 v1.0 的 0.0586 不可直接比大小；自动 67s 方案已拒绝）
 > CRO 审计：`docs/CRO-SHOWCASE-VIDEO-2026-12-28.md`（3 技能主线 / 8 个示意拍 / 诚实边界）
 > Live 素材溯源：`docs/LIVE-MEDIA-INGEST-2026-12-28.md` · `data/live_media_ingest_20261228.json` · 远程控制证据：`docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md` · `data/remote_control_evidence_20261228.json`
 > 定位：**3 技能厨房 Agent 成片候选**，不是终稿。主线是「一个 Agent，3 个技能，帮你打理厨房」：巡检（自动 / 手动多图）→ 烹饪（食材池 / 教学 / 家庭设置 / 营养 / 提醒 / 记忆）→ 语音（事实与自由问答 / 上下文）；管理台 / 远程控制 / 手机补拍 / 真实食材照片用 2026-12-28 live 页面与冰箱实拍照片穿插。仍缺的真板动态镜头用**画面内明确标注的 MOTION MIMIC** 补位：**8 拍 / 40.5s / 25.2%**（`s05a/b/c`、`s07b`、`s09a/b/c/d`）；文件名保留 `hybrid_draft`，因此 `scripts/review_packet.py` 的 F5 真板成片项仍保持 `pending=1`，不把示意补位冒充真板实拍。
@@ -11,8 +11,8 @@
 
 | # | ID | 时间 | 时长 | 场景标题 | 素材 / 画面 | 旁白 | 示意 |
 |---|---|---|---:|---|---|---|---|
-| 1 | s01a | 0:00.0–0:02.9 | 2.9s | 片头 · 一个 Agent 帮你打理厨房 | 真实厨房静帧 + 首屏大标题 | 灶灵：一个帮你打理厨房的 Agent。 | |
-| 2 | s01b | 0:02.9–0:06.0 | 3.1s | 片头 · 3 个技能 | 真实厨房静帧 + 3 个技能徽章依次弹出 | 巡检、烹饪、语音，3 个技能。 | |
+| 1 | s01a | 0:00.0–0:02.8 | 2.8s | 片头 · 一个 Agent 帮你打理厨房 | 真实厨房静帧 + 首屏大标题 | 一个 Agent，帮你打理厨房。 | |
+| 2 | s01b | 0:02.8–0:06.0 | 3.2s | 片头 · 3 个技能 | 真实厨房静帧 + 3 个技能徽章依次弹出 | 巡检、烹饪、语音，都会。 | |
 | 3 | s02a | 0:06.0–0:10.4 | 4.4s | 总览 · 3 技能共用一块板 | 真实厨房静帧 + 3 技能卡逐项高亮 | 巡检看安全，烹饪管一餐，语音随时问； | |
 | 4 | s02b | 0:10.4–0:18.0 | 7.6s | 总览 · live 入口与真实食材 | 4 张 live 截图/照片依次放大（管理台 / `/capture` / `/control` / 真实食材） | 管理台、远程控制、手机补图和真实食材照片，都串在同一条链路上。 | |
 | 5 | s03a | 0:18.0–0:25.0 | 7.0s | 自动巡检 · 只看当前视野 | live 管理台远程控制 Tab + 同帧三目标卡依次点亮 | 自动巡检只看当前视野：同一帧看灶台、水槽、人在不在。 | |
@@ -20,7 +20,7 @@
 | 7 | s03c | 0:28.4–0:33.0 | 4.6s | 自动巡检 · unknown 不假报 safe | live 管理台截图 + unknown 边界/低光休眠卡 | 看不清就报 unknown，不假报 safe。 | |
 | 8 | s04a | 0:33.0–0:37.1 | 4.1s | 手动巡检 · 手机多图补拍 | live 手机 `/capture` 放大到一次选多张 | 看不到或想补多个位置，就点手动巡检： | |
 | 9 | s04b | 0:37.1–0:41.9 | 4.8s | 手动巡检 · 多图合并成一份报告 | 3 张补拍卡 → 1 份报告流程示意 + live 已收记录 | 手机一次传多张灶台、水槽，合并成一份报告； | |
-| 10 | s04c | 0:41.9–0:46.0 | 4.1s | 手动巡检 · 巡检补拍 / 补充食材隔离 | 两行场景隔离卡 + 真实 `/capture`、`/control` 缩略图 | 补图页把巡检补拍和补充食材严格分开。 | |
+| 10 | s04c | 0:41.9–0:46.0 | 4.1s | 手动巡检 · 巡检补拍 / 补充食材隔离 | 两行场景隔离卡 + 真实 `/capture`、`/control` 缩略图 | 补图页把巡检补拍和补充食材分开。 | |
 | 11 | s05a | 0:46.0–0:49.1 | 3.1s | 巡检闭环 · away + 灶热 + 无人 | 真实 live 板端屏 + 3 条件卡 | 离开厨房、灶有余温且无人， | **MOTION MIMIC** |
 | 12 | s05b | 0:49.1–0:54.7 | 5.6s | 巡检闭环 · 15s 升级 danger（演示预设；默认 30s） | 真实 live 板端屏 + 三端动作流程 | 十五秒后升级 danger：红条、喊话、推送； | **MOTION MIMIC** |
 | 13 | s05c | 0:54.7–1:01.0 | 6.3s | 巡检闭环 · 设备旁确认，手机远程确认未上线 | 真实 live 板端屏 + 设备旁确认 / 手机边界卡 | 误报在设备旁说「我在这里」降级，手机远程确认未上线。 | **MOTION MIMIC** |
@@ -32,23 +32,23 @@
 | 19 | s08b | 1:37.2–1:44.5 | 7.3s | 烹饪 · 只记确认餐次，营养粗估 ±30% | 板端营养条 UI（示例数据）+ 边界卡 | 确认吃掉哪一顿，才记一顿，粗估营养并推荐下一顿缺什么； | |
 | 20 | s08c | 1:44.5–1:48.0 | 3.5s | 烹饪 · 说错能改、能删，不编造 | 板端营养条 UI + 可改/可删/不编造卡 | 说错了能改、能删，不编造。 | |
 | 21 | s09a | 1:48.0–1:54.7 | 6.7s | 语音 · 带上下文的自由问答 | 真实板端静帧 + 三个问题气泡示意 | 语音不只是问菜谱：鸡蛋煎多久、今天吃了什么、刚才巡检怎么样， | **MOTION MIMIC** |
-| 22 | s09b | 1:54.7–1:57.2 | 2.5s | 语音 · 自动带入当前厨房状态 | 真实板端静帧 + 5 个上下文标签 | 都能顺着当前上下文答。 | **MOTION MIMIC** |
+| 22 | s09b | 1:54.7–1:57.2 | 2.5s | 语音 · 自动带入当前厨房状态 | 真实板端静帧 + 5 个上下文标签 | 顺着当前上下文答。 | **MOTION MIMIC** |
 | 23 | s09c | 1:57.2–2:01.7 | 4.5s | 语音 · 顺序多轮 + USB 近端打断已验证 | 真实板端静帧 + 验证卡（标明不是内置麦） | 顺序多轮和 USB 近端随时打断已验证； | **MOTION MIMIC** |
 | 24 | s09d | 2:01.7–2:05.5 | 3.8s | 语音 · 内置麦声学打断未通过 | 真实板端静帧 + 红色未通过边界卡 | 内置麦声学打断还没通过，如实说明。 | **MOTION MIMIC** |
-| 25 | s10a | 2:05.5–2:13.0 | 7.5s | 证据链 · 动作 → 验证 → 带图事件 → SHA-256 | live 管理台记录与报告（采集时 1558 条审计 / 哈希链 OK / 5 条照片不一致标红）+ 哈希链示意 | 每一步动作都有验证和带图事件，写进 SHA-256 哈希链，可回看、可复核、可导出； | |
+| 25 | s10a | 2:05.5–2:13.0 | 7.5s | 证据链 · 动作 → 验证 → 带图事件 → SHA-256 | live 管理台记录与报告（采集时 1558 条审计 / 哈希链 OK / 5 条照片不一致标红）+ 哈希链示意 | 每个动作都有验证和带图事件，写进 SHA-256 哈希链，能回看、复核、导出。 | |
 | 26 | s10b | 2:13.0–2:17.5 | 4.5s | 证据链 · 低光 unknown + 自动休眠省电 | 真实记录页 + 低光/休眠边界卡 | 低光看不清就报 unknown，夜间自动休眠省电。 | |
 | 27 | s11a | 2:17.5–2:24.4 | 6.9s | 架构 · 不是 API 套壳 | 架构流程图 + 2 个角色标签 | 不是 API 套壳：板端听和看，MiniCPM 做判定和问答； | |
 | 28 | s11b | 2:24.4–2:31.5 | 7.1s | 架构 · 确定性工程闭环 | 架构流程图 + 4 个确定性工程标签 | 菜谱、计时、任务栈和失败兜底交给确定性工程，3 技能才稳定闭环。 | |
-| 29 | s12a | 2:31.5–2:35.1 | 3.6s | 片尾 · 一个 Agent，3 个技能，帮你打理厨房 | 真实厨房静帧 + 品牌记忆点 | 灶灵，一个帮你打理厨房的三技能 Agent； | |
+| 29 | s12a | 2:31.5–2:35.1 | 3.6s | 片尾 · 一个 Agent，3 个技能，帮你打理厨房 | 真实厨房静帧 + 品牌记忆点 | 灶灵，三技能厨房 Agent。 | |
 | 30 | s12b | 2:35.1–2:40.5 | 5.4s | 片尾 · 唯一 CTA：开源仓库 | 唯一 CTA 卡片 + 开源仓库 URL | 开源仓库 GitHub 搜索 JaceHo 斜杠 ZaoLing。 | |
 
-> 30 拍全部沿用原 12 场边界与旁白句子，不新造 UI/食材/证据；`data/showcase_film_20261228.json` 记录逐拍字段、TTS 实测时长、takeaway、mimic_segments 与 limitations。
+> 30 拍沿用原 12 场边界与总时长，6 句旁白（s01a/s01b/s04c/s09b/s10a/s12a）为适配神经 TTS 改成更口语的短句，不新造 UI/食材/证据；`data/showcase_film_20261228.json` 记录逐拍字段、TTS 实测时长、takeaway、mimic_segments 与 limitations。
 
 ### 1.1 3 技能主线与 CRO 要点
 
 | 段落 | 时间 | 观众带走 | 下一段钩子 |
 |---|---|---|---|
-| 01 片头（s01a–b） | 0–6s | 一个 Agent、3 个技能（巡检/烹饪/语音），不是三个 App；2.9s 内出现身份句 | 3 个技能怎么协作？→ 总览 |
+| 01 片头（s01a–b） | 0–6s | 一个 Agent、3 个技能（巡检/烹饪/语音），不是三个 App；2.8s 内出现身份句 | 3 个技能怎么协作？→ 总览 |
 | 02 总览（s02a–b） | 6–18s | 一块板/同一相机/同一状态机；管理台、远程控制、手机补拍、真实食材照片同链路 | 先摊开巡检 → |
 | 03–05 巡检（s03a–s05c） | 18–61s | 自动只看当前视野；手机多图补拍合并一份报告且场景隔离；away+灶热+无人→15s（演示预设；默认 30s）→danger 三端动作；确认只能设备旁；手机远程确认未上线 | 巡检闭环讲完，摊开烹饪 → |
 | 06–08 烹饪（s06a–s08c） | 61–108s | 真实冰箱照片+三源食材池 → 先核对 → 163 道本地菜谱推荐；分步/计时/unknown；任务挂起/恢复；家庭档案/营养粗估 ±30%/只记确认餐次/可改可删 | 除了做菜，它还怎么懂你家/随口问事实？→ 语音 |
@@ -146,8 +146,9 @@ video/zaoling_showcase_20261228.zh.srt
 # 1) 从本机 ~/Desktop 原始素材重建派生图/派生片段（可选；仓库已含派生文件）
 /opt/homebrew/opt/python@3.12/bin/python3.12 scripts/prepare_showcase_20261228.py
 
-# 2) 重渲 30 拍成片（Pillow + ffmpeg + macOS say；约 2–3 分钟）
+# 2) 重渲 30 拍成片（Pillow + ffmpeg + edge-tts-local zf_xiaoxiao + 原创 BGM；需先确认 TTS 服务：~/code/ttsserv/ttsserv.sh status）
 /opt/homebrew/opt/python@3.12/bin/python3.12 scripts/build_showcase_film_microbeats.py
+# 首次合成 30 句约 3 分钟；之后命中 .vxo/tools/tts/zaoling-microbeats-edge-zf-xiaoxiao 缓存
 
 # 3) 只预览 30 张拍版式（不编码、不配音）
 /opt/homebrew/opt/python@3.12/bin/python3.12 scripts/build_showcase_film.py --plates-only
@@ -157,11 +158,11 @@ video/zaoling_showcase_20261228.zh.srt
 /opt/homebrew/opt/python@3.12/bin/python3.12 scripts/collect_remote_control_evidence.py --apply
 ```
 
-实测验收（2026-12-28 30 拍 VXO 版）：
-- 成片 `duration=160.500s`（≤180s），3852 帧，1920×1080，24fps，H.264 + AAC 48kHz 立体声；`size=32,727,684 bytes`（31.2 MiB）；`SHA-256=39519bf8…`；`volumedetect` -14.86 LUFS / -1.48 dBTP；black 0.0 / silence 0.012。
-- 30 拍全部按时间线落盘，逐拍 TTS 未截断；单拍最长 8.0s；外挂字幕 30 条，`captions_burned=false`，`caption_safe_zone=true`。
+实测验收（2026-12-28 30 拍 VXO 版，音频修复轮后）：
+- 成片 `duration=160.500s`（≤180s），3852 帧，1920×1080，24fps，H.264 + AAC 48kHz 立体声；`size=32,789,441 bytes`（31.27 MiB）；`SHA-256=e27204ab…`；`ebur128` **-14.12 LUFS / -1.27 dBTP**；black 0.0 / silence 0.0042。
+- 30 拍全部按时间线落盘，旁白为 edge-tts-local `zf_xiaoxiao`（zh-CN-XiaoxiaoNeural, speed 1.10）30/30 句、`overflow_count=0`、VO 起始 +0.06s；BGM 为 `scripts/showcase_music.py` 原创分层配乐，预混 -20.5 LUFS + sidechain ducking + 最终 -14.12 LUFS / -1.27 dBTP；单拍最长 8.0s；外挂字幕 30 条，`captions_burned=false`，`caption_safe_zone=true`。
 - 接触表 `video/storyboard_showcase_contact_sheet_20261228.png` 为 5×6 / 30 拍中点抽帧。
-- VXO：`L_VXO 0.1254→0.0586`（`L_top 0.1062→0.0312`，`L_bottom 0.1447→0.0859`），`gate PASS / healthy`，`coverage 0.9955`，`E1-measured`；自动 optimizer 67s 方案已拒绝。
-- `final/zaoling-showcase-vxo-audit-20261228/final.mp4` 与主成片 SHA-256 一致（`provenance.json` 记录的是 VXO 导出时的 `928fca7 dirty` 快照，不改变成片哈希）。
+- VXO（`vxo-loss/1.1`，新增 `idea_strength`）：`L_VXO=0.0757`（`L_top=0.0545`，`L_bottom=0.0968`），`gate PASS / healthy`，`coverage 0.9955`，`E1-measured`；与旧 v1.0 读数 0.0586 口径不同，不直接相减；`audio_design` 无 `robotic_tts_provider` 告警；自动 optimizer 67s 方案已拒绝。
+- `final/zaoling-showcase-vxo-audit-20261228/final.mp4` 与主成片 SHA-256 一致（`e27204ab…`；`provenance.json` 记录的是本次 VXO 导出时的 git 快照，不改变成片哈希）。
 - 保留 `hybrid_draft` 命名，`scripts/review_packet.py` F5 仍 `pending=1`；`--strict` 在补完真板动态终稿前预期 FAIL，不删项不造数。
 - `scripts/claims_lint.py` 通过（19 files，0 violations）；新增远程证据清单见 `docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`。

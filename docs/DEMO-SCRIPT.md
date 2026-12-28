@@ -7,11 +7,11 @@
 
 ## 一、当前 160.5s / 30 拍主片脚本（`hybrid_draft`，非终稿）
 
-完整逐拍时间线、素材来源、旁白与示意标注见 `docs/SHOWCASE-VIDEO-2026-12-28.md` / `data/showcase_film_20261228.json`；当前片：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（160.5s / 30 拍 / 32,727,684B / VXO `L_VXO 0.0586` PASS）。8 拍 `MOTION MIMIC` 示意（40.5s / 25.2%）保留 F5 pending，不冒充终稿。
+完整逐拍时间线、素材来源、旁白与示意标注见 `docs/SHOWCASE-VIDEO-2026-12-28.md` / `data/showcase_film_20261228.json`；当前片：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（160.5s / 30 拍 / 32,789,441B / SHA `e27204ab…` / VXO v1.1 `L_VXO 0.0757` PASS；Edge-TTS `zf_xiaoxiao` + 原创分层 BGM）。8 拍 `MOTION MIMIC` 示意（40.5s / 25.2%）保留 F5 pending，不冒充终稿。
 
 | 父场景 | 时间 | 拍 | 画面 / 要点 |
 |---|---|---|---|
-| 01 片头 | 0:00–0:06 | s01a/b | 真实厨房静帧 +「一个 Agent 帮你打理厨房」+ 3 技能徽章（2.9s 身份句，6s 内讲完 3 技能） |
+| 01 片头 | 0:00–0:06 | s01a/b | 真实厨房静帧 +「一个 Agent 帮你打理厨房」+ 3 技能徽章（2.8s 身份句，6s 内讲完 3 技能） |
 | 02 总览 | 0:06–0:18 | s02a/b | 3 技能共用一块板/相机/状态机；live 管理台、`/capture`、`/control`、真实食材照片四卡同链路 |
 | 03 自动巡检 | 0:18–0:33 | s03a–c | 只看当前视野；模型给结构化判断、状态机做决定；unknown 不假报 safe；live 管理台远程控制 Tab |
 | 04 手动巡检 | 0:33–0:46 | s04a–c | 手机一次选多张补拍灶台/水槽→合并一份报告；巡检补拍与补充食材严格隔离；live `/capture` |

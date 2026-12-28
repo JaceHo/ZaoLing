@@ -1,12 +1,12 @@
 # VXO Blueprint 优化前后对照 — 灶灵 ZaoLing 160.5s 竞赛投稿展示视频（3 技能厨房 Agent 版）
 
-> 用途：优化后先给用户看这张表做**判断/对齐**；确认后再重剪、补拍或重渲染。After 列已按 30 拍实际重渲染成片 + 实测 VXO-Loss 复核；After L_VXO=0.0586（healthy / gate PASS / E1-measured）。
+> 用途：优化后先给用户看这张表做**判断/对齐**；确认后再重剪、补拍或重渲染。After 列已按 30 拍实际重渲染成片 + 实测 VXO-Loss 复核；After L_VXO=0.0757（vxo-loss/1.1，新增 idea_strength；healthy / gate PASS / E1-measured；旧 v1.0 读数 0.0586 不可直接比大小）。
 
 | 蓝图模块 | 优化前（现状） | 优化后（计划） | 变化 / 待对齐 |
 |---|---|---|---|
 | 视频类型（先判定） | 产品演示 / 教程 / 混合形式 / 1–5 分钟：教程 / 测评 / 深度口播（status=classified） | 产品演示 / 教程 / 混合形式 / 1–5 分钟：教程 / 测评 / 深度口播（status=classified） | 类型保持一致；套用同类型模板 |
 | Timeline 时间线 | 12 scenes · 160.50s · 1920x1080@24fps · hook → context → proof → proof → proof → proof → proof → proof → proof → p… | 30 scenes · 160.50s · 1920x1080@24fps · hook → context → context → proof → proof → proof → proof → proof → proof →… | scenes 12→30（+18）· 时长 160.50→160.50s（+0.00s） |
-| Audio 声音 | modes=voice+music · BGM=yes · ducking 12/12 · -14.9 LUFS | modes=voice+music · BGM=yes · ducking 30/30 · -14.9 LUFS | modes voice+music→voice+music · ducking 12→30 · BGM yes→yes |
+| Audio 声音 | modes=voice+music · BGM=yes · ducking 12/12 · -14.9 LUFS | modes=voice+music · BGM=yes · ducking 30/30 · edge-tts zf_xiaoxiao 30/30 · -14.12 LUFS · TP -1.27 dBTP | modes voice+music→voice+music · ducking 12→30 · BGM yes→yes |
 | Scripts 脚本 | VO 12/12 · 屏幕文字 12/12 · 字幕 12/12 | VO 30/30 · 屏幕文字 30/30 · 字幕 30/30 | VO 12→30/30 · 屏幕文字 12→30/30 · 字幕 12→30/30 |
 | Scenes 文本 + Prompt | text 12/12 · prompt 12/12 | text 30/30 · prompt 30/30 | text 12→30/30 · prompt 12→30/30 |
 | Storyboard 分镜 | 12 镜 · s01_hook:closeup → s02_overview:screen → s03_patrol_auto:screen → s04_patrol_manual:screen → s05_patrol_loo… | 30 镜 · s01a:closeup → s01b:closeup → s02a:screen → s02b:screen → s03a:screen → s03b:screen → s03c:screen → s04a:sc… | 分镜 12→30 · 镜头/转场/资源按 timeline 重排 |

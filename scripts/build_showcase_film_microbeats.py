@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import re
 import shutil
 import subprocess
 import sys
@@ -28,6 +30,16 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_showcase_film as base  # noqa: E402
+import showcase_music  # noqa: E402
+
+TTS_SERVICE = "http://127.0.0.1:8882"
+TTS_VOICE = "zf_xiaoxiao"
+TTS_SPEED = 1.10
+TTS_MODEL = "zh-CN-XiaoxiaoNeural"
+TTS_RUN_ID = "zaoling-microbeats-edge-zf-xiaoxiao"
+TTS_LINES = ROOT / ".vxo" / "tools" / "tts" / "lines_microbeats_zaoling.json"
+TTS_DIR = ROOT / ".vxo" / "tools" / "tts" / TTS_RUN_ID
+VO_LEAD = 0.06
 
 ASSETS = base.ASSETS
 CLIPS = base.CLIPS
@@ -54,13 +66,13 @@ def D(name: str) -> Path:
 
 # ---------------------------------------------------------------------------
 # Micro-beat specs: 30 beats, 160.5s total (same 12 parent scenes).
-# s01a 2.9s + s01b 3.1s keeps hook <=3s and gives the 3-skill line enough room.
+# s01a 2.8s + s01b 3.2s keeps hook <=3s and gives the 3-skill line enough room.
 # ---------------------------------------------------------------------------
 BEATS = [
     {
-        "id": "s01a", "parent": "s01_hook", "title": "片头 · 一个 Agent 帮你打理厨房", "duration": 2.9,
+        "id": "s01a", "parent": "s01_hook", "title": "片头 · 一个 Agent 帮你打理厨房", "duration": 2.8,
         "role": "hook", "kicker": "HOOK", "accent": ACCENT, "layout": "hook",
-        "headline": "一个 Agent，\n帮你打理厨房", "vo": "灶灵：一个帮你打理厨房的 Agent。",
+        "headline": "一个 Agent，\n帮你打理厨房", "vo": "一个 Agent，帮你打理厨房。",
         "on_screen_text": "一个 Agent，帮你打理厨房",
         "bg": A("kitchen_hero_20261227.png"), "images": [A("kitchen_hero_20261227.png")],
         "source_label": "真实厨房 · 2026-12-27", "footer": "首 3 秒给身份：一个帮你打理厨房的 3 技能 Agent",
@@ -68,9 +80,9 @@ BEATS = [
         "takeaway": "3 秒内知道灶灵是帮你打理厨房的 Agent", "notes": "真实厨房静帧 + 首屏大标题",
     },
     {
-        "id": "s01b", "parent": "s01_hook", "title": "片头 · 3 个技能", "duration": 3.1,
+        "id": "s01b", "parent": "s01_hook", "title": "片头 · 3 个技能", "duration": 3.2,
         "role": "context", "kicker": "3 技能", "accent": ACCENT, "layout": "skills",
-        "headline": "3 个技能：\n巡检 · 烹饪 · 语音", "vo": "巡检、烹饪、语音，3 个技能。",
+        "headline": "3 个技能：\n巡检 · 烹饪 · 语音", "vo": "巡检、烹饪、语音，都会。",
         "on_screen_text": "3 个技能：巡检 · 烹饪 · 语音",
         "bg": A("kitchen_hero_20261227.png"), "images": [A("kitchen_hero_20261227.png")],
         "source_label": "真实厨房 + 3 技能徽章", "footer": "巡检看安全 · 烹饪管一餐 · 语音随时问",
@@ -165,7 +177,7 @@ BEATS = [
     {
         "id": "s04c", "parent": "s04_patrol_manual", "title": "手动巡检 · 巡检补拍 / 补充食材隔离", "duration": 4.1,
         "role": "proof", "kicker": "巡检 · 手动", "accent": ACCENT, "layout": "isolation",
-        "headline": "巡检补拍 / 补充食材：\n场景隔离", "vo": "补图页把巡检补拍和补充食材严格分开。",
+        "headline": "巡检补拍 / 补充食材：\n场景隔离", "vo": "补图页把巡检补拍和补充食材分开。",
         "on_screen_text": "巡检补拍 / 补充食材：场景隔离",
         "bg": A("live_capture_list_wide_20261228.png"),
         "images": [A("live_capture_list_wide_20261228.png"), A("live_control_wide_20261228.png")],
@@ -314,7 +326,7 @@ BEATS = [
     {
         "id": "s09b", "parent": "s09_voice", "title": "语音 · 自动带入当前厨房状态", "duration": 2.5,
         "role": "proof", "kicker": "语音 · 上下文", "accent": ACCENT, "layout": "voice_chips",
-        "headline": "自动带入\n当前厨房状态", "vo": "都能顺着当前上下文答。",
+        "headline": "自动带入\n当前厨房状态", "vo": "顺着当前上下文答。",
         "on_screen_text": "自动带入当前厨房状态",
         "bg": A("board_hardware_hero_20261227.png"), "images": [A("board_hardware_hero_20261227.png")],
         "chips": ["当前菜/步骤", "食材池", "计时", "巡检状态", "饮食记忆"],
@@ -350,7 +362,7 @@ BEATS = [
     {
         "id": "s10a", "parent": "s10_evidence", "title": "证据链 · 动作 → 验证 → 带图事件 → SHA-256", "duration": 7.5,
         "role": "payoff", "kicker": "证据链", "accent": BLUE, "layout": "hash",
-        "headline": "动作 → 验证 →\n带图事件 → SHA-256", "vo": "每一步动作都有验证和带图事件，写进 SHA-256 哈希链，可回看、可复核、可导出；",
+        "headline": "动作 → 验证 →\n带图事件 → SHA-256", "vo": "每个动作都有验证和带图事件，写进 SHA-256 哈希链，能回看、复核、导出。",
         "on_screen_text": "动作 → 验证 → 带图事件 → SHA-256",
         "bg": A("live_admin_records_20261228.png"), "images": [A("live_admin_records_20261228.png")],
         "image_label": "真实管理台 · 记录与报告 · live",
@@ -400,7 +412,7 @@ BEATS = [
     {
         "id": "s12a", "parent": "s12_outro", "title": "片尾 · 一个 Agent，3 个技能，帮你打理厨房", "duration": 3.6,
         "role": "payoff", "kicker": "OUTRO", "accent": ACCENT, "layout": "outro",
-        "headline": "一个 Agent，\n3 个技能，\n帮你打理厨房", "vo": "灶灵，一个帮你打理厨房的三技能 Agent；",
+        "headline": "一个 Agent，\n3 个技能，\n帮你打理厨房", "vo": "灶灵，三技能厨房 Agent。",
         "on_screen_text": "一个 Agent，3 个技能，帮你打理厨房",
         "bg": A("kitchen_hero_20261227.png"), "images": [A("kitchen_hero_20261227.png")],
         "source_label": "真实厨房 · 品牌记忆",
@@ -818,31 +830,169 @@ def render_beat_plate(beat: dict, idx: int, total: int, out_png: Path) -> None:
     canvas.convert("RGB").save(out_png, optimize=True)
 
 
-def make_tts_micro(text: str, dur: float, out_wav: Path) -> tuple[int, float]:
-    with tempfile.TemporaryDirectory(prefix="zaoling_tts_micro_") as td:
-        last = None
-        for rate in (190, 200, 210, 220, 230, 240, 250):
-            aiff = Path(td) / f"vo_{rate}.aiff"
-            raw = Path(td) / f"raw_{rate}.wav"
-            subprocess.run(["say", "-v", "Tingting", "-r", str(rate), "-o", str(aiff), text], check=True)
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(aiff), "-ar", "48000", "-ac", "1", str(raw)], check=True)
-            d = base.probe_duration(raw)
-            last = (rate, d)
-            if d <= dur - 0.10:
-                subprocess.run([
-                    "ffmpeg", "-y", "-loglevel", "error", "-i", str(raw),
-                    "-af", f"apad=whole_dur={dur:.3f},atrim=0:{dur:.3f}",
-                    "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(out_wav),
-                ], check=True)
-                return rate, d
-        raise RuntimeError(f"VO too long for beat ({dur:.2f}s): {last} :: {text}")
+def _probe_duration(path: Path) -> float:
+    out = subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "default=nw=1:nk=1", str(path),
+    ]).decode("utf-8", "replace").strip()
+    return float(out)
+
+
+def synthesize_tts_lines(beats: list[dict]) -> dict[str, dict]:
+    """Synthesize 30 VO lines with local Edge-TTS (via VXO TTS client).
+
+    Never falls back to macOS say/Tingting. Reuses the run folder only when
+    the cached tts_manifest matches the exact current text/voice/speed.
+    """
+    lines = [
+        {
+            "id": b["id"],
+            "text": b["vo"],
+            "start_s": round(float(b["start"]) + VO_LEAD, 3),
+            "slot_end_s": round(float(b["end"]) - 0.03, 3),
+        }
+        for b in beats
+    ]
+    TTS_LINES.parent.mkdir(parents=True, exist_ok=True)
+    TTS_LINES.write_text(json.dumps(lines, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    def load_cached() -> dict[str, dict] | None:
+        mf = TTS_DIR / "tts_manifest.json"
+        if not mf.exists():
+            return None
+        try:
+            data = json.loads(mf.read_text(encoding="utf-8"))
+        except Exception:
+            return None
+        cached = {x["id"]: x for x in data.get("lines", [])}
+        if len(cached) != len(beats):
+            return None
+        for b in beats:
+            rec = cached.get(b["id"])
+            if not rec or rec.get("text") != b["vo"]:
+                return None
+            if data.get("voice") != TTS_VOICE or abs(float(data.get("speed", 0)) - TTS_SPEED) > 1e-6:
+                return None
+            if not (ROOT / rec["file"]).exists():
+                return None
+            if abs(float(rec.get("duration_s", 0)) - _probe_duration(ROOT / rec["file"])) > 0.05:
+                return None
+        return cached
+
+    cached = load_cached() if os.getenv("ZAOLING_REUSE_TTS", "1") != "0" else None
+    if cached is not None:
+        print(f"TTS cache hit: {TTS_DIR.relative_to(ROOT)} ({len(cached)} lines, voice={TTS_VOICE}, speed={TTS_SPEED})")
+        return cached
+
+    tts_script = Path.home() / "cowork" / "skills" / "vxo" / "scripts" / "vxo_tts.py"
+    if not tts_script.exists():
+        raise RuntimeError(f"Edge-TTS client not found: {tts_script}")
+    cmd = [
+        sys.executable, str(tts_script), "--project", str(ROOT),
+        "--lines", str(TTS_LINES), "--voice", TTS_VOICE,
+        "--speed", f"{TTS_SPEED:.2f}", "--run-id", TTS_RUN_ID, "--strict-fit",
+    ]
+    print("TTS synth:", " ".join(cmd))
+    proc = subprocess.run(cmd, cwd=str(ROOT), text=True, capture_output=True)
+    if proc.returncode != 0:
+        raise RuntimeError(
+            "Edge-TTS synthesis failed (no fallback to system say/Tingting).\n"
+            f"stdout:\n{proc.stdout[-1500:]}\nstderr:\n{proc.stderr[-1500:]}"
+        )
+    manifest = json.loads((TTS_DIR / "tts_manifest.json").read_text(encoding="utf-8"))
+    cached = {x["id"]: x for x in manifest["lines"]}
+    if len(cached) != len(beats) or manifest.get("overflow_count", 1) != 0:
+        raise RuntimeError(f"TTS manifest incomplete/overflowed: {len(cached)} lines, overflow={manifest.get('overflow_count')}")
+    print(f"TTS done: {len(cached)} lines -> {TTS_DIR.relative_to(ROOT)}")
+    return cached
+
+
+def make_vo_beat_wav(tts_wav: Path, tts_dur: float, dur: float, out_wav: Path) -> tuple[float, float]:
+    if tts_dur > dur - 0.08:
+        raise RuntimeError(f"VO too long for beat ({tts_dur:.2f}s vs beat {dur:.2f}s): {tts_wav.name}")
+    delay_ms = int(round(VO_LEAD * 1000))
+    subprocess.run([
+        "ffmpeg", "-y", "-loglevel", "error", "-i", str(tts_wav),
+        "-af", f"aresample=48000,adelay={delay_ms}:all=1,apad=whole_dur={dur:.3f},atrim=0:{dur:.3f}",
+        "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(out_wav),
+    ], check=True)
+    return VO_LEAD, tts_dur
+
+
+def measure_ebur128(path: Path) -> tuple[float, float]:
+    """Return (integrated LUFS, true peak dBFS) via ffmpeg ebur128."""
+    proc = subprocess.run([
+        "ffmpeg", "-hide_banner", "-nostats", "-i", str(path),
+        "-filter_complex", "ebur128=peak=true", "-f", "null", "-",
+    ], text=True, capture_output=True)
+    text = proc.stderr
+    m = re.search(r"Integrated loudness:\s*\n\s*I:\s*(-?[0-9.]+)\s*LUFS", text)
+    p = re.search(r"True peak:\s*\n\s*Peak:\s*(-?[0-9.]+)\s*dBFS", text)
+    if not m or not p:
+        raise RuntimeError(f"Could not parse ebur128 output for {path}")
+    return float(m.group(1)), float(p.group(1))
+
+
+def mix_audio_master(video_full: Path, audio_full: Path, bed: Path, out_mp4: Path, tmp: Path, *, bed_target_lufs: float = -20.5,
+                     voice_target_lufs: float = -16.0, final_target_lufs: float = -14.0) -> dict:
+    vo_i, vo_tp = measure_ebur128(audio_full)
+    bed_i, bed_tp = measure_ebur128(bed)
+    gain_vo = voice_target_lufs - vo_i
+    gain_bed = bed_target_lufs - bed_i
+    pre = tmp / "mix_pre.wav"
+    fc = (
+        f"[0:a]volume={gain_vo:.2f}dB,alimiter=limit=0.84:level=false[vo];"
+        f"[vo]asplit=2[vo_mix][vo_sc];"
+        f"[1:a]volume={gain_bed:.2f}dB[bed];"
+        f"[bed][vo_sc]sidechaincompress=threshold=0.022:ratio=4:attack=18:release=420:makeup=1[duck];"
+        f"[vo_mix][duck]amix=inputs=2:duration=first:normalize=0[aout]"
+    )
+    subprocess.run([
+        "ffmpeg", "-y", "-loglevel", "error", "-i", str(audio_full), "-i", str(bed),
+        "-filter_complex", fc, "-map", "[aout]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(pre),
+    ], check=True)
+    pre_i, pre_tp = measure_ebur128(pre)
+    gain_final = final_target_lufs - pre_i
+    master = tmp / "mix_master.wav"
+    subprocess.run([
+        "ffmpeg", "-y", "-loglevel", "error", "-i", str(pre),
+        "-af", f"volume={gain_final:.2f}dB,alimiter=limit=0.85:level=false",
+        "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(master),
+    ], check=True)
+    final_i, final_tp = measure_ebur128(master)
+    # If limiter shifted loudness noticeably, one corrective pass into a new file.
+    if abs(final_i - final_target_lufs) > 0.35:
+        gain2 = final_target_lufs - final_i
+        corrected = tmp / "mix_master_corrected.wav"
+        subprocess.run([
+            "ffmpeg", "-y", "-loglevel", "error", "-i", str(master),
+            "-af", f"volume={gain2:.2f}dB,alimiter=limit=0.85:level=false",
+            "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(corrected),
+        ], check=True)
+        master = corrected
+        final_i, final_tp = measure_ebur128(master)
+    subprocess.run([
+        "ffmpeg", "-y", "-loglevel", "error", "-i", str(video_full), "-i", str(master),
+        "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
+        "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
+        "-shortest", "-movflags", "+faststart", str(out_mp4),
+    ], check=True)
+    return {
+        "vo_in_lufs": round(vo_i, 2), "vo_true_peak_db": round(vo_tp, 2),
+        "bed_in_lufs": round(bed_i, 2), "bed_true_peak_db": round(bed_tp, 2),
+        "bed_target_lufs": bed_target_lufs, "voice_target_lufs": voice_target_lufs,
+        "final_lufs": round(final_i, 2), "final_true_peak_db": round(final_tp, 2),
+        "gain_vo_db": round(gain_vo, 2), "gain_bed_db": round(gain_bed, 2),
+        "ducking": "sidechaincompress threshold=0.022 ratio=4 attack=18ms release=420ms",
+    }
 
 
 def write_srt(beats: list[dict], vo_report: list[tuple], out: Path) -> None:
     lines: list[str] = []
     for i, b in enumerate(beats):
         vd = vo_report[i][2]
-        start = float(b["start"])
+        lead = vo_report[i][3] if len(vo_report[i]) > 3 else 0.0
+        start = float(b["start"]) + float(lead)
         end = min(float(b["end"]), start + float(vd if vd else b["duration"]))
         lines += [str(i + 1), f"{base.srt_timestamp(start)} --> {base.srt_timestamp(end)}", b["vo"], ""]
     out.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
@@ -905,6 +1055,7 @@ def main() -> int:
         clips: list[Path] = []
         wavs: list[Path] = []
         vo_report: list[tuple] = []
+        tts_lines = synthesize_tts_lines(BEATS)
         for i, b in enumerate(BEATS):
             bid = b["id"]
             out_clip = tmp / f"beat_{i:02d}_{bid}.mp4"
@@ -922,37 +1073,22 @@ def main() -> int:
             d = base.probe_duration(out_clip)
             if abs(d - b["duration"]) > 0.09:
                 print(f"WARNING beat {bid} duration {d:.3f} != target {b['duration']:.2f}")
+            tts = tts_lines[bid]
+            tts_wav = ROOT / tts["file"]
+            tts_dur = float(tts["duration_s"])
             wav = tmp / f"vo_{i:02d}_{bid}.wav"
-            rate, vd = make_tts_micro(b["vo"], b["duration"], wav)
-            vo_report.append((bid, rate, vd))
+            lead, vd = make_vo_beat_wav(tts_wav, tts_dur, b["duration"], wav)
+            vo_report.append((bid, TTS_SPEED, vd, lead))
             wavs.append(wav)
-            print(f"VO {bid:5s} rate={rate} dur={vd:.2f}s / beat={b['duration']:.2f}s")
+            print(f"VO {bid:5s} voice={TTS_VOICE} speed={TTS_SPEED:.2f} dur={vd:.2f}s / beat={b['duration']:.2f}s")
 
         video_full = tmp / "full_video.mp4"
         audio_full = tmp / "full_voice.wav"
         base.concat_media(clips, video_full, audio=False)
         base.concat_media(wavs, audio_full, audio=True)
-        bed = base.make_music_bed(total, tmp / "music_bed.wav")
-        if bed is not None:
-            fc = (
-                "[1:a]loudnorm=I=-16:TP=-1.5:LRA=11[vo];"
-                "[2:a]volume=1.0[bed];"
-                "[vo][bed]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.89[aout]"
-            )
-            subprocess.run([
-                "ffmpeg", "-y", "-loglevel", "error", "-i", str(video_full), "-i", str(audio_full),
-                "-i", str(bed), "-filter_complex", fc,
-                "-map", "0:v:0", "-map", "[aout]", "-c:v", "copy",
-                "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
-                "-shortest", "-movflags", "+faststart", str(OUT_MP4),
-            ], check=True)
-        else:
-            subprocess.run([
-                "ffmpeg", "-y", "-loglevel", "error", "-i", str(video_full), "-i", str(audio_full),
-                "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
-                "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k",
-                "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart", str(OUT_MP4),
-            ], check=True)
+        bed = showcase_music.make_music_bed(total, tmp / "music_bed.wav")
+        mix_stats = mix_audio_master(video_full, audio_full, bed, OUT_MP4, tmp)
+        print("audio mix:", json.dumps(mix_stats, ensure_ascii=False))
         final_dur = base.probe_duration(OUT_MP4)
         print(f"final: {OUT_MP4}  duration={final_dur:.3f}s  size={OUT_MP4.stat().st_size}")
 
@@ -967,7 +1103,9 @@ def main() -> int:
                 "mimic": bool(b.get("mimic", False)), "layout": b["layout"],
                 "material": b["material"], "vo": b["vo"], "on_screen_text": b["on_screen_text"],
                 "takeaway": b.get("takeaway", ""), "notes": b.get("notes", ""),
-                "vo_rate": vo_report[i][1],
+                "vo_voice": TTS_VOICE,
+                "vo_speed": TTS_SPEED,
+                "vo_start_s": round(lead, 2),
                 "vo_duration_s": round(vo_report[i][2], 2) if vo_report[i][2] else None,
             }
 
@@ -985,8 +1123,20 @@ def main() -> int:
             "timeline_target_s": round(total, 2),
             "resolution": "1920x1080",
             "fps": FPS,
-            "voice": "macOS say Tingting (rate auto-fit 190-250) + loudnorm -16 LUFS",
-            "music_bed": "generated quiet ambient pad under narration; deterministic",
+            "voice": f"edge-tts-local {TTS_VOICE} ({TTS_MODEL}, speed {TTS_SPEED:.2f}) via vxo_tts.py; neural, not system TTS",
+            "music_bed": "original deterministic layered BGM (warm pad + felt keys + pluck arpeggio + round bass + soft shaker/kick); bed target -20.5 LUFS, sidechain ducked under VO; final -14 LUFS target",
+            "tts": {
+                "provider": "edge-tts-local",
+                "service": TTS_SERVICE,
+                "voice": TTS_VOICE,
+                "model": TTS_MODEL,
+                "speed": TTS_SPEED,
+                "run_dir": str(TTS_DIR.relative_to(ROOT)),
+                "lines_json": str(TTS_LINES.relative_to(ROOT)),
+                "voice_lead_s": VO_LEAD,
+                "overflow_count": 0,
+            },
+            "audio_mix": mix_stats,
             "contact_sheet": str(CONTACT_PNG.relative_to(ROOT)),
             "subtitles": str(SRT_PATH.relative_to(ROOT)),
             "sha256": base.sha256_file(OUT_MP4),
@@ -1005,7 +1155,7 @@ def main() -> int:
                 "Phone remote confirmation remains planned; /control page is remote viewing/control only. Manual patrol does not use fixed-camera temporal state; each photo is a separate point merged into one report.",
                 "Nutrition UI screenshot in s08a/b/c uses board-rendered sample data (not a real user's diet); estimates are rough ±30%, non-medical, and only confirmed meals are logged.",
                 "Live admin records page (2026-12-28) shows 1558 audit rows with hash chain OK and 5 photo-hash mismatches actively flagged for manual review; it stays visible, not staged.",
-                "Timeline keeps 160.5s total; s01 split is 2.9s + 3.1s (instead of 3.4s + 2.6s) so the hook lands in <=3s and the 3-skill line fits narration without clipping.",
+                "Timeline keeps 160.5s total; s01 split is 2.8s + 3.2s so the identity hook lands in <=3s and the 3-skill line fits neural narration without clipping.",
             ],
         }
         META_JSON.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
