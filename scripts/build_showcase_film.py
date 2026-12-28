@@ -1334,8 +1334,8 @@ def render_plate_for(scene: dict, out_png: Path) -> None:
 
 
 def encode_plate(plate: Path, dur: float, out: Path, *, fade_in: bool = False, fade_out: bool = False,
-                 zoom: float = 0.00011) -> None:
-    frames = int(round(dur * FPS))
+                 zoom: float = 0.00011, frames: int | None = None) -> None:
+    frames = int(frames) if frames is not None else int(round(dur * FPS))
     vf = (
         f"scale=3840:2160:flags=lanczos,"
         f"zoompan=z='min(zoom+{zoom:.5f},1.035)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
@@ -1353,10 +1353,11 @@ def encode_plate(plate: Path, dur: float, out: Path, *, fade_in: bool = False, f
     ], check=True)
 
 
-def encode_video_plate(plate: Path, clip: Path, box: tuple[int, int, int, int], dur: float, out: Path) -> None:
+def encode_video_plate(plate: Path, clip: Path, box: tuple[int, int, int, int], dur: float, out: Path,
+                       *, frames: int | None = None) -> None:
     x0, y0, x1, y1 = box
     vw, vh = x1 - x0, y1 - y0
-    frames = int(round(dur * FPS))
+    frames = int(frames) if frames is not None else int(round(dur * FPS))
     vf = (
         f"[1:v]fps={FPS},scale={vw}:{vh}:force_original_aspect_ratio=decrease,"
         f"pad={vw}:{vh}:(ow-iw)/2:(oh-ih)/2:color=0x0a1416,setsar=1[fg];"

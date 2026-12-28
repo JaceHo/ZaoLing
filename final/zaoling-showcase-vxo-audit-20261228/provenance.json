@@ -1,18 +1,28 @@
 {
   "schema": 1,
   "bundle": "zaoling-showcase-vxo-audit-20261228",
-  "exported_at": "2026-12-28T03:11:51Z",
-  "run_id": "20261228T031037Z-loss-945280",
+  "exported_at": "2026-12-28T03:30:09Z",
+  "run_id": "20261228T032838Z-blueprint-db7c19",
   "project_dir": "/Users/jace/code/zaoling",
   "workspace_dir": "/Users/jace/code/zaoling/.vxo",
   "git": {
     "is_repo": true,
     "toplevel": "/Users/jace/code/zaoling",
-    "commit": "beebf5a",
+    "commit": "928fca7",
     "branch": "main",
     "dirty": true
   },
-  "video": null,
+  "video": {
+    "file": "final.mp4",
+    "path": "/Users/jace/code/zaoling/final/zaoling-showcase-vxo-audit-20261228/final.mp4",
+    "exists": true,
+    "is_file": true,
+    "size_bytes": 32727684,
+    "mtime_ns": 1798428455185928897,
+    "sha256": "39519bf85feb4597fd48c7ec57236ec24d150052a3a96a338bb911eaa5125ca1",
+    "hash_mode": "full",
+    "source": "video/zaoling_showcase_hybrid_draft_20261228.mp4"
+  },
   "before_loss": {
     "L_VXO": 0.1254,
     "grade": "healthy",
@@ -21,7 +31,7 @@
     "evidence_grade": "E1-measured"
   },
   "after_loss": {
-    "L_VXO": 0.0757,
+    "L_VXO": 0.0586,
     "grade": "healthy",
     "gate": "PASS",
     "coverage": 0.9955,
@@ -29,29 +39,34 @@
   },
   "files": [
     {
+      "name": "final.mp4",
+      "source": "video/zaoling_showcase_hybrid_draft_20261228.mp4",
+      "size_bytes": 32727684
+    },
+    {
       "name": "storyboard.md",
       "source": ".vxo/optimize/storyboard.md",
-      "size_bytes": 19253
+      "size_bytes": 20600
     },
     {
       "name": "blueprint.md",
       "source": ".vxo/optimize/blueprint.md",
-      "size_bytes": 4496
+      "size_bytes": 4639
     },
     {
       "name": "report.md",
       "source": ".vxo/loss/report.md",
-      "size_bytes": 8124
+      "size_bytes": 8067
     },
     {
       "name": "manifest.json",
       "source": ".vxo/optimize/optimized_manifest.json",
-      "size_bytes": 79237
+      "size_bytes": 80720
     },
     {
       "name": "changes.json",
       "source": ".vxo/optimize/changes.json",
-      "size_bytes": 2088
+      "size_bytes": 3167
     }
   ],
   "workspace_artifacts_kept": [

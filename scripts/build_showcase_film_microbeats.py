@@ -1,0 +1,1020 @@
+#!/usr/bin/env python3
+"""Build the 2026-12-28 ZaoLing showcase film — 30-micro-beat VXO-optimized cut.
+
+Keeps the 160.5s total length and the 12 original scene boundaries, but splits
+each scene into <=8s micro-beats with concise on-screen text (<=20 units),
+per-beat visual focus, and the same honest boundaries (labeled MOTION MIMIC
+beats 05/07b/09, 5 photo-hash mismatches visible, built-in mic barge-in not
+passed, phone remote confirmation not shipped, nutrition sample data ±30%).
+
+Outputs (same paths as the 12-scene builder):
+  video/zaoling_showcase_hybrid_draft_20261228.mp4
+  video/storyboard_showcase_contact_sheet_20261228.png
+  data/showcase_film_20261228.json
+  video/zaoling_showcase_20261228.zh.srt
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import build_showcase_film as base  # noqa: E402
+
+ASSETS = base.ASSETS
+CLIPS = base.CLIPS
+DATA = ROOT / "data"
+OUT_MP4 = base.OUT_MP4
+CONTACT_PNG = base.CONTACT_PNG
+META_JSON = base.META_JSON
+SRT_PATH = base.SRT_PATH
+W, H, FPS = base.W, base.H, base.FPS
+BG, CARD, CARD2, CARD3 = base.BG, base.CARD, base.CARD2, base.CARD3
+FG, MUTED, DIM, ACCENT, AMBER, RED, LINE = base.FG, base.MUTED, base.DIM, base.ACCENT, base.AMBER, base.RED, base.LINE
+BLUE = (109, 170, 255)
+PURPLE = (178, 148, 255)
+COOK = (245, 166, 90)
+
+
+def A(name: str) -> Path:
+    return ASSETS / name
+
+
+def D(name: str) -> Path:
+    return DATA / name
+
+
+# ---------------------------------------------------------------------------
+# Micro-beat specs: 30 beats, 160.5s total (same 12 parent scenes).
+# s01a 2.9s + s01b 3.1s keeps hook <=3s and gives the 3-skill line enough room.
+# ---------------------------------------------------------------------------
+BEATS = [
+    {
+        "id": "s01a", "parent": "s01_hook", "title": "片头 · 一个 Agent 帮你打理厨房", "duration": 2.9,
+        "role": "hook", "kicker": "HOOK", "accent": ACCENT, "layout": "hook",
+        "headline": "一个 Agent，\n帮你打理厨房", "vo": "灶灵：一个帮你打理厨房的 Agent。",
+        "on_screen_text": "一个 Agent，帮你打理厨房",
+        "bg": A("kitchen_hero_20261227.png"), "images": [A("kitchen_hero_20261227.png")],
+        "source_label": "真实厨房 · 2026-12-27", "footer": "首 3 秒给身份：一个帮你打理厨房的 3 技能 Agent",
+        "mimic": False, "material": "real kitchen still + typography",
+        "takeaway": "3 秒内知道灶灵是帮你打理厨房的 Agent", "notes": "真实厨房静帧 + 首屏大标题",
+    },
+    {
+        "id": "s01b", "parent": "s01_hook", "title": "片头 · 3 个技能", "duration": 3.1,
+        "role": "context", "kicker": "3 技能", "accent": ACCENT, "layout": "skills",
+        "headline": "3 个技能：\n巡检 · 烹饪 · 语音", "vo": "巡检、烹饪、语音，3 个技能。",
+        "on_screen_text": "3 个技能：巡检 · 烹饪 · 语音",
+        "bg": A("kitchen_hero_20261227.png"), "images": [A("kitchen_hero_20261227.png")],
+        "source_label": "真实厨房 + 3 技能徽章", "footer": "巡检看安全 · 烹饪管一餐 · 语音随时问",
+        "mimic": False, "material": "real kitchen still + 3 skill badges",
+        "takeaway": "巡检 / 烹饪 / 语音是同一个 Agent 的 3 个技能", "notes": "3 个技能徽章依次弹出",
+    },
+    {
+        "id": "s02a", "parent": "s02_overview", "title": "总览 · 3 技能共用一块板", "duration": 4.4,
+        "role": "context", "kicker": "3 技能总览", "accent": ACCENT, "layout": "overview3",
+        "headline": "3 个技能，\n共用一块板", "vo": "巡检看安全，烹饪管一餐，语音随时问；",
+        "on_screen_text": "3 个技能，共用一块板",
+        "bg": A("kitchen_hero_20261227.png"), "source_label": "3 技能总览",
+        "footer": "一块板、一个 Agent、3 个技能",
+        "mimic": False, "material": "real kitchen still + 3 skill cards",
+        "takeaway": "三个技能共用同一个相机和状态机", "notes": "3 技能卡逐项高亮",
+    },
+    {
+        "id": "s02b", "parent": "s02_overview", "title": "总览 · live 入口与真实食材", "duration": 7.6,
+        "role": "proof", "kicker": "live 页面", "accent": ACCENT, "layout": "quad",
+        "headline": "管理台 / capture /\ncontrol / 真实食材", "vo": "管理台、远程控制、手机补图和真实食材照片，都串在同一条链路上。",
+        "on_screen_text": "管理台 / capture / control / 真实食材",
+        "bg": A("live_admin_home_wide_20261228.png"),
+        "images": [A("live_admin_home_wide_20261228.png"), A("live_capture_wide_20261228.png"),
+                   A("live_control_wide_20261228.png"), A("live_ingredients_mosaic_20261228.png")],
+        "image_labels": ["管理台", "手机 /capture", "手机 /control", "真实食材照片"],
+        "source_label": "2026-12-28 live 截图 + 真实食材照片",
+        "footer": "管理台 / 手机补图 / 远程控制 / 真实食材照片串在同一条链路",
+        "mimic": False, "material": "4 live screenshots/photos",
+        "takeaway": "管理台 / capture / control / 真实食材都在同一条链路上", "notes": "4 个 live 缩略图依次放大",
+    },
+    {
+        "id": "s03a", "parent": "s03_patrol_auto", "title": "自动巡检 · 只看当前视野", "duration": 7.0,
+        "role": "proof", "kicker": "巡检 · 自动", "accent": AMBER, "layout": "image_sidecards",
+        "headline": "自动巡检：\n只看当前视野", "vo": "自动巡检只看当前视野：同一帧看灶台、水槽、人在不在。",
+        "on_screen_text": "自动巡检：只看当前视野",
+        "bg": A("live_admin_remote_20261228.png"), "images": [A("live_admin_remote_20261228.png")],
+        "image_label": "真实管理台 · 远程控制 Tab · live",
+        "sidecards": [("灶台", "锅具干烧风险 · warn", AMBER), ("水槽", "当前画面未见异常 · safe", ACCENT), ("人在场", "在家模式 · 提示确认", AMBER)],
+        "source_label": "2026-12-28 live 管理台",
+        "footer": "自动巡检处理当前视野：同帧看灶台 / 水槽 / 人在不在",
+        "mimic": False, "material": "live admin remote-control tab screenshot",
+        "takeaway": "自动巡检只看当前视野，同帧三目标", "notes": "live 管理台 + 同帧三目标卡依次点亮",
+    },
+    {
+        "id": "s03b", "parent": "s03_patrol_auto", "title": "自动巡检 · 模型判断 → 状态机决策", "duration": 3.4,
+        "role": "proof", "kicker": "巡检 · 自动", "accent": ACCENT, "layout": "flow2",
+        "headline": "模型判断 →\n状态机决策", "vo": "模型给判断，状态机做决定；",
+        "on_screen_text": "模型判断 → 状态机决策",
+        "bg": A("live_admin_remote_20261228.png"),
+        "flow": [("MiniCPM", "结构化判断", AMBER), ("状态机", "跨帧 + 确定性规则", ACCENT)],
+        "source_label": "结构化输出流程示意", "footer": "模型给判断，确定性状态机做决定",
+        "mimic": False, "material": "structured-output flow diagram",
+        "takeaway": "MiniCPM 给结构化判断，状态机做决定", "notes": "流程框 + 箭头",
+    },
+    {
+        "id": "s03c", "parent": "s03_patrol_auto", "title": "自动巡检 · unknown 不假报 safe", "duration": 4.6,
+        "role": "proof", "kicker": "巡检 · 自动", "accent": AMBER, "layout": "image_sidecards",
+        "headline": "看不清 → unknown，\n不假报 safe", "vo": "看不清就报 unknown，不假报 safe。",
+        "on_screen_text": "看不清 → unknown，不假报 safe",
+        "bg": A("live_admin_remote_20261228.png"), "images": [A("live_admin_remote_20261228.png")],
+        "image_label": "真实管理台 · live",
+        "sidecards": [("unknown", "看不清 / 遮挡时如实上报", AMBER), ("低光 / 遮挡", "可进入省电休眠，不硬猜", ACCENT), ("唤醒", "告警 / 触摸 / 开灯恢复预览", ACCENT)],
+        "source_label": "真实管理台 + 边界说明",
+        "footer": "看不清就报 unknown，不假报 safe；低光可休眠省电",
+        "mimic": False, "material": "live admin screenshot + boundary cards",
+        "takeaway": "unknown 不假报 safe，低光可休眠", "notes": "unknown 边界提示 + 低光休眠说明",
+    },
+    {
+        "id": "s04a", "parent": "s04_patrol_manual", "title": "手动巡检 · 手机多图补拍", "duration": 4.1,
+        "role": "proof", "kicker": "巡检 · 手动", "accent": AMBER, "layout": "image_sidecards",
+        "headline": "手机多图补拍：\n一次传多张", "vo": "看不到或想补多个位置，就点手动巡检：",
+        "on_screen_text": "手机多图补拍：一次传多张",
+        "bg": A("live_capture_mobile_20261228.png"), "images": [A("live_capture_mobile_20261228.png")],
+        "image_label": "真实手机 /capture · live",
+        "sidecards": [("一次选多张", "灶台 / 水槽 / 多个位置", AMBER), ("逐张分析", "每张照片是一个补拍点位", ACCENT), ("合并报告", "结果合并成 1 份巡检报告", ACCENT)],
+        "source_label": "2026-12-28 live 手机 /capture",
+        "footer": "看不到或想补多个位置：手机一次传多张",
+        "mimic": False, "material": "live phone /capture screenshot",
+        "takeaway": "手机 /capture 支持一次选多张", "notes": "真实手机 /capture 放大到一次选多张",
+    },
+    {
+        "id": "s04b", "parent": "s04_patrol_manual", "title": "手动巡检 · 多图合并成一份报告", "duration": 4.8,
+        "role": "proof", "kicker": "巡检 · 手动", "accent": AMBER, "layout": "three_to_one",
+        "headline": "逐张分析 →\n合并 1 份报告", "vo": "手机一次传多张灶台、水槽，合并成一份报告；",
+        "on_screen_text": "逐张分析 → 合并 1 份报告",
+        "bg": A("live_capture_list_wide_20261228.png"), "images": [A("live_capture_list_wide_20261228.png")],
+        "source_label": "流程示意 + 真实 /capture 已收记录",
+        "footer": "多张补拍逐张分析，合并成一份巡检报告（流程示意）",
+        "mimic": False, "material": "labeled multi-photo merge flow + live capture list",
+        "takeaway": "灶台/水槽多张补拍合并为 1 份报告", "notes": "3 张补拍卡 → 1 份报告流程示意",
+    },
+    {
+        "id": "s04c", "parent": "s04_patrol_manual", "title": "手动巡检 · 巡检补拍 / 补充食材隔离", "duration": 4.1,
+        "role": "proof", "kicker": "巡检 · 手动", "accent": ACCENT, "layout": "isolation",
+        "headline": "巡检补拍 / 补充食材：\n场景隔离", "vo": "补图页把巡检补拍和补充食材严格分开。",
+        "on_screen_text": "巡检补拍 / 补充食材：场景隔离",
+        "bg": A("live_capture_list_wide_20261228.png"),
+        "images": [A("live_capture_list_wide_20261228.png"), A("live_control_wide_20261228.png")],
+        "source_label": "真实 /capture + /control live",
+        "footer": "/capture 两类场景隔离；/control 仅远程查看与控制",
+        "mimic": False, "material": "live capture list + control screenshots + isolation cards",
+        "takeaway": "巡检补拍与补充食材严格隔离，不混事件", "notes": "两行场景隔离卡 + 真实页面缩略图",
+    },
+    {
+        "id": "s05a", "parent": "s05_patrol_loop", "title": "巡检闭环 · away + 灶热 + 无人", "duration": 3.1,
+        "role": "proof", "kicker": "巡检 · 闭环", "accent": AMBER, "layout": "board_sidecards",
+        "headline": "away + 灶热 +\n无人", "vo": "离开厨房、灶有余温且无人，",
+        "on_screen_text": "away + 灶热 + 无人",
+        "bg": A("live_board_screen_20261228.jpg"), "images": [A("live_board_screen_20261228.jpg")],
+        "image_label": "真实板端屏幕 · 2026-12-28",
+        "sidecards": [("离开厨房", "away 模式", AMBER), ("灶有余温", "危险条件 1", RED), ("画面无人", "危险条件 2", RED)],
+        "source_label": "真实板端屏 + 标注判定条件",
+        "footer": "MOTION MIMIC · 判定/确认交互示意；板端屏为真实 live",
+        "mimic": True, "material": "real live board screen + labeled condition cards",
+        "takeaway": "away + 灶有余温 + 无人是升级条件", "notes": "真实板端屏 + 3 条件卡",
+    },
+    {
+        "id": "s05b", "parent": "s05_patrol_loop", "title": "巡检闭环 · 15s 升级 danger", "duration": 5.6,
+        "role": "proof", "kicker": "巡检 · 闭环", "accent": RED, "layout": "board_sidecards",
+        "headline": "15s → danger：\n红条/喊话/推送", "vo": "十五秒后升级 danger：红条、喊话、推送；",
+        "on_screen_text": "15s → danger：红条/喊话/推送",
+        "bg": A("live_board_screen_20261228.jpg"), "images": [A("live_board_screen_20261228.jpg")],
+        "image_label": "真实板端屏幕 · live",
+        "sidecards": [("15s 宽限", "持续无人 → 升级", AMBER), ("danger", "屏幕红条 + 语音喊话 + 手机推送", RED), ("三端同时动作", "发出动作并留痕", RED)],
+        "source_label": "真实板端屏 + 三端动作示意",
+        "footer": "MOTION MIMIC · 动作展开示意；板端屏为真实 live",
+        "mimic": True, "material": "real live board screen + labeled three-end action flow",
+        "takeaway": "15s 宽限后升级 danger，三端动作并留痕", "notes": "15s 宽限 → danger 三端动作",
+    },
+    {
+        "id": "s05c", "parent": "s05_patrol_loop", "title": "巡检闭环 · 设备旁确认，手机远程确认未上线", "duration": 6.3,
+        "role": "proof", "kicker": "巡检 · 闭环", "accent": ACCENT, "layout": "board_sidecards",
+        "headline": "设备旁确认；\n手机远程确认未上线", "vo": "误报在设备旁说「我在这里」降级，手机远程确认未上线。",
+        "on_screen_text": "设备旁确认；手机远程确认未上线",
+        "bg": A("live_board_screen_20261228.jpg"), "images": [A("live_board_screen_20261228.jpg")],
+        "image_label": "真实板端屏幕 · live",
+        "sidecards": [("设备旁说「我在这里」", "确认窗口内降级 safe", ACCENT), ("手机远程确认", "规划中 · 未上线", AMBER), ("手机 /control", "仅远程查看与控制", BLUE)],
+        "source_label": "真实板端屏 + 确认边界说明",
+        "footer": "MOTION MIMIC · 确认交互示意；手机远程确认未上线",
+        "mimic": True, "material": "real live board screen + labeled confirmation boundaries",
+        "takeaway": "误报需在设备旁确认；手机远程确认未上线", "notes": "设备旁确认 + 手机边界卡",
+    },
+    {
+        "id": "s06a", "parent": "s06_cook_pool", "title": "烹饪 · 三源汇成食材池", "duration": 7.3,
+        "role": "proof", "kicker": "烹饪 · 食材池", "accent": COOK, "layout": "cook_pool",
+        "headline": "三源汇池：\n台面 / 补图 / 随口说", "vo": "烹饪不是甩菜谱：拍台面、手机补图、随口说，三源汇成一个食材池；",
+        "on_screen_text": "三源汇池：台面 / 补图 / 随口说",
+        "bg": A("console_pool_20261227.png"), "images": [A("console_pool_20261227.png")],
+        "source_label": "真实管理台食材池 · 2026-12-27",
+        "footer": "拍台面 / 手机补图 / 随口说，三源汇成一个食材池",
+        "mimic": False, "material": "real admin pantry screenshot + source flow",
+        "takeaway": "拍台面、手机补图、随口说汇成一个食材池", "notes": "3 个来源标签汇入食材池",
+    },
+    {
+        "id": "s06b", "parent": "s06_cook_pool", "title": "烹饪 · 先核对 → 163 道菜谱推荐", "duration": 7.7,
+        "role": "proof", "kicker": "烹饪 · 推荐", "accent": COOK, "layout": "recommend",
+        "headline": "先核对 →\n163 道本地菜谱推荐", "vo": "先核对家里有什么，再从 163 道本地真实菜谱里推荐，缺什么明说。",
+        "on_screen_text": "先核对 → 163 道本地菜谱推荐",
+        "bg": A("console_recommend_20261227.png"),
+        "images": [A("console_recommend_20261227.png"), A("live_ingredient_cabbage_20261228.png"),
+                   A("live_ingredient_eggs_20261228.png"), A("live_ingredient_meat_20261228.png"),
+                   A("live_ingredient_freezer_20261228.png")],
+        "source_label": "真实管理台推荐 + 4 张真实食材照片",
+        "footer": "先核对家里食材，再从 163 道本地菜谱推荐；缺什么明说",
+        "mimic": False, "material": "admin recommendation screenshot + real fridge/freezer photos",
+        "takeaway": "先核对食材，再从 163 道本地菜谱推荐", "notes": "管理台推荐 + 2×2 真实食材照片",
+    },
+    {
+        "id": "s07a", "parent": "s07_cook_teach", "title": "烹饪 · 分步教学 + 提醒 + unknown", "duration": 8.0,
+        "role": "proof", "kicker": "烹饪 · 教学", "accent": COOK, "layout": "step_clip",
+        "headline": "分步教学 + 提醒；\n看不清报 unknown", "vo": "选好菜就开火：每一步有语音、屏幕步骤卡和计时提醒；看不清就报 unknown。",
+        "on_screen_text": "分步教学 + 提醒；看不清报 unknown",
+        "bg": A("board_done_hero_20261227.png"), "images": [A("board_done_hero_20261227.png")],
+        "source_label": "真实板端完成态片段 · 2026-12-27",
+        "footer": "真实板端片段 + 步骤卡/提醒标注；看不清报 unknown",
+        "mimic": False, "material": "real board completion clip + labeled step/reminder cards",
+        "takeaway": "分步教学 + 计时提醒 + unknown 失败路径", "notes": "真实板端片段 + 步骤卡标注",
+    },
+    {
+        "id": "s07b", "parent": "s07_cook_teach", "title": "烹饪 · 先等等挂起，回来继续接着走", "duration": 8.0,
+        "role": "complication", "kicker": "烹饪 · 任务栈", "accent": AMBER, "layout": "stack",
+        "headline": "先等等 → 挂起；\n回来继续 → 接着走", "vo": "做到一半被叫走，说先等等，任务挂起；回来说回来继续，接着原步骤和计时走。",
+        "on_screen_text": "先等等 → 挂起；回来继续 → 接着走",
+        "bg": A("board_done_hero_20261227.png"), "images": [A("board_done_hero_20261227.png")],
+        "source_label": "真实板端静帧 + 任务栈示意",
+        "footer": "MOTION MIMIC · 任务挂起/恢复为示意补位，真拍待补",
+        "mimic": True, "material": "real board still + labeled task-stack schematic",
+        "takeaway": "可挂起任务，回来继续原步骤和计时", "notes": "任务暂停/恢复双卡示意",
+    },
+    {
+        "id": "s08a", "parent": "s08_cook_home", "title": "烹饪 · 家庭档案 / 忌口 / 份量", "duration": 5.2,
+        "role": "proof", "kicker": "烹饪 · 家庭", "accent": COOK, "layout": "nutrition_sidecards",
+        "headline": "家庭档案 /\n忌口 / 份量", "vo": "它还会记住你家：家庭档案、忌口和份量；",
+        "on_screen_text": "家庭档案 / 忌口 / 份量",
+        "bg": D("board_nutrition_ui.png"), "images": [D("board_nutrition_ui.png")],
+        "image_label": "板端营养 UI · 示例数据",
+        "sidecards": [("家庭档案", "家庭成员的饮食设置", COOK), ("忌口", "不吃的食材与偏好", COOK), ("份量", "按家庭人数做份量", COOK)],
+        "source_label": "板端营养 UI（示例数据）+ 能力卡",
+        "footer": "家庭设置：家庭档案 / 忌口 / 份量",
+        "mimic": False, "material": "board nutrition UI (sample data) + family capability cards",
+        "takeaway": "家庭档案、忌口、份量都能记住", "notes": "营养 UI + 3 家庭设置卡",
+    },
+    {
+        "id": "s08b", "parent": "s08_cook_home", "title": "烹饪 · 只记确认餐次，营养粗估 ±30%", "duration": 7.3,
+        "role": "proof", "kicker": "烹饪 · 营养", "accent": COOK, "layout": "nutrition_sidecards",
+        "headline": "只记确认餐次；\n营养粗估 ±30%", "vo": "确认吃掉哪一顿，才记一顿，粗估营养并推荐下一顿缺什么；",
+        "on_screen_text": "只记确认餐次；营养粗估 ±30%",
+        "bg": D("board_nutrition_ui.png"), "images": [D("board_nutrition_ui.png")],
+        "image_label": "板端营养 UI · 示例数据",
+        "sidecards": [("只记确认餐次", "没确认就不记账", ACCENT), ("±30% 粗估", "非医疗建议", AMBER), ("推荐下一顿", "粗估缺什么，再给建议", COOK)],
+        "source_label": "板端营养 UI（示例数据）",
+        "footer": "只记确认餐次；粗估 ±30%、非医疗建议",
+        "mimic": False, "material": "board nutrition UI (sample data) + boundary cards",
+        "takeaway": "只记确认餐次，营养粗估 ±30% 非医疗", "notes": "确认餐次 + ±30% 边界卡",
+    },
+    {
+        "id": "s08c", "parent": "s08_cook_home", "title": "烹饪 · 说错能改、能删，不编造", "duration": 3.5,
+        "role": "proof", "kicker": "烹饪 · 记忆", "accent": COOK, "layout": "nutrition_sidecards",
+        "headline": "说错能改、能删，\n不编造", "vo": "说错了能改、能删，不编造。",
+        "on_screen_text": "说错能改、能删，不编造",
+        "bg": D("board_nutrition_ui.png"), "images": [D("board_nutrition_ui.png")],
+        "image_label": "板端营养 UI · 示例数据",
+        "sidecards": [("能改", "记录错了可以修改", ACCENT), ("能删", "不保留错误记录", ACCENT), ("不编造", "没有发生就不记", COOK)],
+        "source_label": "板端营养 UI（示例数据）",
+        "footer": "记录可改、可删，不编造",
+        "mimic": False, "material": "board nutrition UI + edit/delete cards",
+        "takeaway": "记录可改可删，不编造", "notes": "可改 / 可删 / 不编造三卡",
+    },
+    {
+        "id": "s09a", "parent": "s09_voice", "title": "语音 · 带上下文的自由问答", "duration": 6.7,
+        "role": "proof", "kicker": "语音 · 问答", "accent": ACCENT, "layout": "voice_questions",
+        "headline": "带上下文：\n烹饪 / 饮食记忆 / 巡检", "vo": "语音不只是问菜谱：鸡蛋煎多久、今天吃了什么、刚才巡检怎么样，",
+        "on_screen_text": "带上下文：烹饪 / 饮食记忆 / 巡检",
+        "bg": A("board_hardware_hero_20261227.png"), "images": [A("board_hardware_hero_20261227.png")],
+        "questions": ["鸡蛋煎多久？", "今天吃了什么？", "刚才巡检怎么样？"],
+        "source_label": "真实板端硬件 + 对话示意",
+        "footer": "MOTION MIMIC · 对话为示意补位，真拍待补",
+        "mimic": True, "material": "real board still + labeled dialogue mimic",
+        "takeaway": "语音是不限菜谱的事实问答，自动带入上下文", "notes": "三个问题气泡示意",
+    },
+    {
+        "id": "s09b", "parent": "s09_voice", "title": "语音 · 自动带入当前厨房状态", "duration": 2.5,
+        "role": "proof", "kicker": "语音 · 上下文", "accent": ACCENT, "layout": "voice_chips",
+        "headline": "自动带入\n当前厨房状态", "vo": "都能顺着当前上下文答。",
+        "on_screen_text": "自动带入当前厨房状态",
+        "bg": A("board_hardware_hero_20261227.png"), "images": [A("board_hardware_hero_20261227.png")],
+        "chips": ["当前菜/步骤", "食材池", "计时", "巡检状态", "饮食记忆"],
+        "source_label": "真实板端 + 上下文示意",
+        "footer": "MOTION MIMIC · 对话为示意补位，真拍待补",
+        "mimic": True, "material": "real board still + labeled context chips",
+        "takeaway": "问答自动带入当前菜、食材池、计时、巡检、饮食记忆", "notes": "5 个上下文标签",
+    },
+    {
+        "id": "s09c", "parent": "s09_voice", "title": "语音 · 顺序多轮 + USB 近端打断已验证", "duration": 4.5,
+        "role": "proof", "kicker": "语音 · 已验边界", "accent": ACCENT, "layout": "voice_verified",
+        "headline": "顺序多轮 +\nUSB 近端打断已验证", "vo": "顺序多轮和 USB 近端随时打断已验证；",
+        "on_screen_text": "顺序多轮 + USB 近端打断已验证",
+        "bg": A("board_hardware_hero_20261227.png"), "images": [A("board_hardware_hero_20261227.png")],
+        "sidecards": [("顺序多轮", "多轮对话已验证", ACCENT), ("USB 近端打断", "QA USB 近端随时打断已验证", ACCENT), ("不是内置麦", "内置麦声学打断另见下拍", AMBER)],
+        "source_label": "真实板端 + 验证状态卡",
+        "footer": "MOTION MIMIC · 对话示意；已验证范围为顺序多轮 + QA USB 近端打断",
+        "mimic": True, "material": "real board still + verification cards",
+        "takeaway": "已验证：顺序多轮 + QA USB 近端打断", "notes": "两卡打勾，标明不是内置麦",
+    },
+    {
+        "id": "s09d", "parent": "s09_voice", "title": "语音 · 内置麦声学打断未通过", "duration": 3.8,
+        "role": "proof", "kicker": "语音 · 边界", "accent": AMBER, "layout": "voice_boundary",
+        "headline": "内置麦声学打断\n未通过，如实说明", "vo": "内置麦声学打断还没通过，如实说明。",
+        "on_screen_text": "内置麦声学打断未通过，如实说明",
+        "bg": A("board_hardware_hero_20261227.png"), "images": [A("board_hardware_hero_20261227.png")],
+        "sidecards": [("内置麦声学打断", "2026-12-27 复测未通过 · 不宣称随时打断", RED), ("已验证替代", "顺序多轮 + QA USB 近端打断", ACCENT)],
+        "source_label": "真实板端 + 边界说明",
+        "footer": "MOTION MIMIC · 对话示意；内置麦声学打断未通过，如实标注",
+        "mimic": True, "material": "real board still + honest boundary card",
+        "takeaway": "内置麦声学打断未通过，不对外宣称随时打断", "notes": "红色未通过边界卡",
+    },
+    {
+        "id": "s10a", "parent": "s10_evidence", "title": "证据链 · 动作 → 验证 → 带图事件 → SHA-256", "duration": 7.5,
+        "role": "payoff", "kicker": "证据链", "accent": BLUE, "layout": "hash",
+        "headline": "动作 → 验证 →\n带图事件 → SHA-256", "vo": "每一步动作都有验证和带图事件，写进 SHA-256 哈希链，可回看、可复核、可导出；",
+        "on_screen_text": "动作 → 验证 → 带图事件 → SHA-256",
+        "bg": A("live_admin_records_20261228.png"), "images": [A("live_admin_records_20261228.png")],
+        "image_label": "真实管理台 · 记录与报告 · live",
+        "sidecards": [("动作", "每一步动作", BLUE), ("验证", "动作 → 验证结果", BLUE), ("带图事件", "证据截图与哈希", ACCENT), ("SHA-256", "可回看 / 复核 / 导出", ACCENT)],
+        "source_label": "真实管理台记录页（1558 条审计 · 5 条照片不一致标红）",
+        "footer": "每步动作有验证和带图事件，写进 SHA-256 哈希链；5 条不一致保留标红",
+        "mimic": False, "material": "real live admin records page + hash-chain flow",
+        "takeaway": "动作→验证→带图事件→SHA-256 链可回看复核导出", "notes": "真实管理台 + 4 段流程卡",
+    },
+    {
+        "id": "s10b", "parent": "s10_evidence", "title": "证据链 · 低光 unknown + 自动休眠省电", "duration": 4.5,
+        "role": "payoff", "kicker": "证据链", "accent": BLUE, "layout": "image_sidecards",
+        "headline": "可回看/复核/导出；\n低光 unknown + 省电", "vo": "低光看不清就报 unknown，夜间自动休眠省电。",
+        "on_screen_text": "可回看/复核/导出；低光 unknown + 省电",
+        "bg": A("live_admin_records_20261228.png"), "images": [A("live_admin_records_20261228.png")],
+        "image_label": "真实管理台 · 记录与报告 · live",
+        "sidecards": [("回看 / 复核 / 导出", "证据链可复核", ACCENT), ("低光 → unknown", "看不清不假报 safe", AMBER), ("自动休眠", "夜间低光省电，告警/触摸唤醒", ACCENT)],
+        "source_label": "真实管理台记录页 + 夜间省电说明",
+        "footer": "低光看不清报 unknown，夜间自动休眠省电；告警/触摸唤醒",
+        "mimic": False, "material": "real live admin records page + lowlight/sleep cards",
+        "takeaway": "证据可回看复核导出；低光 unknown + 省电休眠", "notes": "真实记录页 + 3 边界卡",
+    },
+    {
+        "id": "s11a", "parent": "s11_arch", "title": "架构 · 不是 API 套壳", "duration": 6.9,
+        "role": "proof", "kicker": "架构", "accent": PURPLE, "layout": "arch",
+        "headline": "不是 API 套壳：\n板端听看 + MiniCPM", "vo": "不是 API 套壳：板端听和看，MiniCPM 做判定和问答；",
+        "on_screen_text": "不是 API 套壳：板端听看 + MiniCPM",
+        "bg": A("architecture_one_pager.png"), "images": [A("architecture_one_pager.png")],
+        "overlay_chips": [("板端听 / 看", ACCENT), ("MiniCPM 判定 / 问答", PURPLE)],
+        "source_label": "架构一页图 · 来源 docs/MODEL-CONTRIBUTION.md",
+        "footer": "板端听看 + MiniCPM 做判定和问答，不是 API 套壳",
+        "mimic": False, "material": "docs-derived architecture one-pager",
+        "takeaway": "板端听看 + MiniCPM 判定问答，不是 API 套壳", "notes": "架构图 + 2 个角色标签",
+    },
+    {
+        "id": "s11b", "parent": "s11_arch", "title": "架构 · 确定性工程闭环", "duration": 7.1,
+        "role": "proof", "kicker": "架构", "accent": PURPLE, "layout": "arch",
+        "headline": "确定性闭环：\n菜谱 / 计时 / 任务栈 / 兜底", "vo": "菜谱、计时、任务栈和失败兜底交给确定性工程，3 技能才稳定闭环。",
+        "on_screen_text": "确定性闭环：菜谱 / 计时 / 任务栈 / 兜底",
+        "bg": A("architecture_one_pager.png"), "images": [A("architecture_one_pager.png")],
+        "overlay_chips": [("菜谱", COOK), ("计时", COOK), ("任务栈", AMBER), ("失败兜底", BLUE)],
+        "source_label": "架构一页图 · 确定性工程层",
+        "footer": "菜谱、计时、任务栈、失败兜底交给确定性工程，3 技能稳定闭环",
+        "mimic": False, "material": "docs-derived architecture one-pager",
+        "takeaway": "确定性工程承接菜谱/计时/任务栈/兜底，3 技能稳定闭环", "notes": "架构图 + 4 个确定性工程标签",
+    },
+    {
+        "id": "s12a", "parent": "s12_outro", "title": "片尾 · 一个 Agent，3 个技能，帮你打理厨房", "duration": 3.6,
+        "role": "payoff", "kicker": "OUTRO", "accent": ACCENT, "layout": "outro",
+        "headline": "一个 Agent，\n3 个技能，\n帮你打理厨房", "vo": "灶灵，一个帮你打理厨房的三技能 Agent；",
+        "on_screen_text": "一个 Agent，3 个技能，帮你打理厨房",
+        "bg": A("kitchen_hero_20261227.png"), "images": [A("kitchen_hero_20261227.png")],
+        "source_label": "真实厨房 · 品牌记忆",
+        "footer": "品牌记忆：一个 Agent，3 个技能，帮你打理厨房",
+        "mimic": False, "material": "brand outro over real kitchen still",
+        "takeaway": "记住一个 Agent、3 个技能、帮你打理厨房", "notes": "真实厨房 + 品牌记忆点",
+    },
+    {
+        "id": "s12b", "parent": "s12_outro", "title": "片尾 · 唯一 CTA：开源仓库", "duration": 5.4,
+        "role": "cta", "kicker": "CTA", "accent": ACCENT, "layout": "cta",
+        "headline": "开源仓库\ngithub.com/JaceHo/ZaoLing", "vo": "开源仓库 GitHub 搜索 JaceHo 斜杠 ZaoLing。",
+        "on_screen_text": "开源仓库 github.com/JaceHo/ZaoLing",
+        "bg": A("kitchen_hero_20261227.png"), "images": [A("kitchen_hero_20261227.png")],
+        "source_label": "唯一行动：看开源仓库",
+        "footer": "MIT 开源 · 可复跑测试 / 真板评测 / 证据链",
+        "mimic": False, "material": "brand CTA over real kitchen still",
+        "takeaway": "去 GitHub 看开源仓库 github.com/JaceHo/ZaoLing", "notes": "唯一 CTA 卡片 + 开源仓库 URL",
+    },
+]
+
+
+def draw_wrapped_lines(d: ImageDraw.ImageDraw, text: str, x: int, y: int, f, fill, max_w: int, line_h: int) -> int:
+    lines = base.wrap(d, text, f, max_w)
+    for line in lines:
+        d.text((x, y), line, font=f, fill=fill)
+        y += line_h
+    return y
+
+
+def micro_header(canvas: Image.Image, idx: int, total: int, beat: dict) -> None:
+    d = ImageDraw.Draw(canvas)
+    logo = base.BRAND / "zaoling-icon-1024.png"
+    if logo.exists():
+        lg = Image.open(logo).convert("RGBA").resize((42, 42), Image.LANCZOS)
+        canvas.alpha_composite(lg, (64, 28))
+    d = ImageDraw.Draw(canvas)
+    accent = beat.get("accent", ACCENT)
+    d.text((118, 24), "灶灵 ZaoLing", font=base.font(27, True), fill=FG)
+    d.text((120, 60), "30 micro-beats · 一个 Agent，3 个技能，帮你打理厨房", font=base.font(16), fill=DIM)
+    right_text = f"{idx:02d}/{total:02d} · {beat['kicker']}"
+    rf = base.font(18, True)
+    rw = d.textlength(right_text, font=rf)
+    x0 = W - 64 - int(rw) - 32
+    d.rounded_rectangle((x0, 30, W - 64, 72), radius=21, fill=(15, 40, 39), outline=accent, width=2)
+    d.text((x0 + 16, 40), right_text, font=rf, fill=accent)
+    d.line((64, 104, W - 64, 104), fill=LINE, width=1)
+
+
+def micro_footer(canvas: Image.Image, progress: float, left_text: str) -> None:
+    d = ImageDraw.Draw(canvas)
+    f = base.font(16)
+    text = left_text
+    if d.textlength(text, font=f) > W - 400:
+        while text and d.textlength(text + "…", font=f) > W - 400:
+            text = text[:-1]
+        text = text.rstrip() + "…"
+    d.text((64, 1012), text, font=f, fill=DIM)
+    right = "灶灵 ZaoLing · 30 micro-beats · 2026-12-28"
+    rw = d.textlength(right, font=base.font(15))
+    d.text((W - 64 - rw, 1013), right, font=base.font(15), fill=DIM)
+    x0, x1, y = 64, W - 64, 1050
+    d.rounded_rectangle((x0, y, x1, y + 4), radius=2, fill=(30, 54, 54))
+    xp = x0 + int((x1 - x0) * max(0.0, min(1.0, progress)))
+    if xp > x0:
+        d.rounded_rectangle((x0, y, xp, y + 4), radius=2, fill=ACCENT)
+
+
+def draw_left_text(canvas: Image.Image, beat: dict) -> None:
+    d = ImageDraw.Draw(canvas)
+    accent = beat.get("accent", ACCENT)
+    x = 84
+    base.draw_pill(d, x, 142, beat["kicker"], size=19, fg=accent, fill=(16, 42, 41), bold=True)
+    headline = beat["headline"]
+    paras = headline.split("\n")
+    chars = max(len(line) for line in paras)
+    if chars <= 12:
+        size = 82
+    elif chars <= 17:
+        size = 68
+    elif chars <= 24:
+        size = 58
+    else:
+        size = 50
+    # Shrink until every explicit paragraph (e.g. the repo URL) fits one line.
+    while size > 36:
+        f = base.font(size, True)
+        if all(d.textlength(p, font=f) <= 760 for p in paras):
+            break
+        size -= 4
+    f = base.font(size, True)
+    lines = []
+    for para in paras:
+        lines.extend(base.wrap(d, para, f, 760))
+    y = 244
+    for line in lines[:5]:
+        d.text((x, y), line, font=f, fill=FG)
+        y += int(size * 1.24)
+    y += 16
+    d.rounded_rectangle((x + 2, y, x + 190, y + 8), radius=4, fill=accent)
+    y += 34
+    sub = beat.get("subline")
+    if sub:
+        y = draw_wrapped_lines(d, sub, x, y, base.font(25), MUTED, 700, 35) + 12
+    chips = beat.get("left_chips") or []
+    cx = x
+    cy = min(max(y, 760), 860)
+    for label, col in chips:
+        w = base.pill(canvas, cx, cy, label, size=19, fg=col, fill=(16, 38, 38), outline=col)
+        cx += w + 12
+        if cx > 700:
+            cx = x
+            cy += 54
+
+
+def image_card(canvas: Image.Image, img: Path, box: tuple[int, int, int, int], *,
+               label: str | None = None, fit: str = "contain", badge: str | None = None,
+               badge_color: str = "accent", accent=ACCENT, pad: int = 14) -> None:
+    x0, y0, x1, y1 = box
+    base.card(canvas, box, fill=CARD, outline=accent if badge else LINE, radius=22, width=2)
+    inner = (x0 + pad, y0 + (58 if label else pad), x1 - pad, y1 - pad)
+    base.paste_image(canvas, img, inner, fit=fit, radius=14, pad=2)
+    d = ImageDraw.Draw(canvas)
+    if label:
+        base.draw_pill(d, x0 + 18, y0 + 14, label, size=16, fg=FG, fill=(8, 18, 20), outline=LINE)
+    if badge:
+        bf = base.font(16, True)
+        bw = int(d.textlength(badge, font=bf)) + 26
+        col = AMBER if badge_color == "amber" else RED if badge_color == "red" else ACCENT
+        d.rounded_rectangle((x1 - bw - 16, y0 + 14, x1 - 16, y0 + 50), radius=18,
+                            fill=(44, 32, 18) if col == AMBER else (18, 50, 45), outline=col, width=2)
+        d.text((x1 - bw - 3, y0 + 20), badge, font=bf, fill=col)
+
+
+def draw_sidecards(canvas: Image.Image, box: tuple[int, int, int, int], items: list, *, gap: int = 14,
+                   title_size: int = 28, desc_size: int = 20) -> None:
+    x0, y0, x1, y1 = box
+    n = max(1, len(items))
+    h = int((y1 - y0 - gap * (n - 1)) / n)
+    for i, item in enumerate(items):
+        title, desc, col = item[0], item[1], item[2]
+        yy0 = y0 + i * (h + gap)
+        yy1 = yy0 + h
+        base.card(canvas, (x0, yy0, x1, yy1), fill=CARD2, outline=col if col == RED else LINE, radius=18)
+        d = ImageDraw.Draw(canvas)
+        d.rounded_rectangle((x0 + 18, yy0 + 18, x0 + 26, yy0 + h - 18), radius=4, fill=col)
+        d.text((x0 + 44, yy0 + 16), title, font=base.font(title_size, True), fill=FG)
+        draw_wrapped_lines(d, desc, x0 + 44, yy0 + 16 + title_size + 12, base.font(desc_size), MUTED,
+                           (x1 - x0) - 70, desc_size + 10)
+
+
+def render_visual(canvas: Image.Image, beat: dict) -> None:
+    layout = beat["layout"]
+    accent = beat.get("accent", ACCENT)
+    mimic_badge = "MOTION MIMIC · 示意补位" if beat.get("mimic") else None
+    if layout in ("hook", "outro"):
+        img_box = (1010, 146, 1856, 950)
+        image_card(canvas, beat["images"][0], img_box, label=beat.get("source_label"), fit="cover", accent=accent)
+        # bottom-left overlay brand tag on image
+        d = ImageDraw.Draw(canvas)
+        base.draw_pill(d, 1042, 858, "真实厨房 · 2026-12-27", size=18, fg=FG, fill=(8, 18, 20), outline=LINE)
+    elif layout == "skills":
+        img_box = (1010, 146, 1856, 950)
+        image_card(canvas, beat["images"][0], img_box, label=beat.get("source_label"), fit="cover", accent=accent)
+        d = ImageDraw.Draw(canvas)
+        # dark gradient footer strip over image
+        d.rounded_rectangle((1042, 560, 1824, 906), radius=22, fill=(8, 18, 20, 210))
+        base.draw_pill(d, 1068, 584, "同一个 Agent · 一块板", size=20, fg=ACCENT, fill=(16, 48, 44))
+        cards = [("巡", "巡检", "安全"), ("烹", "烹饪", "一餐"), ("语", "语音", "随问")]
+        x = 1066
+        for glyph, name, badge in cards:
+            base.card(canvas, (x, 650, x + 236, 872), fill=(18, 38, 40), outline=LINE, radius=18)
+            d.rounded_rectangle((x + 18, 664, x + 62, 708), radius=22, fill=(18, 58, 52), outline=accent, width=2)
+            gb = d.textbbox((0, 0), glyph, font=base.font(24, True))
+            d.text((x + 40 - (gb[2] - gb[0]) // 2 - gb[0], 686 - (gb[3] - gb[1]) // 2 - gb[1]), glyph, font=base.font(24, True), fill=accent)
+            d.text((x + 72, 670), name, font=base.font(28, True), fill=FG)
+            d.text((x + 18, 740), badge, font=base.font(32, True), fill=accent)
+            d.text((x + 18, 800), "同一个 Agent", font=base.font(18), fill=MUTED)
+            x += 252
+    elif layout == "overview3":
+        box = (900, 140, 1848, 956)
+        base.card(canvas, box, fill=CARD, outline=LINE, radius=24)
+        d = ImageDraw.Draw(canvas)
+        base.draw_pill(d, 930, 164, "3 个技能 · 同一块板", size=20, fg=accent, fill=(15, 48, 44))
+        rows = [
+            ("巡", "巡检", "安全：自动巡检只看当前视野 / 手动多图补拍", AMBER),
+            ("烹", "烹饪", "一餐：食材池 / 分步教学 / 家庭设置 / 营养 / 记忆", COOK),
+            ("语", "语音", "随问：事实自由问答 / 带当前上下文", ACCENT),
+        ]
+        y = 240
+        for glyph, name, desc, col in rows:
+            base.card(canvas, (930, y, 1818, y + 204), fill=CARD2, outline=LINE, radius=20)
+            d.rounded_rectangle((960, y + 34, 1044, y + 118), radius=42, fill=(16, 46, 43), outline=col, width=2)
+            gb = d.textbbox((0, 0), glyph, font=base.font(36, True))
+            d.text((1002 - (gb[2] - gb[0]) // 2 - gb[0], y + 76 - (gb[3] - gb[1]) // 2 - gb[1]), glyph, font=base.font(36, True), fill=col)
+            d.text((1084, y + 36), name, font=base.font(42, True), fill=FG)
+            draw_wrapped_lines(d, desc, 1084, y + 98, base.font(23), MUTED, 700, 34)
+            y += 228
+    elif layout == "quad":
+        box = (900, 140, 1848, 956)
+        base.card(canvas, box, fill=CARD, outline=LINE, radius=24)
+        d = ImageDraw.Draw(canvas)
+        base.draw_pill(d, 930, 164, beat.get("source_label", "live"), size=18, fg=ACCENT, fill=(15, 48, 44))
+        tiles = [(beat["images"][0], "管理台", ACCENT), (beat["images"][1], "手机 /capture", ACCENT),
+                 (beat["images"][2], "手机 /control", ACCENT), (beat["images"][3], "真实食材照片", AMBER)]
+        tw, th = 428, 306
+        gx, gy = 18, 18
+        x0, y0 = 930, 232
+        for i, (img, label, col) in enumerate(tiles):
+            r, c = divmod(i, 2)
+            x = x0 + c * (tw + gx)
+            y = y0 + r * (th + gy + 42)
+            base.card(canvas, (x, y, x + tw, y + th), fill=(8, 15, 17), outline=LINE, radius=16)
+            base.paste_image(canvas, img, (x + 8, y + 8, x + tw - 8, y + th - 8), fit="contain", radius=10, pad=2)
+            d.text((x + 8, y + th + 8), label, font=base.font(23, True), fill=col)
+    elif layout == "image_sidecards":
+        left_box = (904, 146, 1320, 952)
+        image_card(canvas, beat["images"][0], left_box, label=beat.get("image_label"), fit="contain", accent=accent)
+        draw_sidecards(canvas, (1354, 156, 1848, 942), beat.get("sidecards", []), gap=16, title_size=27, desc_size=20)
+    elif layout == "board_sidecards":
+        left_box = (904, 146, 1350, 952)
+        image_card(canvas, beat["images"][0], left_box, label=beat.get("image_label"), fit="contain", accent=accent, badge=mimic_badge, badge_color="amber")
+        draw_sidecards(canvas, (1384, 156, 1848, 942), beat.get("sidecards", []), gap=16, title_size=27, desc_size=20)
+    elif layout == "nutrition_sidecards":
+        left_box = (904, 146, 1360, 952)
+        image_card(canvas, beat["images"][0], left_box, label=beat.get("image_label"), fit="contain", accent=accent)
+        draw_sidecards(canvas, (1394, 156, 1848, 942), beat.get("sidecards", []), gap=16, title_size=26, desc_size=20)
+    elif layout == "flow2":
+        box = (900, 146, 1848, 952)
+        base.card(canvas, box, fill=CARD, outline=LINE, radius=24)
+        d = ImageDraw.Draw(canvas)
+        base.draw_pill(d, 930, 170, beat.get("source_label", "流程示意"), size=19, fg=accent, fill=(15, 48, 44))
+        items = beat.get("flow", [])
+        y = 300
+        for i, (title, desc, col) in enumerate(items):
+            base.card(canvas, (950, y, 1780, y + 206), fill=CARD2, outline=col, radius=22)
+            d.text((1000, y + 36), title, font=base.font(50, True), fill=col)
+            d.text((1000, y + 116), desc, font=base.font(27), fill=FG)
+            y += 206
+            if i < len(items) - 1:
+                d.text((1330, y + 8), "↓", font=base.font(48, True), fill=MUTED)
+                y += 80
+    elif layout == "three_to_one":
+        box = (900, 146, 1848, 952)
+        base.card(canvas, box, fill=CARD, outline=LINE, radius=24)
+        d = ImageDraw.Draw(canvas)
+        base.draw_pill(d, 930, 170, beat.get("source_label", "流程示意"), size=19, fg=accent, fill=(15, 48, 44))
+        tiles = [("灶台 A", AMBER), ("灶台 B", AMBER), ("水槽", ACCENT)]
+        x = 930
+        for name, col in tiles:
+            base.card(canvas, (x, 250, x + 252, 470), fill=CARD2, outline=col, radius=18)
+            d.text((x + 28, 282), "补拍", font=base.font(20, True), fill=MUTED)
+            d.text((x + 28, 326), name, font=base.font(38, True), fill=col)
+            d.text((x + 28, 394), "逐张分析", font=base.font(22), fill=FG)
+            x += 326
+        d.text((1250, 520), "↓", font=base.font(42, True), fill=MUTED)
+        base.card(canvas, (1040, 590, 1700, 710), fill=(15, 52, 46), outline=ACCENT, radius=22)
+        d.text((1080, 622), "→  合并成 1 份巡检报告", font=base.font(38, True), fill=ACCENT)
+        img = beat["images"][0]
+        base.card(canvas, (930, 740, 1818, 930), fill=(8, 15, 17), outline=LINE, radius=16)
+        base.paste_image(canvas, img, (942, 750, 1806, 920), fit="cover", radius=12, pad=0)
+        base.draw_pill(d, 956, 758, "真实 /capture 已收记录 · live", size=16, fg=FG, fill=(8, 18, 20), outline=LINE)
+    elif layout == "isolation":
+        box = (900, 146, 1848, 952)
+        base.card(canvas, box, fill=CARD, outline=LINE, radius=24)
+        d = ImageDraw.Draw(canvas)
+        base.draw_pill(d, 930, 170, beat.get("source_label", "真实 live"), size=19, fg=ACCENT, fill=(15, 48, 44))
+        cols = [("巡检补拍", "只进巡检分析 → 合并巡检报告", AMBER), ("补充食材", "只进食材本 → 不混进巡检事件", ACCENT)]
+        x = 932
+        for name, desc, col in cols:
+            base.card(canvas, (x, 250, x + 424, 520), fill=CARD2, outline=col, radius=20)
+            base.draw_pill(d, x + 24, 274, name, size=24, fg=col, fill=(44, 32, 18) if col == AMBER else (16, 52, 46), bold=True)
+            draw_wrapped_lines(d, desc, x + 24, 346, base.font(26), FG, 372, 38)
+            d.text((x + 24, 450), "状态 / 事件 / 历史 / 详情 分开", font=base.font(19), fill=MUTED)
+            x += 452
+        base.card(canvas, (932, 560, 1818, 928), fill=(8, 15, 17), outline=LINE, radius=18)
+        base.paste_image(canvas, beat["images"][0], (950, 578, 1360, 908), fit="cover", radius=12, pad=0)
+        base.paste_image(canvas, beat["images"][1], (1390, 578, 1800, 908), fit="cover", radius=12, pad=0)
+        base.draw_pill(d, 968, 590, "真实 /capture 列表", size=15, fg=FG, fill=(8, 18, 20), outline=LINE)
+        base.draw_pill(d, 1408, 590, "真实 /control 页面", size=15, fg=FG, fill=(8, 18, 20), outline=LINE)
+    elif layout == "cook_pool":
+        box = (900, 146, 1848, 952)
+        base.card(canvas, box, fill=CARD, outline=LINE, radius=24)
+        d = ImageDraw.Draw(canvas)
+        base.draw_pill(d, 930, 170, beat.get("source_label", "真实管理台"), size=19, fg=COOK, fill=(44, 32, 18))
+        base.paste_image(canvas, beat["images"][0], (932, 226, 1818, 746), fit="contain", radius=16, pad=4)
+        srcs = [("拍台面", AMBER), ("手机补图", ACCENT), ("随口说", COOK)]
+        x = 944
+        for label, col in srcs:
+            w = base.pill(canvas, x, 790, label, size=26, fg=col, fill=(16, 42, 41), outline=col, bold=True)
+            x += w + 30
+            if label != "随口说":
+                d.text((x - 20, 794), "+", font=base.font(28, True), fill=MUTED)
+                x += 22
+        d.text((x + 10, 794), "→", font=base.font(30, True), fill=MUTED)
+        base.card(canvas, (x + 70, 776, 1818, 858), fill=(28, 44, 22), outline=ACCENT, radius=22)
+        d.text((x + 102, 792), "一个食材池", font=base.font(34, True), fill=ACCENT)
+        d.text((944, 892), "食材池是后续教学 / 营养 / 记忆的共同底座", font=base.font(21), fill=MUTED)
+    elif layout == "recommend":
+        box = (900, 146, 1848, 952)
+        base.card(canvas, box, fill=CARD, outline=LINE, radius=24)
+        d = ImageDraw.Draw(canvas)
+        base.draw_pill(d, 930, 170, beat.get("source_label", "真实管理台 + 真实食材"), size=19, fg=COOK, fill=(44, 32, 18))
+        base.card(canvas, (932, 232, 1310, 760), fill=(8, 15, 17), outline=LINE, radius=16)
+        base.paste_image(canvas, beat["images"][0], (944, 244, 1298, 748), fit="contain", radius=12, pad=2)
+        base.draw_pill(d, 950, 252, "163 道本地菜谱", size=18, fg=COOK, fill=(44, 32, 18), outline=COOK)
+        base.card(canvas, (932, 790, 1310, 930), fill=CARD2, outline=LINE, radius=18)
+        d.text((958, 812), "先核对家里有什么", font=base.font(28, True), fill=FG)
+        d.text((958, 860), "缺什么明说 · 不硬推荐", font=base.font(21), fill=MUTED)
+        foods = [beat["images"][1], beat["images"][2], beat["images"][3], beat["images"][4]]
+        labels = ["白菜 / 青椒", "鸡蛋", "排骨 / 肉", "冻虾 / 冻品"]
+        x0, y0, tw, th, gap = 1340, 238, 228, 268, 14
+        for i, (img, label) in enumerate(zip(foods, labels)):
+            r, c = divmod(i, 2)
+            x = x0 + c * (tw + gap)
+            y = y0 + r * (th + gap + 32)
+            base.card(canvas, (x, y, x + tw, y + th), fill=(8, 15, 17), outline=LINE, radius=14)
+            base.paste_image(canvas, img, (x + 6, y + 6, x + tw - 6, y + th - 6), fit="cover", radius=10, pad=0)
+            d.text((x + 4, y + th + 6), label, font=base.font(16, True), fill=MUTED)
+        base.draw_pill(d, 1340, 884, "真实食材照片 · 冰箱/冻柜实拍", size=18, fg=FG, fill=(14, 32, 34), outline=LINE)
+    elif layout == "step_clip":
+        # Right box is reserved for the real board clip overlay:
+        # encode_video_plate() will cover (1010, 214, 1790, 900).
+        d = ImageDraw.Draw(canvas)
+        base.card(canvas, (990, 190, 1810, 924), fill=(8, 15, 17), outline=COOK, radius=22)
+        base.draw_pill(d, 1020, 202, beat.get("source_label", "真实板端片段"), size=17, fg=FG, fill=(8, 18, 20), outline=LINE)
+        d.rounded_rectangle((1010, 250, 1790, 900), radius=14, fill=(8, 15, 17))
+        # Three short tags stacked in the left column below the headline.
+        for i, (label, col) in enumerate([("步骤卡", ACCENT), ("计时提醒", AMBER), ("unknown 不假报", COOK)]):
+            base.pill(canvas, 84, 690 + i * 58, label, size=22, fg=col, fill=(16, 42, 41), outline=col, bold=True)
+    elif layout == "stack":
+        box = (900, 146, 1848, 952)
+        base.card(canvas, box, fill=CARD, outline=LINE, radius=24)
+        d = ImageDraw.Draw(canvas)
+        base.draw_pill(d, 930, 170, beat.get("source_label", "真实板端静帧 + 示意"), size=19, fg=AMBER, fill=(44, 32, 18))
+        base.paste_image(canvas, beat["images"][0], (932, 232, 1818, 616), fit="cover", radius=16, pad=0)
+        base.draw_pill(d, 950, 244, mimic_badge or "示意补位", size=18, fg=AMBER, fill=(8, 18, 20), outline=AMBER)
+        cards = [("先等等", "任务挂起 · 保留原步骤和计时", AMBER), ("回来继续", "接着原步骤和计时走", ACCENT)]
+        x = 932
+        for title, desc, col in cards:
+            base.card(canvas, (x, 650, x + 424, 910), fill=CARD2, outline=col, radius=20)
+            d.text((x + 24, 674), title, font=base.font(38, True), fill=col)
+            draw_wrapped_lines(d, desc, x + 24, 746, base.font(23), FG, 372, 32)
+            x += 452
+    elif layout == "voice_questions":
+        box = (900, 146, 1848, 952)
+        base.card(canvas, box, fill=CARD, outline=LINE, radius=24)
+        d = ImageDraw.Draw(canvas)
+        base.draw_pill(d, 930, 170, beat.get("source_label", "真实板端 + 对话示意"), size=19, fg=ACCENT, fill=(15, 48, 44))
+        base.paste_image(canvas, beat["images"][0], (932, 232, 1350, 920), fit="cover", radius=16, pad=0)
+        base.draw_pill(d, 950, 244, mimic_badge or "示意补位", size=17, fg=AMBER, fill=(8, 18, 20), outline=AMBER)
+        qs = beat.get("questions", [])
+        y = 274
+        for i, q in enumerate(qs):
+            base.card(canvas, (1380, y, 1816, y + 154), fill=CARD2, outline=LINE, radius=24 if i % 2 else 20)
+            d.text((1404, y + 26), "“", font=base.font(38, True), fill=ACCENT)
+            draw_wrapped_lines(d, q, 1436, y + 42, base.font(27, True), FG, 340, 38)
+            y += 190
+    elif layout == "voice_chips":
+        box = (900, 146, 1848, 952)
+        base.card(canvas, box, fill=CARD, outline=LINE, radius=24)
+        d = ImageDraw.Draw(canvas)
+        base.draw_pill(d, 930, 170, beat.get("source_label", "真实板端 + 上下文示意"), size=19, fg=ACCENT, fill=(15, 48, 44))
+        base.paste_image(canvas, beat["images"][0], (932, 232, 1330, 920), fit="cover", radius=16, pad=0)
+        base.draw_pill(d, 950, 244, mimic_badge or "示意补位", size=17, fg=AMBER, fill=(8, 18, 20), outline=AMBER)
+        chips = beat.get("chips", [])
+        y = 260
+        for i, label in enumerate(chips):
+            col = [ACCENT, COOK, AMBER, BLUE, PURPLE][i % 5]
+            base.card(canvas, (1366, y, 1816, y + 98), fill=CARD2, outline=LINE, radius=18)
+            d.ellipse((1392, y + 38, 1414, y + 60), fill=col)
+            d.text((1434, y + 30), label, font=base.font(28, True), fill=FG)
+            y += 116
+    elif layout in ("voice_verified", "voice_boundary"):
+        left_box = (904, 146, 1330, 952)
+        image_card(canvas, beat["images"][0], left_box, label="真实板端硬件 · 2026-12-27", fit="cover", accent=accent,
+                   badge=mimic_badge, badge_color="amber")
+        draw_sidecards(canvas, (1362, 156, 1848, 942), beat.get("sidecards", []), gap=16, title_size=26, desc_size=19)
+    elif layout == "hash":
+        left_box = (904, 146, 1350, 952)
+        image_card(canvas, beat["images"][0], left_box, label=beat.get("image_label"), fit="contain", accent=accent)
+        draw_sidecards(canvas, (1384, 156, 1848, 942), beat.get("sidecards", []), gap=12, title_size=25, desc_size=18)
+    elif layout == "arch":
+        box = (900, 146, 1848, 952)
+        base.card(canvas, box, fill=CARD, outline=LINE, radius=24)
+        d = ImageDraw.Draw(canvas)
+        base.draw_pill(d, 930, 170, beat.get("source_label", "架构一页图"), size=18, fg=accent, fill=(28, 24, 46))
+        base.paste_image(canvas, beat["images"][0], (928, 226, 1820, 810), fit="contain", radius=14, pad=4)
+        chips = beat.get("overlay_chips", [])
+        x = 940
+        for label, col in chips:
+            w = base.pill(canvas, x, 844, label, size=25, fg=col, fill=(18, 30, 38), outline=col, bold=True)
+            x += w + 16
+        d.text((940, 904), "来源：docs/MODEL-CONTRIBUTION.md · docs/LOCAL-MODEL.md", font=base.font(17), fill=DIM)
+    elif layout == "cta":
+        box = (900, 146, 1848, 952)
+        base.card(canvas, box, fill=CARD, outline=ACCENT, radius=24, width=3)
+        d = ImageDraw.Draw(canvas)
+        base.draw_pill(d, 930, 170, beat.get("source_label", "唯一行动"), size=20, fg=ACCENT, fill=(15, 48, 44), bold=True)
+        base.paste_image(canvas, beat["images"][0], (932, 238, 1818, 594), fit="cover", radius=18, pad=0)
+        base.card(canvas, (972, 636, 1778, 902), fill=(12, 34, 32), outline=ACCENT, radius=22)
+        d.text((1010, 668), "GitHub · MIT 开源", font=base.font(28, True), fill=ACCENT)
+        d.text((1010, 722), "github.com/JaceHo/ZaoLing", font=base.font(47, True), fill=FG)
+        d.text((1010, 804), "可复跑测试 / 真板评测 / 证据链", font=base.font(25), fill=MUTED)
+        d.text((1010, 850), "一个动作：去 GitHub 看开源仓库", font=base.font(21), fill=DIM)
+    else:
+        raise KeyError(layout)
+
+
+def render_beat_plate(beat: dict, idx: int, total: int, out_png: Path) -> None:
+    canvas = base.base_canvas(beat["bg"])
+    micro_header(canvas, idx, total, beat)
+    draw_left_text(canvas, beat)
+    render_visual(canvas, beat)
+    micro_footer(canvas, beat.get("start", 0.0) / 160.5, beat.get("footer", ""))
+    canvas.convert("RGB").save(out_png, optimize=True)
+
+
+def make_tts_micro(text: str, dur: float, out_wav: Path) -> tuple[int, float]:
+    with tempfile.TemporaryDirectory(prefix="zaoling_tts_micro_") as td:
+        last = None
+        for rate in (190, 200, 210, 220, 230, 240, 250):
+            aiff = Path(td) / f"vo_{rate}.aiff"
+            raw = Path(td) / f"raw_{rate}.wav"
+            subprocess.run(["say", "-v", "Tingting", "-r", str(rate), "-o", str(aiff), text], check=True)
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(aiff), "-ar", "48000", "-ac", "1", str(raw)], check=True)
+            d = base.probe_duration(raw)
+            last = (rate, d)
+            if d <= dur - 0.10:
+                subprocess.run([
+                    "ffmpeg", "-y", "-loglevel", "error", "-i", str(raw),
+                    "-af", f"apad=whole_dur={dur:.3f},atrim=0:{dur:.3f}",
+                    "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(out_wav),
+                ], check=True)
+                return rate, d
+        raise RuntimeError(f"VO too long for beat ({dur:.2f}s): {last} :: {text}")
+
+
+def write_srt(beats: list[dict], vo_report: list[tuple], out: Path) -> None:
+    lines: list[str] = []
+    for i, b in enumerate(beats):
+        vd = vo_report[i][2]
+        start = float(b["start"])
+        end = min(float(b["end"]), start + float(vd if vd else b["duration"]))
+        lines += [str(i + 1), f"{base.srt_timestamp(start)} --> {base.srt_timestamp(end)}", b["vo"], ""]
+    out.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+
+
+def make_contact_sheet(video: Path, tmp: Path, total_dur: float, beats: list[dict]) -> None:
+    cols, rows = 5, 6
+    tw, th, label_h, gap = 368, 207, 40, 12
+    cw, ch = tw + gap, th + label_h + gap
+    top = 104
+    sheet_w = cols * cw + gap
+    sheet_h = top + rows * ch + gap
+    sheet = Image.new("RGB", (sheet_w, sheet_h), BG)
+    d = ImageDraw.Draw(sheet)
+    logo = base.BRAND / "zaoling-icon-1024.png"
+    if logo.exists():
+        lg = Image.open(logo).convert("RGBA").resize((44, 44), Image.LANCZOS)
+        sheet.paste(lg, (gap + 4, 24), lg)
+    d.text((gap + 60, 20), f"灶灵 ZaoLing · {total_dur:.1f}s · 30 micro-beats（手动微切版）", font=base.font(26, True), fill=FG)
+    d.text((gap + 62, 60), "2026-12-28 · 一个 Agent，3 个技能，帮你打理厨房 · 每拍 <=8s · 保留全部 live / MIMIC 边界", font=base.font(17), fill=MUTED)
+    for i, b in enumerate(beats):
+        t = b["start"] + b["duration"] / 2
+        fp = tmp / f"mid_{i:02d}.jpg"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{t:.3f}", "-i", str(video),
+                        "-frames:v", "1", "-q:v", "2", str(fp)], check=True)
+        r, c = divmod(i, cols)
+        x = gap + c * cw
+        y = top + r * ch
+        img = Image.open(fp).convert("RGB").resize((tw, th), Image.LANCZOS)
+        sheet.paste(img, (x, y))
+        d.rounded_rectangle((x, y + th, x + tw, y + th + label_h - 6), radius=0, fill=CARD2)
+        col = AMBER if b.get("mimic") else ACCENT
+        d.text((x + 10, y + th + 8), f"{i+1:02d} {b['id']} {b['title'][:18]}", font=base.font(15, True), fill=FG)
+        d.text((x + tw - 46, y + th + 8), f"{b['duration']:.1f}s", font=base.font(14), fill=col)
+    sheet.save(CONTACT_PNG, optimize=True)
+
+
+def main() -> int:
+    t = 0.0
+    for b in BEATS:
+        b["start"] = t
+        t += b["duration"]
+        b["end"] = t
+    total = t
+    assert abs(total - 160.5) < 0.01, total
+    assert len(BEATS) == 30, len(BEATS)
+    assert all(b["duration"] <= 8.0 + 1e-6 for b in BEATS)
+    print(f"timeline total = {total:.1f}s, beats = {len(BEATS)}")
+
+    tmp = Path(tempfile.mkdtemp(prefix="zaoling_showcase_micro_"))
+    print("build temp:", tmp)
+    try:
+        plates: dict[str, Path] = {}
+        for i, b in enumerate(BEATS):
+            p = tmp / f"{i:02d}_{b['id']}.png"
+            render_beat_plate(b, i + 1, len(BEATS), p)
+            plates[b["id"]] = p
+        print("plates rendered:", len(plates))
+
+        clips: list[Path] = []
+        wavs: list[Path] = []
+        vo_report: list[tuple] = []
+        for i, b in enumerate(BEATS):
+            bid = b["id"]
+            out_clip = tmp / f"beat_{i:02d}_{bid}.mp4"
+            fade_in = i == 0
+            fade_out = i == len(BEATS) - 1
+            nframes = int(round(b["end"] * FPS)) - int(round(b["start"] * FPS))
+            if b["layout"] == "step_clip":
+                base.encode_video_plate(plates[bid], CLIPS / "d7_board_done_20261227.mp4", (1010, 250, 1790, 900),
+                                        b["duration"], out_clip, frames=nframes)
+            else:
+                zoom = 0.00005 if b["layout"] in ("arch", "hook", "cta") else 0.00009
+                base.encode_plate(plates[bid], b["duration"], out_clip, fade_in=fade_in, fade_out=fade_out,
+                                  zoom=zoom, frames=nframes)
+            clips.append(out_clip)
+            d = base.probe_duration(out_clip)
+            if abs(d - b["duration"]) > 0.09:
+                print(f"WARNING beat {bid} duration {d:.3f} != target {b['duration']:.2f}")
+            wav = tmp / f"vo_{i:02d}_{bid}.wav"
+            rate, vd = make_tts_micro(b["vo"], b["duration"], wav)
+            vo_report.append((bid, rate, vd))
+            wavs.append(wav)
+            print(f"VO {bid:5s} rate={rate} dur={vd:.2f}s / beat={b['duration']:.2f}s")
+
+        video_full = tmp / "full_video.mp4"
+        audio_full = tmp / "full_voice.wav"
+        base.concat_media(clips, video_full, audio=False)
+        base.concat_media(wavs, audio_full, audio=True)
+        bed = base.make_music_bed(total, tmp / "music_bed.wav")
+        if bed is not None:
+            fc = (
+                "[1:a]loudnorm=I=-16:TP=-1.5:LRA=11[vo];"
+                "[2:a]volume=1.0[bed];"
+                "[vo][bed]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.89[aout]"
+            )
+            subprocess.run([
+                "ffmpeg", "-y", "-loglevel", "error", "-i", str(video_full), "-i", str(audio_full),
+                "-i", str(bed), "-filter_complex", fc,
+                "-map", "0:v:0", "-map", "[aout]", "-c:v", "copy",
+                "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
+                "-shortest", "-movflags", "+faststart", str(OUT_MP4),
+            ], check=True)
+        else:
+            subprocess.run([
+                "ffmpeg", "-y", "-loglevel", "error", "-i", str(video_full), "-i", str(audio_full),
+                "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
+                "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k",
+                "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart", str(OUT_MP4),
+            ], check=True)
+        final_dur = base.probe_duration(OUT_MP4)
+        print(f"final: {OUT_MP4}  duration={final_dur:.3f}s  size={OUT_MP4.stat().st_size}")
+
+        make_contact_sheet(OUT_MP4, tmp, final_dur, BEATS)
+        write_srt(BEATS, vo_report, SRT_PATH)
+
+        def beat_meta(i: int, b: dict) -> dict:
+            return {
+                "index": i + 1, "id": b["id"], "parent_scene": b["parent"], "title": b["title"],
+                "start_s": round(b["start"], 2), "end_s": round(b["end"], 2),
+                "duration_s": b["duration"], "role": b["role"], "kicker": b["kicker"],
+                "mimic": bool(b.get("mimic", False)), "layout": b["layout"],
+                "material": b["material"], "vo": b["vo"], "on_screen_text": b["on_screen_text"],
+                "takeaway": b.get("takeaway", ""), "notes": b.get("notes", ""),
+                "vo_rate": vo_report[i][1],
+                "vo_duration_s": round(vo_report[i][2], 2) if vo_report[i][2] else None,
+            }
+
+        mimic_segments = [
+            {"id": b["id"], "start_s": round(b["start"], 2), "end_s": round(b["end"], 2),
+             "label": "MOTION MIMIC · 示意补位"}
+            for b in BEATS if b.get("mimic")
+        ]
+        meta = {
+            "schema": "zaoling.showcase_film.microbeats.v1",
+            "date": "2026-12-28",
+            "repo": "JaceHo/ZaoLing",
+            "output": str(OUT_MP4.relative_to(ROOT)),
+            "duration_s": round(final_dur, 3),
+            "timeline_target_s": round(total, 2),
+            "resolution": "1920x1080",
+            "fps": FPS,
+            "voice": "macOS say Tingting (rate auto-fit 190-250) + loudnorm -16 LUFS",
+            "music_bed": "generated quiet ambient pad under narration; deterministic",
+            "contact_sheet": str(CONTACT_PNG.relative_to(ROOT)),
+            "subtitles": str(SRT_PATH.relative_to(ROOT)),
+            "sha256": base.sha256_file(OUT_MP4),
+            "size_bytes": OUT_MP4.stat().st_size,
+            "cro_review": "docs/CRO-SHOWCASE-VIDEO-2026-12-28.md",
+            "vxo_audit": "docs/VXO-AUDIT-SHOWCASE-2026-12-28.md",
+            "vxo_plan_manifest": ".vxo/optimize/optimized_manifest.json",
+            "microbeats": True,
+            "scenes": [beat_meta(i, b) for i, b in enumerate(BEATS)],
+            "mimic_segments": mimic_segments,
+            "limitations": [
+                "Film is the 30-micro-beat VXO-optimized showcase cut, still named `hybrid_draft` so review_packet.py stays pending=1 until real-board F5 dynamic footage is supplied.",
+                "Labeled MOTION MIMIC beats: patrol_loop (s05a/b/c on-device confirm), cook_teach task stack (s07b), voice (s09a/b/c/d dialogue/context); real board/console/phone stills and the real board completion clip (s07a) are used elsewhere; no fake board recordings.",
+                "Still missing real-board dynamic footage for 02.mp4 (same-frame three targets), 04a_danger_board.mp4 (danger screen/voice), 04b_phone_push.mp4 (real phone push), 05.mp4 (on-device confirmation), 06_usb_barge.mp4, 07c_suspend_resume.mp4, 08_a.mp4, and manual multi-photo patrol merge.",
+                "Built-in mic acoustic barge-in failed the 2026-12-27 retest; only near-end QA USB barge-in and sequential multi-turn are claimed.",
+                "Phone remote confirmation remains planned; /control page is remote viewing/control only. Manual patrol does not use fixed-camera temporal state; each photo is a separate point merged into one report.",
+                "Nutrition UI screenshot in s08a/b/c uses board-rendered sample data (not a real user's diet); estimates are rough ±30%, non-medical, and only confirmed meals are logged.",
+                "Live admin records page (2026-12-28) shows 1558 audit rows with hash chain OK and 5 photo-hash mismatches actively flagged for manual review; it stays visible, not staged.",
+                "Timeline keeps 160.5s total; s01 split is 2.9s + 3.1s (instead of 3.4s + 2.6s) so the hook lands in <=3s and the 3-skill line fits narration without clipping.",
+            ],
+        }
+        META_JSON.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print("metadata:", META_JSON)
+        print("contact sheet:", CONTACT_PNG)
+        return 0
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

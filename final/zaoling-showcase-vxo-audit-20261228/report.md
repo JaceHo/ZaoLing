@@ -1,6 +1,6 @@
-# VXO 审计报告 — 灶灵 ZaoLing 160.5s 竞赛投稿展示视频（3 技能厨房 Agent 版）
+# VXO 审计报告 — 灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）
 
-> Engine: `vxo-loss/1.0` · Platform: `competition` · L_VXO = **0.0757** · Grade: **healthy** (健康 / 可做增量优化)
+> Engine: `vxo-loss/1.0` · Platform: `competition` · L_VXO = **0.0586** · Grade: **healthy** (健康 / 可做增量优化)
 
 ## 0. 视频类型与优化模板
 
@@ -30,7 +30,7 @@
 |---|---|---|---|
 | 视频类型（先判定） | ✅ ready | 产品演示 / 教程 / 混合形式 / 1–5 分钟：教程 / 测评 / 深度口播 | — |
 | Timeline 时间线 | ✅ ready | 30 scenes · 160.50s · hook → context → context → proof → proof → proof → proof → proof → proof → proof → proo… | — |
-| Audio 声音 | ✅ ready | modes=voice+music · BGM · ducking 30/30 · -14.9 LUFS · TP -1.5 dBTP | — |
+| Audio 声音 | ✅ ready | modes=voice+music · BGM · ducking 30/30 · -14.8 LUFS · TP -1.4 dBTP | — |
 | Scripts 脚本 | ✅ ready | VO 30/30 · 屏幕文字 30/30 · 字幕 30/30 | — |
 | Scenes 文本 + Prompt | ✅ ready | text 30/30 · prompt 30/30 | — |
 | Storyboard 分镜 | ✅ ready | 镜头 30/30 · 转场 30/30 · s01a:closeup → s01b:closeup → s02a:screen → s02b:screen → s03a:screen → s03b:screen → s… | — |
@@ -40,15 +40,15 @@
 
 | 项 | 值 |
 |---|---:|
-| L_VXO（含护栏，越低越好） | **0.0757** |
-| L_raw（未加护栏） | 0.0757 |
+| L_VXO（含护栏，越低越好） | **0.0586** |
+| L_raw（未加护栏） | 0.0586 |
 | Gate | PASS |
 | Grade | healthy — 健康 / 可做增量优化 |
 | Coverage / Confidence | 0.9955 / high |
 | Evidence grade / feature coverage | E1-measured / 1.0 |
 | λ (top-down 权重) / β (tech 权重) | 0.5 / 0.15 |
-| L_top（自上而下） | 0.0529 (cov 1.0) |
-| L_bottom（自下而上） | 0.0984 (scene 0.1158, tech 0.0, cov 0.991) |
+| L_top（自上而下） | 0.0312 (cov 1.0) |
+| L_bottom（自下而上） | 0.0859 (scene 0.1011, tech 0.0, cov 0.991) |
 | Guardrail penalty | 0.0 |
 
 ## 2. 自上而下（Top-down）：电影/故事整体
@@ -56,60 +56,60 @@
 | 维度 | 得分 | Loss | 归一权重 | 加权贡献 | 证据/问题 |
 |---|---:|---:|---:|---:|---|
 | promise_clarity | 0.955 | 0.045 | 0.141 | 0.006 | — |
-| hook_strength | 0.924 | 0.076 | 0.207 | 0.016 | — |
+| hook_strength | 0.981 | 0.019 | 0.207 | 0.004 | — |
 | story_arc | 1.000 | 0.000 | 0.141 | 0.000 | — |
-| pacing_retention | 0.881 | 0.119 | 0.141 | 0.017 | — |
+| pacing_retention | 0.949 | 0.051 | 0.141 | 0.007 | — |
 | proof_truth | 0.989 | 0.011 | 0.147 | 0.002 | — |
 | cta_end | 0.858 | 0.142 | 0.079 | 0.011 | ending beat is 5.4s; trim to 2-3s |
 | platform_fit | 1.000 | 0.000 | 0.094 | 0.000 | — |
-| audio_design | 0.978 | 0.022 | 0.047 | 0.001 | — |
+| audio_design | 0.986 | 0.014 | 0.047 | 0.001 | — |
 
 ## 3. 自下而上（Bottom-up）：逐场景 + 技术交付
 
 | Scene | Role | 时间 | 权重占比 | Loss | Coverage | 最差分项 |
 |---|---|---|---:|---:|---:|---|
-| s01a | hook | 0.00–3.40s | 0.02 | 0.079 | 1.000 | retention_risk 0.22 |
-| s01b | context | 3.40–6.00s | 0.02 | 0.095 | 1.000 | retention_risk 0.26 |
-| s02a | context | 6.00–10.40s | 0.03 | 0.112 | 1.000 | retention_risk 0.32 |
-| s02b | proof | 10.40–18.00s | 0.05 | 0.096 | 1.000 | retention_risk 0.28 |
-| s03a | proof | 18.00–24.30s | 0.04 | 0.117 | 1.000 | appeal 0.31 |
-| s03b | proof | 24.30–27.40s | 0.02 | 0.124 | 1.000 | appeal 0.35 |
-| s03c | proof | 27.40–33.00s | 0.04 | 0.117 | 1.000 | appeal 0.33 |
-| s04a | proof | 33.00–37.10s | 0.03 | 0.104 | 1.000 | appeal 0.31 |
-| s04b | proof | 37.10–41.90s | 0.03 | 0.108 | 1.000 | appeal 0.32 |
-| s04c | proof | 41.90–46.00s | 0.03 | 0.127 | 1.000 | appeal 0.34 |
-| s05a | proof | 46.00–49.10s | 0.02 | 0.109 | 1.000 | retention_risk 0.30 |
-| s05b | proof | 49.10–54.70s | 0.03 | 0.094 | 1.000 | retention_risk 0.26 |
-| s05c | proof | 54.70–61.00s | 0.04 | 0.120 | 1.000 | appeal 0.35 |
-| s06a | proof | 61.00–68.30s | 0.05 | 0.103 | 1.000 | retention_risk 0.30 |
-| s06b | proof | 68.30–76.00s | 0.05 | 0.092 | 1.000 | retention_risk 0.26 |
-| s07a | proof | 76.00–84.00s | 0.05 | 0.123 | 1.000 | retention_risk 0.34 |
-| s07b | complication | 84.00–92.00s | 0.05 | 0.125 | 1.000 | retention_risk 0.34 |
-| s08a | proof | 92.00–97.20s | 0.03 | 0.138 | 1.000 | appeal 0.37 |
-| s08b | proof | 97.20–104.50s | 0.04 | 0.138 | 1.000 | appeal 0.38 |
-| s08c | proof | 104.50–108.00s | 0.02 | 0.145 | 1.000 | appeal 0.41 |
-| s09a | proof | 108.00–114.70s | 0.04 | 0.113 | 1.000 | appeal 0.31 |
-| s09b | proof | 114.70–117.20s | 0.01 | 0.120 | 1.000 | appeal 0.35 |
-| s09c | proof | 117.20–121.70s | 0.03 | 0.116 | 1.000 | appeal 0.36 |
-| s09d | proof | 121.70–125.50s | 0.02 | 0.107 | 1.000 | appeal 0.35 |
-| s10a | payoff | 125.50–133.00s | 0.05 | 0.111 | 1.000 | appeal 0.35 |
-| s10b | payoff | 133.00–137.50s | 0.03 | 0.119 | 1.000 | appeal 0.38 |
-| s11a | proof | 137.50–144.40s | 0.04 | 0.147 | 1.000 | appeal 0.38 |
-| s11b | proof | 144.40–151.50s | 0.04 | 0.147 | 1.000 | appeal 0.39 |
-| s12a | payoff | 151.50–155.10s | 0.02 | 0.120 | 1.000 | appeal 0.25 |
-| s12b | cta | 155.10–160.50s | 0.04 | 0.107 | 1.000 | appeal 0.27 |
+| s01a | hook | 0.00–2.90s | 0.02 | 0.059 | 1.000 | appeal 0.18 |
+| s01b | context | 2.90–6.00s | 0.02 | 0.077 | 1.000 | appeal 0.22 |
+| s02a | context | 6.00–10.40s | 0.03 | 0.089 | 1.000 | appeal 0.27 |
+| s02b | proof | 10.40–18.00s | 0.05 | 0.107 | 1.000 | appeal 0.30 |
+| s03a | proof | 18.00–25.00s | 0.05 | 0.091 | 1.000 | appeal 0.27 |
+| s03b | proof | 25.00–28.40s | 0.02 | 0.121 | 1.000 | appeal 0.38 |
+| s03c | proof | 28.40–33.00s | 0.03 | 0.116 | 1.000 | appeal 0.31 |
+| s04a | proof | 33.00–37.10s | 0.03 | 0.090 | 1.000 | appeal 0.27 |
+| s04b | proof | 37.10–41.90s | 0.03 | 0.118 | 1.000 | appeal 0.35 |
+| s04c | proof | 41.90–46.00s | 0.03 | 0.123 | 1.000 | appeal 0.31 |
+| s05a | proof | 46.00–49.10s | 0.02 | 0.096 | 1.000 | retention_risk 0.26 |
+| s05b | proof | 49.10–54.70s | 0.03 | 0.102 | 1.000 | retention_risk 0.24 |
+| s05c | proof | 54.70–61.00s | 0.04 | 0.106 | 1.000 | appeal 0.29 |
+| s06a | proof | 61.00–68.30s | 0.05 | 0.089 | 1.000 | appeal 0.25 |
+| s06b | proof | 68.30–76.00s | 0.05 | 0.088 | 1.000 | retention_risk 0.26 |
+| s07a | proof | 76.00–84.00s | 0.05 | 0.082 | 1.000 | appeal 0.23 |
+| s07b | complication | 84.00–92.00s | 0.05 | 0.097 | 1.000 | retention_risk 0.26 |
+| s08a | proof | 92.00–97.20s | 0.03 | 0.114 | 1.000 | appeal 0.30 |
+| s08b | proof | 97.20–104.50s | 0.04 | 0.119 | 1.000 | appeal 0.30 |
+| s08c | proof | 104.50–108.00s | 0.02 | 0.098 | 1.000 | appeal 0.32 |
+| s09a | proof | 108.00–114.70s | 0.04 | 0.099 | 1.000 | appeal 0.27 |
+| s09b | proof | 114.70–117.20s | 0.01 | 0.111 | 1.000 | appeal 0.35 |
+| s09c | proof | 117.20–121.70s | 0.03 | 0.107 | 1.000 | appeal 0.31 |
+| s09d | proof | 121.70–125.50s | 0.02 | 0.100 | 1.000 | appeal 0.31 |
+| s10a | payoff | 125.50–133.00s | 0.05 | 0.097 | 1.000 | appeal 0.28 |
+| s10b | payoff | 133.00–137.50s | 0.03 | 0.096 | 1.000 | appeal 0.30 |
+| s11a | proof | 137.50–144.40s | 0.04 | 0.127 | 1.000 | appeal 0.33 |
+| s11b | proof | 144.40–151.50s | 0.04 | 0.134 | 1.000 | appeal 0.35 |
+| s12a | payoff | 151.50–155.10s | 0.02 | 0.083 | 1.000 | appeal 0.19 |
+| s12b | cta | 155.10–160.50s | 0.04 | 0.088 | 1.000 | appeal 0.21 |
 
 **场景分项聚合**
 
 | 分项 | Loss | 归一权重 | 贡献 |
 |---|---:|---:|---:|
-| clarity | 0.012 | 0.180 | 0.002 |
-| appeal | 0.050 | 0.156 | 0.008 |
+| clarity | 0.011 | 0.180 | 0.002 |
+| appeal | 0.043 | 0.156 | 0.007 |
 | resource_fit | 0.001 | 0.180 | 0.000 |
-| audio_sync | 0.004 | 0.137 | 0.001 |
+| audio_sync | 0.002 | 0.137 | 0.000 |
 | continuity | 0.001 | 0.098 | 0.000 |
-| retention_risk | 0.041 | 0.137 | 0.006 |
-| credibility | 0.008 | 0.112 | 0.001 |
+| retention_risk | 0.035 | 0.137 | 0.005 |
+| credibility | 0.009 | 0.112 | 0.001 |
 
 ### 技术交付 QA
 

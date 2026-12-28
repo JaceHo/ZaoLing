@@ -1,20 +1,29 @@
 {
   "project_id": "zaoling-showcase-20261228",
-  "mode": "manual_microbeat_plan",
-  "plan_only": true,
+  "mode": "manual_microbeat_rendered",
+  "plan_only": false,
   "source_video": "video/zaoling_showcase_hybrid_draft_20261228.mp4",
+  "rendered_video": "video/zaoling_showcase_hybrid_draft_20261228.mp4",
+  "sha256": "39519bf85feb4597fd48c7ec57236ec24d150052a3a96a338bb911eaa5125ca1",
+  "size_bytes": 32727684,
+  "duration_s": 160.5,
   "before": {
     "L_VXO": 0.1254,
     "duration_s": 160.5,
     "scenes": 12,
     "gate": "PASS"
   },
-  "after_plan": {
-    "L_VXO": 0.0757,
+  "after": {
+    "L_VXO": 0.0586,
+    "L_top": 0.0312,
+    "L_bottom": 0.0859,
     "duration_s": 160.5,
     "scenes": 30,
+    "frames": 3852,
     "gate": "PASS",
-    "note": "predicted; not yet re-rendered"
+    "coverage": 0.9955,
+    "evidence_grade": "E1-measured",
+    "note": "rendered + re-ingested + VXO loss measured; not plan-only"
   },
   "auto_optimizer_rejected": {
     "manifest": ".vxo/optimize/optimized_manifest.auto_rejected.json",
@@ -28,35 +37,51 @@
       "type": "split_scenes",
       "from": 12,
       "to": 30,
-      "description": "按 VO 子句拆 micro-beat，保持总长 160.5s 不变，每个 beat ≤8s"
+      "description": "按 VO 子句拆 micro-beat，保持总长 160.5s / 3852 帧不变，每个 beat ≤8s"
     },
     {
       "type": "hook",
-      "description": "首场拆 3.4s 身份钩子 + 2.6s 3 技能总览，消除 hook_too_long（6s > 3s）"
+      "description": "首场改为 2.9s 身份钩子 + 3.1s 3 技能总览，0s 即给「一个 Agent，帮你打理厨房」，无 logo 开场"
+    },
+    {
+      "type": "pacing_rebalance",
+      "description": "s03 按实测 VO 调整为 7.0+3.4+4.6s，消除 s03c VO/场景时长不匹配 warning"
     },
     {
       "type": "on_screen_text",
-      "description": "全部屏幕字压到 ≤20 units，长屏字改逐拍短句，原 s08 31 units / s11 30 units 已拆"
+      "description": "全部屏幕主字压到 ≤20 units，逐拍短句；长屏字拆拍"
     },
     {
       "type": "visual_progression",
-      "description": "每拍给出高亮/放大/卡片切换的视觉动作 prompt，避免 3–5s 视觉停滞"
+      "description": "每拍设计明确视觉高亮/放大/切换；真实 live 页面、真实食材照片、真实板端 clip 中段穿插"
+    },
+    {
+      "type": "board_clip",
+      "description": "s07a 叠加真实板端完成态 clip d7_board_done_20261227.mp4，容器避开顶部标签"
     },
     {
       "type": "cta",
-      "description": "片尾拆 3.6s 品牌记忆 + 5.4s 唯一 CTA；保留单一 CTA 与开源仓库 URL"
+      "description": "片尾拆 3.6s 品牌记忆 + 5.4s 唯一 CTA（github.com/JaceHo/ZaoLing）"
     },
     {
       "type": "evidence_boundaries",
-      "description": "保留 05/07/09 MOTION MIMIC 标注、5 条照片不一致、打断/手机确认未上线等诚实边界"
+      "description": "保留 MOTION MIMIC 8 条、内置麦打断未通过、手机远程确认未上线、营养 ±30% 等诚实边界"
     },
     {
-      "type": "resources",
-      "description": "全部使用既有 22 个真实资源变体，不新造假 UI/假食材/假证据"
+      "type": "subtitles",
+      "description": "新增 30 条外挂中文字幕 SRT；captions_burned=false"
     }
   ],
-  "before_report": ".vxo/optimize/before_report.md",
-  "after_report": ".vxo/optimize/after_report.md",
-  "blueprint": ".vxo/optimize/blueprint.md",
-  "storyboard": ".vxo/optimize/storyboard.md"
+  "artifacts": {
+    "video": "video/zaoling_showcase_hybrid_draft_20261228.mp4",
+    "srt": "video/zaoling_showcase_20261228.zh.srt",
+    "contact_sheet": "video/storyboard_showcase_contact_sheet_20261228.png",
+    "metadata": "data/showcase_film_20261228.json",
+    "build_script": "scripts/build_showcase_film_microbeats.py",
+    "beat_frames": ".vxo/ingest/beat_frames/",
+    "before_report": ".vxo/optimize/before_report.md",
+    "after_report": ".vxo/optimize/after_report.md",
+    "blueprint": ".vxo/optimize/blueprint.md",
+    "storyboard": ".vxo/optimize/storyboard.md"
+  }
 }

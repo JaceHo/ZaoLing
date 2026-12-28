@@ -1,6 +1,6 @@
 # VXO Blueprint 优化前后对照 — 灶灵 ZaoLing 160.5s 竞赛投稿展示视频（3 技能厨房 Agent 版）
 
-> 用途：优化后先给用户看这张表做**判断/对齐**；确认后再重剪、补拍或重渲染。After 列是计划蓝图，不是已剪成片。
+> 用途：优化后先给用户看这张表做**判断/对齐**；确认后再重剪、补拍或重渲染。After 列已按 30 拍实际重渲染成片 + 实测 VXO-Loss 复核；After L_VXO=0.0586（healthy / gate PASS / E1-measured）。
 
 | 蓝图模块 | 优化前（现状） | 优化后（计划） | 变化 / 待对齐 |
 |---|---|---|---|
@@ -24,11 +24,11 @@
 | Storyboard 分镜 | ✅ ready | 镜头 30/30 · 转场 30/30 · s01a:closeup → s01b:closeup → s02a:screen → s02b:screen → s03a:screen → s03b:screen → s… | — |
 | Showcase 关键点 | ✅ ready | 8 个（显式）· s01_hook @0s 一个 Agent，3 个技能，帮你打理厨房；s02_overview @6s 3 技能总览 + 管理台 / 手机 capture / control / 真实食材 4 个 l… | — |
 
-## 待用户判断 / 对齐
+## 交付状态（用户已确认并已渲染）
 
-- [ ] 时间线已重排：scenes 12→30，时长 160.5→160.5s；请确认叙事顺序与镜头增减是否接受。
+- [x] 用户已确认 `product_demo + mixed` 口径与 12 场→30 拍手动微切方案；已完成渲染、VXO ingest/loss 复测与评审包导出。
 
-## Showcase 关键点（After 计划）
+## Showcase 关键点（After 实测成片）
 
 - **s01_hook @ 0s** · 一个 Agent，3 个技能，帮你打理厨房（explicit）
 - **s02_overview @ 6s** · 3 技能总览 + 管理台 / 手机 capture / control / 真实食材 4 个 live 缩略图（explicit）

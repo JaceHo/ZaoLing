@@ -1,7 +1,7 @@
 {
   "engine": "vxo-loss/1.0",
   "project_id": "zaoling-showcase-20261228",
-  "title": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（3 技能厨房 Agent 版）",
+  "title": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）",
   "platform": "competition",
   "project_type": "product_demo",
   "classification": {
@@ -125,16 +125,16 @@
           "id": "s01a",
           "role": "hook",
           "start_s": 0.0,
-          "end_s": 3.4,
-          "duration_s": 3.4,
+          "end_s": 2.9,
+          "duration_s": 2.9,
           "has_time": true
         },
         {
           "id": "s01b",
           "role": "context",
-          "start_s": 3.4,
+          "start_s": 2.9,
           "end_s": 6.0,
-          "duration_s": 2.6,
+          "duration_s": 3.1,
           "has_time": true
         },
         {
@@ -157,24 +157,24 @@
           "id": "s03a",
           "role": "proof",
           "start_s": 18.0,
-          "end_s": 24.3,
-          "duration_s": 6.3,
+          "end_s": 25.0,
+          "duration_s": 7.0,
           "has_time": true
         },
         {
           "id": "s03b",
           "role": "proof",
-          "start_s": 24.3,
-          "end_s": 27.4,
-          "duration_s": 3.1,
+          "start_s": 25.0,
+          "end_s": 28.4,
+          "duration_s": 3.4,
           "has_time": true
         },
         {
           "id": "s03c",
           "role": "proof",
-          "start_s": 27.4,
+          "start_s": 28.4,
           "end_s": 33.0,
-          "duration_s": 5.6,
+          "duration_s": 4.6,
           "has_time": true
         },
         {
@@ -373,7 +373,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.96,
+          "vo_duration_s": 2.65,
           "av_offset_ms": 0.0
         },
         {
@@ -381,7 +381,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.33,
+          "vo_duration_s": 2.87,
           "av_offset_ms": 0.0
         },
         {
@@ -389,7 +389,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.28,
+          "vo_duration_s": 4.27,
           "av_offset_ms": 0.0
         },
         {
@@ -397,7 +397,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 7.37,
+          "vo_duration_s": 7.27,
           "av_offset_ms": 0.0
         },
         {
@@ -405,7 +405,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 5.1,
+          "vo_duration_s": 6.06,
           "av_offset_ms": 0.0
         },
         {
@@ -413,7 +413,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.55,
+          "vo_duration_s": 2.89,
           "av_offset_ms": 0.0
         },
         {
@@ -421,7 +421,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.51,
+          "vo_duration_s": 3.0,
           "av_offset_ms": 0.0
         },
         {
@@ -429,7 +429,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 3.99,
+          "vo_duration_s": 3.94,
           "av_offset_ms": 0.0
         },
         {
@@ -437,7 +437,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.66,
+          "vo_duration_s": 4.34,
           "av_offset_ms": 0.0
         },
         {
@@ -445,7 +445,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 3.99,
+          "vo_duration_s": 3.87,
           "av_offset_ms": 0.0
         },
         {
@@ -453,7 +453,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.69,
+          "vo_duration_s": 2.92,
           "av_offset_ms": 0.0
         },
         {
@@ -461,7 +461,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.77,
+          "vo_duration_s": 4.35,
           "av_offset_ms": 0.0
         },
         {
@@ -469,7 +469,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 5.39,
+          "vo_duration_s": 5.37,
           "av_offset_ms": 0.0
         },
         {
@@ -477,7 +477,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 7.05,
+          "vo_duration_s": 7.15,
           "av_offset_ms": 0.0
         },
         {
@@ -485,7 +485,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 7.5,
+          "vo_duration_s": 7.02,
           "av_offset_ms": 0.0
         },
         {
@@ -493,7 +493,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 8.02,
+          "vo_duration_s": 7.44,
           "av_offset_ms": 0.0
         },
         {
@@ -501,7 +501,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 7.4,
+          "vo_duration_s": 7.65,
           "av_offset_ms": 0.0
         },
         {
@@ -509,7 +509,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.3,
+          "vo_duration_s": 4.23,
           "av_offset_ms": 0.0
         },
         {
@@ -517,7 +517,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 6.1,
+          "vo_duration_s": 5.8,
           "av_offset_ms": 0.0
         },
         {
@@ -525,7 +525,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.94,
+          "vo_duration_s": 3.07,
           "av_offset_ms": 0.0
         },
         {
@@ -533,7 +533,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 6.53,
+          "vo_duration_s": 6.38,
           "av_offset_ms": 0.0
         },
         {
@@ -541,7 +541,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.4,
+          "vo_duration_s": 2.34,
           "av_offset_ms": 0.0
         },
         {
@@ -549,7 +549,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.36,
+          "vo_duration_s": 4.31,
           "av_offset_ms": 0.0
         },
         {
@@ -557,7 +557,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 3.7,
+          "vo_duration_s": 3.64,
           "av_offset_ms": 0.0
         },
         {
@@ -565,7 +565,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 7.1,
+          "vo_duration_s": 7.33,
           "av_offset_ms": 0.0
         },
         {
@@ -573,7 +573,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.23,
+          "vo_duration_s": 4.08,
           "av_offset_ms": 0.0
         },
         {
@@ -581,7 +581,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 6.39,
+          "vo_duration_s": 6.69,
           "av_offset_ms": 0.0
         },
         {
@@ -589,7 +589,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 6.6,
+          "vo_duration_s": 6.85,
           "av_offset_ms": 0.0
         },
         {
@@ -597,7 +597,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.9,
+          "vo_duration_s": 3.21,
           "av_offset_ms": 0.0
         },
         {
@@ -605,7 +605,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.36,
+          "vo_duration_s": 3.6,
           "av_offset_ms": 0.0
         }
       ],
@@ -642,8 +642,8 @@
         true,
         true
       ],
-      "loudness_lufs": -14.86,
-      "true_peak_db": -1.48,
+      "loudness_lufs": -14.85,
+      "true_peak_db": -1.43,
       "audio_streams": 1.0
     },
     "scripts": {
@@ -852,7 +852,7 @@
           "role": "context",
           "text": "3 个技能：巡检 · 烹饪 · 语音",
           "prompt": "3 个技能徽章在 0.5s 内依次弹出（巡检/烹饪/语音），保持真实厨房背景。",
-          "description": "3 技能徽章弹出 + 真板/厨房背景",
+          "description": "3 个技能徽章依次弹出",
           "shot": "closeup",
           "resource_ids": [
             "r_kitchen_skills"
@@ -863,7 +863,7 @@
           "role": "context",
           "text": "3 个技能，共用一块板",
           "prompt": "左栏真实厨房/真板画面；右栏 3 技能卡逐项高亮，只强调「共用一块板」。",
-          "description": "左真实厨房，右 3 技能卡高亮",
+          "description": "3 技能卡逐项高亮",
           "shot": "screen",
           "resource_ids": [
             "r_kitchen_overview"
@@ -874,7 +874,7 @@
           "role": "proof",
           "text": "管理台 / capture / control / 真实食材",
           "prompt": "4 个 live 缩略图从底部依次放大（管理台、/capture、/control、真实食材），虚线链路连起来；均为真实 live 截图/照片。",
-          "description": "底部 4 个 live 缩略图逐个放大高亮",
+          "description": "4 个 live 缩略图依次放大",
           "shot": "screen",
           "resource_ids": [
             "r_admin_home_thumb",
@@ -888,7 +888,7 @@
           "role": "proof",
           "text": "自动巡检：只看当前视野",
           "prompt": "左侧 live 管理台远程控制 Tab 放大到板端画面；右侧同帧三目标卡（灶台/水槽/人在）依次点亮。",
-          "description": "live 管理台远程控制 Tab 放大到板端画面",
+          "description": "live 管理台 + 同帧三目标卡依次点亮",
           "shot": "screen",
           "resource_ids": [
             "r_admin_remote"
@@ -899,7 +899,7 @@
           "role": "proof",
           "text": "模型判断 → 状态机决策",
           "prompt": "镜头推到右侧流程条：MiniCPM 结构化判断 → 确定性状态机；不换假界面。",
-          "description": "右侧三目标卡切换为模型→状态机流程条",
+          "description": "流程框 + 箭头",
           "shot": "screen",
           "resource_ids": [
             "r_admin_remote_targets"
@@ -910,7 +910,7 @@
           "role": "proof",
           "text": "看不清 → unknown，不假报 safe",
           "prompt": "底部弹出 unknown 边界提示 + 低光休眠说明；保持 live 截图，不伪造结果。",
-          "description": "unknown 红/黄提示高亮，低光说明出现",
+          "description": "unknown 边界提示 + 低光休眠说明",
           "shot": "screen",
           "resource_ids": [
             "r_admin_remote_unknown"
@@ -921,7 +921,7 @@
           "role": "proof",
           "text": "手机多图补拍：一次传多张",
           "prompt": "左侧 live 手机 /capture 放大到「＋ 一次选多张」；右侧标题给关键词。",
-          "description": "live /capture 页放大到「一次选多张」按钮",
+          "description": "真实手机 /capture 放大到一次选多张",
           "shot": "screen",
           "resource_ids": [
             "r_capture_mobile"
@@ -932,7 +932,7 @@
           "role": "proof",
           "text": "逐张分析 → 合并 1 份报告",
           "prompt": "动画：灶台 A → 灶台 B → 水槽三张缩略图飞入 → 合并成 1 份报告；底部保留 live 已收记录真实食材缩略图。",
-          "description": "灶台A/灶台B/水槽 → 1份报告 流程动画",
+          "description": "3 张补拍卡 → 1 份报告流程示意",
           "shot": "screen",
           "resource_ids": [
             "r_capture_mobile_multi",
@@ -944,7 +944,7 @@
           "role": "proof",
           "text": "巡检补拍 / 补充食材：场景隔离",
           "prompt": "右侧两行并列「巡检补拍→巡检报告」「补充食材→食材本」；右下 live /control 小窗显示远程查看/控制。",
-          "description": "两列场景隔离卡 + live /control 小窗",
+          "description": "两行场景隔离卡 + 真实页面缩略图",
           "shot": "screen",
           "resource_ids": [
             "r_capture_list",
@@ -956,7 +956,7 @@
           "role": "proof",
           "text": "away + 灶热 + 无人",
           "prompt": "左侧 live 板端 640×480 屏幕；右侧三条件逐个亮起。",
-          "description": "live 板端屏 + away/灶热/无人 三条件逐个点亮",
+          "description": "真实板端屏 + 3 条件卡",
           "shot": "closeup",
           "resource_ids": [
             "r_board_screen"
@@ -967,7 +967,7 @@
           "role": "proof",
           "text": "15s → danger：红条/喊话/推送",
           "prompt": "倒计时 15s → 屏幕红条、语音喊话、手机推送三端依次点亮；保留 live 板端告警屏，标注示意补位。",
-          "description": "倒计时 15s → 红条/喊话/推送三端动作",
+          "description": "15s 宽限 → danger 三端动作",
           "shot": "closeup",
           "resource_ids": [
             "r_board_screen_alert"
@@ -978,7 +978,7 @@
           "role": "proof",
           "text": "设备旁确认；手机远程确认未上线",
           "prompt": "镜头推到板端确认按钮「我在这里」；底部明确标注 MOTION MIMIC 与手机远程确认未上线。",
-          "description": "确认按钮高亮 + 「手机远程确认未上线」警示",
+          "description": "设备旁确认 + 手机边界卡",
           "shot": "closeup",
           "resource_ids": [
             "r_board_screen_confirm"
@@ -989,7 +989,7 @@
           "role": "proof",
           "text": "三源汇池：台面 / 补图 / 随口说",
           "prompt": "左侧 live 管理台食材池核对页；三源标签（拍台面/手机补图/随口说）逐个飞入同一个池子。",
-          "description": "live 食材池核对页 + 三源标签逐个汇入",
+          "description": "3 个来源标签汇入食材池",
           "shot": "screen",
           "resource_ids": [
             "r_console_pool"
@@ -1000,7 +1000,7 @@
           "role": "proof",
           "text": "先核对 → 163 道本地菜谱推荐",
           "prompt": "左侧 live 推荐截图；右下 2×2 真实食材照片依次高亮，出现「16 样现有食材 → 推荐 3/4 玉米炒虾仁，缺 1 样虾仁明说」。",
-          "description": "2×2 真实冰箱/冻柜照片 + 管理台推荐 3/4 玉米炒虾仁",
+          "description": "管理台推荐 + 2×2 真实食材照片",
           "shot": "screen",
           "resource_ids": [
             "r_console_recommend",
@@ -1015,7 +1015,7 @@
           "role": "proof",
           "text": "分步教学 + 提醒；看不清报 unknown",
           "prompt": "左侧真板完成态实拍；右侧教学步骤卡与计时提醒卡逐个出现。",
-          "description": "真板完成态实拍 + 教学/提醒卡",
+          "description": "真实板端片段 + 步骤卡标注",
           "shot": "closeup",
           "resource_ids": [
             "r_board_done_step"
@@ -1026,7 +1026,7 @@
           "role": "complication",
           "text": "先等等 → 挂起；回来继续 → 接着走",
           "prompt": "任务栈示意卡切换：说「先等等」→ 保存步骤/计时/上下文；说「回来继续」→ 恢复原步骤；明确标注 MOTION MIMIC。",
-          "description": "任务栈示意卡：挂起/恢复两个状态切换",
+          "description": "任务暂停/恢复双卡示意",
           "shot": "closeup",
           "resource_ids": [
             "r_board_done_stack"
@@ -1037,7 +1037,7 @@
           "role": "proof",
           "text": "家庭档案 / 忌口 / 份量",
           "prompt": "左侧真板营养条渲染（标注示例数据）；右侧家庭档案/忌口/份量卡突出，说明可多人叠加参考。",
-          "description": "真板营养条渲染（示例数据）+ 家庭档案卡",
+          "description": "营养 UI + 3 家庭设置卡",
           "shot": "screen",
           "resource_ids": [
             "r_board_nutrition_family"
@@ -1048,7 +1048,7 @@
           "role": "proof",
           "text": "只记确认餐次；营养粗估 ±30%",
           "prompt": "左侧营养条与「只记确认餐次」提示；右侧显示粗估 ±30%、非医疗、下一顿缺什么。",
-          "description": "营养条 + 下一顿缺口推荐高亮",
+          "description": "确认餐次 + ±30% 边界卡",
           "shot": "screen",
           "resource_ids": [
             "r_board_nutrition_estimate"
@@ -1059,7 +1059,7 @@
           "role": "proof",
           "text": "说错能改、能删，不编造",
           "prompt": "卡片切换为「可改份数 / 删上一顿 / 清空记录」；标注本地存储、不含照片与音频。",
-          "description": "改/删操作提示 + 本地存储说明",
+          "description": "可改 / 可删 / 不编造三卡",
           "shot": "screen",
           "resource_ids": [
             "r_board_nutrition_edit"
@@ -1070,7 +1070,7 @@
           "role": "proof",
           "text": "带上下文：烹饪 / 饮食记忆 / 巡检",
           "prompt": "左侧真板硬件实拍；右侧三条问答卡（鸡蛋煎多久/今天吃了什么/刚才巡检怎么样）逐条弹出。",
-          "description": "真板硬件实拍 + 三条问答卡逐条出现",
+          "description": "三个问题气泡示意",
           "shot": "closeup",
           "resource_ids": [
             "r_board_hardware_qa"
@@ -1081,7 +1081,7 @@
           "role": "proof",
           "text": "自动带入当前厨房状态",
           "prompt": "三个上下文 chip 高亮：当前菜/步骤、食材池、计时、巡检状态、饮食记忆。",
-          "description": "上下文 chips 高亮（当前菜/食材池/计时/巡检状态）",
+          "description": "5 个上下文标签",
           "shot": "closeup",
           "resource_ids": [
             "r_board_hardware_ctx"
@@ -1092,7 +1092,7 @@
           "role": "proof",
           "text": "顺序多轮 + USB 近端打断已验证",
           "prompt": "底部边界框高亮「顺序多轮 + QA USB 近端打断已验证」。",
-          "description": "边界框：已验证项高亮",
+          "description": "两卡打勾，标明不是内置麦",
           "shot": "closeup",
           "resource_ids": [
             "r_board_hardware_multi"
@@ -1103,7 +1103,7 @@
           "role": "proof",
           "text": "内置麦声学打断未通过，如实说明",
           "prompt": "边界框用红色标注「内置麦声学打断 2026-12-27 复测未通过 — 不宣称随时打断」。",
-          "description": "边界框：未通过项红色标注",
+          "description": "红色未通过边界卡",
           "shot": "closeup",
           "resource_ids": [
             "r_board_hardware_boundary"
@@ -1114,7 +1114,7 @@
           "role": "payoff",
           "text": "动作 → 验证 → 带图事件 → SHA-256",
           "prompt": "左侧 live 管理台记录与报告放大到顶部审计统计与哈希链状态；右侧四步流程。",
-          "description": "live 管理台记录与报告上部（审计总数/哈希链 OK）",
+          "description": "真实管理台 + 4 段流程卡",
           "shot": "screen",
           "resource_ids": [
             "r_admin_records_hash"
@@ -1125,7 +1125,7 @@
           "role": "payoff",
           "text": "可回看/复核/导出；低光 unknown + 省电",
           "prompt": "镜头下移：5 条照片不一致人工复核、导出按钮；底部叠「低光 unknown + 夜间自动休眠省电」。",
-          "description": "live 管理台记录列表 + 5 条不一致复核 + 低光/省电提示",
+          "description": "真实记录页 + 3 边界卡",
           "shot": "screen",
           "resource_ids": [
             "r_admin_records_lowlight"
@@ -1136,7 +1136,7 @@
           "role": "proof",
           "text": "不是 API 套壳：板端听看 + MiniCPM",
           "prompt": "架构一页图先高亮板端边缘层与本地/云端 MiniCPM 路由，保持docs-derived架构图原样。",
-          "description": "架构图上半：板端边缘层 + 本地/云端 MiniCPM 层依次高亮",
+          "description": "架构图 + 2 个角色标签",
           "shot": "closeup",
           "resource_ids": [
             "r_architecture"
@@ -1147,7 +1147,7 @@
           "role": "proof",
           "text": "确定性闭环：菜谱 / 计时 / 任务栈 / 兜底",
           "prompt": "镜头推到下方确定性闭环：结构化判定 → 状态机 → 风险分级 → 分级动作 → 哈希链；底部菜谱 163 道。",
-          "description": "架构图下半：确定性闭环流程放大高亮",
+          "description": "架构图 + 4 个确定性工程标签",
           "shot": "closeup",
           "resource_ids": [
             "r_architecture_loop"
@@ -1158,7 +1158,7 @@
           "role": "payoff",
           "text": "一个 Agent，3 个技能，帮你打理厨房",
           "prompt": "Logo + 「一个 Agent，3 个技能，帮你打理厨房」+ 巡检/烹饪/语音三标签；背景真实厨房静帧虚化。",
-          "description": "品牌收尾：Logo + 3 技能记忆点",
+          "description": "真实厨房 + 品牌记忆点",
           "shot": "closeup",
           "resource_ids": [
             "r_outro"
@@ -1169,7 +1169,7 @@
           "role": "cta",
           "text": "开源仓库 github.com/JaceHo/ZaoLing",
           "prompt": "画面中心唯一 CTA 条「开源仓库 github.com/JaceHo/ZaoLing」+ MIT 许可/可复跑测试/证据链；不叠第二个 CTA。",
-          "description": "唯一 CTA 条 + MIT / 可复跑说明",
+          "description": "唯一 CTA 卡片 + 开源仓库 URL",
           "shot": "closeup",
           "resource_ids": [
             "r_outro_repo"
@@ -1569,7 +1569,7 @@
         "module": "audio",
         "label": "Audio 声音",
         "status": "ready",
-        "evidence": "modes=voice+music · BGM · ducking 30/30 · -14.9 LUFS · TP -1.5 dBTP",
+        "evidence": "modes=voice+music · BGM · ducking 30/30 · -14.8 LUFS · TP -1.4 dBTP",
         "gaps": "—"
       },
       {
@@ -1605,8 +1605,8 @@
   },
   "lambda": 0.5,
   "beta": 0.15,
-  "L_VXO": 0.0757,
-  "L_raw": 0.0757,
+  "L_VXO": 0.0586,
+  "L_raw": 0.0586,
   "grade": "healthy",
   "gate": {
     "pass": true,
@@ -1624,7 +1624,7 @@
   "low_coverage": false,
   "plan_only": false,
   "L_top": {
-    "loss": 0.0529,
+    "loss": 0.0312,
     "coverage": 1.0,
     "confidence": "high",
     "components": {
@@ -1647,25 +1647,25 @@
       },
       "hook_strength": {
         "name": "hook_strength",
-        "score": 0.9239,
-        "loss": 0.0761,
+        "score": 0.9809,
+        "loss": 0.0191,
         "weight": 0.2075,
         "normalized_weight": 0.2075,
-        "contribution": 0.0158,
+        "contribution": 0.004,
         "available": true,
         "source": "features+structural",
         "details": {
           "hook_beat_id": "s01a",
           "hook_role": "hook",
           "hook_start_s": 0.0,
-          "hook_duration_s": 3.4,
-          "attention_feature": 0.9,
+          "hook_duration_s": 2.9,
+          "attention_feature": 0.92,
           "structural_components": {
             "0": 1.0,
-            "1": 0.6,
+            "1": 1.0,
             "2": 1.0,
             "3": 1.0,
-            "4": 0.9
+            "4": 0.92
           }
         },
         "evidence": []
@@ -1727,21 +1727,21 @@
       },
       "pacing_retention": {
         "name": "pacing_retention",
-        "score": 0.8814,
-        "loss": 0.1186,
+        "score": 0.9487,
+        "loss": 0.0513,
         "weight": 0.1415,
         "normalized_weight": 0.1415,
-        "contribution": 0.0168,
+        "contribution": 0.0073,
         "available": true,
         "source": "features+structural",
         "details": {
           "actual_duration_s": 160.5,
           "target_duration_s": 160.5,
           "duration_fit": 1.0,
-          "first5_score": 0.7,
+          "first5_score": 1.0,
           "long_scene_ratio": 0.0,
-          "rhythm_score": 0.85,
-          "retention_proxy": 0.79,
+          "rhythm_score": 1.0,
+          "retention_proxy": 0.812,
           "avg_scene_duration_s": 5.35,
           "timing_estimated_count": 0
         },
@@ -1814,16 +1814,16 @@
       },
       "audio_design": {
         "name": "audio_design",
-        "score": 0.9776,
-        "loss": 0.0224,
+        "score": 0.986,
+        "loss": 0.014,
         "weight": 0.0472,
         "normalized_weight": 0.0472,
-        "contribution": 0.0011,
+        "contribution": 0.0007,
         "available": true,
         "source": "technical+structural",
         "details": {
-          "loudness_lufs": -14.86,
-          "true_peak_db": -1.48,
+          "loudness_lufs": -14.85,
+          "true_peak_db": -1.43,
           "bgm_beats": 30,
           "speech_fit_beats": 30
         },
@@ -1832,24 +1832,24 @@
     }
   },
   "L_bottom": {
-    "loss": 0.0984,
+    "loss": 0.0859,
     "coverage": 0.991,
     "confidence": "high",
     "beta": 0.15,
-    "scene_loss": 0.1158,
+    "scene_loss": 0.1011,
     "scene_coverage": 1.0,
     "scene_weights_sum": 148.725,
     "scene_components": {
       "clarity": {
-        "loss": 0.0123,
+        "loss": 0.0105,
         "normalized_weight": 0.1799,
-        "contribution": 0.0022,
+        "contribution": 0.0019,
         "available": true
       },
       "appeal": {
-        "loss": 0.0498,
+        "loss": 0.0433,
         "normalized_weight": 0.1564,
-        "contribution": 0.0078,
+        "contribution": 0.0068,
         "available": true
       },
       "resource_fit": {
@@ -1859,9 +1859,9 @@
         "available": true
       },
       "audio_sync": {
-        "loss": 0.0035,
+        "loss": 0.0023,
         "normalized_weight": 0.1369,
-        "contribution": 0.0005,
+        "contribution": 0.0003,
         "available": true
       },
       "continuity": {
@@ -1871,15 +1871,15 @@
         "available": true
       },
       "retention_risk": {
-        "loss": 0.0409,
+        "loss": 0.0346,
         "normalized_weight": 0.1369,
-        "contribution": 0.0056,
+        "contribution": 0.0047,
         "available": true
       },
       "credibility": {
-        "loss": 0.008,
+        "loss": 0.0091,
         "normalized_weight": 0.1124,
-        "contribution": 0.0009,
+        "contribution": 0.001,
         "available": true
       }
     },
@@ -2016,43 +2016,43 @@
         "beat_id": "s01a",
         "role": "hook",
         "start_s": 0.0,
-        "end_s": 3.4,
-        "duration_s": 3.4,
+        "end_s": 2.9,
+        "duration_s": 2.9,
         "estimated_duration": false,
         "importance": 1.0,
-        "loss": 0.0789,
+        "loss": 0.0595,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.964,
-            "loss": 0.036,
+            "score": 0.97,
+            "loss": 0.03,
             "weight": 0.1799,
             "normalized_weight": 0.1799,
-            "contribution": 0.0065,
+            "contribution": 0.0054,
             "available": true,
             "source": "features+structural",
             "details": {
               "vo_units": 12.7,
               "ost_units": 9.7,
-              "vo_per_s": 3.72
+              "vo_per_s": 4.36
             },
             "evidence": []
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.78,
-            "loss": 0.22,
+            "score": 0.82,
+            "loss": 0.18,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0344,
+            "contribution": 0.0282,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.8,
-                "emotion": 0.64,
-                "attention": 0.9
+                "appeal": 0.86,
+                "emotion": 0.68,
+                "attention": 0.92
               },
               "structural_proxy": 0.55
             },
@@ -2092,7 +2092,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 2.96,
+              "vo_duration_s": 2.65,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -2114,49 +2114,49 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.78,
-            "loss": 0.22,
+            "score": 0.86,
+            "loss": 0.14,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0301,
+            "contribution": 0.0192,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.9,
-              "retention_risk_feature": 0.22,
-              "duration_s": 3.4
+              "attention": 0.92,
+              "retention_risk_feature": 0.14,
+              "duration_s": 2.9
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.93,
-            "loss": 0.07,
+            "score": 0.94,
+            "loss": 0.06,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0079,
+            "contribution": 0.0067,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.86
+              "credibility_feature": 0.88
             },
             "evidence": []
           }
         },
-        "weight": 3.4,
-        "weight_share": 0.0229
+        "weight": 2.9,
+        "weight_share": 0.0195
       },
       {
         "beat_id": "s01b",
         "role": "context",
-        "start_s": 3.4,
+        "start_s": 2.9,
         "end_s": 6.0,
-        "duration_s": 2.6,
+        "duration_s": 3.1,
         "estimated_duration": false,
         "importance": 1.0,
-        "loss": 0.095,
+        "loss": 0.0767,
         "coverage": 1.0,
         "components": {
           "clarity": {
@@ -2171,24 +2171,24 @@
             "details": {
               "vo_units": 10.7,
               "ost_units": 10.7,
-              "vo_per_s": 4.1
+              "vo_per_s": 3.44
             },
             "evidence": []
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.74,
-            "loss": 0.26,
+            "score": 0.78,
+            "loss": 0.22,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0407,
+            "contribution": 0.0344,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.78,
-                "emotion": 0.6,
-                "attention": 0.84
+                "appeal": 0.82,
+                "emotion": 0.64,
+                "attention": 0.88
               },
               "structural_proxy": 0.35
             },
@@ -2228,7 +2228,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 2.33,
+              "vo_duration_s": 2.87,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -2250,39 +2250,39 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.74,
-            "loss": 0.26,
+            "score": 0.82,
+            "loss": 0.18,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0356,
+            "contribution": 0.0246,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.84,
-              "retention_risk_feature": 0.26,
-              "duration_s": 2.6
+              "attention": 0.88,
+              "retention_risk_feature": 0.18,
+              "duration_s": 3.1
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.91,
-            "loss": 0.09,
+            "score": 0.92,
+            "loss": 0.08,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0101,
+            "contribution": 0.009,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.82
+              "credibility_feature": 0.84
             },
             "evidence": []
           }
         },
-        "weight": 2.6,
-        "weight_share": 0.0175
+        "weight": 3.1,
+        "weight_share": 0.0208
       },
       {
         "beat_id": "s02a",
@@ -2292,16 +2292,16 @@
         "duration_s": 4.4,
         "estimated_duration": false,
         "importance": 1.0,
-        "loss": 0.1115,
+        "loss": 0.0894,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.928,
-            "loss": 0.072,
+            "score": 0.958,
+            "loss": 0.042,
             "weight": 0.1799,
             "normalized_weight": 0.1799,
-            "contribution": 0.013,
+            "contribution": 0.0076,
             "available": true,
             "source": "features+structural",
             "details": {
@@ -2313,18 +2313,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.7,
-            "loss": 0.3,
+            "score": 0.7267,
+            "loss": 0.2733,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0469,
+            "contribution": 0.0428,
             "available": true,
             "source": "features",
             "details": {
               "features": {
                 "appeal": 0.78,
-                "emotion": 0.52,
-                "attention": 0.8
+                "emotion": 0.56,
+                "attention": 0.84
               },
               "structural_proxy": 0.35
             },
@@ -2364,7 +2364,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 4.28,
+              "vo_duration_s": 4.27,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -2386,33 +2386,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.68,
-            "loss": 0.32,
+            "score": 0.78,
+            "loss": 0.22,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0438,
+            "contribution": 0.0301,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.8,
-              "retention_risk_feature": 0.32,
+              "attention": 0.84,
+              "retention_risk_feature": 0.22,
               "duration_s": 4.4
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.93,
-            "loss": 0.07,
+            "score": 0.92,
+            "loss": 0.08,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0079,
+            "contribution": 0.009,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.86
+              "credibility_feature": 0.84
             },
             "evidence": []
           }
@@ -2428,7 +2428,7 @@
         "duration_s": 7.6,
         "estimated_duration": false,
         "importance": 1.0,
-        "loss": 0.0964,
+        "loss": 0.1071,
         "coverage": 1.0,
         "components": {
           "clarity": {
@@ -2449,18 +2449,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.7467,
-            "loss": 0.2533,
+            "score": 0.7,
+            "loss": 0.3,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0396,
+            "contribution": 0.0469,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.84,
+                "appeal": 0.74,
                 "emotion": 0.54,
-                "attention": 0.86
+                "attention": 0.82
               },
               "structural_proxy": 0.35
             },
@@ -2521,7 +2521,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 7.37,
+              "vo_duration_s": 7.27,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -2551,7 +2551,7 @@
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.86,
+              "attention": 0.82,
               "retention_risk_feature": 0.28,
               "duration_s": 7.6
             },
@@ -2559,17 +2559,17 @@
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.97,
-            "loss": 0.03,
+            "score": 0.94,
+            "loss": 0.06,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0034,
+            "contribution": 0.0067,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 4,
-              "credibility_feature": 0.94
+              "credibility_feature": 0.88
             },
             "evidence": []
           }
@@ -2581,42 +2581,42 @@
         "beat_id": "s03a",
         "role": "proof",
         "start_s": 18.0,
-        "end_s": 24.3,
-        "duration_s": 6.3,
+        "end_s": 25.0,
+        "duration_s": 7.0,
         "estimated_duration": false,
         "importance": 1.0,
-        "loss": 0.1173,
+        "loss": 0.091,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.928,
-            "loss": 0.072,
+            "score": 0.94,
+            "loss": 0.06,
             "weight": 0.1799,
             "normalized_weight": 0.1799,
-            "contribution": 0.013,
+            "contribution": 0.0108,
             "available": true,
             "source": "features+structural",
             "details": {
               "vo_units": 22.0,
               "ost_units": 10.0,
-              "vo_per_s": 3.49
+              "vo_per_s": 3.14
             },
             "evidence": []
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.6867,
-            "loss": 0.3133,
+            "score": 0.7333,
+            "loss": 0.2667,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.049,
+            "contribution": 0.0417,
             "available": true,
             "source": "features",
             "details": {
               "features": {
                 "appeal": 0.78,
-                "emotion": 0.42,
+                "emotion": 0.56,
                 "attention": 0.86
               },
               "structural_proxy": 0.35
@@ -2648,16 +2648,16 @@
           },
           "audio_sync": {
             "name": "audio_sync",
-            "score": 0.9,
-            "loss": 0.1,
+            "score": 1.0,
+            "loss": 0.0,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0137,
+            "contribution": 0.0,
             "available": true,
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 5.1,
+              "vo_duration_s": 6.06,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -2679,81 +2679,81 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.72,
-            "loss": 0.28,
+            "score": 0.76,
+            "loss": 0.24,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0383,
+            "contribution": 0.0328,
             "available": true,
             "source": "features",
             "details": {
               "attention": 0.86,
-              "retention_risk_feature": 0.28,
-              "duration_s": 6.3
+              "retention_risk_feature": 0.24,
+              "duration_s": 7.0
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.97,
-            "loss": 0.03,
+            "score": 0.95,
+            "loss": 0.05,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0034,
+            "contribution": 0.0056,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.94
+              "credibility_feature": 0.9
             },
             "evidence": []
           }
         },
-        "weight": 6.3,
-        "weight_share": 0.0424
+        "weight": 7.0,
+        "weight_share": 0.0471
       },
       {
         "beat_id": "s03b",
         "role": "proof",
-        "start_s": 24.3,
-        "end_s": 27.4,
-        "duration_s": 3.1,
+        "start_s": 25.0,
+        "end_s": 28.4,
+        "duration_s": 3.4,
         "estimated_duration": false,
         "importance": 1.0,
-        "loss": 0.1243,
+        "loss": 0.1214,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.952,
-            "loss": 0.048,
+            "score": 0.964,
+            "loss": 0.036,
             "weight": 0.1799,
             "normalized_weight": 0.1799,
-            "contribution": 0.0086,
+            "contribution": 0.0065,
             "available": true,
             "source": "features+structural",
             "details": {
               "vo_units": 11.0,
               "ost_units": 9.0,
-              "vo_per_s": 3.55
+              "vo_per_s": 3.24
             },
             "evidence": []
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.6467,
-            "loss": 0.3533,
+            "score": 0.62,
+            "loss": 0.38,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0553,
+            "contribution": 0.0594,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.72,
-                "emotion": 0.4,
-                "attention": 0.82
+                "appeal": 0.66,
+                "emotion": 0.44,
+                "attention": 0.76
               },
               "structural_proxy": 0.35
             },
@@ -2784,16 +2784,16 @@
           },
           "audio_sync": {
             "name": "audio_sync",
-            "score": 0.9,
-            "loss": 0.1,
+            "score": 1.0,
+            "loss": 0.0,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0137,
+            "contribution": 0.0,
             "available": true,
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 2.55,
+              "vo_duration_s": 2.89,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -2815,49 +2815,49 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.7,
-            "loss": 0.3,
+            "score": 0.66,
+            "loss": 0.34,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0411,
+            "contribution": 0.0465,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.82,
-              "retention_risk_feature": 0.3,
-              "duration_s": 3.1
+              "attention": 0.76,
+              "retention_risk_feature": 0.34,
+              "duration_s": 3.4
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.95,
-            "loss": 0.05,
+            "score": 0.92,
+            "loss": 0.08,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0056,
+            "contribution": 0.009,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.9
+              "credibility_feature": 0.84
             },
             "evidence": []
           }
         },
-        "weight": 3.1,
-        "weight_share": 0.0208
+        "weight": 3.4,
+        "weight_share": 0.0229
       },
       {
         "beat_id": "s03c",
         "role": "proof",
-        "start_s": 27.4,
+        "start_s": 28.4,
         "end_s": 33.0,
-        "duration_s": 5.6,
+        "duration_s": 4.6,
         "estimated_duration": false,
         "importance": 1.0,
-        "loss": 0.1167,
+        "loss": 0.1164,
         "coverage": 1.0,
         "components": {
           "clarity": {
@@ -2872,24 +2872,24 @@
             "details": {
               "vo_units": 11.3,
               "ost_units": 9.3,
-              "vo_per_s": 2.02
+              "vo_per_s": 2.46
             },
             "evidence": []
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.67,
-            "loss": 0.33,
+            "score": 0.6867,
+            "loss": 0.3133,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0516,
+            "contribution": 0.049,
             "available": true,
             "source": "features",
             "details": {
               "features": {
                 "appeal": 0.72,
-                "emotion": 0.45,
-                "attention": 0.84
+                "emotion": 0.52,
+                "attention": 0.82
               },
               "structural_proxy": 0.35
             },
@@ -2929,7 +2929,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 4.51,
+              "vo_duration_s": 3.0,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -2959,31 +2959,31 @@
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.84,
+              "attention": 0.82,
               "retention_risk_feature": 0.28,
-              "duration_s": 5.6
+              "duration_s": 4.6
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.96,
-            "loss": 0.04,
+            "score": 0.94,
+            "loss": 0.06,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0045,
+            "contribution": 0.0067,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.92
+              "credibility_feature": 0.88
             },
             "evidence": []
           }
         },
-        "weight": 5.6,
-        "weight_share": 0.0377
+        "weight": 4.6,
+        "weight_share": 0.0309
       },
       {
         "beat_id": "s04a",
@@ -2993,16 +2993,16 @@
         "duration_s": 4.1,
         "estimated_duration": false,
         "importance": 1.0,
-        "loss": 0.1043,
+        "loss": 0.0898,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.928,
-            "loss": 0.072,
+            "score": 0.952,
+            "loss": 0.048,
             "weight": 0.1799,
             "normalized_weight": 0.1799,
-            "contribution": 0.013,
+            "contribution": 0.0086,
             "available": true,
             "source": "features+structural",
             "details": {
@@ -3014,17 +3014,17 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.69,
-            "loss": 0.31,
+            "score": 0.7267,
+            "loss": 0.2733,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0485,
+            "contribution": 0.0428,
             "available": true,
             "source": "features",
             "details": {
               "features": {
                 "appeal": 0.78,
-                "emotion": 0.45,
+                "emotion": 0.56,
                 "attention": 0.84
               },
               "structural_proxy": 0.35
@@ -3065,7 +3065,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 3.99,
+              "vo_duration_s": 3.94,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -3087,33 +3087,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.72,
-            "loss": 0.28,
+            "score": 0.76,
+            "loss": 0.24,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0383,
+            "contribution": 0.0328,
             "available": true,
             "source": "features",
             "details": {
               "attention": 0.84,
-              "retention_risk_feature": 0.28,
+              "retention_risk_feature": 0.24,
               "duration_s": 4.1
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.96,
-            "loss": 0.04,
+            "score": 0.95,
+            "loss": 0.05,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0045,
+            "contribution": 0.0056,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.92
+              "credibility_feature": 0.9
             },
             "evidence": []
           }
@@ -3129,16 +3129,16 @@
         "duration_s": 4.8,
         "estimated_duration": false,
         "importance": 1.0,
-        "loss": 0.108,
+        "loss": 0.1178,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.928,
-            "loss": 0.072,
+            "score": 0.952,
+            "loss": 0.048,
             "weight": 0.1799,
             "normalized_weight": 0.1799,
-            "contribution": 0.013,
+            "contribution": 0.0086,
             "available": true,
             "source": "features+structural",
             "details": {
@@ -3150,18 +3150,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.6833,
-            "loss": 0.3167,
+            "score": 0.6467,
+            "loss": 0.3533,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0495,
+            "contribution": 0.0553,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.76,
-                "emotion": 0.45,
-                "attention": 0.84
+                "appeal": 0.68,
+                "emotion": 0.48,
+                "attention": 0.78
               },
               "structural_proxy": 0.35
             },
@@ -3208,7 +3208,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 4.66,
+              "vo_duration_s": 4.34,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -3230,33 +3230,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.7,
-            "loss": 0.3,
+            "score": 0.68,
+            "loss": 0.32,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0411,
+            "contribution": 0.0438,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.84,
-              "retention_risk_feature": 0.3,
+              "attention": 0.78,
+              "retention_risk_feature": 0.32,
               "duration_s": 4.8
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.96,
-            "loss": 0.04,
+            "score": 0.91,
+            "loss": 0.09,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0045,
+            "contribution": 0.0101,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 2,
-              "credibility_feature": 0.92
+              "credibility_feature": 0.82
             },
             "evidence": []
           }
@@ -3272,7 +3272,7 @@
         "duration_s": 4.1,
         "estimated_duration": false,
         "importance": 1.0,
-        "loss": 0.1272,
+        "loss": 0.1226,
         "coverage": 1.0,
         "components": {
           "clarity": {
@@ -3293,17 +3293,17 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.66,
-            "loss": 0.34,
+            "score": 0.6933,
+            "loss": 0.3067,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0532,
+            "contribution": 0.048,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.72,
-                "emotion": 0.44,
+                "appeal": 0.74,
+                "emotion": 0.52,
                 "attention": 0.82
               },
               "structural_proxy": 0.35
@@ -3351,7 +3351,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 3.99,
+              "vo_duration_s": 3.87,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -3379,33 +3379,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.7,
-            "loss": 0.3,
+            "score": 0.72,
+            "loss": 0.28,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0411,
+            "contribution": 0.0383,
             "available": true,
             "source": "features",
             "details": {
               "attention": 0.82,
-              "retention_risk_feature": 0.3,
+              "retention_risk_feature": 0.28,
               "duration_s": 4.1
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.97,
-            "loss": 0.03,
+            "score": 0.94,
+            "loss": 0.06,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0034,
+            "contribution": 0.0067,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 2,
-              "credibility_feature": 0.94
+              "credibility_feature": 0.88
             },
             "evidence": []
           }
@@ -3421,16 +3421,16 @@
         "duration_s": 3.1,
         "estimated_duration": false,
         "importance": 0.85,
-        "loss": 0.109,
+        "loss": 0.0961,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.928,
-            "loss": 0.072,
+            "score": 0.94,
+            "loss": 0.06,
             "weight": 0.1799,
             "normalized_weight": 0.1799,
-            "contribution": 0.013,
+            "contribution": 0.0108,
             "available": true,
             "source": "features+structural",
             "details": {
@@ -3442,18 +3442,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.7133,
-            "loss": 0.2867,
+            "score": 0.7467,
+            "loss": 0.2533,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0448,
+            "contribution": 0.0396,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.72,
-                "emotion": 0.56,
-                "attention": 0.86
+                "appeal": 0.78,
+                "emotion": 0.62,
+                "attention": 0.84
               },
               "structural_proxy": 0.35
             },
@@ -3493,7 +3493,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 2.69,
+              "vo_duration_s": 2.92,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -3515,16 +3515,16 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.7,
-            "loss": 0.3,
+            "score": 0.74,
+            "loss": 0.26,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0411,
+            "contribution": 0.0356,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.86,
-              "retention_risk_feature": 0.3,
+              "attention": 0.84,
+              "retention_risk_feature": 0.26,
               "duration_s": 3.1
             },
             "evidence": []
@@ -3557,7 +3557,7 @@
         "duration_s": 5.6,
         "estimated_duration": false,
         "importance": 0.85,
-        "loss": 0.0941,
+        "loss": 0.1018,
         "coverage": 1.0,
         "components": {
           "clarity": {
@@ -3578,18 +3578,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.7667,
-            "loss": 0.2333,
+            "score": 0.78,
+            "loss": 0.22,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0365,
+            "contribution": 0.0344,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.74,
+                "appeal": 0.8,
                 "emotion": 0.68,
-                "attention": 0.88
+                "attention": 0.86
               },
               "structural_proxy": 0.35
             },
@@ -3620,16 +3620,16 @@
           },
           "audio_sync": {
             "name": "audio_sync",
-            "score": 1.0,
-            "loss": 0.0,
+            "score": 0.9,
+            "loss": 0.1,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0,
+            "contribution": 0.0137,
             "available": true,
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 4.77,
+              "vo_duration_s": 4.35,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -3651,33 +3651,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.74,
-            "loss": 0.26,
+            "score": 0.76,
+            "loss": 0.24,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0356,
+            "contribution": 0.0328,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.88,
-              "retention_risk_feature": 0.26,
+              "attention": 0.86,
+              "retention_risk_feature": 0.24,
               "duration_s": 5.6
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.9,
-            "loss": 0.1,
+            "score": 0.91,
+            "loss": 0.09,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0112,
+            "contribution": 0.0101,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.8
+              "credibility_feature": 0.82
             },
             "evidence": []
           }
@@ -3693,7 +3693,7 @@
         "duration_s": 6.3,
         "estimated_duration": false,
         "importance": 0.85,
-        "loss": 0.1205,
+        "loss": 0.1062,
         "coverage": 1.0,
         "components": {
           "clarity": {
@@ -3714,18 +3714,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.6533,
-            "loss": 0.3467,
+            "score": 0.7067,
+            "loss": 0.2933,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0542,
+            "contribution": 0.0459,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.68,
-                "emotion": 0.48,
-                "attention": 0.8
+                "appeal": 0.74,
+                "emotion": 0.56,
+                "attention": 0.82
               },
               "structural_proxy": 0.35
             },
@@ -3765,7 +3765,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 5.39,
+              "vo_duration_s": 5.37,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -3787,33 +3787,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.66,
-            "loss": 0.34,
+            "score": 0.72,
+            "loss": 0.28,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0465,
+            "contribution": 0.0383,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.8,
-              "retention_risk_feature": 0.34,
+              "attention": 0.82,
+              "retention_risk_feature": 0.28,
               "duration_s": 6.3
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.92,
-            "loss": 0.08,
+            "score": 0.9,
+            "loss": 0.1,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.009,
+            "contribution": 0.0112,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.84
+              "credibility_feature": 0.8
             },
             "evidence": []
           }
@@ -3829,16 +3829,16 @@
         "duration_s": 7.3,
         "estimated_duration": false,
         "importance": 1.0,
-        "loss": 0.1034,
+        "loss": 0.0889,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.928,
-            "loss": 0.072,
+            "score": 0.94,
+            "loss": 0.06,
             "weight": 0.1799,
             "normalized_weight": 0.1799,
-            "contribution": 0.013,
+            "contribution": 0.0108,
             "available": true,
             "source": "features+structural",
             "details": {
@@ -3850,17 +3850,17 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.72,
-            "loss": 0.28,
+            "score": 0.7467,
+            "loss": 0.2533,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0438,
+            "contribution": 0.0396,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.8,
-                "emotion": 0.52,
+                "appeal": 0.82,
+                "emotion": 0.58,
                 "attention": 0.84
               },
               "structural_proxy": 0.35
@@ -3901,7 +3901,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 7.05,
+              "vo_duration_s": 7.15,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -3923,16 +3923,16 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.7,
-            "loss": 0.3,
+            "score": 0.76,
+            "loss": 0.24,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0411,
+            "contribution": 0.0328,
             "available": true,
             "source": "features",
             "details": {
               "attention": 0.84,
-              "retention_risk_feature": 0.3,
+              "retention_risk_feature": 0.24,
               "duration_s": 7.3
             },
             "evidence": []
@@ -3965,7 +3965,7 @@
         "duration_s": 7.7,
         "estimated_duration": false,
         "importance": 1.0,
-        "loss": 0.0917,
+        "loss": 0.0876,
         "coverage": 1.0,
         "components": {
           "clarity": {
@@ -3986,18 +3986,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.7667,
-            "loss": 0.2333,
+            "score": 0.8,
+            "loss": 0.2,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0365,
+            "contribution": 0.0313,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.84,
-                "emotion": 0.58,
-                "attention": 0.88
+                "appeal": 0.88,
+                "emotion": 0.66,
+                "attention": 0.86
               },
               "structural_proxy": 0.35
             },
@@ -4065,7 +4065,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 7.5,
+              "vo_duration_s": 7.02,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -4095,7 +4095,7 @@
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.88,
+              "attention": 0.86,
               "retention_risk_feature": 0.26,
               "duration_s": 7.7
             },
@@ -4103,17 +4103,17 @@
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.96,
-            "loss": 0.04,
+            "score": 0.95,
+            "loss": 0.05,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0045,
+            "contribution": 0.0056,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 5,
-              "credibility_feature": 0.92
+              "credibility_feature": 0.9
             },
             "evidence": []
           }
@@ -4129,16 +4129,16 @@
         "duration_s": 8.0,
         "estimated_duration": false,
         "importance": 0.85,
-        "loss": 0.1228,
+        "loss": 0.082,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.916,
-            "loss": 0.084,
+            "score": 0.952,
+            "loss": 0.048,
             "weight": 0.1799,
             "normalized_weight": 0.1799,
-            "contribution": 0.0151,
+            "contribution": 0.0086,
             "available": true,
             "source": "features+structural",
             "details": {
@@ -4150,18 +4150,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.6667,
-            "loss": 0.3333,
+            "score": 0.7667,
+            "loss": 0.2333,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0521,
+            "contribution": 0.0365,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.74,
-                "emotion": 0.46,
-                "attention": 0.8
+                "appeal": 0.82,
+                "emotion": 0.62,
+                "attention": 0.86
               },
               "structural_proxy": 0.35
             },
@@ -4201,7 +4201,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 8.02,
+              "vo_duration_s": 7.44,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -4223,33 +4223,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.66,
-            "loss": 0.34,
+            "score": 0.78,
+            "loss": 0.22,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0465,
+            "contribution": 0.0301,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.8,
-              "retention_risk_feature": 0.34,
+              "attention": 0.86,
+              "retention_risk_feature": 0.22,
               "duration_s": 8.0
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.92,
-            "loss": 0.08,
+            "score": 0.94,
+            "loss": 0.06,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.009,
+            "contribution": 0.0067,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.84
+              "credibility_feature": 0.88
             },
             "evidence": []
           }
@@ -4265,16 +4265,16 @@
         "duration_s": 8.0,
         "estimated_duration": false,
         "importance": 0.85,
-        "loss": 0.1251,
+        "loss": 0.0973,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.928,
-            "loss": 0.072,
+            "score": 0.94,
+            "loss": 0.06,
             "weight": 0.1799,
             "normalized_weight": 0.1799,
-            "contribution": 0.013,
+            "contribution": 0.0108,
             "available": true,
             "source": "features+structural",
             "details": {
@@ -4286,18 +4286,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.6667,
-            "loss": 0.3333,
+            "score": 0.7533,
+            "loss": 0.2467,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0521,
+            "contribution": 0.0386,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.7,
-                "emotion": 0.52,
-                "attention": 0.78
+                "appeal": 0.78,
+                "emotion": 0.66,
+                "attention": 0.82
               },
               "structural_proxy": 0.55
             },
@@ -4337,7 +4337,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 7.4,
+              "vo_duration_s": 7.65,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -4359,33 +4359,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.66,
-            "loss": 0.34,
+            "score": 0.74,
+            "loss": 0.26,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0465,
+            "contribution": 0.0356,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.78,
-              "retention_risk_feature": 0.34,
+              "attention": 0.82,
+              "retention_risk_feature": 0.26,
               "duration_s": 8.0
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.88,
-            "loss": 0.12,
+            "score": 0.89,
+            "loss": 0.11,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0135,
+            "contribution": 0.0124,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.76
+              "credibility_feature": 0.78
             },
             "evidence": []
           }
@@ -4401,16 +4401,16 @@
         "duration_s": 5.2,
         "estimated_duration": false,
         "importance": 0.85,
-        "loss": 0.1384,
+        "loss": 0.1138,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.928,
-            "loss": 0.072,
+            "score": 0.952,
+            "loss": 0.048,
             "weight": 0.1799,
             "normalized_weight": 0.1799,
-            "contribution": 0.013,
+            "contribution": 0.0086,
             "available": true,
             "source": "features+structural",
             "details": {
@@ -4422,18 +4422,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.6333,
-            "loss": 0.3667,
+            "score": 0.7,
+            "loss": 0.3,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0573,
+            "contribution": 0.0469,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.7,
-                "emotion": 0.44,
-                "attention": 0.76
+                "appeal": 0.76,
+                "emotion": 0.52,
+                "attention": 0.82
               },
               "structural_proxy": 0.35
             },
@@ -4473,7 +4473,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 4.3,
+              "vo_duration_s": 4.23,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -4495,33 +4495,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.66,
-            "loss": 0.34,
+            "score": 0.74,
+            "loss": 0.26,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0465,
+            "contribution": 0.0356,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.76,
-              "retention_risk_feature": 0.34,
+              "attention": 0.82,
+              "retention_risk_feature": 0.26,
               "duration_s": 5.2
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.93,
-            "loss": 0.07,
+            "score": 0.92,
+            "loss": 0.08,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0079,
+            "contribution": 0.009,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.86
+              "credibility_feature": 0.84
             },
             "evidence": []
           }
@@ -4537,7 +4537,7 @@
         "duration_s": 7.3,
         "estimated_duration": false,
         "importance": 0.85,
-        "loss": 0.1383,
+        "loss": 0.1187,
         "coverage": 1.0,
         "components": {
           "clarity": {
@@ -4558,18 +4558,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.62,
-            "loss": 0.38,
+            "score": 0.7,
+            "loss": 0.3,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0594,
+            "contribution": 0.0469,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.68,
-                "emotion": 0.42,
-                "attention": 0.76
+                "appeal": 0.76,
+                "emotion": 0.52,
+                "attention": 0.82
               },
               "structural_proxy": 0.35
             },
@@ -4609,7 +4609,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 6.1,
+              "vo_duration_s": 5.8,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -4631,33 +4631,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.66,
-            "loss": 0.34,
+            "score": 0.72,
+            "loss": 0.28,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0465,
+            "contribution": 0.0383,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.76,
-              "retention_risk_feature": 0.34,
+              "attention": 0.82,
+              "retention_risk_feature": 0.28,
               "duration_s": 7.3
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.93,
-            "loss": 0.07,
+            "score": 0.92,
+            "loss": 0.08,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0079,
+            "contribution": 0.009,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.86
+              "credibility_feature": 0.84
             },
             "evidence": []
           }
@@ -4673,16 +4673,16 @@
         "duration_s": 3.5,
         "estimated_duration": false,
         "importance": 0.85,
-        "loss": 0.1452,
+        "loss": 0.0983,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.94,
-            "loss": 0.06,
+            "score": 0.958,
+            "loss": 0.042,
             "weight": 0.1799,
             "normalized_weight": 0.1799,
-            "contribution": 0.0108,
+            "contribution": 0.0076,
             "available": true,
             "source": "features+structural",
             "details": {
@@ -4694,18 +4694,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.5933,
-            "loss": 0.4067,
+            "score": 0.68,
+            "loss": 0.32,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0636,
+            "contribution": 0.05,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.64,
-                "emotion": 0.42,
-                "attention": 0.72
+                "appeal": 0.72,
+                "emotion": 0.5,
+                "attention": 0.82
               },
               "structural_proxy": 0.35
             },
@@ -4736,16 +4736,16 @@
           },
           "audio_sync": {
             "name": "audio_sync",
-            "score": 0.9,
-            "loss": 0.1,
+            "score": 1.0,
+            "loss": 0.0,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0137,
+            "contribution": 0.0,
             "available": true,
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 2.94,
+              "vo_duration_s": 3.07,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -4767,16 +4767,16 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.64,
-            "loss": 0.36,
+            "score": 0.76,
+            "loss": 0.24,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0493,
+            "contribution": 0.0328,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.72,
-              "retention_risk_feature": 0.36,
+              "attention": 0.82,
+              "retention_risk_feature": 0.24,
               "duration_s": 3.5
             },
             "evidence": []
@@ -4809,16 +4809,16 @@
         "duration_s": 6.7,
         "estimated_duration": false,
         "importance": 0.85,
-        "loss": 0.1131,
+        "loss": 0.0993,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.928,
-            "loss": 0.072,
+            "score": 0.94,
+            "loss": 0.06,
             "weight": 0.1799,
             "normalized_weight": 0.1799,
-            "contribution": 0.013,
+            "contribution": 0.0108,
             "available": true,
             "source": "features+structural",
             "details": {
@@ -4830,18 +4830,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.6867,
-            "loss": 0.3133,
+            "score": 0.7333,
+            "loss": 0.2667,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.049,
+            "contribution": 0.0417,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.74,
-                "emotion": 0.5,
-                "attention": 0.82
+                "appeal": 0.78,
+                "emotion": 0.58,
+                "attention": 0.84
               },
               "structural_proxy": 0.35
             },
@@ -4881,7 +4881,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 6.53,
+              "vo_duration_s": 6.38,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -4903,33 +4903,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.7,
-            "loss": 0.3,
+            "score": 0.74,
+            "loss": 0.26,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0411,
+            "contribution": 0.0356,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.82,
-              "retention_risk_feature": 0.3,
+              "attention": 0.84,
+              "retention_risk_feature": 0.26,
               "duration_s": 6.7
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.91,
-            "loss": 0.09,
+            "score": 0.9,
+            "loss": 0.1,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0101,
+            "contribution": 0.0112,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.82
+              "credibility_feature": 0.8
             },
             "evidence": []
           }
@@ -4945,16 +4945,16 @@
         "duration_s": 2.5,
         "estimated_duration": false,
         "importance": 0.85,
-        "loss": 0.12,
+        "loss": 0.1113,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.94,
-            "loss": 0.06,
+            "score": 0.964,
+            "loss": 0.036,
             "weight": 0.1799,
             "normalized_weight": 0.1799,
-            "contribution": 0.0108,
+            "contribution": 0.0065,
             "available": true,
             "source": "features+structural",
             "details": {
@@ -5017,7 +5017,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 2.4,
+              "vo_duration_s": 2.34,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -5039,33 +5039,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.68,
-            "loss": 0.32,
+            "score": 0.72,
+            "loss": 0.28,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0438,
+            "contribution": 0.0383,
             "available": true,
             "source": "features",
             "details": {
               "attention": 0.78,
-              "retention_risk_feature": 0.32,
+              "retention_risk_feature": 0.28,
               "duration_s": 2.5
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.91,
-            "loss": 0.09,
+            "score": 0.9,
+            "loss": 0.1,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0101,
+            "contribution": 0.0112,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.82
+              "credibility_feature": 0.8
             },
             "evidence": []
           }
@@ -5081,7 +5081,7 @@
         "duration_s": 4.5,
         "estimated_duration": false,
         "importance": 0.85,
-        "loss": 0.116,
+        "loss": 0.1066,
         "coverage": 1.0,
         "components": {
           "clarity": {
@@ -5102,18 +5102,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.64,
-            "loss": 0.36,
+            "score": 0.6867,
+            "loss": 0.3133,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0563,
+            "contribution": 0.049,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.68,
-                "emotion": 0.44,
-                "attention": 0.8
+                "appeal": 0.72,
+                "emotion": 0.52,
+                "attention": 0.82
               },
               "structural_proxy": 0.35
             },
@@ -5153,7 +5153,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 4.36,
+              "vo_duration_s": 4.31,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -5175,33 +5175,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.7,
-            "loss": 0.3,
+            "score": 0.74,
+            "loss": 0.26,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0411,
+            "contribution": 0.0356,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.8,
-              "retention_risk_feature": 0.3,
+              "attention": 0.82,
+              "retention_risk_feature": 0.26,
               "duration_s": 4.5
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.93,
-            "loss": 0.07,
+            "score": 0.9,
+            "loss": 0.1,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0079,
+            "contribution": 0.0112,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.86
+              "credibility_feature": 0.8
             },
             "evidence": []
           }
@@ -5217,7 +5217,7 @@
         "duration_s": 3.8,
         "estimated_duration": false,
         "importance": 0.85,
-        "loss": 0.1068,
+        "loss": 0.0996,
         "coverage": 1.0,
         "components": {
           "clarity": {
@@ -5238,17 +5238,17 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.6533,
-            "loss": 0.3467,
+            "score": 0.6933,
+            "loss": 0.3067,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0542,
+            "contribution": 0.048,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.68,
-                "emotion": 0.46,
+                "appeal": 0.72,
+                "emotion": 0.54,
                 "attention": 0.82
               },
               "structural_proxy": 0.35
@@ -5289,7 +5289,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 3.7,
+              "vo_duration_s": 3.64,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -5311,33 +5311,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.72,
-            "loss": 0.28,
+            "score": 0.76,
+            "loss": 0.24,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0383,
+            "contribution": 0.0328,
             "available": true,
             "source": "features",
             "details": {
               "attention": 0.82,
-              "retention_risk_feature": 0.28,
+              "retention_risk_feature": 0.24,
               "duration_s": 3.8
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.95,
-            "loss": 0.05,
+            "score": 0.91,
+            "loss": 0.09,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0056,
+            "contribution": 0.0101,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.9
+              "credibility_feature": 0.82
             },
             "evidence": []
           }
@@ -5353,16 +5353,16 @@
         "duration_s": 7.5,
         "estimated_duration": false,
         "importance": 1.0,
-        "loss": 0.111,
+        "loss": 0.0968,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.916,
-            "loss": 0.084,
+            "score": 0.928,
+            "loss": 0.072,
             "weight": 0.1799,
             "normalized_weight": 0.1799,
-            "contribution": 0.0151,
+            "contribution": 0.013,
             "available": true,
             "source": "features+structural",
             "details": {
@@ -5374,17 +5374,17 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.6533,
-            "loss": 0.3467,
+            "score": 0.72,
+            "loss": 0.28,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0542,
+            "contribution": 0.0438,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.7,
-                "emotion": 0.42,
+                "appeal": 0.76,
+                "emotion": 0.56,
                 "attention": 0.84
               },
               "structural_proxy": 0.55
@@ -5425,7 +5425,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 7.1,
+              "vo_duration_s": 7.33,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -5447,33 +5447,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.72,
-            "loss": 0.28,
+            "score": 0.74,
+            "loss": 0.26,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0383,
+            "contribution": 0.0356,
             "available": true,
             "source": "features",
             "details": {
               "attention": 0.84,
-              "retention_risk_feature": 0.28,
+              "retention_risk_feature": 0.26,
               "duration_s": 7.5
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.97,
-            "loss": 0.03,
+            "score": 0.96,
+            "loss": 0.04,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0034,
+            "contribution": 0.0045,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.94
+              "credibility_feature": 0.92
             },
             "evidence": []
           }
@@ -5489,16 +5489,16 @@
         "duration_s": 4.5,
         "estimated_duration": false,
         "importance": 1.0,
-        "loss": 0.1195,
+        "loss": 0.0962,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.928,
-            "loss": 0.072,
+            "score": 0.94,
+            "loss": 0.06,
             "weight": 0.1799,
             "normalized_weight": 0.1799,
-            "contribution": 0.013,
+            "contribution": 0.0108,
             "available": true,
             "source": "features+structural",
             "details": {
@@ -5510,18 +5510,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.62,
-            "loss": 0.38,
+            "score": 0.7,
+            "loss": 0.3,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0594,
+            "contribution": 0.0469,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.66,
-                "emotion": 0.4,
-                "attention": 0.8
+                "appeal": 0.74,
+                "emotion": 0.52,
+                "attention": 0.84
               },
               "structural_proxy": 0.55
             },
@@ -5561,7 +5561,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 4.23,
+              "vo_duration_s": 4.08,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -5583,33 +5583,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.68,
-            "loss": 0.32,
+            "score": 0.76,
+            "loss": 0.24,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0438,
+            "contribution": 0.0328,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.8,
-              "retention_risk_feature": 0.32,
+              "attention": 0.84,
+              "retention_risk_feature": 0.24,
               "duration_s": 4.5
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.97,
-            "loss": 0.03,
+            "score": 0.95,
+            "loss": 0.05,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0034,
+            "contribution": 0.0056,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.94
+              "credibility_feature": 0.9
             },
             "evidence": []
           }
@@ -5625,16 +5625,16 @@
         "duration_s": 6.9,
         "estimated_duration": false,
         "importance": 0.85,
-        "loss": 0.1467,
+        "loss": 0.127,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.892,
-            "loss": 0.108,
+            "score": 0.916,
+            "loss": 0.084,
             "weight": 0.1799,
             "normalized_weight": 0.1799,
-            "contribution": 0.0194,
+            "contribution": 0.0151,
             "available": true,
             "source": "features+structural",
             "details": {
@@ -5646,18 +5646,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.62,
-            "loss": 0.38,
+            "score": 0.6733,
+            "loss": 0.3267,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0594,
+            "contribution": 0.0511,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.7,
-                "emotion": 0.36,
-                "attention": 0.8
+                "appeal": 0.72,
+                "emotion": 0.48,
+                "attention": 0.82
               },
               "structural_proxy": 0.35
             },
@@ -5697,7 +5697,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 6.39,
+              "vo_duration_s": 6.69,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -5719,33 +5719,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.66,
-            "loss": 0.34,
+            "score": 0.72,
+            "loss": 0.28,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0465,
+            "contribution": 0.0383,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.8,
-              "retention_risk_feature": 0.34,
+              "attention": 0.82,
+              "retention_risk_feature": 0.28,
               "duration_s": 6.9
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.81,
-            "loss": 0.19,
+            "score": 0.8,
+            "loss": 0.2,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0214,
+            "contribution": 0.0225,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.9
+              "credibility_feature": 0.88
             },
             "evidence": []
           }
@@ -5761,16 +5761,16 @@
         "duration_s": 7.1,
         "estimated_duration": false,
         "importance": 0.85,
-        "loss": 0.1467,
+        "loss": 0.1339,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.904,
-            "loss": 0.096,
+            "score": 0.916,
+            "loss": 0.084,
             "weight": 0.1799,
             "normalized_weight": 0.1799,
-            "contribution": 0.0173,
+            "contribution": 0.0151,
             "available": true,
             "source": "features+structural",
             "details": {
@@ -5782,18 +5782,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.6067,
-            "loss": 0.3933,
+            "score": 0.6467,
+            "loss": 0.3533,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0615,
+            "contribution": 0.0553,
             "available": true,
             "source": "features",
             "details": {
               "features": {
                 "appeal": 0.68,
-                "emotion": 0.36,
-                "attention": 0.78
+                "emotion": 0.46,
+                "attention": 0.8
               },
               "structural_proxy": 0.35
             },
@@ -5833,7 +5833,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 6.6,
+              "vo_duration_s": 6.85,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -5855,33 +5855,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.66,
-            "loss": 0.34,
+            "score": 0.7,
+            "loss": 0.3,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0465,
+            "contribution": 0.0411,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.78,
-              "retention_risk_feature": 0.34,
+              "attention": 0.8,
+              "retention_risk_feature": 0.3,
               "duration_s": 7.1
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.81,
-            "loss": 0.19,
+            "score": 0.8,
+            "loss": 0.2,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0214,
+            "contribution": 0.0225,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.9
+              "credibility_feature": 0.88
             },
             "evidence": []
           }
@@ -5897,7 +5897,7 @@
         "duration_s": 3.6,
         "estimated_duration": false,
         "importance": 1.0,
-        "loss": 0.1196,
+        "loss": 0.0833,
         "coverage": 1.0,
         "components": {
           "clarity": {
@@ -5918,18 +5918,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.7467,
-            "loss": 0.2533,
+            "score": 0.8067,
+            "loss": 0.1933,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0396,
+            "contribution": 0.0302,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.78,
-                "emotion": 0.64,
-                "attention": 0.82
+                "appeal": 0.86,
+                "emotion": 0.68,
+                "attention": 0.88
               },
               "structural_proxy": 0.55
             },
@@ -5960,16 +5960,16 @@
           },
           "audio_sync": {
             "name": "audio_sync",
-            "score": 0.9,
-            "loss": 0.1,
+            "score": 1.0,
+            "loss": 0.0,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0137,
+            "contribution": 0.0,
             "available": true,
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 2.9,
+              "vo_duration_s": 3.21,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -5991,33 +5991,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.76,
-            "loss": 0.24,
+            "score": 0.84,
+            "loss": 0.16,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0328,
+            "contribution": 0.0219,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.82,
-              "retention_risk_feature": 0.24,
+              "attention": 0.88,
+              "retention_risk_feature": 0.16,
               "duration_s": 3.6
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.92,
-            "loss": 0.08,
+            "score": 0.94,
+            "loss": 0.06,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.009,
+            "contribution": 0.0067,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.84
+              "credibility_feature": 0.88
             },
             "evidence": []
           }
@@ -6033,16 +6033,16 @@
         "duration_s": 5.4,
         "estimated_duration": false,
         "importance": 1.0,
-        "loss": 0.1066,
+        "loss": 0.0879,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.976,
-            "loss": 0.024,
+            "score": 0.97,
+            "loss": 0.03,
             "weight": 0.1799,
             "normalized_weight": 0.1799,
-            "contribution": 0.0043,
+            "contribution": 0.0054,
             "available": true,
             "source": "features+structural",
             "details": {
@@ -6054,18 +6054,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.7267,
-            "loss": 0.2733,
+            "score": 0.7933,
+            "loss": 0.2067,
             "weight": 0.1564,
             "normalized_weight": 0.1564,
-            "contribution": 0.0428,
+            "contribution": 0.0323,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.76,
-                "emotion": 0.58,
-                "attention": 0.84
+                "appeal": 0.84,
+                "emotion": 0.66,
+                "attention": 0.88
               },
               "structural_proxy": 0.35
             },
@@ -6105,7 +6105,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 4.36,
+              "vo_duration_s": 3.6,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -6127,33 +6127,33 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.78,
-            "loss": 0.22,
+            "score": 0.84,
+            "loss": 0.16,
             "weight": 0.1369,
             "normalized_weight": 0.1369,
-            "contribution": 0.0301,
+            "contribution": 0.0219,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.84,
-              "retention_risk_feature": 0.22,
+              "attention": 0.88,
+              "retention_risk_feature": 0.16,
               "duration_s": 5.4
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.94,
-            "loss": 0.06,
+            "score": 0.95,
+            "loss": 0.05,
             "weight": 0.1124,
             "normalized_weight": 0.1124,
-            "contribution": 0.0067,
+            "contribution": 0.0056,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.88
+              "credibility_feature": 0.9
             },
             "evidence": []
           }
@@ -6171,15 +6171,15 @@
         "id": "s01a",
         "role": "hook",
         "start_s": 0.0,
-        "end_s": 3.4,
-        "duration_s": 3.4
+        "end_s": 2.9,
+        "duration_s": 2.9
       },
       {
         "id": "s01b",
         "role": "context",
-        "start_s": 3.4,
+        "start_s": 2.9,
         "end_s": 6.0,
-        "duration_s": 2.6
+        "duration_s": 3.1
       },
       {
         "id": "s02a",
@@ -6199,22 +6199,22 @@
         "id": "s03a",
         "role": "proof",
         "start_s": 18.0,
-        "end_s": 24.3,
-        "duration_s": 6.3
+        "end_s": 25.0,
+        "duration_s": 7.0
       },
       {
         "id": "s03b",
         "role": "proof",
-        "start_s": 24.3,
-        "end_s": 27.4,
-        "duration_s": 3.1
+        "start_s": 25.0,
+        "end_s": 28.4,
+        "duration_s": 3.4
       },
       {
         "id": "s03c",
         "role": "proof",
-        "start_s": 27.4,
+        "start_s": 28.4,
         "end_s": 33.0,
-        "duration_s": 5.6
+        "duration_s": 4.6
       },
       {
         "id": "s04a",

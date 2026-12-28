@@ -1,6 +1,6 @@
 {
   "project_id": "zaoling-showcase-20261228",
-  "title": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（3 技能厨房 Agent 版）",
+  "title": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）",
   "project_type": "product_demo",
   "video_category": "product_demo",
   "content_format": "mixed",
@@ -899,8 +899,8 @@
         "id": "s01a",
         "role": "hook",
         "start_s": 0.0,
-        "end_s": 3.4,
-        "duration_s": 3.4,
+        "end_s": 2.9,
+        "duration_s": 2.9,
         "essentiality": 1.0,
         "transition": "cut",
         "script": {
@@ -921,28 +921,29 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.96,
+          "vo_duration_s": 2.65,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.9,
-          "clarity": 0.94,
-          "appeal": 0.8,
-          "credibility": 0.86,
-          "emotion": 0.64,
-          "retention_risk": 0.22
+          "attention": 0.92,
+          "clarity": 0.95,
+          "appeal": 0.86,
+          "credibility": 0.88,
+          "emotion": 0.68,
+          "retention_risk": 0.14
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s01_hook"
+        "parent_scene": "s01_hook",
+        "vo_duration_s": 2.65
       },
       {
         "id": "s01b",
         "role": "context",
-        "start_s": 3.4,
+        "start_s": 2.9,
         "end_s": 6.0,
-        "duration_s": 2.6,
+        "duration_s": 3.1,
         "essentiality": 1.0,
         "transition": "cut",
         "script": {
@@ -954,7 +955,7 @@
           "resource_ids": [
             "r_kitchen_skills"
           ],
-          "description": "3 技能徽章弹出 + 真板/厨房背景",
+          "description": "3 个技能徽章依次弹出",
           "shot": "closeup",
           "prompt": "3 个技能徽章在 0.5s 内依次弹出（巡检/烹饪/语音），保持真实厨房背景。",
           "evidence_type": "actual_footage"
@@ -963,21 +964,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.33,
+          "vo_duration_s": 2.87,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.84,
+          "attention": 0.88,
           "clarity": 0.92,
-          "appeal": 0.78,
-          "credibility": 0.82,
-          "emotion": 0.6,
-          "retention_risk": 0.26
+          "appeal": 0.82,
+          "credibility": 0.84,
+          "emotion": 0.64,
+          "retention_risk": 0.18
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s01_hook"
+        "parent_scene": "s01_hook",
+        "vo_duration_s": 2.87
       },
       {
         "id": "s02a",
@@ -996,7 +998,7 @@
           "resource_ids": [
             "r_kitchen_overview"
           ],
-          "description": "左真实厨房，右 3 技能卡高亮",
+          "description": "3 技能卡逐项高亮",
           "shot": "screen",
           "prompt": "左栏真实厨房/真板画面；右栏 3 技能卡逐项高亮，只强调「共用一块板」。",
           "evidence_type": "screen_recording"
@@ -1005,21 +1007,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.28,
+          "vo_duration_s": 4.27,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.8,
-          "clarity": 0.88,
+          "attention": 0.84,
+          "clarity": 0.93,
           "appeal": 0.78,
-          "credibility": 0.86,
-          "emotion": 0.52,
-          "retention_risk": 0.32
+          "credibility": 0.84,
+          "emotion": 0.56,
+          "retention_risk": 0.22
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s02_overview"
+        "parent_scene": "s02_overview",
+        "vo_duration_s": 4.27
       },
       {
         "id": "s02b",
@@ -1041,7 +1044,7 @@
             "r_control_wide_ctx",
             "r_food_mosaic"
           ],
-          "description": "底部 4 个 live 缩略图逐个放大高亮",
+          "description": "4 个 live 缩略图依次放大",
           "shot": "screen",
           "prompt": "4 个 live 缩略图从底部依次放大（管理台、/capture、/control、真实食材），虚线链路连起来；均为真实 live 截图/照片。",
           "evidence_type": "screen_recording"
@@ -1050,28 +1053,29 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 7.37,
+          "vo_duration_s": 7.27,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.86,
+          "attention": 0.82,
           "clarity": 0.86,
-          "appeal": 0.84,
-          "credibility": 0.94,
+          "appeal": 0.74,
+          "credibility": 0.88,
           "emotion": 0.54,
           "retention_risk": 0.28
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s02_overview"
+        "parent_scene": "s02_overview",
+        "vo_duration_s": 7.27
       },
       {
         "id": "s03a",
         "role": "proof",
         "start_s": 18.0,
-        "end_s": 24.3,
-        "duration_s": 6.3,
+        "end_s": 25.0,
+        "duration_s": 7.0,
         "essentiality": 1.0,
         "transition": "cut",
         "script": {
@@ -1083,7 +1087,7 @@
           "resource_ids": [
             "r_admin_remote"
           ],
-          "description": "live 管理台远程控制 Tab 放大到板端画面",
+          "description": "live 管理台 + 同帧三目标卡依次点亮",
           "shot": "screen",
           "prompt": "左侧 live 管理台远程控制 Tab 放大到板端画面；右侧同帧三目标卡（灶台/水槽/人在）依次点亮。",
           "evidence_type": "screen_recording"
@@ -1092,28 +1096,29 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 5.1,
+          "vo_duration_s": 6.06,
           "av_offset_ms": 0
         },
         "features": {
           "attention": 0.86,
-          "clarity": 0.88,
+          "clarity": 0.9,
           "appeal": 0.78,
-          "credibility": 0.94,
-          "emotion": 0.42,
-          "retention_risk": 0.28
+          "credibility": 0.9,
+          "emotion": 0.56,
+          "retention_risk": 0.24
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s03_patrol_auto"
+        "parent_scene": "s03_patrol_auto",
+        "vo_duration_s": 6.06
       },
       {
         "id": "s03b",
         "role": "proof",
-        "start_s": 24.3,
-        "end_s": 27.4,
-        "duration_s": 3.1,
+        "start_s": 25.0,
+        "end_s": 28.4,
+        "duration_s": 3.4,
         "essentiality": 1.0,
         "transition": "cut",
         "script": {
@@ -1125,7 +1130,7 @@
           "resource_ids": [
             "r_admin_remote_targets"
           ],
-          "description": "右侧三目标卡切换为模型→状态机流程条",
+          "description": "流程框 + 箭头",
           "shot": "screen",
           "prompt": "镜头推到右侧流程条：MiniCPM 结构化判断 → 确定性状态机；不换假界面。",
           "evidence_type": "screen_recording"
@@ -1134,28 +1139,29 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.55,
+          "vo_duration_s": 2.89,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.82,
-          "clarity": 0.92,
-          "appeal": 0.72,
-          "credibility": 0.9,
-          "emotion": 0.4,
-          "retention_risk": 0.3
+          "attention": 0.76,
+          "clarity": 0.94,
+          "appeal": 0.66,
+          "credibility": 0.84,
+          "emotion": 0.44,
+          "retention_risk": 0.34
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s03_patrol_auto"
+        "parent_scene": "s03_patrol_auto",
+        "vo_duration_s": 3.0
       },
       {
         "id": "s03c",
         "role": "proof",
-        "start_s": 27.4,
+        "start_s": 28.4,
         "end_s": 33.0,
-        "duration_s": 5.6,
+        "duration_s": 4.6,
         "essentiality": 1.0,
         "transition": "cut",
         "script": {
@@ -1167,7 +1173,7 @@
           "resource_ids": [
             "r_admin_remote_unknown"
           ],
-          "description": "unknown 红/黄提示高亮，低光说明出现",
+          "description": "unknown 边界提示 + 低光休眠说明",
           "shot": "screen",
           "prompt": "底部弹出 unknown 边界提示 + 低光休眠说明；保持 live 截图，不伪造结果。",
           "evidence_type": "screen_recording"
@@ -1176,21 +1182,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.51,
+          "vo_duration_s": 3.0,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.84,
+          "attention": 0.82,
           "clarity": 0.92,
           "appeal": 0.72,
-          "credibility": 0.92,
-          "emotion": 0.45,
+          "credibility": 0.88,
+          "emotion": 0.52,
           "retention_risk": 0.28
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s03_patrol_auto"
+        "parent_scene": "s03_patrol_auto",
+        "vo_duration_s": 3.0
       },
       {
         "id": "s04a",
@@ -1209,7 +1216,7 @@
           "resource_ids": [
             "r_capture_mobile"
           ],
-          "description": "live /capture 页放大到「一次选多张」按钮",
+          "description": "真实手机 /capture 放大到一次选多张",
           "shot": "screen",
           "prompt": "左侧 live 手机 /capture 放大到「＋ 一次选多张」；右侧标题给关键词。",
           "evidence_type": "screen_recording"
@@ -1218,21 +1225,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 3.99,
+          "vo_duration_s": 3.94,
           "av_offset_ms": 0
         },
         "features": {
           "attention": 0.84,
-          "clarity": 0.88,
+          "clarity": 0.92,
           "appeal": 0.78,
-          "credibility": 0.92,
-          "emotion": 0.45,
-          "retention_risk": 0.28
+          "credibility": 0.9,
+          "emotion": 0.56,
+          "retention_risk": 0.24
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s04_patrol_manual"
+        "parent_scene": "s04_patrol_manual",
+        "vo_duration_s": 3.94
       },
       {
         "id": "s04b",
@@ -1252,7 +1260,7 @@
             "r_capture_mobile_multi",
             "r_capture_list"
           ],
-          "description": "灶台A/灶台B/水槽 → 1份报告 流程动画",
+          "description": "3 张补拍卡 → 1 份报告流程示意",
           "shot": "screen",
           "prompt": "动画：灶台 A → 灶台 B → 水槽三张缩略图飞入 → 合并成 1 份报告；底部保留 live 已收记录真实食材缩略图。",
           "evidence_type": "screen_recording"
@@ -1261,21 +1269,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.66,
+          "vo_duration_s": 4.34,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.84,
-          "clarity": 0.88,
-          "appeal": 0.76,
-          "credibility": 0.92,
-          "emotion": 0.45,
-          "retention_risk": 0.3
+          "attention": 0.78,
+          "clarity": 0.92,
+          "appeal": 0.68,
+          "credibility": 0.82,
+          "emotion": 0.48,
+          "retention_risk": 0.32
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s04_patrol_manual"
+        "parent_scene": "s04_patrol_manual",
+        "vo_duration_s": 4.34
       },
       {
         "id": "s04c",
@@ -1295,7 +1304,7 @@
             "r_capture_list",
             "r_control_wide"
           ],
-          "description": "两列场景隔离卡 + live /control 小窗",
+          "description": "两行场景隔离卡 + 真实页面缩略图",
           "shot": "screen",
           "prompt": "右侧两行并列「巡检补拍→巡检报告」「补充食材→食材本」；右下 live /control 小窗显示远程查看/控制。",
           "evidence_type": "screen_recording"
@@ -1304,21 +1313,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 3.99,
+          "vo_duration_s": 3.87,
           "av_offset_ms": 0
         },
         "features": {
           "attention": 0.82,
           "clarity": 0.9,
-          "appeal": 0.72,
-          "credibility": 0.94,
-          "emotion": 0.44,
-          "retention_risk": 0.3
+          "appeal": 0.74,
+          "credibility": 0.88,
+          "emotion": 0.52,
+          "retention_risk": 0.28
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s04_patrol_manual"
+        "parent_scene": "s04_patrol_manual",
+        "vo_duration_s": 3.87
       },
       {
         "id": "s05a",
@@ -1337,7 +1347,7 @@
           "resource_ids": [
             "r_board_screen"
           ],
-          "description": "live 板端屏 + away/灶热/无人 三条件逐个点亮",
+          "description": "真实板端屏 + 3 条件卡",
           "shot": "closeup",
           "prompt": "左侧 live 板端 640×480 屏幕；右侧三条件逐个亮起。",
           "evidence_type": "actual_footage"
@@ -1346,21 +1356,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.69,
+          "vo_duration_s": 2.92,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.86,
-          "clarity": 0.88,
-          "appeal": 0.72,
+          "attention": 0.84,
+          "clarity": 0.9,
+          "appeal": 0.78,
           "credibility": 0.82,
-          "emotion": 0.56,
-          "retention_risk": 0.3
+          "emotion": 0.62,
+          "retention_risk": 0.26
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": true,
         "notes": "LABELED MOTION MIMIC / 示意补位；真拍待补",
-        "parent_scene": "s05_patrol_loop"
+        "parent_scene": "s05_patrol_loop",
+        "vo_duration_s": 2.92
       },
       {
         "id": "s05b",
@@ -1379,7 +1390,7 @@
           "resource_ids": [
             "r_board_screen_alert"
           ],
-          "description": "倒计时 15s → 红条/喊话/推送三端动作",
+          "description": "15s 宽限 → danger 三端动作",
           "shot": "closeup",
           "prompt": "倒计时 15s → 屏幕红条、语音喊话、手机推送三端依次点亮；保留 live 板端告警屏，标注示意补位。",
           "evidence_type": "actual_footage"
@@ -1388,21 +1399,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.77,
+          "vo_duration_s": 4.35,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.88,
+          "attention": 0.86,
           "clarity": 0.9,
-          "appeal": 0.74,
-          "credibility": 0.8,
+          "appeal": 0.8,
+          "credibility": 0.82,
           "emotion": 0.68,
-          "retention_risk": 0.26
+          "retention_risk": 0.24
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": true,
         "notes": "LABELED MOTION MIMIC / 示意补位；真拍待补",
-        "parent_scene": "s05_patrol_loop"
+        "parent_scene": "s05_patrol_loop",
+        "vo_duration_s": 4.35
       },
       {
         "id": "s05c",
@@ -1421,7 +1433,7 @@
           "resource_ids": [
             "r_board_screen_confirm"
           ],
-          "description": "确认按钮高亮 + 「手机远程确认未上线」警示",
+          "description": "设备旁确认 + 手机边界卡",
           "shot": "closeup",
           "prompt": "镜头推到板端确认按钮「我在这里」；底部明确标注 MOTION MIMIC 与手机远程确认未上线。",
           "evidence_type": "actual_footage"
@@ -1430,21 +1442,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 5.39,
+          "vo_duration_s": 5.37,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.8,
+          "attention": 0.82,
           "clarity": 0.9,
-          "appeal": 0.68,
-          "credibility": 0.84,
-          "emotion": 0.48,
-          "retention_risk": 0.34
+          "appeal": 0.74,
+          "credibility": 0.8,
+          "emotion": 0.56,
+          "retention_risk": 0.28
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": true,
         "notes": "LABELED MOTION MIMIC / 示意补位；真拍待补",
-        "parent_scene": "s05_patrol_loop"
+        "parent_scene": "s05_patrol_loop",
+        "vo_duration_s": 5.37
       },
       {
         "id": "s06a",
@@ -1463,7 +1476,7 @@
           "resource_ids": [
             "r_console_pool"
           ],
-          "description": "live 食材池核对页 + 三源标签逐个汇入",
+          "description": "3 个来源标签汇入食材池",
           "shot": "screen",
           "prompt": "左侧 live 管理台食材池核对页；三源标签（拍台面/手机补图/随口说）逐个飞入同一个池子。",
           "evidence_type": "actual_footage"
@@ -1472,21 +1485,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 7.05,
+          "vo_duration_s": 7.15,
           "av_offset_ms": 0
         },
         "features": {
           "attention": 0.84,
-          "clarity": 0.88,
-          "appeal": 0.8,
+          "clarity": 0.9,
+          "appeal": 0.82,
           "credibility": 0.9,
-          "emotion": 0.52,
-          "retention_risk": 0.3
+          "emotion": 0.58,
+          "retention_risk": 0.24
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s06_cook_pool"
+        "parent_scene": "s06_cook_pool",
+        "vo_duration_s": 7.15
       },
       {
         "id": "s06b",
@@ -1509,7 +1523,7 @@
             "r_food_meat",
             "r_food_freezer"
           ],
-          "description": "2×2 真实冰箱/冻柜照片 + 管理台推荐 3/4 玉米炒虾仁",
+          "description": "管理台推荐 + 2×2 真实食材照片",
           "shot": "screen",
           "prompt": "左侧 live 推荐截图；右下 2×2 真实食材照片依次高亮，出现「16 样现有食材 → 推荐 3/4 玉米炒虾仁，缺 1 样虾仁明说」。",
           "evidence_type": "actual_footage"
@@ -1518,21 +1532,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 7.5,
+          "vo_duration_s": 7.02,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.88,
+          "attention": 0.86,
           "clarity": 0.86,
-          "appeal": 0.84,
-          "credibility": 0.92,
-          "emotion": 0.58,
+          "appeal": 0.88,
+          "credibility": 0.9,
+          "emotion": 0.66,
           "retention_risk": 0.26
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s06_cook_pool"
+        "parent_scene": "s06_cook_pool",
+        "vo_duration_s": 7.02
       },
       {
         "id": "s07a",
@@ -1551,7 +1566,7 @@
           "resource_ids": [
             "r_board_done_step"
           ],
-          "description": "真板完成态实拍 + 教学/提醒卡",
+          "description": "真实板端片段 + 步骤卡标注",
           "shot": "closeup",
           "prompt": "左侧真板完成态实拍；右侧教学步骤卡与计时提醒卡逐个出现。",
           "evidence_type": "actual_footage"
@@ -1560,21 +1575,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 8.02,
+          "vo_duration_s": 7.44,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.8,
-          "clarity": 0.86,
-          "appeal": 0.74,
-          "credibility": 0.84,
-          "emotion": 0.46,
-          "retention_risk": 0.34
+          "attention": 0.86,
+          "clarity": 0.92,
+          "appeal": 0.82,
+          "credibility": 0.88,
+          "emotion": 0.62,
+          "retention_risk": 0.22
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s07_cook_teach"
+        "parent_scene": "s07_cook_teach",
+        "vo_duration_s": 7.44
       },
       {
         "id": "s07b",
@@ -1593,7 +1609,7 @@
           "resource_ids": [
             "r_board_done_stack"
           ],
-          "description": "任务栈示意卡：挂起/恢复两个状态切换",
+          "description": "任务暂停/恢复双卡示意",
           "shot": "closeup",
           "prompt": "任务栈示意卡切换：说「先等等」→ 保存步骤/计时/上下文；说「回来继续」→ 恢复原步骤；明确标注 MOTION MIMIC。",
           "evidence_type": "motion_graphic"
@@ -1602,21 +1618,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 7.4,
+          "vo_duration_s": 7.65,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.78,
-          "clarity": 0.88,
-          "appeal": 0.7,
-          "credibility": 0.76,
-          "emotion": 0.52,
-          "retention_risk": 0.34
+          "attention": 0.82,
+          "clarity": 0.9,
+          "appeal": 0.78,
+          "credibility": 0.78,
+          "emotion": 0.66,
+          "retention_risk": 0.26
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": true,
         "notes": "LABELED MOTION MIMIC / 示意补位；真拍待补",
-        "parent_scene": "s07_cook_teach"
+        "parent_scene": "s07_cook_teach",
+        "vo_duration_s": 7.65
       },
       {
         "id": "s08a",
@@ -1635,7 +1652,7 @@
           "resource_ids": [
             "r_board_nutrition_family"
           ],
-          "description": "真板营养条渲染（示例数据）+ 家庭档案卡",
+          "description": "营养 UI + 3 家庭设置卡",
           "shot": "screen",
           "prompt": "左侧真板营养条渲染（标注示例数据）；右侧家庭档案/忌口/份量卡突出，说明可多人叠加参考。",
           "evidence_type": "screen_recording"
@@ -1644,21 +1661,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.3,
+          "vo_duration_s": 4.23,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.76,
-          "clarity": 0.88,
-          "appeal": 0.7,
-          "credibility": 0.86,
-          "emotion": 0.44,
-          "retention_risk": 0.34
+          "attention": 0.82,
+          "clarity": 0.92,
+          "appeal": 0.76,
+          "credibility": 0.84,
+          "emotion": 0.52,
+          "retention_risk": 0.26
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s08_cook_home"
+        "parent_scene": "s08_cook_home",
+        "vo_duration_s": 4.23
       },
       {
         "id": "s08b",
@@ -1677,7 +1695,7 @@
           "resource_ids": [
             "r_board_nutrition_estimate"
           ],
-          "description": "营养条 + 下一顿缺口推荐高亮",
+          "description": "确认餐次 + ±30% 边界卡",
           "shot": "screen",
           "prompt": "左侧营养条与「只记确认餐次」提示；右侧显示粗估 ±30%、非医疗、下一顿缺什么。",
           "evidence_type": "screen_recording"
@@ -1686,21 +1704,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 6.1,
+          "vo_duration_s": 5.8,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.76,
+          "attention": 0.82,
           "clarity": 0.9,
-          "appeal": 0.68,
-          "credibility": 0.86,
-          "emotion": 0.42,
-          "retention_risk": 0.34
+          "appeal": 0.76,
+          "credibility": 0.84,
+          "emotion": 0.52,
+          "retention_risk": 0.28
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s08_cook_home"
+        "parent_scene": "s08_cook_home",
+        "vo_duration_s": 5.8
       },
       {
         "id": "s08c",
@@ -1719,7 +1738,7 @@
           "resource_ids": [
             "r_board_nutrition_edit"
           ],
-          "description": "改/删操作提示 + 本地存储说明",
+          "description": "可改 / 可删 / 不编造三卡",
           "shot": "screen",
           "prompt": "卡片切换为「可改份数 / 删上一顿 / 清空记录」；标注本地存储、不含照片与音频。",
           "evidence_type": "screen_recording"
@@ -1728,21 +1747,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.94,
+          "vo_duration_s": 3.07,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.72,
-          "clarity": 0.9,
-          "appeal": 0.64,
+          "attention": 0.82,
+          "clarity": 0.93,
+          "appeal": 0.72,
           "credibility": 0.86,
-          "emotion": 0.42,
-          "retention_risk": 0.36
+          "emotion": 0.5,
+          "retention_risk": 0.24
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s08_cook_home"
+        "parent_scene": "s08_cook_home",
+        "vo_duration_s": 3.07
       },
       {
         "id": "s09a",
@@ -1761,7 +1781,7 @@
           "resource_ids": [
             "r_board_hardware_qa"
           ],
-          "description": "真板硬件实拍 + 三条问答卡逐条出现",
+          "description": "三个问题气泡示意",
           "shot": "closeup",
           "prompt": "左侧真板硬件实拍；右侧三条问答卡（鸡蛋煎多久/今天吃了什么/刚才巡检怎么样）逐条弹出。",
           "evidence_type": "actual_footage"
@@ -1770,21 +1790,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 6.53,
+          "vo_duration_s": 6.38,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.82,
-          "clarity": 0.88,
-          "appeal": 0.74,
-          "credibility": 0.82,
-          "emotion": 0.5,
-          "retention_risk": 0.3
+          "attention": 0.84,
+          "clarity": 0.9,
+          "appeal": 0.78,
+          "credibility": 0.8,
+          "emotion": 0.58,
+          "retention_risk": 0.26
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": true,
         "notes": "LABELED MOTION MIMIC / 示意补位；真拍待补",
-        "parent_scene": "s09_voice"
+        "parent_scene": "s09_voice",
+        "vo_duration_s": 6.38
       },
       {
         "id": "s09b",
@@ -1803,7 +1824,7 @@
           "resource_ids": [
             "r_board_hardware_ctx"
           ],
-          "description": "上下文 chips 高亮（当前菜/食材池/计时/巡检状态）",
+          "description": "5 个上下文标签",
           "shot": "closeup",
           "prompt": "三个上下文 chip 高亮：当前菜/步骤、食材池、计时、巡检状态、饮食记忆。",
           "evidence_type": "actual_footage"
@@ -1812,21 +1833,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.4,
+          "vo_duration_s": 2.34,
           "av_offset_ms": 0
         },
         "features": {
           "attention": 0.78,
-          "clarity": 0.9,
+          "clarity": 0.94,
           "appeal": 0.7,
-          "credibility": 0.82,
+          "credibility": 0.8,
           "emotion": 0.46,
-          "retention_risk": 0.32
+          "retention_risk": 0.28
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": true,
         "notes": "LABELED MOTION MIMIC / 示意补位；真拍待补",
-        "parent_scene": "s09_voice"
+        "parent_scene": "s09_voice",
+        "vo_duration_s": 2.34
       },
       {
         "id": "s09c",
@@ -1845,7 +1867,7 @@
           "resource_ids": [
             "r_board_hardware_multi"
           ],
-          "description": "边界框：已验证项高亮",
+          "description": "两卡打勾，标明不是内置麦",
           "shot": "closeup",
           "prompt": "底部边界框高亮「顺序多轮 + QA USB 近端打断已验证」。",
           "evidence_type": "actual_footage"
@@ -1854,21 +1876,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.36,
+          "vo_duration_s": 4.31,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.8,
+          "attention": 0.82,
           "clarity": 0.9,
-          "appeal": 0.68,
-          "credibility": 0.86,
-          "emotion": 0.44,
-          "retention_risk": 0.3
+          "appeal": 0.72,
+          "credibility": 0.8,
+          "emotion": 0.52,
+          "retention_risk": 0.26
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": true,
         "notes": "LABELED MOTION MIMIC / 示意补位；真拍待补",
-        "parent_scene": "s09_voice"
+        "parent_scene": "s09_voice",
+        "vo_duration_s": 4.31
       },
       {
         "id": "s09d",
@@ -1887,7 +1910,7 @@
           "resource_ids": [
             "r_board_hardware_boundary"
           ],
-          "description": "边界框：未通过项红色标注",
+          "description": "红色未通过边界卡",
           "shot": "closeup",
           "prompt": "边界框用红色标注「内置麦声学打断 2026-12-27 复测未通过 — 不宣称随时打断」。",
           "evidence_type": "actual_footage"
@@ -1896,21 +1919,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 3.7,
+          "vo_duration_s": 3.64,
           "av_offset_ms": 0
         },
         "features": {
           "attention": 0.82,
           "clarity": 0.92,
-          "appeal": 0.68,
-          "credibility": 0.9,
-          "emotion": 0.46,
-          "retention_risk": 0.28
+          "appeal": 0.72,
+          "credibility": 0.82,
+          "emotion": 0.54,
+          "retention_risk": 0.24
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": true,
         "notes": "LABELED MOTION MIMIC / 示意补位；真拍待补",
-        "parent_scene": "s09_voice"
+        "parent_scene": "s09_voice",
+        "vo_duration_s": 3.64
       },
       {
         "id": "s10a",
@@ -1929,7 +1953,7 @@
           "resource_ids": [
             "r_admin_records_hash"
           ],
-          "description": "live 管理台记录与报告上部（审计总数/哈希链 OK）",
+          "description": "真实管理台 + 4 段流程卡",
           "shot": "screen",
           "prompt": "左侧 live 管理台记录与报告放大到顶部审计统计与哈希链状态；右侧四步流程。",
           "evidence_type": "screen_recording"
@@ -1938,21 +1962,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 7.1,
+          "vo_duration_s": 7.33,
           "av_offset_ms": 0
         },
         "features": {
           "attention": 0.84,
-          "clarity": 0.86,
-          "appeal": 0.7,
-          "credibility": 0.94,
-          "emotion": 0.42,
-          "retention_risk": 0.28
+          "clarity": 0.88,
+          "appeal": 0.76,
+          "credibility": 0.92,
+          "emotion": 0.56,
+          "retention_risk": 0.26
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s10_evidence"
+        "parent_scene": "s10_evidence",
+        "vo_duration_s": 7.33
       },
       {
         "id": "s10b",
@@ -1971,7 +1996,7 @@
           "resource_ids": [
             "r_admin_records_lowlight"
           ],
-          "description": "live 管理台记录列表 + 5 条不一致复核 + 低光/省电提示",
+          "description": "真实记录页 + 3 边界卡",
           "shot": "screen",
           "prompt": "镜头下移：5 条照片不一致人工复核、导出按钮；底部叠「低光 unknown + 夜间自动休眠省电」。",
           "evidence_type": "screen_recording"
@@ -1980,21 +2005,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.23,
+          "vo_duration_s": 4.08,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.8,
-          "clarity": 0.88,
-          "appeal": 0.66,
-          "credibility": 0.94,
-          "emotion": 0.4,
-          "retention_risk": 0.32
+          "attention": 0.84,
+          "clarity": 0.9,
+          "appeal": 0.74,
+          "credibility": 0.9,
+          "emotion": 0.52,
+          "retention_risk": 0.24
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s10_evidence"
+        "parent_scene": "s10_evidence",
+        "vo_duration_s": 4.08
       },
       {
         "id": "s11a",
@@ -2013,7 +2039,7 @@
           "resource_ids": [
             "r_architecture"
           ],
-          "description": "架构图上半：板端边缘层 + 本地/云端 MiniCPM 层依次高亮",
+          "description": "架构图 + 2 个角色标签",
           "shot": "closeup",
           "prompt": "架构一页图先高亮板端边缘层与本地/云端 MiniCPM 路由，保持docs-derived架构图原样。",
           "evidence_type": "screen_recording"
@@ -2022,21 +2048,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 6.39,
+          "vo_duration_s": 6.69,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.8,
-          "clarity": 0.82,
-          "appeal": 0.7,
-          "credibility": 0.9,
-          "emotion": 0.36,
-          "retention_risk": 0.34
+          "attention": 0.82,
+          "clarity": 0.86,
+          "appeal": 0.72,
+          "credibility": 0.88,
+          "emotion": 0.48,
+          "retention_risk": 0.28
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s11_arch"
+        "parent_scene": "s11_arch",
+        "vo_duration_s": 6.69
       },
       {
         "id": "s11b",
@@ -2055,7 +2082,7 @@
           "resource_ids": [
             "r_architecture_loop"
           ],
-          "description": "架构图下半：确定性闭环流程放大高亮",
+          "description": "架构图 + 4 个确定性工程标签",
           "shot": "closeup",
           "prompt": "镜头推到下方确定性闭环：结构化判定 → 状态机 → 风险分级 → 分级动作 → 哈希链；底部菜谱 163 道。",
           "evidence_type": "screen_recording"
@@ -2064,21 +2091,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 6.6,
+          "vo_duration_s": 6.85,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.78,
-          "clarity": 0.84,
+          "attention": 0.8,
+          "clarity": 0.86,
           "appeal": 0.68,
-          "credibility": 0.9,
-          "emotion": 0.36,
-          "retention_risk": 0.34
+          "credibility": 0.88,
+          "emotion": 0.46,
+          "retention_risk": 0.3
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s11_arch"
+        "parent_scene": "s11_arch",
+        "vo_duration_s": 6.85
       },
       {
         "id": "s12a",
@@ -2097,7 +2125,7 @@
           "resource_ids": [
             "r_outro"
           ],
-          "description": "品牌收尾：Logo + 3 技能记忆点",
+          "description": "真实厨房 + 品牌记忆点",
           "shot": "closeup",
           "prompt": "Logo + 「一个 Agent，3 个技能，帮你打理厨房」+ 巡检/烹饪/语音三标签；背景真实厨房静帧虚化。",
           "evidence_type": "actual_footage"
@@ -2106,21 +2134,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.9,
+          "vo_duration_s": 3.21,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.82,
+          "attention": 0.88,
           "clarity": 0.94,
-          "appeal": 0.78,
-          "credibility": 0.84,
-          "emotion": 0.64,
-          "retention_risk": 0.24
+          "appeal": 0.86,
+          "credibility": 0.88,
+          "emotion": 0.68,
+          "retention_risk": 0.16
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s12_outro"
+        "parent_scene": "s12_outro",
+        "vo_duration_s": 3.21
       },
       {
         "id": "s12b",
@@ -2139,7 +2168,7 @@
           "resource_ids": [
             "r_outro_repo"
           ],
-          "description": "唯一 CTA 条 + MIT / 可复跑说明",
+          "description": "唯一 CTA 卡片 + 开源仓库 URL",
           "shot": "closeup",
           "prompt": "画面中心唯一 CTA 条「开源仓库 github.com/JaceHo/ZaoLing」+ MIT 许可/可复跑测试/证据链；不叠第二个 CTA。",
           "evidence_type": "actual_footage"
@@ -2148,21 +2177,22 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.36,
+          "vo_duration_s": 3.6,
           "av_offset_ms": 0
         },
         "features": {
-          "attention": 0.84,
-          "clarity": 0.96,
-          "appeal": 0.76,
-          "credibility": 0.88,
-          "emotion": 0.58,
-          "retention_risk": 0.22
+          "attention": 0.88,
+          "clarity": 0.95,
+          "appeal": 0.84,
+          "credibility": 0.9,
+          "emotion": 0.66,
+          "retention_risk": 0.16
         },
-        "features_source": "planned micro-beat prediction (not yet re-rendered)",
+        "features_source": "actual frame review: 30 mid-frames from 160.5s rendered cut (2026-12-28, final rebuild)",
         "mimic": false,
         "notes": "真实素材/标注示意（优化计划微切）",
-        "parent_scene": "s12_outro"
+        "parent_scene": "s12_outro",
+        "vo_duration_s": 3.6
       }
     ],
     "duration_s": 160.5
@@ -2170,7 +2200,7 @@
   "technical": {
     "width": 1920,
     "height": 1080,
-    "fps": 24.0,
+    "fps": 24,
     "video_codec": "h264",
     "audio_codec": "aac",
     "video_streams": 1,
@@ -2183,10 +2213,12 @@
     "loudness_lufs": -14.86,
     "true_peak_db": -1.48,
     "lra_lu": 2.4,
-    "subtitle_path": "/Users/jace/code/zaoling/video/zaoling_showcase_20261228.zh.srt",
-    "subtitle_cues": 12,
+    "subtitle_path": "video/zaoling_showcase_20261228.zh.srt",
+    "subtitle_cues": 30,
     "captions_burned": false,
-    "caption_safe_zone": true
+    "caption_safe_zone": true,
+    "size_bytes": 32727684,
+    "sha256": "39519bf85feb4597fd48c7ec57236ec24d150052a3a96a338bb911eaa5125ca1"
   },
   "ai_disclosed": true,
   "blueprint": {
@@ -2393,6 +2425,6 @@
       }
     ]
   },
-  "notes": "VXO optimized plan (manual micro-beat rewrite of auto optimize output; auto 67s cut rejected because it broke VO timing). Original 12 scenes split into 30 micro-beats, total 160.5s preserved; predicted features pending re-render.",
-  "plan_only": true
+  "notes": "Rendered 30-micro-beat cut, 160.5s exact (3852 frames @24fps); actual frame review features; VXO re-ingest/loss verified.",
+  "plan_only": false
 }
