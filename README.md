@@ -35,10 +35,10 @@
 | 模型贡献明确 | **MiniCPM-V 4.7-1B** 逐帧判定 → 结构化 JSON → 状态机后续动作；**MiniCPM-o** 语音模式实时问答（连续追问，声学打断复测未通过（2026-12-27））；**VoxCPM2** 播报；支持 **LAN 本地 MiniCPM-V 4.7-1B**；`model_contrib` 逐轮记录 | `kitchen/vision.py`、`kitchen/state.py`、`docs/MODEL-CONTRIBUTION.md`、`data/lan_local_vlm_board.json` |
 | 场景具体、结果可验证 | 两个黄金闭环：**灶台哨兵**（人不在 + 灶热 → warn → danger → 喊话/推送）+ **灶台私厨**（盘点 → 确认 → 推荐 → 分步/计时） | `scripts/golden_path_demo.py`、`scripts/board_run.py`、`docs/EVAL.md` |
 | 过程可查、材料可复现 | 公开仓库 / 测试与数字真源 / 口径守卫 / 评审证据包 / 原始失败证据保留 | `docs/METRICS.md`、`scripts/claims_lint.py`、`docs/REVIEW-PACKET.md` |
-| 终评 · 成熟度与质量 | 板端 MAP p50 1.29s / max 1.62s；预筛省 58.3–75.0%（历史 94.3%）；看门狗 3.523s 自恢复；OOM 修复；断网 → unknown | `docs/EVAL.md`、`data/board_watchdog_restart_test.json`、`data/board_soak.json` |
+| 终评 · 成熟度与质量 | 板端 MAP p50 1.29s / max 1.62s；预筛省 58.3–75.0%（历史 94.3%）；看门狗 3.523s 自恢复；OOM 修复；post-fix 362s clean soak（0 重启/0 console 失败，WARN 仅熄屏审计静默）；断网 → unknown | `docs/EVAL.md`、`data/board_watchdog_restart_test.json`、`data/board_soak_postfix_20261227.json` |
 | 终评 · 传播与创新 | 一句钩子「一块板，三种模式」；机制「离画框 ≠ 离开厨房」；「先盘点后推荐」；「unknown 不猜」；哈希链证据 | `docs/PITCH.md`、`docs/DEMO-SCRIPT.md`、`video/` |
 
-> 演示素材现状：真板界面截图已入库；3 分钟视频当前为 **170s 分镜草稿** `video/zaoling_demo_animatic_draft.mp4`，真板实拍成片待补（不拿草稿冒充终稿）。
+> 演示素材现状：2026-12-28 已出 **160.5s / 30 拍 micro-beat / 3 技能** 成片候选 `video/zaoling_showcase_hybrid_draft_20261228.mp4`（VXO `L_VXO 0.1254→0.0586`；8 个 `MOTION MIMIC` 示意拍共 40.5s，画面内明确标注）。文件名保留 `hybrid_draft`，**F5 真板动态实拍仍 pending=1**，不把示意补位冒充终稿；素材/脚本见 [`docs/SHOWCASE-VIDEO-2026-12-28.md`](docs/SHOWCASE-VIDEO-2026-12-28.md)，缺口见 `video/SHOTLIST.md`，当前总表见 [`docs/SUBMISSION-READINESS-2026-12-28-R3.md`](docs/SUBMISSION-READINESS-2026-12-28-R3.md)。
 
 ## 它能做什么（效果）
 
@@ -58,7 +58,7 @@
 | 预筛省 VLM 调用（真实厨房静态） | **12→5（58.3%）** · **12→3（75.0%）** | 16×16 帧差复用旧判定；`data/board_prefilter_bench.json` / `kitchen_real_prefilter_stove_view.json` |
 | 历史巡检审计 | **822 轮 / 45.3h；unknown 3.53%（目标 3.68%）；预筛 2277→129（94.3%）** | `data/board_dynamic_eval.json`；**历史场景以办公桌为主，不是真实厨房 6 场景动态评测** |
 | 看门狗 `kill -9` 自恢复 | **3.523s 恢复（≤10s）** | 写 `/tmp/run_app.txt` + 重启 launcher；`data/board_watchdog_restart_test.json` |
-| 长稳 soak + OOM 修复 | post-fix 294s SMOKE：**console 0 失败、可用内存 min 81.7MB、App 重启 0、stale 0**；pre-fix 曾内存 9.4MB / console 失败 14 | `data/board_soak.json`；**24h soak 板端运行中，未满 24h** |
+| 长稳 soak + OOM 修复 | post-fix 最新（2026-12-27）**362s clean soak：0 重启、console 0 失败、RSS 94.8–118.9MB、可用内存 min 94.2MB；WARN 仅 `stale_audit_samples=3`（熄屏休眠审计静默）**；2026-12-23 基线 294s SMOKE、pre-fix 曾内存 9.4MB / console 失败 14；**post-fix 24h 仍未跑**，不写成通过 | `data/board_soak_postfix_20261227.json`、`data/board_soak.json`、`docs/METRICS.md`；旧 24h FAIL 保留 |
 | 闲时省电 | 背光 **49.47→24.21→0**；触摸/语音唤醒 **156 / 267ms**；CPU 忙占比 **32.94%→20.03%**；熄屏相机重开 **1fps**、静止巡检退避 **≤300s**、光照变化不误唤醒（2026-12-28 起） | 无功率计，不写瓦数；旧基准 `data/board_power_test.json`，新逻辑与观测见 `docs/POWER-SLEEP.md` |
 | 本地菜谱检索 | **163 道菜谱；82/82 食材池；检索平均 26.57ms / p95 43.7ms（板端）** | 确定性检索，不含 VLM/网络；`docs/METRICS.md` |
 | 全量质量门禁 | `pytest tests/ -q`（收集/通过数见 `docs/METRICS.md`）· `claims_lint.py` · `coverage_report.py` · `review_packet.py` | 统一由 `docs/METRICS.md` 与 `docs/REVIEW-PACKET.md` 记账 |
@@ -196,17 +196,18 @@ ssh camai 'cd /maixapp/zaoling && KITCHEN_ENV=qa \
 | [`docs/THREE-MODES.md`](docs/THREE-MODES.md) | 三模式（巡检/烹饪/语音）界面、自动返回、首用引导、上下文记忆与埋点 |
 | [`docs/NUTRITION-MEMORY.md`](docs/NUTRITION-MEMORY.md) | 饮食记忆数据来源、估算边界、隐私/非医疗声明 |
 | [`docs/POWER-SLEEP.md`](docs/POWER-SLEEP.md) / [`docs/FEEDBACK-SPEC.md`](docs/FEEDBACK-SPEC.md) / [`docs/CONSOLE.md`](docs/CONSOLE.md) | 省电与快速唤醒；声光电屏反馈规范；8770 管理台 |
-| [`docs/DEMO-SCRIPT.md`](docs/DEMO-SCRIPT.md) / [`docs/SUBMISSION-READINESS-2026-12-23.md`](docs/SUBMISSION-READINESS-2026-12-23.md) | 演示脚本与分镜；淘汰阶段复审与提交总表 |
+| [`docs/LIVE-MEDIA-INGEST-2026-12-28.md`](docs/LIVE-MEDIA-INGEST-2026-12-28.md) / [`docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`](docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md) | 2026-12-28 live 管理台/手机/板端/食材照片溯源；远程控制真板单次证据（开启/控制/安全拦截/截屏/关闭 5s 心跳） |
+| [`docs/DEMO-SCRIPT.md`](docs/DEMO-SCRIPT.md) / [`docs/SUBMISSION-READINESS-2026-12-28-R3.md`](docs/SUBMISSION-READINESS-2026-12-28-R3.md) | 3 技能演示脚本；2026-12-28 投稿总表与待办 |
 | `kitchen/` | `kitchen/vision.py`（MiniCPM-V JSON）、`kitchen/patrol.py`（巡检编排/预筛/旁证）、`kitchen/state.py`（双模式状态机）、`kitchen/prefilter.py`、`kitchen/briefing.py`、`kitchen/camera.py`、`kitchen/board_ui.py`（640×480 三模式 UI）、`kitchen/omni_realtime.py`、`kitchen/cooking.py`、`kitchen/nutrition.py`、`kitchen/diet_memory.py`、`kitchen/agent_harness.py`、`kitchen/experience_memory.py`、`kitchen/relation_index.py`、`kitchen/events.py`（哈希链）、`kitchen/console.py` |
 | `kitchen/recipes.json` | 本地菜谱库（163 道：44 道 HowToCook Unlicense + 119 道 ZaoLing clean-room 原创；无 UGC URL；来源见 `docs/RECIPE-LICENSES.md`） |
-| `scripts/` | `scripts/fetch_recipes.py`、`board_run.py`、`board_preflight.py`、`board_dynamic_eval.py`、`board_watchdog.py`、`board_soak.py`、`metrics_report.py`、`coverage_report.py`、`claims_lint.py`、`review_packet.py`、`relation_eval.py`、`deploy_zaoling.sh` |
-| `assets/demo/` · `data/board_nutrition_ui.png` | 真板/管理台/手机页面截图；`data/*.json` 为真板证据（audit 原图不进公开仓） |
-| `video/zaoling_demo_animatic_draft.mp4` | 170s 分镜草稿（真拍成片待补）；镜头表见 `video/SHOTLIST.md` |
+| `scripts/` | `scripts/fetch_recipes.py`、`board_run.py`、`board_preflight.py`、`board_dynamic_eval.py`、`board_watchdog.py`、`board_soak.py`、`collect_remote_control_evidence.py`、`build_showcase_film_microbeats.py`、`metrics_report.py`、`coverage_report.py`、`claims_lint.py`、`review_packet.py`、`relation_eval.py`、`deploy_zaoling.sh` |
+| `assets/demo/` · `data/board_nutrition_ui.png` | 真板/管理台/手机页面截图（含 2026-12-28 live 素材、远程控制截屏与 12-27 真素材派生图）；`data/*.json` 为真板证据（audit 原图不进公开仓） |
+| `video/zaoling_showcase_hybrid_draft_20261228.mp4` | 2026-12-28 30 拍 3 技能成片候选（160.5s，VXO 实测；8 拍标注示意）；**非终稿**，真板动态镜头补齐后重渲；镜头表见 `video/SHOTLIST.md` |
 
 ## 已知限制（诚实清单）
 
 - 语音打断口径：**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**。真板内置麦 2026-12-27 复测未通过（AEC 抑制不足、降 gate 会回声自触发假打断），仅保留近端输入路径口径，不升级为无条件承诺。
-- 识别样本仍小：真实厨房有静态小样本；**历史板端审计（822 轮/45.3h，unknown 3.53%）场景以办公桌为主，真实厨房 6 场景×≥10 帧标签化动态评测仍未完成**；24h soak 运行中未满时长；**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**。
+- 识别样本仍小：真实厨房有静态小样本；**历史板端审计（822 轮/45.3h，unknown 3.53%）场景以办公桌为主，真实厨房 6 场景×≥10 帧标签化动态评测仍未完成**；post-fix 长稳最新为 362s clean soak（WARN 仅熄屏审计静默），**post-fix 24h 未跑满**；**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**。
 - 菜谱库 163 道；常见食材池 82/82 覆盖，演示高频 20 样都有 ≥2 道（`python3 scripts/coverage_report.py` 可复算），其余部分按匹配兜底。
 - 单块板只有厨房一个机位；扩展位（窗/门）需后续板卡；away 目前靠语音/触屏切换，门磁/地理围栏是建议扩展。
 - 手机端当前仅补拍/只读回看；**手机远程确认规划中**，当前仅设备旁语音/触屏确认（`docs/PITCH.md` §3.1）。

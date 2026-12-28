@@ -1,0 +1,959 @@
+{
+  "schema": "zaoling.remote_control_evidence.v1",
+  "date": "2026-12-28",
+  "captured_at": "2026-12-28T12:30:09+08:00",
+  "board_base": "http://192.168.31.186:8770",
+  "tool": "scripts/collect_remote_control_evidence.py",
+  "apply": true,
+  "status_before": {
+    "ok": true,
+    "now": 1798432209.9007537,
+    "now_time": "2026-12-28 12:30:09",
+    "device": {
+      "state": "online",
+      "label": "在线 · 休眠省电中",
+      "online": true,
+      "realtime": true,
+      "mode": "home",
+      "mode_label": "休眠省电中",
+      "heartbeat_ts": 1798432208.6037602,
+      "heartbeat_time": "2026-12-28 12:30:08",
+      "heartbeat_age_sec": 1.3,
+      "heartbeat_source": "hw_test",
+      "heartbeat_sources": {
+        "board_state": {
+          "ts": 1798432205.0003695,
+          "time": "2026-12-28 12:30:05",
+          "age_sec": 4.9
+        },
+        "hw_test": {
+          "ts": 1798432208.6037602,
+          "time": "2026-12-28 12:30:08",
+          "age_sec": 1.3
+        },
+        "audit.jsonl": {
+          "ts": 1798432208.571,
+          "time": "2026-12-28 12:30:08",
+          "age_sec": 1.3
+        },
+        "ui_events.jsonl": {
+          "ts": 1798432208.538,
+          "time": "2026-12-28 12:30:08",
+          "age_sec": 1.4
+        }
+      },
+      "fresh_window_sec": 90.0,
+      "stove_hot": 0.0,
+      "person_present": false,
+      "last_risk": "warn",
+      "ts": 1798432020.455,
+      "time": "2026-12-28 12:27:00",
+      "backlight": 0.0,
+      "latest_event": "power_sleep",
+      "power_fresh": true,
+      "stale": false
+    }
+  },
+  "state_before": {
+    "ok": true,
+    "online": true,
+    "bridge_online": true,
+    "device_online": true,
+    "device_state": "online",
+    "device_heartbeat_age_sec": 1.3,
+    "age": 1.33,
+    "remote_enabled": false,
+    "board_remote_enabled": false,
+    "board_minimal": true,
+    "heartbeat_sec": 5.0,
+    "remote": {
+      "enabled": false,
+      "ts": 1798431764.5174906,
+      "reason": "evidence_cleanup",
+      "heartbeat_sec": 5.0,
+      "last_active_ts": 1798431763.6676748
+    },
+    "board": {
+      "ts": 1798432208.6037602,
+      "seq": 3,
+      "page": "patrol",
+      "mode_id": "patrol",
+      "power_state": "active",
+      "mode": "home",
+      "risk": "warn",
+      "low_light_sleep": false,
+      "minimal": true,
+      "heartbeat": true,
+      "remote_enabled": false,
+      "buttons": [],
+      "modes": []
+    },
+    "screen": {},
+    "events": [
+      {
+        "ts": 1798432195.5071476,
+        "type": "remote",
+        "ok": true,
+        "enabled": false,
+        "message": "远程控制已关闭（仅保留 5 秒最小心跳）"
+      },
+      {
+        "ts": 1798431760.9670277,
+        "type": "remote",
+        "ok": true,
+        "enabled": true,
+        "message": "远程控制已开启"
+      },
+      {
+        "ts": 1798426877.4985862,
+        "type": "remote",
+        "ok": true,
+        "enabled": false,
+        "message": "远程控制已关闭（仅保留 5 秒最小心跳）"
+      },
+      {
+        "ts": 1798425954.3223937,
+        "type": "remote",
+        "ok": true,
+        "enabled": false,
+        "message": "远程控制已关闭（仅保留 5 秒最小心跳）"
+      },
+      {
+        "ts": 1798425299.4113348,
+        "type": "remote",
+        "ok": true,
+        "enabled": false,
+        "message": "远程控制已关闭（仅保留 5 秒最小心跳）"
+      },
+      {
+        "ts": 1798425294.6810563,
+        "type": "remote",
+        "ok": true,
+        "enabled": true,
+        "message": "远程控制已开启"
+      }
+    ],
+    "server_ts": 1798432209.932393
+  },
+  "actions": [
+    {
+      "step": "remote_enable",
+      "request_ms": 73.2,
+      "response": {
+        "ok": true,
+        "online": true,
+        "remote": {
+          "enabled": true,
+          "ts": 1798432209.9899812,
+          "heartbeat_sec": 5.0,
+          "reason": "submission_evidence",
+          "last_active_ts": 1798432209.9899812
+        },
+        "remote_enabled": true,
+        "message": "远程控制已开启：板端恢复实时画面与全量菜单"
+      }
+    },
+    {
+      "step": "control_mode",
+      "target": "patrol"
+    },
+    {
+      "step": "safety_block_ack"
+    },
+    {
+      "step": "screenshot",
+      "path": "assets/demo/remote_control_board_20261228.jpg"
+    },
+    {
+      "step": "remote_disable",
+      "response": {
+        "ok": true,
+        "online": true,
+        "remote": {
+          "enabled": false,
+          "ts": 1798432213.0646977,
+          "heartbeat_sec": 5.0,
+          "reason": "evidence_cleanup",
+          "last_active_ts": 1798432211.8073041
+        },
+        "remote_enabled": false,
+        "message": "远程控制已关闭：板端仅保留 5 秒最小心跳，随时可重新开启"
+      }
+    }
+  ],
+  "control_checks": {
+    "mode": {
+      "target_mode": "patrol",
+      "request_ms": 231.6,
+      "response": {
+        "ok": true,
+        "queued": false,
+        "id": "1798432211410757560_d4284ef3",
+        "action": "mode",
+        "result": {
+          "id": "1798432211410757560_d4284ef3",
+          "ts": 1798432211.571465,
+          "ok": true,
+          "action": "mode",
+          "mode": "patrol",
+          "message": "已切到巡检模式",
+          "page": "patrol",
+          "omni_state": "",
+          "ms": 73.8
+        },
+        "message": "已切到巡检模式"
+      }
+    },
+    "remote_ack_blocked": {
+      "request_ms": 152.4,
+      "response": {
+        "ok": false,
+        "queued": false,
+        "id": "1798432211644206141_1d483be7",
+        "action": "tap",
+        "result": {
+          "id": "1798432211644206141_1d483be7",
+          "ts": 1798432211.731102,
+          "ok": false,
+          "action": "tap",
+          "target": "ack",
+          "label": "确认在场",
+          "remote_safety": true,
+          "blocked": true,
+          "error": "安全边界：远程不能「确认在场」——确认在场 / 解除安全告警必须在板端现场操作（远程点击已拦截并记入审计）",
+          "message": "安全边界：远程不能「确认在场」——确认在场 / 解除安全告警必须在板端现场操作（远程点击已拦截并记入审计）"
+        },
+        "message": "安全边界：远程不能「确认在场」——确认在场 / 解除安全告警必须在板端现场操作（远程点击已拦截并记入审计）",
+        "error": "安全边界：远程不能「确认在场」——确认在场 / 解除安全告警必须在板端现场操作（远程点击已拦截并记入审计）"
+      }
+    },
+    "screenshot_command": {
+      "request_ms": 181.8,
+      "ok": true,
+      "queued": true,
+      "screen": {
+        "ok": true,
+        "seq": 1,
+        "ts": 1798432211.8952496,
+        "trigger": "manual",
+        "copy_ms": 0.6,
+        "encode_ms": 25.4,
+        "storage": "ram",
+        "bytes": 60701,
+        "error": ""
+      }
+    }
+  },
+  "audit_entries": [
+    {
+      "kind": "patrol",
+      "action": "remote_toggle",
+      "title": "远程控制：关闭",
+      "summary": "来源：evidence_cleanup",
+      "hash": "28e3767bd83dc56d6273a7a57d5045f0c5515e2e4493b537128430627ff7fa92",
+      "ts": 1798432213.094,
+      "time": "2026-12-28 12:30:13",
+      "meta": {
+        "actor": "remote_console",
+        "remote": true,
+        "enabled": false,
+        "reason": "evidence_cleanup"
+      }
+    },
+    {
+      "kind": "patrol",
+      "action": "remote_blocked",
+      "title": "远程安全操作被拦截：确认在场",
+      "summary": "安全边界：远程不能「确认在场」——确认在场 / 解除安全告警必须在板端现场操作（远程点击已拦截并记入审计）",
+      "hash": "0c77b2b82341ea9cb40742346a824edb0de488bb9919a6477fe6f0e185bdd454",
+      "ts": 1798432211.769,
+      "time": "2026-12-28 12:30:11",
+      "meta": {
+        "actor": "remote_console",
+        "remote": true,
+        "command_id": "1798432211644206141_1d483be7",
+        "action": "tap",
+        "target": "ack",
+        "label": "确认在场",
+        "reason": "safety_boundary",
+        "x": null,
+        "y": null,
+        "text": ""
+      }
+    },
+    {
+      "kind": "patrol",
+      "action": "remote_mode",
+      "title": "远程切模式：patrol",
+      "summary": "已切到巡检模式",
+      "hash": "7044e05401fcf7358d49b6efeb57a5308368f976bafbc69a055a6f3b5b5c752f",
+      "ts": 1798432211.596,
+      "time": "2026-12-28 12:30:11",
+      "meta": {
+        "actor": "remote_console",
+        "remote": true,
+        "command_id": "1798432211410757560_d4284ef3",
+        "action": "mode",
+        "mode": "patrol",
+        "ok": true,
+        "page": "patrol",
+        "error": ""
+      }
+    },
+    {
+      "kind": "patrol",
+      "action": "remote_toggle",
+      "title": "远程控制：开启",
+      "summary": "来源：submission_evidence",
+      "hash": "776184f5a508991313d657dd277db393eecf289952c62c5ed9bcb943606c9631",
+      "ts": 1798432210.014,
+      "time": "2026-12-28 12:30:10",
+      "meta": {
+        "actor": "remote_console",
+        "remote": true,
+        "enabled": true,
+        "reason": "submission_evidence"
+      }
+    }
+  ],
+  "remote_off_verify": {
+    "samples": [
+      {
+        "ts_server": 1798432213.6265993,
+        "board_ts": 1798432213.3633766,
+        "board_seq": 11,
+        "minimal": true,
+        "remote_enabled": false,
+        "heartbeat": true
+      },
+      {
+        "ts_server": 1798432218.8537743,
+        "board_ts": 1798432218.3669393,
+        "board_seq": 12,
+        "minimal": true,
+        "remote_enabled": false,
+        "heartbeat": true
+      }
+    ],
+    "heartbeat_deltas_sec": [
+      5.0
+    ],
+    "minimal": true,
+    "remote_enabled": false
+  },
+  "honest_limits": [
+    "远程控制只做按需查看/控制与设置，不替代真实厨房动态评测或真板实拍成片。",
+    "确认在场/解除安全告警只能设备旁操作；远程点击 ack / 模拟语音会被拦截并写审计。",
+    "截屏只存板端 tmpfs 供实时查看；本脚本只保留一张公开派生截图。",
+    "远程控制关闭后回到 5 秒最小心跳；页面隐藏/锁屏也会自动暂停。"
+  ],
+  "state_remote_on": {
+    "ok": true,
+    "online": true,
+    "bridge_online": true,
+    "device_online": true,
+    "device_state": "online",
+    "device_heartbeat_age_sec": 0.0,
+    "age": 0.33,
+    "remote_enabled": true,
+    "board_remote_enabled": true,
+    "board_minimal": false,
+    "heartbeat_sec": 5.0,
+    "remote": {
+      "enabled": true,
+      "ts": 1798432209.9899812,
+      "reason": "submission_evidence",
+      "heartbeat_sec": 5.0,
+      "last_active_ts": 1798432209.9899812
+    },
+    "board": {
+      "ts": 1798432210.134169,
+      "seq": 4,
+      "page": "patrol",
+      "mode_id": "patrol",
+      "power_state": "active",
+      "mode": "home",
+      "risk": "warn",
+      "low_light_sleep": false,
+      "remote_enabled": true,
+      "buttons": [
+        {
+          "target": "tab_patrol",
+          "label": "巡检",
+          "group": "顶栏",
+          "rect": [
+            308,
+            4,
+            54,
+            44
+          ],
+          "confirm": false,
+          "remote_safety": false
+        },
+        {
+          "target": "tab_recipe",
+          "label": "烹饪",
+          "group": "顶栏",
+          "rect": [
+            366,
+            4,
+            54,
+            44
+          ],
+          "confirm": false,
+          "remote_safety": false
+        },
+        {
+          "target": "voice_btn",
+          "label": "语音",
+          "group": "顶栏",
+          "rect": [
+            168,
+            4,
+            112,
+            44
+          ],
+          "confirm": false,
+          "remote_safety": false
+        },
+        {
+          "target": "exit",
+          "label": "退出",
+          "group": "顶栏",
+          "rect": [
+            544,
+            4,
+            80,
+            44
+          ],
+          "confirm": true,
+          "remote_safety": false
+        },
+        {
+          "target": "tab_audit",
+          "label": "记录",
+          "group": "顶栏",
+          "rect": [
+            424,
+            4,
+            54,
+            44
+          ],
+          "confirm": false,
+          "remote_safety": false
+        },
+        {
+          "target": "patrol",
+          "label": "自动巡检",
+          "group": "底部菜单",
+          "rect": [
+            16,
+            382,
+            146,
+            74
+          ],
+          "confirm": false,
+          "remote_safety": false
+        },
+        {
+          "target": "patrol_manual",
+          "label": "手动巡检",
+          "group": "底部菜单",
+          "rect": [
+            170,
+            382,
+            146,
+            74
+          ],
+          "confirm": false,
+          "remote_safety": false
+        },
+        {
+          "target": "toggle_mode",
+          "label": "切到离开厨房",
+          "group": "底部菜单",
+          "rect": [
+            324,
+            382,
+            146,
+            74
+          ],
+          "confirm": false,
+          "remote_safety": false
+        },
+        {
+          "target": "ack",
+          "label": "确认在场",
+          "group": "底部菜单",
+          "rect": [
+            478,
+            382,
+            146,
+            74
+          ],
+          "confirm": false,
+          "remote_safety": true
+        }
+      ],
+      "modes": [
+        {
+          "id": "patrol",
+          "label": "巡检模式",
+          "target": "tab_patrol",
+          "active": true,
+          "available": true
+        },
+        {
+          "id": "recipe",
+          "label": "烹饪模式",
+          "target": "tab_recipe",
+          "active": false,
+          "available": true
+        },
+        {
+          "id": "voice",
+          "label": "语音模式",
+          "target": "voice_btn",
+          "active": false,
+          "available": true
+        },
+        {
+          "id": "audit",
+          "label": "记录",
+          "target": "tab_audit",
+          "active": false,
+          "available": true
+        }
+      ],
+      "status": "待机",
+      "recipe_status": "上次未完 · 玉米排骨汤 7/8 · 约14小时前 · 说「继续做」",
+      "cook_step": "",
+      "dish_name": "",
+      "pool_confirm": true
+    },
+    "screen": {},
+    "events": [
+      {
+        "ts": 1798432210.1325014,
+        "type": "remote",
+        "ok": true,
+        "enabled": true,
+        "message": "远程控制已开启"
+      },
+      {
+        "ts": 1798432195.5071476,
+        "type": "remote",
+        "ok": true,
+        "enabled": false,
+        "message": "远程控制已关闭（仅保留 5 秒最小心跳）"
+      },
+      {
+        "ts": 1798431760.9670277,
+        "type": "remote",
+        "ok": true,
+        "enabled": true,
+        "message": "远程控制已开启"
+      },
+      {
+        "ts": 1798426877.4985862,
+        "type": "remote",
+        "ok": true,
+        "enabled": false,
+        "message": "远程控制已关闭（仅保留 5 秒最小心跳）"
+      },
+      {
+        "ts": 1798425954.3223937,
+        "type": "remote",
+        "ok": true,
+        "enabled": false,
+        "message": "远程控制已关闭（仅保留 5 秒最小心跳）"
+      },
+      {
+        "ts": 1798425299.4113348,
+        "type": "remote",
+        "ok": true,
+        "enabled": false,
+        "message": "远程控制已关闭（仅保留 5 秒最小心跳）"
+      }
+    ],
+    "server_ts": 1798432210.4682238
+  },
+  "full_state_heartbeat": {
+    "seq_before": 4,
+    "seq_after": 6,
+    "delta_sec": 0.9
+  },
+  "screenshot": {
+    "http_code": 200,
+    "download_ms": 112.6,
+    "bytes": 60701,
+    "sha256": "66c0d195a678a9600c40e3435b307fe25f9f652d60e1f0a8325a8ce956ff06de",
+    "size": [
+      640,
+      480
+    ],
+    "source": "/api/hw-test/screen.jpg?seq=1&t=1798432211.8952496",
+    "saved_to": "assets/demo/remote_control_board_20261228.jpg"
+  },
+  "state_after_actions": {
+    "ok": true,
+    "online": true,
+    "bridge_online": true,
+    "device_online": true,
+    "device_state": "online",
+    "device_heartbeat_age_sec": 0.3,
+    "age": 0.28,
+    "remote_enabled": true,
+    "board_remote_enabled": true,
+    "board_minimal": false,
+    "heartbeat_sec": 5.0,
+    "remote": {
+      "enabled": true,
+      "ts": 1798432209.9899812,
+      "reason": "submission_evidence",
+      "heartbeat_sec": 5.0,
+      "last_active_ts": 1798432211.8073041
+    },
+    "board": {
+      "ts": 1798432212.496389,
+      "seq": 9,
+      "page": "patrol",
+      "mode_id": "patrol",
+      "power_state": "active",
+      "mode": "home",
+      "risk": "warn",
+      "low_light_sleep": false,
+      "remote_enabled": true,
+      "buttons": [
+        {
+          "target": "tab_patrol",
+          "label": "巡检",
+          "group": "顶栏",
+          "rect": [
+            308,
+            4,
+            54,
+            44
+          ],
+          "confirm": false,
+          "remote_safety": false
+        },
+        {
+          "target": "tab_recipe",
+          "label": "烹饪",
+          "group": "顶栏",
+          "rect": [
+            366,
+            4,
+            54,
+            44
+          ],
+          "confirm": false,
+          "remote_safety": false
+        },
+        {
+          "target": "voice_btn",
+          "label": "语音",
+          "group": "顶栏",
+          "rect": [
+            168,
+            4,
+            112,
+            44
+          ],
+          "confirm": false,
+          "remote_safety": false
+        },
+        {
+          "target": "exit",
+          "label": "退出",
+          "group": "顶栏",
+          "rect": [
+            544,
+            4,
+            80,
+            44
+          ],
+          "confirm": true,
+          "remote_safety": false
+        },
+        {
+          "target": "tab_audit",
+          "label": "记录",
+          "group": "顶栏",
+          "rect": [
+            424,
+            4,
+            54,
+            44
+          ],
+          "confirm": false,
+          "remote_safety": false
+        },
+        {
+          "target": "patrol",
+          "label": "自动巡检",
+          "group": "底部菜单",
+          "rect": [
+            16,
+            382,
+            146,
+            74
+          ],
+          "confirm": false,
+          "remote_safety": false
+        },
+        {
+          "target": "patrol_manual",
+          "label": "手动巡检",
+          "group": "底部菜单",
+          "rect": [
+            170,
+            382,
+            146,
+            74
+          ],
+          "confirm": false,
+          "remote_safety": false
+        },
+        {
+          "target": "toggle_mode",
+          "label": "切到离开厨房",
+          "group": "底部菜单",
+          "rect": [
+            324,
+            382,
+            146,
+            74
+          ],
+          "confirm": false,
+          "remote_safety": false
+        },
+        {
+          "target": "ack",
+          "label": "确认在场",
+          "group": "底部菜单",
+          "rect": [
+            478,
+            382,
+            146,
+            74
+          ],
+          "confirm": false,
+          "remote_safety": true
+        }
+      ],
+      "modes": [
+        {
+          "id": "patrol",
+          "label": "巡检模式",
+          "target": "tab_patrol",
+          "active": true,
+          "available": true
+        },
+        {
+          "id": "recipe",
+          "label": "烹饪模式",
+          "target": "tab_recipe",
+          "active": false,
+          "available": true
+        },
+        {
+          "id": "voice",
+          "label": "语音模式",
+          "target": "voice_btn",
+          "active": false,
+          "available": true
+        },
+        {
+          "id": "audit",
+          "label": "记录",
+          "target": "tab_audit",
+          "active": false,
+          "available": true
+        }
+      ],
+      "status": "待机",
+      "recipe_status": "上次未完 · 玉米排骨汤 7/8 · 约14小时前 · 说「继续做」",
+      "cook_step": "",
+      "dish_name": "",
+      "pool_confirm": true
+    },
+    "screen": {
+      "ts": 1798432212.193944,
+      "seq": 2,
+      "ok": true,
+      "req_id": "1798432212065634439_be3a3dd9",
+      "trigger": "timer",
+      "width": 640,
+      "height": 480,
+      "bytes": 60712,
+      "copy_ms": 0.59,
+      "encode_ms": 23.0,
+      "capture_ms": 25.8,
+      "file": "screen.jpg",
+      "storage": "ram",
+      "error": ""
+    },
+    "events": [
+      {
+        "ts": 1798432211.7677863,
+        "type": "tap",
+        "phase": "blocked",
+        "id": "1798432211644206141_1d483be7",
+        "action": "tap",
+        "ok": false,
+        "target": "ack",
+        "label": "确认在场",
+        "remote_safety": true,
+        "message": "安全边界：远程不能「确认在场」——确认在场 / 解除安全告警必须在板端现场操作（远程点击已拦截并记入审计）",
+        "error": "安全边界：远程不能「确认在场」——确认在场 / 解除安全告警必须在板端现场操作（远程点击已拦截并记入审计）"
+      },
+      {
+        "ts": 1798432211.5947962,
+        "type": "mode",
+        "id": "1798432211410757560_d4284ef3",
+        "ok": true,
+        "mode": "patrol",
+        "message": "已切到巡检模式",
+        "page": "patrol",
+        "omni_state": ""
+      },
+      {
+        "ts": 1798432210.1325014,
+        "type": "remote",
+        "ok": true,
+        "enabled": true,
+        "message": "远程控制已开启"
+      },
+      {
+        "ts": 1798432195.5071476,
+        "type": "remote",
+        "ok": true,
+        "enabled": false,
+        "message": "远程控制已关闭（仅保留 5 秒最小心跳）"
+      },
+      {
+        "ts": 1798431760.9670277,
+        "type": "remote",
+        "ok": true,
+        "enabled": true,
+        "message": "远程控制已开启"
+      },
+      {
+        "ts": 1798426877.4985862,
+        "type": "remote",
+        "ok": true,
+        "enabled": false,
+        "message": "远程控制已关闭（仅保留 5 秒最小心跳）"
+      }
+    ],
+    "server_ts": 1798432212.7736962
+  },
+  "state_final": {
+    "ok": true,
+    "online": true,
+    "bridge_online": true,
+    "device_online": true,
+    "device_state": "online",
+    "device_heartbeat_age_sec": 0.5,
+    "age": 0.53,
+    "remote_enabled": false,
+    "board_remote_enabled": false,
+    "board_minimal": true,
+    "heartbeat_sec": 5.0,
+    "remote": {
+      "enabled": false,
+      "ts": 1798432213.0646977,
+      "reason": "evidence_cleanup",
+      "heartbeat_sec": 5.0,
+      "last_active_ts": 1798432211.8073041
+    },
+    "board": {
+      "ts": 1798432218.3669393,
+      "seq": 12,
+      "page": "patrol",
+      "mode_id": "patrol",
+      "power_state": "active",
+      "mode": "home",
+      "risk": "warn",
+      "low_light_sleep": false,
+      "minimal": true,
+      "heartbeat": true,
+      "remote_enabled": false,
+      "buttons": [],
+      "modes": []
+    },
+    "screen": {
+      "ts": 1798432212.193944,
+      "seq": 2,
+      "ok": true,
+      "req_id": "1798432212065634439_be3a3dd9",
+      "trigger": "timer",
+      "width": 640,
+      "height": 480,
+      "bytes": 60712,
+      "copy_ms": 0.59,
+      "encode_ms": 23.0,
+      "capture_ms": 25.8,
+      "file": "screen.jpg",
+      "storage": "ram",
+      "error": ""
+    },
+    "events": [
+      {
+        "ts": 1798432213.3625755,
+        "type": "remote",
+        "ok": true,
+        "enabled": false,
+        "message": "远程控制已关闭（仅保留 5 秒最小心跳）"
+      },
+      {
+        "ts": 1798432211.7677863,
+        "type": "tap",
+        "phase": "blocked",
+        "id": "1798432211644206141_1d483be7",
+        "action": "tap",
+        "ok": false,
+        "target": "ack",
+        "label": "确认在场",
+        "remote_safety": true,
+        "message": "安全边界：远程不能「确认在场」——确认在场 / 解除安全告警必须在板端现场操作（远程点击已拦截并记入审计）",
+        "error": "安全边界：远程不能「确认在场」——确认在场 / 解除安全告警必须在板端现场操作（远程点击已拦截并记入审计）"
+      },
+      {
+        "ts": 1798432211.5947962,
+        "type": "mode",
+        "id": "1798432211410757560_d4284ef3",
+        "ok": true,
+        "mode": "patrol",
+        "message": "已切到巡检模式",
+        "page": "patrol",
+        "omni_state": ""
+      },
+      {
+        "ts": 1798432210.1325014,
+        "type": "remote",
+        "ok": true,
+        "enabled": true,
+        "message": "远程控制已开启"
+      },
+      {
+        "ts": 1798432195.5071476,
+        "type": "remote",
+        "ok": true,
+        "enabled": false,
+        "message": "远程控制已关闭（仅保留 5 秒最小心跳）"
+      },
+      {
+        "ts": 1798431760.9670277,
+        "type": "remote",
+        "ok": true,
+        "enabled": true,
+        "message": "远程控制已开启"
+      }
+    ],
+    "server_ts": 1798432218.901733
+  },
+  "elapsed_sec": 12.3
+}

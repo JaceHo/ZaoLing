@@ -37,3 +37,8 @@
 - 03/05 改用 2026-12-28 live 管理台/板端当前屏幕；旧的 22:53 管理台截图不再作为自动巡检/闭环主画面。
 - 04 底部 `/capture` 截图展示的是「补充食材」场景标签；巡检补拍在画面上以同一页的场景隔离说明表达，不拿补充食材记录冒充巡检记录。
 - 05/07/09 的标注示意段仍保留 `MOTION MIMIC` / 示意补位，不因新增 live 页面而改称真板动态成片。
+
+## 12:30 远程控制补充证据（独立文件，不替换视频中 10:31 live 页面）
+
+- 新增真板 640×480 当前屏幕 `assets/demo/remote_control_board_20261228.jpg`（60,701B，SHA-256 `66c0d195…`），来自 `scripts/collect_remote_control_evidence.py --apply`；详见 `docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md` 与 `data/remote_control_evidence_20261228.json`。
+- 该次实测覆盖：远程开启 → 全量状态心跳（seq 4→6 / 0.90s）→ `mode=patrol` 控制成功 → 远程点 `ack` 被安全边界拦截并写审计 → 手动截屏 → 关闭远程 → 5.0s 最小心跳；4 条审计记录含 SHA-256。它是单次链路证据，不是 30 分钟长稳，也不替代 F5 真板动态实拍终稿。

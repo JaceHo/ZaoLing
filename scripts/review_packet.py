@@ -189,12 +189,20 @@ def _pending_items(root: Path) -> list[str]:
         p for p in all_vids if "draft" not in p.name.lower() and "animatic" not in p.name.lower()
     ]
     if not final_vids:
-        draft = next((p for p in all_vids if "draft" in p.name.lower()
-                      or "animatic" in p.name.lower()), None)
+        preferred = video_dir / "zaoling_showcase_hybrid_draft_20261228.mp4"
+        draft = preferred if preferred.exists() else next(
+            (p for p in all_vids if "draft" in p.name.lower()
+             or "animatic" in p.name.lower()), None)
         if draft is not None:
-            pending.append(
-                "演示视频（真板实拍成片，≤3 分钟，必须含板端实拍画面与判定的动作落地；"
-                f"已有分镜草稿 `{draft.relative_to(root)}`，需替换真拍镜头后导出成片）")
+            if draft == preferred:
+                pending.append(
+                    "演示视频（真板实拍成片，≤3 分钟，必须含板端实拍画面与判定的动作落地；"
+                    f"已有 30 拍成片候选 `{draft.relative_to(root)}`（160.5s；8 拍 MOTION MIMIC 共 40.5s，画面内标注），"
+                    "需补 P0 真板动态并导出非 draft 终稿）")
+            else:
+                pending.append(
+                    "演示视频（真板实拍成片，≤3 分钟，必须含板端实拍画面与判定的动作落地；"
+                    f"已有分镜草稿 `{draft.relative_to(root)}`，需替换真拍镜头后导出成片）")
         else:
             pending.append("演示视频文件（≤3 分钟，必须含板端实拍画面与判定的动作落地）")
     return pending
@@ -348,10 +356,11 @@ def render_packet(res: dict) -> str:
       f"动作 {fe.get('actions')}；链校验 ok={chain.get('ok')} count={chain.get('count')} | "
       f"{'PASS' if failure.get('risk') == 'unknown' and chain.get('ok') else 'FAIL'} |")
     missing = res.get("missing") or []
+    video_pending = any(str(x).startswith("演示视频") for x in pending_all)
     a(f"| F5 必交材料清单 | 必查文件 {len(REQUIRED_FILES) - len(missing)}/{len(REQUIRED_FILES)}"
       + (f"（缺：{'、'.join(missing)}）" if missing else "")
       + f"；板上证据{'已采' if board_ok else 'PENDING'}；视频"
-      + ("PENDING" if "演示视频文件" in pending_all else "已就位")
+      + ("PENDING" if video_pending else "已就位")
       + f" | {'PASS' if not missing else 'FAIL'} |")
     a(f"| F6 口径一致性 | claims_lint {len(claims.get('checked', []))} 个对外文件、"
       f"违规 {len(claims.get('violations', []))} 条（隐私精确版 + 禁绝对化） | "
@@ -374,7 +383,7 @@ def render_packet(res: dict) -> str:
     a("| W4 传播钩子 | `docs/PITCH.md` / `docs/STRATEGY-DISTRIBUTION.md` | PASS |")
     a(f"| W5 隐私一处不漏 | claims_lint ok={claims.get('ok')}；隐私精确版见 `docs/PITCH.md` §0.1 | "
       f"{'PASS' if claims.get('ok') else 'FAIL'} |")
-    a("| W6 叙事分散 | `docs/PITCH.md` 一条主线：一机双专家（先胜后战 / 成本账）；材料入口 `SUBMISSION-CHEATSHEET.md` | PASS |")
+    a("| W6 叙事分散 | 一条主线：一个 Agent，3 个技能，帮你打理厨房（巡检/烹饪/语音）；材料入口 `docs/SUBMISSION-CHEATSHEET.md` + `docs/SUBMISSION-READINESS-2026-12-28-R3.md` | PASS |")
     a("")
     a("## 3. 实测数字（dev）")
     a("")

@@ -1,7 +1,7 @@
 # 评委复现一页纸（JUDGE QUICKSTART）
 
-> 一条主线：**同一块松果CAM = 灶台哨兵 + 灶台私厨**；机制 = 双模式时序状态机 + 决策时序（先盘点后推荐）
-> + 多模态证据链 + 本地 MiniCPM/预筛降本。所有数字可现场复跑，未测项在 `docs/EVAL.md` 明示。
+> 一条主线：**一个 Agent，3 个技能，帮你打理厨房**——同一块松果 CAM 上巡检（自动/手动多图）、烹饪（食材池→163 道本地菜谱→分步/任务栈/家庭营养记忆）与语音（上下文自由问答）共用相机与状态机；机制 = 双模式时序状态机 + 决策时序（先盘点后推荐）+ 动作验证/证据链 + 本地 MiniCPM/预筛降本。所有数字可现场复跑，未测项在 `docs/EVAL.md` 明示。
+> 成片状态：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（160.5s / 30 拍 / VXO `0.0586` PASS）；8 拍 `MOTION MIMIC` 画面内标注，**F5 真板动态终稿仍 pending=1**；总表见 `docs/SUBMISSION-READINESS-2026-12-28-R3.md`。
 
 ## 1. 硬件/模型分工（先看这一张）
 
@@ -9,7 +9,8 @@
 - 视觉语义：qa 默认官方 MAP `MiniCPM-V-4.7-1B`；可切换 **LAN 本地 MiniCPM-V 4.7-1B**（dev 默认同款，`docs/LOCAL-MODEL.md`）；
 - 实时问答：MAP `MiniCPM-o 5.5 Realtime`（qa 默认；板端）或本地 `MiniCPM-o 4.5 GGUF`（dev）；
 - 断网：unknown 转人工 + 本地提示音/缓存 + 状态机继续计时（不假报 safe）；
-- 闲时省电：默认 30s 降亮 / 90s 熄屏，安全巡检与语音唤醒保持；触摸/语音/告警秒级恢复（`docs/POWER-SLEEP.md`）。
+- 闲时省电：默认 30s 降亮 / 90s 熄屏，安全巡检与语音唤醒保持；触摸/语音/告警秒级恢复（`docs/POWER-SLEEP.md`）。2026-12-22 真板基准：背光 49.47→24.21→0、唤醒预览 156/267ms、CPU 32.94%→20.03%；**2026-12-28 新逻辑（熄屏相机 1fps / 巡检 300s 退避 / 60-120-180s VLM 窗口）仅代码+单测，无新真板量化复测**。
+- 远程控制：管理台 `/control` 按需查看/控制/截屏/日志；开启约 0.4–0.5s 上报、关闭 5s 最小心跳；远程点「确认在场」被安全边界拦截并写审计（`docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`）；手机远程确认仍规划中。
 
 ## 2. 5 分钟复现（Mac dev，无需板）
 
@@ -48,7 +49,9 @@ ssh camai 'cd /maixapp/zaoling && KITCHEN_ENV=qa \
 | 饮食记忆/营养粗估 | `docs/NUTRITION-MEMORY.md`、`docs/CRO-AUDIT-2026-12-22-NUTRITION-MEMORY.md`；`pytest tests/test_nutrition_memory.py tests/test_nutrition_ui_integration.py -q`（内核 140 passed/2 skipped + UI 集成 14 passed；粗估±30%，非医疗建议） |
 | 全量测试 | `pytest tests/ -q`（用例收集/通过数以 `docs/METRICS.md` 与现场输出为准） |
 | 口径守卫 | `scripts/claims_lint.py` + `docs/REVIEW-PACKET.md` |
-| 演示脚本 | `docs/DEMO-SCRIPT.md`（唯一 3 分钟版；手机远程确认标为规划中） |
+| 演示脚本 | `docs/DEMO-SCRIPT.md`（3 技能 30 拍版；手机远程确认标为规划中）· `docs/SHOWCASE-VIDEO-2026-12-28.md`（逐拍时间线） |
+| 远程控制证据 | `docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`、`data/remote_control_evidence_20261228.json`、`assets/demo/remote_control_board_20261228.jpg`（真板 640×480；开启/控制/安全拦截/截屏/关闭 5s 心跳 + 4 条审计哈希） |
+| 当前投稿总表 | `docs/SUBMISSION-READINESS-2026-12-28-R3.md`（F5 仍 pending；W2/W6 未完成项如实列出） |
 
 ## 5. 隐私精确口径（与 `docs/PITCH.md` §0.1 一致）
 

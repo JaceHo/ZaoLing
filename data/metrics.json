@@ -2,7 +2,7 @@
   "schema": 1,
   "git": {
     "branch": "main",
-    "commit": "ef39f13",
+    "commit": "1f99efb",
     "dirty": true
   },
   "recipes": {
@@ -101,7 +101,7 @@
       "camera_eco_interval_s": 1.0,
       "camera_normal_interval_s": 0.25
     },
-    "note": "唤醒预览时延=休眠中被触摸/语音唤醒到首帧预览刷新；音频保持监听（idle_sleep_audio=false）"
+    "note": "唤醒预览时延=休眠中被触摸/语音唤醒到首帧预览刷新；音频保持监听（idle_sleep_audio=false）；2026-12-28 起新增熄屏 1fps/巡检 300s 退避/60-120-180s VLM 窗口（代码+单测），本表仍是 2026-12-22 真板基准，新逻辑尚无新真板量化复测"
   },
   "map_latency": {
     "source": "data/map_latency.json",
@@ -195,6 +195,36 @@
       },
       "restarts": 0
     },
+    "soak_post_fix_latest": {
+      "verdict": "WARN",
+      "samples": 13,
+      "duration_sec": 361.95,
+      "reasons": [
+        "stale_audit_samples=3"
+      ],
+      "console": {
+        "probed": true,
+        "failures": 0,
+        "latency_ms": {
+          "p50": 34.7,
+          "max": 321.3
+        }
+      },
+      "memory_avail_mb": {
+        "min": 94.2,
+        "p50": 101.1,
+        "max": 104.1
+      },
+      "app_rss_mb": {
+        "min": 94.8,
+        "p50": 101.7,
+        "max": 118.9
+      },
+      "restarts": 0,
+      "source": "data/board_soak_postfix_20261227.json",
+      "hostkind": "board",
+      "note": "2026-12-27 12-27 真板 clean 部署后 361.95s soak：WARN 仅 stale_audit_samples=3（熄屏休眠审计静默），0 重启/0 console 失败"
+    },
     "soak_pre_fix": {
       "verdict": "FAIL",
       "samples": 15,
@@ -249,7 +279,7 @@
       },
       "restarts": 0,
       "source": "data/board_soak_24h_inprogress.json",
-      "note": "post-fix 24h soak 5 分钟阶段快照，仍在板端运行，未满 24h"
+      "note": "历史 2026-12-23 5 分钟阶段快照（非当前 post-fix 24h 终态；post-fix 24h 仍未跑）"
     }
   },
   "feedback": {
@@ -268,10 +298,10 @@
     "spec_doc": "docs/FEEDBACK-SPEC.md"
   },
   "tests": {
-    "collected": 2269,
+    "collected": 2283,
     "command": "pytest --collect-only -q tests",
     "ok": true
   },
-  "generated_at": "2026-12-27T23:14:07+0800",
+  "generated_at": "2026-12-28T12:44:27+0800",
   "recompute": "python3 scripts/metrics_report.py"
 }

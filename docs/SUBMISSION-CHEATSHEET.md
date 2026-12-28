@@ -1,12 +1,12 @@
-# 提交速查一页纸（R8 · 申请问卷可直接粘贴）
+# 提交速查一页纸（R9 · 申请问卷可直接粘贴）
 
-> 2026-12-23 版（品牌更新为 灶灵 ZaoLing）；硬数字统一见 `docs/METRICS.md`（由 `scripts/metrics_report.py` 现场复算生成），`scripts/coverage_report.py` 可复算菜谱覆盖。
+> 2026-12-28 版（3 技能 30 拍口径；硬数字统一见 `docs/METRICS.md`，由 `scripts/metrics_report.py` 现场复算生成），`scripts/coverage_report.py` 可复算菜谱覆盖。
 
 ## 项目名称
-**灶灵 ZaoLing —— 一块板，三种模式：巡检模式盯灶台，烹饪模式教做菜，语音模式带上下文自由问答**
+**灶灵 ZaoLing —— 一个 Agent，3 个技能，帮你打理厨房：巡检看安全，烹饪管一餐，语音随时问**
 
 ## 一句话
-别人在检查灶台，我们在替全家盯着灶台、顺手教你做菜：同一块松果CAM，双模式时序状态机做无人值守灶台盯防，确定性检索+语音做「灶台私厨」料理教学。
+同一块松果 CAM 上，一个 Agent 用 3 个技能打理厨房：巡检（自动 + 手机多图）盯无人值守风险，烹饪（三源食材池 + 163 道本地菜谱）教做菜，语音带当前厨房上下文自由问答；动作→验证→带图事件进 SHA-256 哈希链，可回看可复核。
 
 ## 官方四方向命中
 ① 智能家居/家庭中枢 = 巡检模式正命中 · ③ 教学/学习助手 = 烹饪模式骨架同构（识别→分步→问答，语音模式带上下文追问）· ②④ 预留扩展位/诚实未覆盖（`PITCH.md` §4）。
@@ -21,25 +21,28 @@
 
 每条 Event 落盘含 `source|verdict|confidence|score|actions|evidence|SHA-256链`（`kitchen/events.py`），无人工环节。
 
-## 三个硬数字
-- 全量测试收集/通过数以 `docs/METRICS.md`（`pytest --collect-only -q` 现场解析）为准；**163 道真实菜谱**（UGC 结构化+策展，非模型随机生成），常见食材池 82/82 覆盖（ratio 1.0）、高频 20 样全 ≥2 道（`scripts/coverage_report.py`）；带计时菜谱 17 道、0 越界；
-- **本机 VLM 延迟**：4.7-1B 冷启首图 3.47s，热态夹具 0.44–0.62s（2026-12-23 冒烟）；4.6 历史基线 4–12s/帧；板上 MAP 实测 p50 1.29s / max 1.62s（3/3）；局域网本地 MiniCPM-V 4.6 历史单样本 8.48s；据此否决连续盘点与生成式菜谱（实测证据 `EVAL.md`）。
+## 三组硬证据
+- 全量测试以 `docs/METRICS.md` 现场复算为准（`pytest --collect-only -q` 解析）；**163 道真实菜谱**（UGC 结构化+策展，非模型随机生成），常见食材池 82/82 覆盖（ratio 1.0）、高频 20 样全 ≥2 道（`scripts/coverage_report.py`）；带计时菜谱 17 道、0 越界；
+- **视觉/语音延迟**：本机 VLM 4.7-1B 冷启首图 3.47s、热态夹具 0.44–0.62s（2026-12-23 冒烟）；板上 MAP 实测 p50 1.29s / max 1.62s（3/3）；真实厨房静态机位预筛省 58.3–75.0%；断网 MAP → risk=unknown 不假报 safe（`EVAL.md`）。
+- **成片与证据**：2026-12-28 30 拍 3 技能成片候选 `video/zaoling_showcase_hybrid_draft_20261228.mp4`（160.5s，VXO `L_VXO 0.1254→0.0586` PASS/healthy；8 拍标注示意，F5 真板动态终稿仍 pending）；远程控制单次证据 `docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`（真板截屏 640×480、远程切换/安全拦截审计哈希）；真实厨房 6 场景动态评测与 post-fix 24h 仍未完成。
 
 ## 撞车结论（2026-12-18 终扫）
 「厨房/灶台监控」在 B站/小红书/GitHub/公开网页 **0 命中**；Discord `#showcase` 为盲区待人工复核（`COLLISION-SCAN-2026-12-18.md`）。与最强竞品差异见 `COMPETITION.md`。
 
-## 提交前最终闸门（2026-12-20 新增）
+## 提交前最终闸门（2026-12-28 更新）
 ```bash
+/opt/homebrew/opt/python@3.12/bin/python3.12 -m pytest -q tests   # 全量测试（以实跑为准）
 python3 scripts/claims_lint.py                     # 隐私/效果口径 + 菜谱数字一致（0 违规才过）
-python3 scripts/review_packet.py --live --strict   # 硬闸 + PENDING 清零（板证据/板数字/视频/EVAL 未测项）
+python3 scripts/review_packet.py --live            # 刷新证据包；F5 真板动态终稿未补前 pending=1
+python3 scripts/review_packet.py --live --strict   # 补完真板动态终稿后必须 PASS（当前预期 FAIL）
 ```
 
-产物 `docs/REVIEW-PACKET.md` 把初审 F1–F6 与终评 W1–W6 逐条对到可复算证据（黄金路径实跑、哈希链、测试收集数、菜谱覆盖、口径扫描）。`--strict` 只在板到、EVAL 回填、视频就位后通过；在此之前带着 PENDING 如实提交，不删项不造数。
+产物 `docs/REVIEW-PACKET.md` 把初审 F1–F6 与终评 W1–W6 逐条对到可复算证据；`docs/SUBMISSION-READINESS-2026-12-28-R3.md` 是当前总表。`--strict` 只在真板动态终稿补齐后通过；在此之前带着 F5 PENDING 如实提交，不删项不造数。
 
 ## 隐私口径（精确版）
 本地状态机闭环；视觉语义理解仅推理帧走官方 MAP API（不留存转发，条款以官方为准）；出网仅限：① 推理帧 ② 结构化事件（类型/时间/SHA-256 哈希）；**非连续录像、只在判定时刻抓单帧**。
 
-## GitHub 状态与核验（已于 2026-12-23 设为 public）
+## GitHub 状态与核验（public，2026-12-28 已推送最新材料）
 - 公开仓库：`JaceHo/ZaoLing`（默认分支 `main`；MIT 许可 `LICENSE`）；
 - 公开后用无 Cookie 请求核验：
 ```bash

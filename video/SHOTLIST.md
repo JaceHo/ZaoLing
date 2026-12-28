@@ -1,41 +1,58 @@
-# 《灶灵 ZaoLing》演示视频分镜草稿
+# 《灶灵 ZaoLing》演示视频镜头表（2026-12-28 · 30 拍 3 技能版）
 
-> 当前产物：`video/zaoling_demo_animatic_draft.mp4`（约 170s ≤ 3min）+ 原声真实素材预剪 `video/zaoling_real_footage_preview_draft_20261227.mp4`（约 66s）。
-> **两份都仍是 DRAFT，不是真板实拍成片**：动画草稿由分镜卡 + 已接入的真实素材镜头 + 合成配音组成；
-> 真实素材预剪保留原声与听写字幕，但安全告警 / 设备旁确认 / 语音模式等 P0 镜头仍缺。
-> 真板实拍镜头到位后，按编号替换 `video/shots/` 并重跑脚本导出终稿。
+> 当前产物：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（**160.5s / 30 拍 / 1920×1080 / 24fps / 32,727,684B / SHA-256 `39519bf8…`**）；VXO `L_VXO 0.1254→0.0586` PASS/healthy；字幕 30 条；接触表 `video/storyboard_showcase_contact_sheet_20261228.png`（5×6）。
+> **文件名保留 `hybrid_draft`，不是终稿**：30 拍中有 **8 拍 `MOTION MIMIC` 示意补位共 40.5s（25.2%）**，均画面内标注；`scripts/review_packet.py` F5 保持 `pending=1`。补 P0 真板动态镜头后按 `scripts/build_showcase_film_microbeats.py` 重渲正式终稿。
+> 历史产物（只作存档）：170s 分镜草稿 `video/zaoling_demo_animatic_draft.mp4`、66s 原声预剪 `video/zaoling_real_footage_preview_draft_20261227.mp4`、`video/shots/01/07/09.mp4`。这三段真实素材仍被 `scripts/ingest_desktop_media.py` 自动检测并接入历史动画草稿 v3；30 拍成片另用 `video/clips/d7_*_20261227.mp4` 与 live 静帧，下表保留自动检测登记。
 
-## 分镜表（与 `docs/DEMO-SCRIPT.md` 170s 版一致）
+| 镜号 | 真实素材文件 | 取代 | 状态 |
+|---|---|---|---|
+| 01 | `video/shots/01.mp4`（真厨房全景 + 真板硬件） | 01 厨房全景 / 真板硬件 | 真实素材已接入（历史动画草稿 v3） |
+| 07 | `video/shots/07.mp4`（真板 + 完成态） | 07 真板完成态 | 真实素材已接入（历史动画草稿 v3） |
+| 09 | `video/shots/09.mp4`（真实灶台 B-roll + 片尾） | 09 片尾 | 真实素材已接入（历史动画草稿 v3） |
 
-| # | 时长 | 画面 | 口径要点 | 当前素材状态（脚本自动检测） |
+## 当前 30 拍与素材状态
+
+| 拍 | 时间 | 场景 | 素材状态 | 口径要点 |
 |---|---|---|---|---|
-| 01 | 12s | 一块板，三种模式 | 厨房台面，松果 CAM 显示实时相机；用户说「我出门了」 | ✅ 真实素材已接入 `video/shots/01.mp4` · 厨房全景 + 真板实拍（2026-12-27 原片剪辑） · 仍标 DRAFT，待补其他镜头后导出终稿 |
-| 02 | 25s | 同一帧，看三个目标 | 屏幕逐条弹出同帧三目标判定卡：灶台 / 水槽 / 人在场 | 真实板端界面截图 · 真板动态实拍待补 |
-| 03 | 12s | 不等你问，先说结论 | 设备语音汇报：「今天厨房一切正常」 | 管理台真实截图 · 语音实拍待补 |
-| 04 | 35s | 离开厨房 ≠ 离开画框 | 反例：已出门、灶台仍有余温 → danger → 语音喊话 + 手机推送 | 真实管理台截图 · danger 真板实拍待补 |
-| 05 | 18s | 设备旁说一句「我在这里」 | 设备旁说「我在这里」→ 确认窗口内降级 safe | 分镜示意 · 真实确认动作待补拍 |
-| 06 | 20s | 随时追问，把话说圆 | 边做边问：问「鸡蛋要煎多久？」→ 实时问答/复述 | 分镜示意 · 顺序多轮 / USB 路径待实拍 |
-| 07 | 25s | 同一块板，烹饪模式 | 说「今天吃什么」→ 食材池确认 → 推荐 → 分步语音 + 计时 | ✅ 真实素材已接入 `video/shots/07.mp4` · 管理台核对/推荐/unknown + 真板完成态（2026-12-27 原片剪辑） · 仍标 DRAFT，待补其他镜头后导出终稿 |
-| 08 | 18s | 每一步，都留证据 + 架构一页图 | 事件链 + 动作验证 → 本地 MiniCPM 三层混合架构一页图（08 后半） | 真实管理台截图 + 自动生成架构图 · 真板实拍待补（仍可整段替换） |
-| 09 | 5s | 灶灵 ZaoLing | 我家厨房请了个「灶灵」——替我盯灶，也教我开小灶 | ✅ 真实素材已接入 `video/shots/09.mp4` · 真实灶台 B-roll + outro（2026-12-27 原片剪辑） · 仍标 DRAFT，待补其他镜头后导出终稿 |
+| s01a–b | 0:00–0:06 | 片头 · 一个 Agent / 3 个技能 | ✅ 真实厨房静帧 + 排版 | 2.9s 身份句；3 技能徽章 6s 内完成 |
+| s02a–b | 0:06–0:18 | 总览 · 3 技能共用一块板 / live 入口 | ✅ 真实厨房/真板片段 + 4 张 2026-12-28 live 卡 | 管理台 / `/capture` / `/control` / 真实食材同链路 |
+| s03a–c | 0:18–0:33 | 自动巡检 · 只看当前视野 / 模型→状态机 / unknown | ✅ live 管理台远程控制 Tab + 结构化流程示意 | 同帧三目标真板动态待补拍（P0 `02.mp4`） |
+| s04a–c | 0:33–0:46 | 手动巡检 · 多图补拍 / 合并一份报告 / 场景隔离 | ✅ live 手机 `/capture` + 已收记录 + `/control` | 巡检补拍/补充食材严格隔离；手动多图合并真板录屏待补（P1） |
+| s05a–c | 0:46–1:01 | 巡检闭环 · away+灶热+无人 / 15s danger / 设备旁确认 | ⚠️ 真实板端屏 + **MOTION MIMIC**（3 拍 15.0s） | P0 补 `04a_danger_board.mp4` + `04b_phone_push.mp4` + `05.mp4`；手机远程确认未上线 |
+| s06a–b | 1:01–1:16 | 烹饪 · 三源食材池 / 先核对→163 道菜谱推荐 | ✅ 真实管理台 + 2×2 真实冰箱/冻柜照片 | 真实照片/管理台来自 21:44/21:59 与 live 收件箱，不伪造成同一次 |
+| s07a–b | 1:16–1:32 | 烹饪 · 分步教学+提醒+unknown / 任务挂起恢复 | ✅ 真板完成态实拍（s07a）+ ⚠️ **MOTION MIMIC**（s07b 8.0s） | P1 补 `07c_suspend_resume.mp4` 真人语音挂起/恢复 |
+| s08a–c | 1:32–1:48 | 烹饪 · 家庭档案 / 只记确认餐次±30% / 可改可删 | ✅ 真板营养条（示例数据）+ 能力卡 | 非医疗、只记确认餐次、可改可删 |
+| s09a–d | 1:48–2:05.5 | 语音 · 自由问答 / 上下文 / 近端已验证 / 内置麦未通过 | ⚠️ 真板静帧 + **MOTION MIMIC**（4 拍 17.5s） | P1 补 `06_usb_barge.mp4`；**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）** |
+| s10a–b | 2:05.5–2:17.5 | 证据链 · 动作→验证→带图事件→SHA-256 / 低光+省电 | ✅ live 管理台记录与报告（采集时 1558 条 / 链 OK / 5 条不一致标红）+ 哈希链示意 | P1 补 `08_a.mp4` 真板/审计动态；不藏未通过项 |
+| s11a–b | 2:17.5–2:31.5 | 架构 · 不是 API 套壳 / 确定性工程闭环 | ✅ `assets/demo/architecture_one_pager.png` 分层流程图（脚本自动生成） | 板端听看 + MiniCPM 判定问答 + 确定性工程 |
+| s12a–b | 2:31.5–2:40.5 | 片尾 · 3 技能记忆点 / 唯一 CTA 开源仓库 | ✅ 品牌片尾 + 真实厨房静帧 | 唯一 CTA：GitHub `JaceHo/ZaoLing` |
 
-> **已接入真实素材（2026-12-27）**：`01.mp4`、`07.mp4`、`09.mp4`（由 `scripts/ingest_desktop_media.py` 从 Desktop 真板/手机原片裁剪并加证据栏，见 `data/desktop_media_ingest_20261227.json`）；`docs/DESKTOP-MEDIA-INGEST-2026-12-27.md` 记录来源、裁剪与隐私排除。
-> 仍缺：`02.mp4`、`04a_danger_board.mp4`、`04b_phone_push.mp4`、`05.mp4`（P0）、`03.mp4`、`06_usb_barge.mp4`、`07c_suspend_resume.mp4`、`08_a.mp4`（P1）。
-> **08 分段说明**：前 8s 管理台事件链 + 动作验证；后 10s 自动插入 `assets/demo/architecture_one_pager.png`（由 `scripts/make_architecture_onepager.py` 从 `docs/MODEL-CONTRIBUTION.md` + `docs/LOCAL-MODEL.md` 生成，**无需用户提供**）；可只给 `video/shots/08_a.mp4` 替换前 8s 证据镜头、保留后 10s 架构一页图；给 `08.mp4` 则整段 18s 替换。
-> 完整素材缺口审计与拍摄清单（P0/P1/P2 + 验收口径）：`docs/VIDEO-SHOT-PROVIDE-AUDIT-2026-12-27.md`。
+## 仍缺真板实拍镜头（验收口径）
 
-## 替换真拍镜头（后续优化）
+| 优先级 | 文件 | 内容 | 替换 / 接入位置 |
+|---|---|---|---|
+| **P0** | `video/shots/02.mp4` | 同帧三目标真板动态（灶台/水槽/人在场逐条出判定） | 替换 s03b/c 重构示意，或作为新真拍素材 |
+| **P0** | `video/shots/04a_danger_board.mp4` | away + 灶热 + 无人 → danger 红屏/喊话 | 替换 s05b 示意 |
+| **P0** | `video/shots/04b_phone_push.mp4` | 真实手机推送（脱敏，不露 token/隐私） | 替换 s05b 推送示意 |
+| **P0** | `video/shots/05.mp4` | 设备旁「我在这里」/触屏确认降级 safe | 替换 s05a/c 确认示意 |
+| P1 | `video/shots/03.mp4` | 设备主动语音汇报（「今天厨房一切正常」） | 可替换 s03c 或加在 s05c 后 |
+| P1 | `video/shots/06_usb_barge.mp4` | QA USB 近端打断真实录屏（不可用内置麦冒充） | 替换 s09c/d 的示意 |
+| P1 | `video/shots/07c_suspend_resume.mp4` | 真人语音「先等等 / 回来继续 / 刚才做到第几步」+ 板端任务栈徽标 | 替换 s07b 示意 |
+| P1 | `video/shots/08_a.mp4` | 动作验证 + 哈希链留痕动态特写 | 替换 s10a 哈希链示意 |
+| P1 | 手动巡检真板多图合并录屏 | 手机多图上传 → 板端合并报告（巡检场景，不是补充食材） | 替换 s04b 流程示意 |
 
-把要替换的镜头命名为 `video/shots/01.mp4` … `video/shots/09.mp4`（或同编号 `.png/.jpg`），
-然后重跑：
+> 真板动态镜头到位后，按 `scripts/build_showcase_film_microbeats.py` 替换对应拍并重渲；最后把文件名从 `hybrid_draft` 改为正式终稿、更新 `data/showcase_film_20261228.json`/文档数字，跑 `scripts/review_packet.py --strict` 清零 F5。
+> 2026-12-28 新增远程控制证据：`assets/demo/remote_control_board_20261228.jpg`（真板 640×480 截屏）、`data/remote_control_evidence_20261228.json`、`docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`；它证明远程查看/控制/安全边界/截屏链路，不替代上述真拍镜头。
+
+## 重渲命令
 
 ```bash
+# 30 拍成片（当前主流程）
+/opt/homebrew/opt/python@3.12/bin/python3.12 scripts/build_showcase_film_microbeats.py
+
+# 旧 170s 动画草稿重渲（历史存档）
 /opt/homebrew/opt/python@3.12/bin/python3.12 scripts/make_demo_animatic.py
 ```
 
-- 视频镜头会自动缩放/裁切到 1920×1080 并按分镜时长截断（循环补齐）；
-- 图片镜头会作为该段画面（不加版式叠字，适合已经录好的界面/实拍帧）；
-- `storyboard_contact_sheet.png` 按最终 MP4 各场景中点抽帧生成，反映实际接入的素材；
-- 配音脚本在 `scripts/make_demo_animatic.py` 的 `SCENES` 中，可逐段改；
-- 严格口径：手机远程确认标「规划中」；真机内置麦声学打断不写成已通过；
-  只拍已验证的 QA USB 近端路径或顺序多轮。
+- 严格口径：手机远程确认标「规划中」；真机内置麦声学打断不写成已通过；只拍已验证的 QA USB 近端路径或顺序多轮。
+- 真实素材来源与隐私排除见 `docs/LIVE-MEDIA-INGEST-2026-12-28.md`、`docs/DESKTOP-MEDIA-INGEST-2026-12-27.md`、`docs/SHOWCASE-VIDEO-2026-12-28.md`。

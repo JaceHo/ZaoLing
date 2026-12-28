@@ -41,6 +41,7 @@ WATCHDOG_TEST_JSON = ROOT / "data" / "board_watchdog_restart_test.json"
 SOAK_JSON = ROOT / "data" / "board_soak.json"
 SOAK_PRE_FIX_JSON = ROOT / "data" / "board_soak_pre_console_fix.json"
 SOAK_24H_PROGRESS_JSON = ROOT / "data" / "board_soak_24h_inprogress.json"
+SOAK_POSTFIX_JSON = ROOT / "data" / "board_soak_postfix_20261227.json"
 
 
 def _read_json(path: Path) -> dict | None:
@@ -182,7 +183,7 @@ def _metrics() -> dict:
         "sleep_backlight": sleep_bl[0] if sleep_bl else None,
         "initial_backlight": (pw.get("hw") or {}).get("backlight_initial"),
         "config": pw.get("config") or {},
-        "note": "唤醒预览时延=休眠中被触摸/语音唤醒到首帧预览刷新；音频保持监听（idle_sleep_audio=false）",
+        "note": "唤醒预览时延=休眠中被触摸/语音唤醒到首帧预览刷新；音频保持监听（idle_sleep_audio=false）；2026-12-28 起新增熄屏 1fps/巡检 300s 退避/60-120-180s VLM 窗口（代码+单测），本表仍是 2026-12-22 真板基准，新逻辑尚无新真板量化复测",
     }
 
     # VLM/MAP 延迟
@@ -206,6 +207,7 @@ def _metrics() -> dict:
     soak = _read_json(SOAK_JSON) or {}
     soak_pre = _read_json(SOAK_PRE_FIX_JSON) or {}
     soak_24 = _read_json(SOAK_24H_PROGRESS_JSON) or {}
+    soak_postfix = _read_json(SOAK_POSTFIX_JSON) or {}
     def _soak_brief(d: dict) -> dict:
         if not d:
             return {}
@@ -258,11 +260,17 @@ def _metrics() -> dict:
             "note": "write /tmp/run_app.txt + restart launcher 的自恢复实测",
         },
         "soak": _soak_brief(soak),
+        "soak_post_fix_latest": dict(
+            _soak_brief(soak_postfix),
+            source="data/board_soak_postfix_20261227.json",
+            hostkind=soak_postfix.get("hostkind"),
+            note="2026-12-27 12-27 真板 clean 部署后 361.95s soak：WARN 仅 stale_audit_samples=3（熄屏休眠审计静默），0 重启/0 console 失败",
+        ),
         "soak_pre_fix": _soak_brief(soak_pre),
         "soak_24h_progress": dict(
             _soak_brief(soak_24),
             source="data/board_soak_24h_inprogress.json",
-            note="post-fix 24h soak 5 分钟阶段快照，仍在板端运行，未满 24h",
+            note="历史 2026-12-23 5 分钟阶段快照（非当前 post-fix 24h 终态；post-fix 24h 仍未跑）",
         ),
     }
 
@@ -296,6 +304,7 @@ def _md(metrics: dict) -> str:
     de = w2.get("dynamic_eval") or {}
     wd = w2.get("watchdog") or {}
     soak = w2.get("soak") or {}
+    soak_postfix = w2.get("soak_post_fix_latest") or {}
     soak_pre = w2.get("soak_pre_fix") or {}
     soak_24 = w2.get("soak_24h_progress") or {}
     tests = metrics.get("tests") or {}
@@ -367,8 +376,9 @@ def _md(metrics: dict) -> str:
         f"| 历史相邻帧差（W2） | {(de.get('frame_diff') or {}).get('pairs_compared')} 对；动态占比 **{(de.get('frame_diff') or {}).get('dynamic_share_pct')}%**（阈值 {(de.get('frame_diff') or {}).get('threshold')}，p95={(de.get('frame_diff') or {}).get('diff_p95')}） | 只输出聚合，不搬运照片；不代表真实厨房动态率 |",
         f"| 看门狗 kill -9 自恢复（W6） | **{wd.get('recovery_elapsed_sec')}s**（≤10s pass={wd.get('under_10s')}） | 来源 `data/board_watchdog_restart_test.json`；`write /tmp/run_app.txt + restart launcher` |",
         f"| soak pre-fix（发现问题） | verdict **{soak_pre.get('verdict') or '-'}** · {soak_pre.get('samples') or '-'} 样本 · console 失败 {((soak_pre.get('console') or {}).get('failures')) if soak_pre else '-'} | 看板每次重哈希全部历史照片导致线程堆积/OOM；见 `data/board_soak_pre_console_fix.json` |",
-        f"| soak post-fix 基线 | verdict **{soak.get('verdict') or '运行中'}** · {soak.get('samples') if soak.get('samples') is not None else '-'} 样本 · {soak.get('duration_sec') if soak.get('duration_sec') is not None else '-'}s · console 失败 {((soak.get('console') or {}).get('failures'))} | 来源 `data/board_soak.json`；294s 短测标 SMOKE，不冒充 24h |",
-        f"| 24h soak 阶段快照 | verdict **{soak_24.get('verdict') or '运行中'}** · {soak_24.get('samples') if soak_24.get('samples') is not None else '-'} 样本 · {soak_24.get('duration_sec') if soak_24.get('duration_sec') is not None else '-'}s · console 失败 {((soak_24.get('console') or {}).get('failures')) if soak_24 else '-'} | 来源 `data/board_soak_24h_inprogress.json`；板端 86400s soak 仍在运行，未满 24h |",
+        f"| soak post-fix 基线（2026-12-23） | verdict **{soak.get('verdict') or '运行中'}** · {soak.get('samples') if soak.get('samples') is not None else '-'} 样本 · {soak.get('duration_sec') if soak.get('duration_sec') is not None else '-'}s · console 失败 {((soak.get('console') or {}).get('failures'))} | 来源 `data/board_soak.json`；294s 短测标 SMOKE，不冒充 24h |",
+        f"| soak post-fix 最新（2026-12-27，clean 部署） | verdict **{soak_postfix.get('verdict') or '-'}** · {soak_postfix.get('samples') if soak_postfix.get('samples') is not None else '-'} 样本 · {soak_postfix.get('duration_sec') if soak_postfix.get('duration_sec') is not None else '-'}s · restarts {((soak_postfix.get('app') or {}).get('restarts')) if soak_postfix else '-'} · console 失败 {((soak_postfix.get('console') or {}).get('failures')) if soak_postfix else '-'} | 来源 `data/board_soak_postfix_20261227.json`；WARN 仅 `stale_audit_samples=3`（熄屏休眠设计）；**不是 24h 通过** |",
+        f"| 24h soak 历史快照（2026-12-23） | verdict **{soak_24.get('verdict') or '运行中'}** · {soak_24.get('samples') if soak_24.get('samples') is not None else '-'} 样本 · {soak_24.get('duration_sec') if soak_24.get('duration_sec') is not None else '-'}s · console 失败 {((soak_24.get('console') or {}).get('failures')) if soak_24 else '-'} | 来源 `data/board_soak_24h_inprogress.json`；历史 5 分钟阶段快照，**post-fix 24h 仍未跑，不写成通过** |",
         "",
         "## 7. 声光电屏反馈规范",
         "",

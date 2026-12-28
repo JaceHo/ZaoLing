@@ -1,13 +1,13 @@
 # 评审证据包 · REVIEW-PACKET（dev 实跑生成）
 
-> 生成：2026-12-27T23:14:08+08:00 · commit `ef39f13`（working tree dirty） · host=dev · 闸门：**PASS**
+> 生成：2026-12-28T12:44:40+08:00 · commit `1f99efb`（working tree dirty） · host=dev · 闸门：**PASS**
 > 用途：把《COMPETITION-LOSS-AUDIT-2026-12-20》的 F1–F6 / W1–W6 逐条对到可复算证据。
 > 边界：本文件由 Mac dev 环境生成；标 PENDING 的项**必须**板到后在板上闭环，不能用 dev 冒充。
 
 ## 0. 一眼结论
 
 - 硬闸失败：0 项
-- 待闭环 PENDING：1 项 — 演示视频（真板实拍成片，≤3 分钟，必须含板端实拍画面与判定的动作落地；已有分镜草稿 `video/zaoling_demo_animatic_draft.mp4`，需替换真拍镜头后导出成片）
+- 待闭环 PENDING：1 项 — 演示视频（真板实拍成片，≤3 分钟，必须含板端实拍画面与判定的动作落地；已有 30 拍成片候选 `video/zaoling_showcase_hybrid_draft_20261228.mp4`（160.5s；8 拍 MOTION MIMIC 共 40.5s，画面内标注），需补 P0 真板动态并导出非 draft 终稿）
 - 警告：0 项
 
 ## 1. 初审硬闸 F1–F6 对照
@@ -15,7 +15,7 @@
 | 防线 | 证据（本包/脚本可复算） | 状态 |
 |---|---|---|
 | F1 模型判定驱动动作（非 API 换皮） | 黄金路径：away 灶热 → `risk=danger`，实际动作 `['log_only', 'push', 'screen_alert', 'voice_callout']`（push×2，voice×2）；事件行 `actions` 字段可回放 | PASS |
-| F2 硬件参与 + 材料可复现 | commit `ef39f13`；pytest 收集 2269 例；`./scripts/dev_setup.sh --full` 一键复跑；板端证据=**已采**（`data/board_evidence.json`，hostkind=board） | PASS(dev+board) |
+| F2 硬件参与 + 材料可复现 | commit `1f99efb`；pytest 收集 2283 例；`./scripts/dev_setup.sh --full` 一键复跑；板端证据=**已采**（`data/board_evidence.json`，hostkind=board） | PASS(dev+board) |
 | F3 一条故事线走通 | 盘点 `['西红柿', '鸡蛋', '土豆']` → 推荐 `西红柿炒鸡蛋`（2人份/7步）→ 计时 1/1 → 离家 danger → 断网 unknown → 折返 safe → 简报 | PASS |
 | F4 失败路径 / 证据链 | 断网事件「灶台判定失败转人工」(未知) 动作 ['screen_alert', 'manual_confirm']；链校验 ok=True count=9 | PASS |
 | F5 必交材料清单 | 必查文件 20/20；板上证据已采；视频已就位 | PASS |
@@ -26,15 +26,15 @@
 | 胜负手 | 本包里的落点 | 状态 |
 |---|---|---|
 | W1 一句机制主张 | 判定本地闭环 + 证据哈希链 + 告警分级动作（§1 F1 行即机制证据） | PASS |
-| W2 可复算数字 | 菜谱 163 道，池覆盖 82/82（ratio 1.0，pass=True）；pytest 2269 例；板上延迟 p50=1.29s / max=1.62s（3/3 成功） | PASS(dev+board) |
+| W2 可复算数字 | 菜谱 163 道，池覆盖 82/82（ratio 1.0，pass=True）；pytest 2283 例；板上延迟 p50=1.29s / max=1.62s（3/3 成功） | PASS(dev+board) |
 | W3 10 分钟故事 | 黄金路径脚本 + `docs/DEMO-SCRIPT.md`；视频 PENDING | PASS(dev)/PENDING |
 | W4 传播钩子 | `docs/PITCH.md` / `docs/STRATEGY-DISTRIBUTION.md` | PASS |
 | W5 隐私一处不漏 | claims_lint ok=True；隐私精确版见 `docs/PITCH.md` §0.1 | PASS |
-| W6 叙事分散 | `docs/PITCH.md` 一条主线：一机双专家（先胜后战 / 成本账）；材料入口 `SUBMISSION-CHEATSHEET.md` | PASS |
+| W6 叙事分散 | 一条主线：一个 Agent，3 个技能，帮你打理厨房（巡检/烹饪/语音）；材料入口 `docs/SUBMISSION-CHEATSHEET.md` + `docs/SUBMISSION-READINESS-2026-12-28-R3.md` | PASS |
 
 ## 3. 实测数字（dev）
 
-- 测试：pytest 收集 **2269** 例；黄金路径日志 9 条事件，SHA-256 链 ok=True
+- 测试：pytest 收集 **2283** 例；黄金路径日志 9 条事件，SHA-256 链 ok=True
 - 菜谱：163 道；常见食材池覆盖 82/82 (1.0)；underused=[]
 - 简报输出：今天厨房巡检9次，有2次需要留意：明火离人、灶台判定失败转人工、风险danger：离开厨房期间无人看管，灶台热度0.95。详情已发到手机，你抽空看一眼；厨房我继续替你盯着。
 - MAP `--live` 实测（板端；MiniCPM-V-4.7-1B @ https://api.modelbest.cn/v1）：API 成功 3/3，p50=1.29s，max=1.62s，平均覆盖=0.67
@@ -50,19 +50,19 @@
 
 | # | 事件（hazard） | 置信 | 实际执行动作 | hash8 |
 |---|---|---|---|---|
-| 1 | 明火离人 | 高 | `['screen_alert', 'voice_callout', 'push']` | `ca9040df` |
-| 2 |  | 低 | `['log_only']` | `a007684d` |
-| 3 |  | 低 | `['log_only']` | `63d64054` |
-| 4 | 风险danger：离开厨房期间无人看管，灶台热度0.95 | 高 | `['screen_alert', 'voice_callout', 'push']` | `9533cc96` |
-| 5 | 灶台判定失败转人工 | 未知 | `['screen_alert', 'manual_confirm']` | `d8714eac` |
-| 6 |  | 低 | `['log_only']` | `da3d8f7e` |
-| 7 |  | 低 | `['log_only']` | `ab2de7b4` |
-| 8 |  | 低 | `['log_only']` | `1a3117de` |
-| 9 | 风险解除（原danger） | 中 | `['log_only']` | `aaf1527e` |
+| 1 | 明火离人 | 高 | `['screen_alert', 'voice_callout', 'push']` | `f0e95bd5` |
+| 2 |  | 低 | `['log_only']` | `f3a4bdb2` |
+| 3 |  | 低 | `['log_only']` | `de02b2d1` |
+| 4 | 风险danger：离开厨房期间无人看管，灶台热度0.95 | 高 | `['screen_alert', 'voice_callout', 'push']` | `5fff08d0` |
+| 5 | 灶台判定失败转人工 | 未知 | `['screen_alert', 'manual_confirm']` | `509727c4` |
+| 6 |  | 低 | `['log_only']` | `15fdae02` |
+| 7 |  | 低 | `['log_only']` | `154997a0` |
+| 8 |  | 低 | `['log_only']` | `9a242c59` |
+| 9 | 风险解除（原danger） | 中 | `['log_only']` | `6917f632` |
 
 ## 5. 仍需板端 / 人工闭环（PENDING）
 
-- [ ] 演示视频（真板实拍成片，≤3 分钟，必须含板端实拍画面与判定的动作落地；已有分镜草稿 `video/zaoling_demo_animatic_draft.mp4`，需替换真拍镜头后导出成片）
+- [ ] 演示视频（真板实拍成片，≤3 分钟，必须含板端实拍画面与判定的动作落地；已有 30 拍成片候选 `video/zaoling_showcase_hybrid_draft_20261228.mp4`（160.5s；8 拍 MOTION MIMIC 共 40.5s，画面内标注），需补 P0 真板动态并导出非 draft 终稿）
 
 ## 6. 复现命令
 

@@ -1,25 +1,40 @@
-# 投稿材料与初审对照
+# 投稿材料与初审对照（2026-12-28 更新）
 
 ## 入口与截止
 
 - 作品提交问卷（飞书）：https://modelbest.feishu.cn/share/base/form/shrcnmHMTNWMrPKwNVX6mgv4F2b
 - 截止 **2027.1.15**；截稿后仍可初审留板，不含奖项。初审 **2 个工作日**反馈。
+- 当前状态：**尚未提交**（无问卷回执截图）；目标 2027-01-10 前完成终稿与提交。
 
 ## 材料清单
 
-| 材料 | 要求 | 现状 |
+| 材料 | 要求 | 现状（以仓库最新为准） |
 |---|---|---|
-| 演示视频 | ≤3min，真实场景完整闭环 | 分镜见 `DEMO-SCRIPT.md`（170s 版）；当前有 `video/zaoling_demo_animatic_draft.mp4` 分镜草稿，**真板实拍成片待补/剪辑** |
-| 项目说明 | 场景/用户/问题/闭环/创新点 | `PROJECT.md` |
-| 开源仓库 | 提示词+Skill+配置+日志样本 | **已公开**：<https://github.com/JaceHo/ZaoLing>（main；MIT） |
-| 事件日志 | 画面+判断+处置三件套 | `kitchen/events.py` 自动落盘（SHA-256 哈希链） |
-| 真机评测 | 识别链路实测数字 | `docs/EVAL.md`（3 图小样本 + 已知限制） |
+| 演示视频 | ≤3min，真实场景完整闭环 | **160.5s / 30 拍 micro-beat / 3 技能** 成片候选：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（VXO `L_VXO 0.1254→0.0586`，`gate PASS/healthy`；8 拍 `MOTION MIMIC` 共 40.5s 画面内标注）。**F5 真板动态实拍仍 pending=1**；时间线/来源见 `docs/SHOWCASE-VIDEO-2026-12-28.md`，缺口与补拍见 `video/SHOTLIST.md`，镜头脚本见 `docs/DEMO-SCRIPT.md` |
+| 项目说明 | 场景/用户/问题/闭环/创新点 | `docs/PROJECT.md`（3 技能厨房 Agent 口径）+ `docs/PITCH.md`；视频叙事见 `docs/CRO-SHOWCASE-VIDEO-2026-12-28.md` |
+| 开源仓库 | 提示词+Skill+配置+日志样本 | **已公开**：<https://github.com/JaceHo/ZaoLing>（main；MIT `LICENSE`）；提交前复核公开 HEAD 与匿名 raw/视频 HTTP 200 |
+| 事件日志 | 画面+判断+处置三件套 | `kitchen/events.py` 自动落盘（SHA-256 哈希链）；`scripts/golden_path_demo.py` chain ok(9)；2026-12-28 live 管理台记录页显示审计链 OK；远程控制本次真实写入 `remote_toggle/remote_mode/remote_blocked` 并有哈希（`docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`） |
+| 真机评测 | 识别链路实测数字 | `docs/EVAL.md` + `docs/METRICS.md`（自动生成真源）；板端 MAP p50 1.29s / max 1.62s；预筛 58.3–75.0%；post-fix 362s clean soak（0 重启/0 console 失败，WARN 仅熄屏审计静默）；**真实厨房 6 场景动态评测与 post-fix 24h 仍未完成**，不写成已通过 |
+| 远程控制证据 | 查看/控制/安全边界/截屏 | `docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md` + `data/remote_control_evidence_20261228.json` + `assets/demo/remote_control_board_20261228.jpg`（真实 640×480 截屏）；`docs/REMOTE-LOAD-BENCH.md` 保留三态 60s 负载与 30 分钟长稳未通过的历史 |
+| 总复审 / 待办表 | 当前缺口与下一步 | `docs/SUBMISSION-READINESS-2026-12-28-R3.md`（2026-12-28 最新；旧 R2/R1 仅作历史快照） |
 
-## 初审三条 → 我们的证据映射（三模式：巡检 + 烹饪 + 语音）
+## 初审三条 → 证据映射（一个 Agent，3 个技能）
 
-1. **硬件参与·模型贡献明确** → 松果CAM 厨房机位；每次动作对应一条 V/o 判定记录（巡检灶台哨兵 + 烹饪灶台私厨 + 语音自由问答三模式，非预装应用）。
-2. **场景具体·结果可验证** → 自有新房真实事件；视频逐条对得上 `events.jsonl` 哈希链。
-3. **过程可查·材料可复现** → 仓库含提示词/三个模式 Skill/菜谱库/配置；感知、料理与语音链路本地可复跑（`tests/`，含真机评测夹具）。
+1. **硬件参与 · 模型贡献明确** → 松果 CAM 摄像头/触屏/麦克风/扬声器在真机主链路；板端部署真板验证；每次动作对应一条 V/o 判定或确定性状态机记录（巡检 + 烹饪 + 语音三技能共用一个 Agent，不是三个独立 App）。证据：`data/board_evidence.json`（`hostkind=board`）、`docs/METRICS.md`、`docs/MODEL-CONTRIBUTION.md`。
+2. **场景具体 · 结果可验证** → 灶台哨兵（离开厨房 + 灶热 + 无人 → 宽限 → danger 三端动作，unknown 不假报 safe）+ 灶台私厨（三源食材池 → 163 道本地菜谱推荐 → 分步/计时/任务挂起恢复）+ 语音自由问答；事件逐条对得上 `events.jsonl` 哈希链，视频/文档同口径。当前缺口：危险红屏/喊话、设备旁确认、语音动态等真板 P0 镜头仍靠标注示意。
+3. **过程可查 · 材料可复现** → 仓库含提示词/Skill/菜谱库/配置/单测 `tests/`；`scripts/claims_lint.py`、`metrics_report.py`、`coverage_report.py`、`review_packet.py` 一键复核；`docs/REVIEW-PACKET.md` 保留 F5 pending，不删项不造数。
+
+## 提交前自检命令
+
+```bash
+cd ~/code/zaoling
+/opt/homebrew/opt/python@3.12/bin/python3.12 -m pytest -q tests   # 全量测试（以实跑为准）
+python3 scripts/claims_lint.py                                    # 0 违规才过
+python3 scripts/metrics_report.py                                 # 刷新 docs/METRICS.md + data/metrics.json
+python3 scripts/coverage_report.py                                # 163 道 / 82-82 / 20-20
+python3 scripts/review_packet.py                                  # F5 pending=1 如实保留
+python3 scripts/review_packet.py --strict                         # 补完真板动态终稿后必须 PASS
+```
 
 ## 提交后动作
 
