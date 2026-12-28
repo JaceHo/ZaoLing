@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the 2026-12-28 ZaoLing showcase film (152.5s, 1920x1080, 24fps).
+"""Build the 2026-12-28 ZaoLing showcase film (159.5s, 1920x1080, 24fps; CRO storyboard cut).
 
 This is the complete story cut for the competition submission:
   hook -> real hardware intro -> same-frame vision -> app/admin UI ->
@@ -44,6 +44,7 @@ SHOTS = ROOT / "video" / "shots"
 OUT_MP4 = ROOT / "video" / "zaoling_showcase_hybrid_draft_20261228.mp4"
 CONTACT_PNG = ROOT / "video" / "storyboard_showcase_contact_sheet_20261228.png"
 META_JSON = ROOT / "data" / "showcase_film_20261228.json"
+SRT_PATH = ROOT / "video" / "zaoling_showcase_20261228.zh.srt"
 
 W, H, FPS = 1920, 1080, 24
 BG = (10, 18, 20)
@@ -194,7 +195,7 @@ def header(canvas: Image.Image, right_text: str, *, right_color=ACCENT) -> None:
 def footer(canvas: Image.Image, progress: float, left_text: str) -> None:
     d = ImageDraw.Draw(canvas)
     d.text((64, 1010), left_text, font=font(18), fill=DIM)
-    right = "灶灵 ZaoLing · Showcase cut · 2026-12-28"
+    right = "灶灵 ZaoLing · Showcase cut · CRO 分镜 · 2026-12-28"
     rw = d.textlength(right, font=font(17))
     d.text((W - 64 - rw, 1011), right, font=font(17), fill=DIM)
     x0, x1, y = 64, W - 64, 1050
@@ -271,9 +272,9 @@ def stat_row(canvas: Image.Image, x: int, y: int, w: int, h: int, tag: str, tag_
 
 
 def build_hook(canvas: Image.Image) -> None:
-    header(canvas, "COMPETITION SHOWCASE · 2026-12-28", right_color=ACCENT)
+    header(canvas, "SCENE 01/12 · 5s HOOK", right_color=ACCENT)
     d = ImageDraw.Draw(canvas)
-    draw_pill(d, 104, 168, "巡检 · 烹饪 · 语音", size=25, fg=ACCENT, fill=(14, 48, 44))
+    draw_pill(d, 104, 168, "灶灵 ZaoLing · 灶台上方的硬件 Agent", size=25, fg=ACCENT, fill=(14, 48, 44))
     f_title = font(98, True)
     d.text((100, 242), "离开厨房，", font=f_title, fill=FG)
     x = 100
@@ -282,35 +283,41 @@ def build_hook(canvas: Image.Image) -> None:
         d.text((x, y), seg, font=f_title, fill=col)
         x += d.textlength(seg, font=f_title)
     d.rounded_rectangle((104, 500, 560, 510), radius=5, fill=ACCENT)
-    draw_wrapped(d, "灶灵 ZaoLing —— 一块会盯灶、会教做菜、也能边做边问的硬件 Agent",
-                 104, 540, font(34, True), FG, 1130, 52, 2)
-    draw_wrapped(d, "松果 CAM · 640×480 · 本地优先 · 开源仓库 github.com/JaceHo/ZaoLing",
-                 104, 668, font(24), MUTED, 1120, 38, 2)
+    # CRO ATF：5 秒内同时说清「是什么 / 对我有什么用 / 凭什么信」
+    draw_wrapped(d, "一块板，三种模式：盯灶 · 教做菜 · 边做边问",
+                 104, 536, font(42, True), FG, 1150, 58, 1)
+    draw_wrapped(d, "装在灶台上方的松果 CAM · 本地优先 · 开源 github.com/JaceHo/ZaoLing",
+                 104, 606, font(24), MUTED, 1150, 36, 1)
     x = 104
     for label, col in (("真板实拍", ACCENT), ("同帧三目标", AMBER), ("可复核证据链", ACCENT)):
-        x += draw_pill(d, x, 760, label, size=24, fg=col, fill=(16, 40, 39)) + 16
+        x += draw_pill(d, x, 690, label, size=24, fg=col, fill=(16, 40, 39)) + 16
+    draw_wrapped(d, "先说结论：一块真板，盯灶 + 做菜 + 问答；不是三个 App 拼起来。",
+                 104, 778, font(26, True), FG, 1150, 38, 1)
+    draw_wrapped(d, "真板实拍 + 明确标注的示意补位 · 不用概念图冒充真机",
+                 104, 842, font(21), DIM, 1150, 34, 1)
     # right real photo card
     card(canvas, (1328, 132, 1852, 994), fill=CARD, outline=LINE, radius=28)
     paste_image(canvas, ASSETS / "kitchen_hero_20261227.png", (1352, 156, 1828, 946), fit="cover", radius=20)
-    draw_pill(d, 1372, 168, "2026-12-27 真拍 · 厨房全景", size=19, fg=FG, fill=(8, 18, 20), outline=LINE)
-    footer(canvas, 0.02, "真实厨房原片 + 品牌片头；后续所有示意段均在画面内明确标注")
+    draw_pill(d, 1372, 168, "2026-12-27 真拍 · 自家厨房", size=19, fg=FG, fill=(8, 18, 20), outline=LINE)
+    draw_pill(d, 1372, 888, "真板实拍 · 不是渲染图", size=19, fg=ACCENT, fill=(8, 18, 20), outline=LINE)
+    footer(canvas, 0.02, "CRO 首屏：5 秒说清 是什么 / 有什么用 / 凭什么信；后续示意段均在画面内标注")
 
 
 def render_intro_plate(canvas: Image.Image, mode: str) -> None:
-    header(canvas, "REAL FOOTAGE · 真板实拍", right_color=ACCENT)
+    header(canvas, "SCENE 02/12 · REAL FOOTAGE · 真板实拍", right_color=ACCENT)
     d = ImageDraw.Draw(canvas)
     card(canvas, (76, 132, 676, 994), fill=CARD, outline=LINE, radius=28)
     # video overlay window
     card(canvas, (98, 154, 654, 968), fill=(8, 15, 17), outline=(38, 62, 62), radius=18)
     card(canvas, (728, 132, 1848, 994), fill=CARD, outline=LINE, radius=28)
     if mode == "kitchen":
-        draw_pill(d, 768, 166, "01 · 真实厨房 → 真板就位", size=23, fg=ACCENT, fill=(15, 48, 44))
+        draw_pill(d, 768, 166, "02/12 · 一块板，三种模式", size=23, fg=ACCENT, fill=(15, 48, 44))
         d.text((766, 226), "一块板，三种模式", font=font(70, True), fill=FG)
-        d.text((768, 320), "装在灶台上方的松果 CAM，不是电脑模拟器", font=font(28), fill=MUTED)
+        d.text((768, 320), "装灶台上方：替你盯灶、教你做菜、边做边问", font=font(28), fill=MUTED)
         rows = [
-            ("巡", "巡检模式", "同帧看灶台、水槽和人在场", ACCENT),
-            ("烹", "灶台私厨", "食材池核对 → 推荐 → 分步教学", AMBER),
-            ("语", "语音模式", "边做边问，顺序多轮", ACCENT),
+            ("巡", "巡检模式", "出门也盯灶：灶台 / 水槽 / 人在不在场", ACCENT),
+            ("烹", "灶台私厨", "食材池核对 → 推荐 → 分步语音教学", AMBER),
+            ("语", "语音模式", "做饭手忙不用掏手机，随口多轮追问", ACCENT),
         ]
         y = 404
         for glyph, title, desc, col in rows:
@@ -324,9 +331,9 @@ def render_intro_plate(canvas: Image.Image, mode: str) -> None:
         x = 768
         for label, col in (("真板实拍 2026-12-27", ACCENT), ("松果 CAM 640×480", MUTED), ("本地优先", AMBER)):
             x += draw_pill(d, x, 812, label, size=21, fg=col, fill=(16, 40, 39)) + 12
-        d.text((768, 902), "真实硬件 · 非渲染替身；三种模式共用同一套相机与状态机", font=font(23), fill=MUTED)
+        d.text((768, 902), "同一相机 + 同一状态机；不是三个 App 拼在一起", font=font(24, True), fill=FG)
     else:
-        draw_pill(d, 768, 166, "01 · 真板就位", size=23, fg=ACCENT, fill=(15, 48, 44))
+        draw_pill(d, 768, 166, "02/12 · 真板就位", size=23, fg=ACCENT, fill=(15, 48, 44))
         draw_wrapped(d, "屏幕朝向做饭的人\n状态机常驻看护", 766, 224, font(58, True), FG, 1020, 78, 2)
         cards = [
             ("01", "同一套相机", "巡检 / 烹饪 / 语音共用 640×480 画面"),
@@ -342,11 +349,11 @@ def render_intro_plate(canvas: Image.Image, mode: str) -> None:
             y += 124
         draw_pill(d, 768, 820, "真实硬件原片 · 2026-12-27 · 720×1280 竖屏", size=21, fg=AMBER, fill=(38, 31, 20))
         d.text((768, 904), "真机安装位置：灶台上方；屏幕面向做饭的人", font=font(23), fill=MUTED)
-    footer(canvas, 0.10, "真实素材：2026-12-27 竖屏实拍 · 厨房 → 灶台上方真板")
+    footer(canvas, 0.10, "CRO 价值钩子：先讲「替你盯灶 / 教你做菜 / 边做边问」，再看真实硬件")
 
 
 def build_vision(canvas: Image.Image) -> None:
-    header(canvas, "REAL CONSOLE + STRUCTURED OUTPUT", right_color=AMBER)
+    header(canvas, "SCENE 03/12 · REAL VISION + STRUCTURED OUTPUT", right_color=AMBER)
     d = ImageDraw.Draw(canvas)
     card(canvas, (64, 132, 830, 994), fill=CARD, outline=LINE, radius=28)
     d.text((96, 158), "真实管理台镜像 · 2026-12-27 22:53", font=font(22, True), fill=ACCENT)
@@ -354,9 +361,9 @@ def build_vision(canvas: Image.Image) -> None:
     paste_image(canvas, ASSETS / "console_remote_board_20261227.png", (92, 204, 802, 930), fit="contain", radius=16, pad=4)
     d.text((96, 946), "同帧真实相机画面 + 管理台 danger 红条", font=font(21), fill=MUTED)
     # right
-    draw_pill(d, 882, 138, "02 · VISION / 同帧三目标", size=22, fg=ACCENT, fill=(15, 48, 44))
+    draw_pill(d, 882, 138, "03/12 · VISION / 同帧三目标", size=22, fg=ACCENT, fill=(15, 48, 44))
     d.text((880, 192), "同一帧，三个目标一起看", font=font(62, True), fill=FG)
-    d.text((882, 274), "不是一句聊天：结构化事件 + 置信度 + 跨帧状态机", font=font(24), fill=MUTED)
+    d.text((882, 274), "一帧同时看灶台、水槽、人在不在；输出可执行告警", font=font(24), fill=MUTED)
     rows = [
         ("灶台", "锅具干烧风险 · 中", "状态 warn", AMBER, AMBER),
         ("水槽", "未见异常", "状态 safe", ACCENT, ACCENT),
@@ -375,21 +382,21 @@ def build_vision(canvas: Image.Image) -> None:
         y += 132
     card(canvas, (882, 738, 1856, 892), fill=(14, 32, 34), outline=ACCENT, radius=18)
     d.text((908, 758), "MiniCPM-V  →  结构化 verdict  →  状态机  →  告警", font=font(25, True), fill=ACCENT)
-    d.text((908, 804), "看不清 → unknown，不假报 safe；人离家后宽限升级。", font=font(25), fill=FG)
+    d.text((908, 804), "模型给判断，状态机做决定；看不清就报 unknown，不假报 safe。", font=font(24), fill=FG)
     d.text((908, 846), "跨帧一致 + 分级处置 + 哈希留痕，都由确定性工程兜底。", font=font(22), fill=MUTED)
-    d.text((882, 924), "左：真实管理台镜像（22:53）；右：结构化输出重构示意 · 真板动态三目标待补拍",
+    d.text((882, 924), "左：真实管理台镜像（22:53）；右：结构化输出重构示意 · 同帧三目标真板动态待补拍",
            font=font(19), fill=DIM)
-    footer(canvas, 0.21, "真实管理台截图 + 结构化验证逻辑；03/04/05 真板动态镜头仍在补拍清单")
+    footer(canvas, 0.21, "真实管理台截图 + 结构化验证逻辑；同帧三目标 / danger 红屏 / 确认动态镜头仍在补拍清单")
 
 
 def build_app_admin(canvas: Image.Image) -> None:
-    header(canvas, "REAL APP UI + ADMIN SITE", right_color=ACCENT)
+    header(canvas, "SCENE 04/12 · REAL APP UI + ADMIN SITE", right_color=ACCENT)
     d = ImageDraw.Draw(canvas)
     # left real phone /control video card
     card(canvas, (64, 132, 488, 994), fill=CARD, outline=LINE, radius=28)
     card(canvas, (82, 154, 470, 850), fill=(8, 15, 17), outline=(38, 62, 62), radius=18)
     draw_pill(d, 90, 864, "真实手机 /control 录屏", size=19, fg=ACCENT, fill=(15, 44, 41))
-    d.text((90, 916), "远程查看 · 模式切换 · 快捷菜单", font=font(20), fill=MUTED)
+    d.text((90, 916), "看实时画面 · 切模式 · 快捷查看", font=font(20), fill=MUTED)
     d.text((90, 952), "画面来自 2026-12-27 手机实拍", font=font(18), fill=DIM)
     # middle admin console
     card(canvas, (520, 132, 1224, 994), fill=CARD, outline=LINE, radius=28)
@@ -397,9 +404,9 @@ def build_app_admin(canvas: Image.Image) -> None:
     paste_image(canvas, ASSETS / "console_remote_overview_20261227.png", (546, 204, 1198, 900), fit="contain", radius=16, pad=4)
     d.text((550, 922), "真板镜像 · 自动刷新 1.5s · 模式与快捷菜单", font=font(21), fill=MUTED)
     # right app UI
-    draw_pill(d, 1258, 138, "03 · APP & ADMIN", size=22, fg=ACCENT, fill=(15, 48, 44))
-    d.text((1256, 192), "同一个入口，三块屏", font=font(56, True), fill=FG)
-    d.text((1258, 272), "状态同一真源；手机只上传和查看，决策在板端", font=font(23), fill=MUTED)
+    draw_pill(d, 1258, 138, "04/12 · APP & ADMIN", size=22, fg=ACCENT, fill=(15, 48, 44))
+    d.text((1256, 192), "三块屏，同一现场", font=font(58, True), fill=FG)
+    d.text((1258, 272), "电脑看全局 · 手机补盲 · 远程查看；决策仍在板端", font=font(22), fill=MUTED)
     card(canvas, (1258, 330, 1538, 832), fill=(8, 15, 17), outline=LINE, radius=22)
     paste_image(canvas, ASSETS / "phone_capture_20261227.png", (1266, 338, 1530, 824), fit="contain", radius=18, pad=0)
     card(canvas, (1562, 330, 1842, 832), fill=(8, 15, 17), outline=LINE, radius=22)
@@ -408,73 +415,76 @@ def build_app_admin(canvas: Image.Image) -> None:
     d.text((1258, 886), "拍一张 · 补充食材", font=font(20), fill=MUTED)
     d.text((1562, 850), "已收记录", font=font(22, True), fill=FG)
     d.text((1562, 886), "巡检 / 补食材 严格隔离", font=font(20), fill=MUTED)
-    d.text((1258, 932), "真实界面截图 2026-12-27 · 无个人聊天/账号信息", font=font(18), fill=DIM)
-    footer(canvas, 0.30, "真实手机录屏 + 真实管理台/手机截图；手机端入口只负责采集与查看")
+    d.text((1258, 932), "真实界面截图 2026-12-27 · 手机只采集与查看，决策在板端", font=font(18), fill=DIM)
+    footer(canvas, 0.30, "三块屏同一真源：电脑看全局 · 手机补盲上传 · 远程控制看现场；判定与证据留在本地")
 
 
 def build_danger(canvas: Image.Image) -> None:
-    header(canvas, "REAL CONSOLE MIRROR + NOTIFICATION MOCK", right_color=AMBER)
+    header(canvas, "SCENE 05/12 · REAL CONSOLE MIRROR + NOTIFICATION MOCK", right_color=AMBER)
     d = ImageDraw.Draw(canvas)
     card(canvas, (64, 132, 834, 994), fill=CARD, outline=LINE, radius=28)
     d.text((96, 158), "真实管理台镜像 · 2026-12-27 22:53", font=font(22, True), fill=ACCENT)
     paste_image(canvas, ASSETS / "console_remote_board_20261227.png", (92, 204, 806, 916), fit="contain", radius=16, pad=4)
-    d.text((96, 940), "红色告警条：[kitchen] 锅具干烧风险（中）", font=font(22), fill=AMBER)
-    draw_pill(d, 886, 138, "04 · DANGER PATH", size=22, fg=RED, fill=(48, 20, 22))
+    d.text((96, 936), "红色告警条：[kitchen] 锅具干烧风险（中）", font=font(21), fill=AMBER)
+    d.text((96, 966), "截图三条隐患行为修复前旧记录 · 本段只展示告警链路", font=font(17), fill=DIM)
+    draw_pill(d, 886, 138, "05/12 · DANGER PATH", size=22, fg=RED, fill=(48, 20, 22))
     d.text((884, 192), "离开厨房 ≠ 离开画框", font=font(64, True), fill=FG)
+    d.text((886, 270), "不是看到火才报：away + 灶热 + 无人看管 → 15s 宽限 → danger", font=font(23), fill=MUTED)
     # timeline
     items = [
         ("1", "触发条件", "away + 灶热 + 无人看管 → 15s 宽限", "15s", AMBER),
         ("2", "升级 danger", "屏幕红条 + 语音喊话 + 手机推送", "danger", RED),
         ("3", "同一时刻留痕", "带图事件 + SHA-256 哈希链", "SHA-256", ACCENT),
     ]
-    y = 310
+    y = 318
     for no, title, detail, badge, col in items:
-        h = 126 if no != "2" else 138
+        h = 120 if no != "2" else 132
         card(canvas, (886, y, 1856, y + h), fill=CARD2, outline=col if no == "2" else LINE, radius=18)
-        d.rounded_rectangle((910, y + 26, 958, y + 74), radius=24, fill=(40, 24, 24) if col == RED else (16, 44, 42), outline=col, width=2)
+        d.rounded_rectangle((910, y + 24, 958, y + 72), radius=24, fill=(40, 24, 24) if col == RED else (16, 44, 42), outline=col, width=2)
         nb = d.textbbox((0, 0), no, font=font(25, True))
-        d.text((934 - (nb[2] - nb[0]) // 2 - nb[0], y + 50 - (nb[3] - nb[1]) // 2 - nb[1]), no, font=font(25, True), fill=col)
-        d.text((976, y + 22), title, font=font(29, True), fill=FG)
-        d.text((976, y + 68), detail, font=font(24), fill=MUTED)
+        d.text((934 - (nb[2] - nb[0]) // 2 - nb[0], y + 48 - (nb[3] - nb[1]) // 2 - nb[1]), no, font=font(25, True), fill=col)
+        d.text((976, y + 20), title, font=font(29, True), fill=FG)
+        d.text((976, y + 64), detail, font=font(23), fill=MUTED)
         bf = font(20, True)
         bw = int(d.textlength(badge, font=bf)) + 30
-        d.rounded_rectangle((1856 - bw - 22, y + 32, 1856 - 22, y + 74), radius=21,
+        d.rounded_rectangle((1856 - bw - 22, y + 28, 1856 - 22, y + 70), radius=21,
                             fill=(48, 20, 22) if col == RED else (42, 30, 20) if col == AMBER else (16, 58, 52),
                             outline=col, width=2)
-        d.text((1856 - bw - 7, y + 39), badge, font=bf, fill=col)
-        y += h + 14
+        d.text((1856 - bw - 7, y + 35), badge, font=bf, fill=col)
+        y += h + 12
     # notification mock
-    card(canvas, (886, 762, 1856, 906), fill=(22, 28, 30), outline=AMBER, radius=18)
-    d.rounded_rectangle((886, 762, 898, 906), radius=6, fill=AMBER)
-    d.rounded_rectangle((920, 788, 972, 840), radius=26, fill=(42, 30, 20), outline=AMBER, width=2)
-    d.text((934, 798), "灶", font=font(24, True), fill=AMBER)
-    d.text((990, 784), "灶灵预警 · 灶台仍有余温，厨房无人看管", font=font(25, True), fill=FG)
-    d.text((990, 832), "飞书机器人通道已就绪 · 推送界面示意（真拍脱敏待补）", font=font(20), fill=MUTED)
-    d.text((1810, 790), "刚刚", font=font(19), fill=DIM)
-    d.text((886, 932), "左：真实管理台镜像；右下：推送界面示意 · 真实 danger 红屏与手机推送待补拍",
-           font=font(19), fill=DIM)
-    footer(canvas, 0.42, "危险路径：away + 灶热 + 无人 → 宽限 → danger → 屏幕 + 语音 + 推送 + 哈希留痕")
+    card(canvas, (886, 758, 1856, 900), fill=(22, 28, 30), outline=AMBER, radius=18)
+    d.rounded_rectangle((886, 758, 898, 900), radius=6, fill=AMBER)
+    d.rounded_rectangle((920, 784, 972, 836), radius=26, fill=(42, 30, 20), outline=AMBER, width=2)
+    d.text((934, 794), "灶", font=font(24, True), fill=AMBER)
+    d.text((990, 780), "灶灵预警 · 灶台仍有余温，厨房无人看管", font=font(25, True), fill=FG)
+    d.text((990, 828), "飞书机器人通道已就绪 · 推送界面示意（真拍脱敏待补）", font=font(20), fill=MUTED)
+    d.text((1810, 786), "刚刚", font=font(19), fill=DIM)
+    d.text((886, 926), "左：真实管理台镜像；右下：推送界面示意 · 真实 danger 红屏与手机推送待补拍",
+           font=font(18), fill=DIM)
+    footer(canvas, 0.42, "危险路径：away + 灶热 + 无人 → 15s 宽限 → danger → 屏幕 + 语音 + 推送 + 哈希留痕")
 
 
 def build_confirm(canvas: Image.Image) -> None:
-    header(canvas, "MOTION MIMIC · 交互示意", right_color=AMBER)
+    header(canvas, "SCENE 06/12 · MOTION MIMIC · 交互示意", right_color=AMBER)
     d = ImageDraw.Draw(canvas)
     card(canvas, (72, 132, 636, 994), fill=CARD, outline=LINE, radius=28)
     paste_image(canvas, ASSETS / "board_hardware_hero_20261227.png", (94, 154, 614, 938), fit="contain", radius=18, pad=4)
     draw_pill(d, 104, 172, "示意补位", size=20, fg=AMBER, fill=(40, 30, 18))
     d.text((94, 950), "真实真板素材 · 交互过程为示意", font=font(20), fill=MUTED)
-    draw_pill(d, 704, 138, "05 · HUMAN IN THE LOOP · 交互示意", size=22, fg=AMBER, fill=(44, 32, 18))
-    d.text((702, 192), "设备旁说一句：「我在这里」", font=font(58, True), fill=FG)
-    card(canvas, (704, 300, 1856, 466), fill=CARD2, outline=ACCENT, radius=20)
-    d.text((736, 318), "“我在这里”", font=font(58, True), fill=ACCENT)
+    draw_pill(d, 704, 138, "06/12 · HUMAN IN THE LOOP · 交互示意", size=22, fg=AMBER, fill=(44, 32, 18))
+    d.text((702, 192), "一句话，解除误报", font=font(64, True), fill=FG)
+    d.text((704, 270), "在设备旁说「我在这里」→ 90 秒确认窗口内降级 safe", font=font(25), fill=MUTED)
+    card(canvas, (704, 330, 1856, 490), fill=CARD2, outline=ACCENT, radius=20)
+    d.text((736, 346), "“我在这里”", font=font(56, True), fill=ACCENT)
     # waveform
     bx = 1070
     heights = [20, 42, 68, 48, 88, 56, 34, 74, 96, 62, 40, 78, 52, 30, 64, 86, 46, 26]
     for i, hh in enumerate(heights):
         xx = bx + i * 24
-        d.rounded_rectangle((xx, 382 - hh // 2, xx + 10, 382 + hh // 2), radius=5, fill=ACCENT)
-    d.text((738, 412), "设备旁语音 / 触屏确认 · 确认窗口内降级", font=font(23), fill=MUTED)
-    card(canvas, (704, 494, 1856, 654), fill=CARD, outline=LINE, radius=20)
+        d.rounded_rectangle((xx, 410 - hh // 2, xx + 10, 410 + hh // 2), radius=5, fill=ACCENT)
+    d.text((738, 438), "设备旁语音 / 触屏确认 · 确认窗口内降级", font=font(22), fill=MUTED)
+    card(canvas, (704, 512, 1856, 664), fill=CARD, outline=LINE, radius=20)
     states = [
         ("danger", "当前状态", RED, (48, 20, 22)),
         ("确认窗口 90s", "人在环路", AMBER, (44, 32, 18)),
@@ -483,32 +493,34 @@ def build_confirm(canvas: Image.Image) -> None:
     x = 744
     for i, (label, sub, col, fill) in enumerate(states):
         wbox = 320
-        d.rounded_rectangle((x, 520, x + wbox, 626), radius=18, fill=fill, outline=col, width=2)
-        lb = d.textbbox((0, 0), label, font=font(32, True))
-        d.text((x + (wbox - (lb[2] - lb[0])) // 2 - lb[0], 538), label, font=font(32, True), fill=col)
+        d.rounded_rectangle((x, 536, x + wbox, 640), radius=18, fill=fill, outline=col, width=2)
+        lb = d.textbbox((0, 0), label, font=font(31, True))
+        d.text((x + (wbox - (lb[2] - lb[0])) // 2 - lb[0], 552), label, font=font(31, True), fill=col)
         sb = d.textbbox((0, 0), sub, font=font(20))
-        d.text((x + (wbox - (sb[2] - sb[0])) // 2 - sb[0], 586), sub, font=font(20), fill=MUTED)
+        d.text((x + (wbox - (sb[2] - sb[0])) // 2 - sb[0], 600), sub, font=font(20), fill=MUTED)
         x += wbox
         if i < 2:
-            d.text((x + 18, 548), "→", font=font(46, True), fill=MUTED)
+            d.text((x + 18, 562), "→", font=font(46, True), fill=MUTED)
             x += 80
-    d.text((704, 692), "降级在当前确认窗口内生效，事件仍如实留痕，不静默抹掉历史。", font=font(26), fill=MUTED)
-    card(canvas, (704, 794, 1856, 934), fill=(38, 31, 20), outline=AMBER, radius=18)
-    d.text((734, 816), "MOTION MIMIC · 真拍待补", font=font(24, True), fill=AMBER)
-    d.text((734, 862), "设备旁确认动作尚未拍到；手机远程确认仍为规划中，不冒充已实现。", font=font(24), fill=FG)
-    d.text((704, 952), "真拍清单：05.mp4（设备旁「我在这里」确认降级）", font=font(19), fill=DIM)
-    footer(canvas, 0.52, "交互示意：基于已验证的确认降级逻辑；真板确认动作待补拍，手机远程确认未上线")
+    d.text((704, 692), "降级在当前确认窗口内生效，事件仍如实留痕，不静默抹掉历史。", font=font(25), fill=MUTED)
+    card(canvas, (704, 752, 1856, 930), fill=(38, 31, 20), outline=AMBER, radius=18)
+    d.text((734, 770), "MOTION MIMIC · 真拍待补 + 安全边界", font=font(23, True), fill=AMBER)
+    d.text((734, 812), "安全边界：确认必须在设备旁，远程点击不能假装「有人在场」", font=font(24, True), fill=FG)
+    d.text((734, 858), "设备旁确认动作待补拍；手机远程确认仍为规划中，不冒充已实现。", font=font(22), fill=MUTED)
+    d.text((704, 950), "真拍清单：05.mp4（设备旁「我在这里」确认降级）", font=font(18), fill=DIM)
+    footer(canvas, 0.52, "CRO 焦虑解除：误报一句话解除，但确认必须在场；真板确认动作待补拍，手机远程确认未上线")
 
 
 def build_voice(canvas: Image.Image) -> None:
-    header(canvas, "MOTION MIMIC · 交互示意", right_color=AMBER)
+    header(canvas, "SCENE 07/12 · MOTION MIMIC · 交互示意", right_color=AMBER)
     d = ImageDraw.Draw(canvas)
     card(canvas, (64, 132, 582, 994), fill=CARD, outline=LINE, radius=28)
     paste_image(canvas, ASSETS / "board_hardware_hero_20261227.png", (88, 154, 558, 938), fit="contain", radius=18, pad=4)
     draw_pill(d, 96, 172, "示意补位", size=20, fg=AMBER, fill=(40, 30, 18))
     d.text((88, 950), "真实真板素材 · 语音交互为示意", font=font(20), fill=MUTED)
-    draw_pill(d, 650, 138, "06 · VOICE MODE · 交互示意", size=22, fg=AMBER, fill=(44, 32, 18))
+    draw_pill(d, 650, 138, "07/12 · VOICE MODE · 交互示意", size=22, fg=AMBER, fill=(44, 32, 18))
     d.text((648, 192), "边做边问，顺序多轮", font=font(62, True), fill=FG)
+    d.text((650, 268), "不用掏手机：做饭时随口追问，上下文不丢", font=font(24), fill=MUTED)
     # chat bubbles
     def bubble(x, y, w, h, text, *, user=False, size=30):
         d.rounded_rectangle((x, y, x + w, y + h), radius=22,
@@ -516,10 +528,10 @@ def build_voice(canvas: Image.Image) -> None:
                             outline=ACCENT if user else LINE, width=2)
         f = font(size, user)
         d.text((x + 28, y + (h - size) // 2 - 4), text, font=f, fill=FG if not user else (240, 255, 251))
-    bubble(1238, 298, 618, 84, "鸡蛋要煎多久？", user=True, size=30)
-    bubble(650, 400, 896, 98, "中火 2–3 分钟，翻面再煎 1 分钟。", size=30)
-    bubble(1288, 516, 568, 78, "火候要调吗？", user=True, size=28)
-    bubble(650, 612, 820, 92, "先中火，起泡后转小火。", size=30)
+    bubble(1238, 306, 618, 84, "鸡蛋要煎多久？", user=True, size=30)
+    bubble(650, 406, 896, 98, "中火 2–3 分钟，翻面再煎 1 分钟。", size=30)
+    bubble(1288, 520, 568, 78, "火候要调吗？", user=True, size=28)
+    bubble(650, 614, 820, 92, "先中火，起泡后转小火。", size=30)
     # status rows
     card(canvas, (650, 734, 1240, 796), fill=(16, 50, 46), outline=ACCENT, radius=16)
     d.ellipse((676, 756, 692, 772), fill=ACCENT)
@@ -528,69 +540,71 @@ def build_voice(canvas: Image.Image) -> None:
     d.ellipse((1286, 756, 1302, 772), fill=ACCENT)
     d.text((1314, 750), "QA USB 近端输入 · 3 轮通过", font=font(22, True), fill=ACCENT)
     card(canvas, (650, 814, 1856, 892), fill=(42, 28, 20), outline=AMBER, radius=16)
-    d.text((676, 832), "! 内置麦声学打断：2026-12-27 复测未通过", font=font(25, True), fill=AMBER)
-    d.text((676, 864), "统一口径：近端输入路径支持随时打断；内置麦声学打断未通过", font=font(19), fill=MUTED)
-    d.text((650, 928), "语音交互示意 · 已验证路径与未通过项分开标注，不夸大「可随时打断」",
+    d.text((676, 826), "! 边界说明：内置麦声学打断 2026-12-27 复测未通过", font=font(24, True), fill=AMBER)
+    d.text((676, 860), "已验证：顺序多轮 + QA USB 近端随时打断；内置麦声学打断仍需优化", font=font(18), fill=MUTED)
+    d.text((650, 928), "语音交互示意 · 已验证与未通过项分开标注，不夸大「可随时打断」",
            font=font(19), fill=DIM)
-    footer(canvas, 0.60, "交互示意：顺序多轮 / QA USB 已通过；内置麦声学打断复测失败，如实标注")
+    footer(canvas, 0.60, "CRO 场景价值：做饭手忙也能多轮追问；顺序多轮 / QA USB 通过，内置麦声学打断如实标注")
 
 
 def build_stack(canvas: Image.Image) -> None:
-    header(canvas, "MOTION MIMIC · 交互示意", right_color=AMBER)
+    header(canvas, "SCENE 09/12 · MOTION MIMIC · 交互示意", right_color=AMBER)
     d = ImageDraw.Draw(canvas)
     card(canvas, (64, 132, 624, 994), fill=CARD, outline=LINE, radius=28)
     paste_image(canvas, ASSETS / "board_done_hero_20261227.png", (86, 154, 602, 938), fit="contain", radius=18, pad=4)
     draw_pill(d, 96, 172, "示意补位", size=20, fg=AMBER, fill=(40, 30, 18))
     d.text((86, 950), "真实完成态照片 · 任务栈交互为示意", font=font(20), fill=MUTED)
-    draw_pill(d, 700, 138, "08 · TASK STACK · 交互示意", size=22, fg=AMBER, fill=(44, 32, 18))
-    d.text((698, 192), "先等等 → 挂起；回来继续 → 接着走", font=font(54, True), fill=FG)
+    draw_pill(d, 700, 138, "09/12 · TASK STACK · 交互示意", size=22, fg=AMBER, fill=(44, 32, 18))
+    d.text((698, 192), "被叫走？进度留着", font=font(62, True), fill=FG)
+    d.text((700, 268), "说「先等等」挂起；说「回来继续」，从原步骤和计时接着走", font=font(24), fill=MUTED)
     rows = [
         ("进行中", ACCENT, "做菜：玉米炒虾仁 · 第 3/7 步", "计时 04:12 · 当前步骤上下文保留"),
         ("用户说", AMBER, "「先等等」", "任务挂起：保留步骤、计时、会话上下文"),
         ("用户说", ACCENT, "「回来继续」", "从第 3/7 步恢复，计时接着走"),
     ]
-    y = 304
+    y = 322
     for tag, col, title, desc in rows:
-        card(canvas, (700, y, 1856, y + 132), fill=CARD2, outline=LINE, radius=18)
-        draw_pill(d, 724, y + 15, tag, size=18, fg=col, fill=(16, 42, 41) if col == ACCENT else (42, 30, 20))
-        d.text((724, y + 55), title, font=font(28, True), fill=FG)
-        d.text((724, y + 93), desc, font=font(21), fill=MUTED)
-        y += 146
-    d.text((700, 768), "长任务可中断、可恢复、可查询；不是重开一局。", font=font(27), fill=MUTED)
+        card(canvas, (700, y, 1856, y + 126), fill=CARD2, outline=LINE, radius=18)
+        draw_pill(d, 724, y + 14, tag, size=18, fg=col, fill=(16, 42, 41) if col == ACCENT else (42, 30, 20))
+        d.text((724, y + 52), title, font=font(28, True), fill=FG)
+        d.text((724, y + 90), desc, font=font(21), fill=MUTED)
+        y += 140
+    d.text((700, 762), "长任务可中断、可恢复、可查询；不是重开一局。", font=font(26), fill=MUTED)
     card(canvas, (700, 824, 1856, 944), fill=(38, 31, 20), outline=AMBER, radius=18)
     d.text((730, 844), "MOTION MIMIC · 真拍待补", font=font(23, True), fill=AMBER)
-    d.text((730, 886), "会话栈实现与单测已入库；真人语音验收录屏待补拍。", font=font(23), fill=FG)
-    d.text((700, 958), "真拍清单：07c_suspend_resume.mp4（挂起 / 恢复会话栈）", font=font(19), fill=DIM)
-    footer(canvas, 0.72, "交互示意：基于已实现的挂起/恢复会话栈；真板真人语音录屏待补拍")
+    d.text((730, 884), "会话栈实现与单测已入库；真人语音验收录屏待补拍。", font=font(22), fill=FG)
+    d.text((700, 958), "真拍清单：07c_suspend_resume.mp4（挂起 / 恢复会话栈）", font=font(18), fill=DIM)
+    footer(canvas, 0.72, "CRO 留存点：长任务可中断、可恢复、可查询；基于已实现任务栈，真板真人语音录屏待补拍")
 
 
 def build_evidence(canvas: Image.Image) -> None:
-    header(canvas, "REAL CONSOLE + AUDIT CHAIN", right_color=ACCENT)
+    header(canvas, "SCENE 10/12 · REAL CONSOLE + AUDIT CHAIN", right_color=ACCENT)
     d = ImageDraw.Draw(canvas)
     card(canvas, (64, 132, 824, 994), fill=CARD, outline=LINE, radius=28)
     d.text((94, 158), "真实管理台 · 第 7/8 步 · 风险 unknown", font=font(22, True), fill=ACCENT)
     paste_image(canvas, ASSETS / "console_step_unknown_20261227.png", (90, 204, 798, 892), fit="contain", radius=16, pad=4)
     d.text((94, 920), "红条：「暂时没看清画面，请留意现场，稍后会再确认」", font=font(20), fill=AMBER)
-    draw_pill(d, 862, 138, "09 · EVIDENCE / 过程可查", size=22, fg=ACCENT, fill=(15, 48, 44))
+    draw_pill(d, 862, 138, "10/12 · EVIDENCE / 过程可查", size=22, fg=ACCENT, fill=(15, 48, 44))
     d.text((860, 192), "每一步，都留证据", font=font(64, True), fill=FG)
+    d.text((862, 266), "不是黑箱：动作、验证结果、失败原因都能回看复核", font=font(23), fill=MUTED)
     cards = [
         ("01  动作", "板端执行每一步", ACCENT),
         ("02  验证", "ack / state_ok / unknown", ACCENT),
         ("03  留痕", "带图事件 + SHA-256 哈希链", AMBER),
-        ("04  回看", "管理台与手机同一入口", ACCENT),
+        ("04  回看", "管理台与手机同一入口 · 可导出", ACCENT),
     ]
-    coords = [(860, 310), (1362, 310), (860, 500), (1362, 500)]
+    coords = [(860, 318), (1362, 318), (860, 508), (1362, 508)]
     for (title, desc, col), (x, y) in zip(cards, coords):
         card(canvas, (x, y, x + 474, y + 162), fill=CARD2, outline=LINE, radius=18)
         d.text((x + 26, y + 26), title, font=font(28, True), fill=col)
-        d.text((x + 26, y + 88), desc, font=font(23), fill=MUTED)
-    d.text((860, 702), "无法验证就写 unknown；旧记录不篡改、可导出复核。", font=font(26), fill=MUTED)
+        d.text((x + 26, y + 88), desc, font=font(22), fill=MUTED)
+    d.text((860, 702), "无法验证就写 unknown；旧记录不篡改、可导出复核。", font=font(25), fill=MUTED)
     card(canvas, (860, 772, 1836, 892), fill=(14, 32, 34), outline=ACCENT, radius=18)
     d.text((886, 790), "哈希链示意（SHA-256 · prev → next）", font=font(20, True), fill=ACCENT)
     d.text((886, 832), "7f3a…e9c1   →   9b24…4d0a   →   2c77…1a8f", font=font(26, True), fill=FG)
     d.text((860, 936), "真实管理台截图 + 审计链结构示意 · 对应脚本 scripts/review_packet.py / audit 模块",
            font=font(18), fill=DIM)
-    footer(canvas, 0.80, "真实管理台第 7/8 步与 unknown 红条；动作验证与 SHA-256 链在仓库中有实现与测试")
+    footer(canvas, 0.80, "CRO 信任凭证：每一步有验证、带图事件、SHA-256 链，可回看 / 可复核 / 可导出")
 
 
 def build_arch(canvas: Image.Image) -> None:
@@ -599,18 +613,23 @@ def build_arch(canvas: Image.Image) -> None:
     if im.size != (W, H):
         im = cover(im, W, H)
     canvas.paste(im, (0, 0))
+    # CRO wayfinding: keep a thin film progress bar even on the full-bleed diagram.
+    d = ImageDraw.Draw(canvas)
+    d.rectangle((0, H - 6, W, H), fill=(30, 54, 54))
+    d.rectangle((0, H - 6, int(W * 0.93), H), fill=ACCENT)
 
 
 def build_outro(canvas: Image.Image) -> None:
-    header(canvas, "OUTRO · 开源可复现", right_color=ACCENT)
+    header(canvas, "SCENE 12/12 · OUTRO · 开源可复现", right_color=ACCENT)
     d = ImageDraw.Draw(canvas)
     logo = BRAND / "zaoling-icon-1024.png"
     if logo.exists():
-        lg = Image.open(logo).convert("RGBA").resize((150, 150), Image.LANCZOS)
-        canvas.alpha_composite(lg, (W // 2 - 75, 148))
+        lg = Image.open(logo).convert("RGBA").resize((140, 140), Image.LANCZOS)
+        canvas.alpha_composite(lg, (W // 2 - 70, 126))
         d = ImageDraw.Draw(canvas)
-    center_text(d, "灶灵 ZaoLing", 316, font(86, True), FG)
-    center_text(d, "我家厨房请了个「灶灵」——替我盯灶，也教我开小灶", 446, font(38, True), AMBER)
+    center_text(d, "灶灵 ZaoLing", 278, font(82, True), FG)
+    center_text(d, "我家厨房请了个「灶灵」——替我盯灶，也教我开小灶", 390, font(34, True), AMBER)
+    center_text(d, "一块板，三种模式：盯灶 · 教做菜 · 边做边问", 456, font(40, True), FG)
     chips = ["巡检", "烹饪", "语音"]
     widths = []
     fchip = font(28, True)
@@ -623,45 +642,48 @@ def build_outro(canvas: Image.Image) -> None:
         cb = d.textbbox((0, 0), c, font=fchip)
         d.text((x + (wc - (cb[2] - cb[0])) // 2 - cb[0], 568 - (cb[3] - cb[1]) // 2 - cb[1]), c, font=fchip, fill=ACCENT)
         x += wc + 28
-    center_text(d, "本地优先 · 开源可复现 · github.com/JaceHo/ZaoLing", 646, font(30, True), FG)
-    center_text(d, "全片素材：2026-12-27 真板 / 手机 / 管理台实拍 + 明确标注的交互示意", 738, font(22), MUTED)
-    center_text(d, "真板动态补拍清单见 docs/VIDEO-SHOT-PROVIDE-AUDIT-2026-12-27.md", 780, font(19), DIM)
-    footer(canvas, 1.0, "灶灵 ZaoLing · 一块板，三种模式 · 巡检 / 烹饪 / 语音")
+    # CRO final CTA：一个清晰动作（去仓库看/复跑）
+    d.rounded_rectangle((430, 648, 1490, 738), radius=44, fill=CARD2, outline=ACCENT, width=3)
+    center_text(d, "开源仓库：github.com/JaceHo/ZaoLing", 672, font(36, True), FG)
+    center_text(d, "MIT 许可 · 可复跑测试 / 真板评测 / 证据链", 770, font(25, True), MUTED)
+    center_text(d, "全片素材：2026-12-27 真板 / 手机 / 管理台实拍 + 明确标注的交互示意", 846, font(20), MUTED)
+    center_text(d, "真板动态补拍清单见 docs/VIDEO-SHOT-PROVIDE-AUDIT-2026-12-27.md", 884, font(18), DIM)
+    footer(canvas, 1.0, "灶灵 ZaoLing · 一块板，三种模式 · 一个动作：GitHub 搜 JaceHo/ZaoLing")
 
 
 def render_cook_still_plate(canvas: Image.Image, kind: str) -> None:
-    header(canvas, "REAL CONSOLE + REAL BOARD FOOTAGE", right_color=ACCENT)
+    header(canvas, "SCENE 08/12 · REAL CONSOLE + REAL BOARD FOOTAGE", right_color=ACCENT)
     d = ImageDraw.Draw(canvas)
     specs = {
         "pool": {
             "img": ASSETS / "console_pool_20261227.png", "label": "真实管理台镜像 · 21:44 · 核对食材",
-            "pill": "07 · COOK / 灶台私厨 · 食材池", "title": "先核对，再推荐",
+            "pill": "08/12 · COOK / 灶台私厨 · 食材池", "title": "先核对，再推荐",
             "bullets": [
-                "食材池 15 样：相机 + 手机补拍 + 口述",
-                "真实画面见生菜、鸡蛋、枸杞、冬瓜、土豆等",
-                "核对确认后才进入推荐，不替用户先拿菜",
+                "相机 + 手机补拍 + 口述：三源汇成一个食材池",
+                "15 样食材先核对；确认后才推荐，不替用户拿菜",
+                "先看家里有什么，再决定今天吃什么",
             ],
             "note": "真实管理台镜像截图 · 2026-12-27 21:44 · 食材池 15 样",
         },
         "recommend": {
             "img": ASSETS / "console_recommend_20261227.png", "label": "真实管理台镜像 · 21:59 · 推荐态",
-            "pill": "07 · COOK / 灶台私厨 · 推荐", "title": "推荐 3/4：玉米炒虾仁",
+            "pill": "08/12 · COOK / 灶台私厨 · 推荐", "title": "推荐 3/4：玉米炒虾仁",
             "bullets": [
-                "食材 16 样 · 缺 1 样虾仁 · 约 12 分钟",
-                "预估比外卖省 15–25 元 · 本地 163 道菜谱检索",
-                "推荐是核对食材池后的结果，不自由编菜谱",
+                "候选 3/4：玉米炒虾仁 · 约 12 分钟",
+                "现有 16 样、缺 1 样虾仁，缺什么会明说",
+                "本地 163 道真实菜谱检索 · 估算比外卖省 15–25 元",
             ],
             "note": "真实管理台镜像截图 · 2026-12-27 21:59 · 推荐玉米炒虾仁",
         },
         "step": {
             "img": ASSETS / "console_step_unknown_20261227.png", "label": "真实管理台镜像 · 22:07 · 第 7/8 步",
-            "pill": "07 · COOK / 失败路径如实呈现", "title": "第 7/8 步 · 风险 unknown",
+            "pill": "08/12 · COOK / 失败路径如实呈现", "title": "看不清，就报 unknown",
             "bullets": [
-                "玉米排骨汤 · 计时 19:51 正在走",
-                "顶部状态如实显示「风险 unknown」",
-                "暂时没看清画面：提示留意现场，稍后再确认",
+                "做菜到第 7/8 步：玉米排骨汤 · 计时还在走",
+                "顶部不装 safe：如实显示「风险 unknown」",
+                "提示留意现场，稍后再确认；失败路径可复核",
             ],
-            "note": "真实管理台镜像截图 · 2026-12-27 22:07 · 失败路径也不假装 safe",
+            "note": "真实管理台镜像 · 2026-12-27 22:07 · 第 7/8 步 · 菜品取自另一次真实餐次",
         },
     }
     sp = specs[kind]
@@ -681,24 +703,24 @@ def render_cook_still_plate(canvas: Image.Image, kind: str) -> None:
     d.text((974, 806), "确定性工程：本地菜谱检索 + 状态机 + 计时", font=font(24), fill=MUTED)
     d.text((974, 856), "拍照 / 手机补图 / 随口说，三源统一食材池", font=font(24), fill=MUTED)
     d.text((974, 932), sp["note"], font=font(20), fill=DIM)
-    footer(canvas, 0.72, "真实素材：管理台镜像截图 3 拍 + 真板完成态实拍")
+    footer(canvas, 0.72, "真实素材：三次真实餐次的管理台镜像 + 真板完成态实拍（菜品不同因取自不同餐次）")
 
 
 def render_cook_done_plate(canvas: Image.Image) -> None:
-    header(canvas, "REAL BOARD FOOTAGE · 完成态", right_color=ACCENT)
+    header(canvas, "SCENE 08/12 · REAL BOARD FOOTAGE · 完成态", right_color=ACCENT)
     d = ImageDraw.Draw(canvas)
     card(canvas, (64, 132, 624, 994), fill=CARD, outline=LINE, radius=28)
     d.text((92, 158), "真板实拍 · 2026-12-27 · 62.4–68.4s", font=font(21, True), fill=ACCENT)
     card(canvas, (90, 200, 598, 956), fill=(8, 15, 17), outline=(38, 62, 62), radius=18)
     card(canvas, (690, 132, 1856, 994), fill=CARD, outline=LINE, radius=28)
-    draw_pill(d, 724, 164, "07 · 灶台私厨 · 完成态", size=22, fg=ACCENT, fill=(15, 48, 44))
+    draw_pill(d, 724, 164, "08/12 · 灶台私厨 · 完成态", size=22, fg=ACCENT, fill=(15, 48, 44))
     d.text((722, 226), "琥珀核桃仁，", font=font(64, True), fill=FG)
     d.text((722, 310), "做好了，趁热吃", font=font(64, True), fill=AMBER)
     d.line((724, 414, 1822, 414), fill=LINE, width=2)
     bullets = [
         "板端「灶台私厨」做完最后一步的真实提示",
         "分步语音 + 计时 + 完成态，都在同一块板",
-        "画面为 2026-12-27 竖屏实拍，非管理台模拟",
+        "真实拍摄 2026-12-27 · 菜品取自另一次真实餐次",
     ]
     y = 456
     for b in bullets:
@@ -708,7 +730,7 @@ def render_cook_done_plate(canvas: Image.Image) -> None:
         y += 120
     draw_pill(d, 724, 848, "REAL BOARD FOOTAGE · 62.4–68.4s", size=21, fg=AMBER, fill=(38, 31, 20))
     d.text((724, 920), "真实真板完成态原片；分镜旁白覆盖原声", font=font(22), fill=MUTED)
-    footer(canvas, 0.72, "真实素材：管理台镜像截图 3 拍 + 真板完成态实拍")
+    footer(canvas, 0.72, "真实素材：三次真实餐次管理台镜像 + 真板完成态实拍（菜品不同因取自不同餐次）")
 
 
 # ---------------------------------------------------------------------------
@@ -716,101 +738,137 @@ def render_cook_done_plate(canvas: Image.Image) -> None:
 # ---------------------------------------------------------------------------
 SCENES = [
     {
-        "id": "hook", "title": "片头钩子", "duration": 4.5, "progress": 0.02,
+        "id": "hook", "title": "片头钩子 · 一块板三种模式", "duration": 5.0, "progress": 0.02,
         "kind": "plate", "render": build_hook, "bg": "kitchen",
-        "right": "COMPETITION SHOWCASE · 2026-12-28",
-        "footer": "真实厨房原片 + 品牌片头；后续所有示意段均在画面内明确标注",
-        "vo": "离开厨房，灶还热着怎么办？",
-        "material": "real kitchen still + typography",
+        "right": "SCENE 01/12 · 5s HOOK",
+        "footer": "CRO 首屏：5 秒说清 是什么 / 有什么用 / 凭什么信；后续示意段均在画面内标注",
+        "vo": "离开厨房，灶还热着？灶灵：一块板，三种模式。",
+        "material": "real kitchen still + typography (CRO ATF rewrite)",
+        "takeaway": "5 秒内知道：灶灵是一块真板，三种模式（盯灶 / 教做菜 / 边做边问）",
+        "bridge": "它到底长什么样？→ 真板实拍",
+        "cro_fix": "首屏加入一句话结论、身份与证据标签，5 秒讲清「是什么 / 有什么用 / 凭什么信」",
     },
     {
         "id": "intro", "title": "一块板，三种模式", "duration": 12.0, "progress": 0.10,
         "kind": "intro", "bg": "kitchen",
-        "right": "REAL FOOTAGE · 真板实拍",
-        "footer": "真实素材：2026-12-27 竖屏实拍 · 厨房 → 灶台上方真板",
-        "vo": "这是灶灵，一块装在灶台上方的松果 CAM。巡检、烹饪、语音，三种模式共用同一块板、同一套状态机。",
+        "right": "SCENE 02/12 · REAL FOOTAGE · 真板实拍",
+        "footer": "CRO 价值钩子：先讲「替你盯灶 / 教你做菜 / 边做边问」，再看真实硬件",
+        "vo": "这是灶灵，装在灶台上方的一块松果 CAM。同一块板、同一套状态机，跑三种模式：巡检替你盯灶，烹饪教做菜，语音边做边问。",
         "material": "real clips d7_kitchen + d7_board (2026-12-27)",
+        "takeaway": "同一块真板 + 同一状态机跑三种模式，不是三个 App 拼装",
+        "bridge": "先看巡检：同一帧三个目标 →",
+        "cro_fix": "三种模式描述改为用户利益点；补「同一相机 + 同一状态机」消除拼装疑虑",
     },
     {
         "id": "vision", "title": "同一帧，三个目标一起看", "duration": 17.0, "progress": 0.21,
         "kind": "plate", "render": build_vision, "bg": "console_remote_board",
-        "right": "REAL CONSOLE + STRUCTURED OUTPUT",
-        "footer": "真实管理台截图 + 结构化验证逻辑；02/03/04 真板动态镜头仍在补拍清单",
-        "vo": "同一帧画面，它同时看灶台、水槽和人在不在场。模型输出结构化隐患与置信度，确定性状态机做跨帧判断；看不清就报 unknown，不假报 safe。",
+        "right": "SCENE 03/12 · REAL VISION + STRUCTURED OUTPUT",
+        "footer": "真实管理台截图 + 结构化验证逻辑；同帧三目标 / danger 红屏 / 确认动态镜头仍在补拍清单",
+        "vo": "同一帧画面，它同时看灶台、水槽和人在不在场。模型给结构化隐患和置信度，确定性状态机做跨帧判断；看不清就报 unknown，不假报 safe。",
         "material": "real console mirror screenshot + structured-output motion graphic",
+        "takeaway": "模型给判断、状态机做决定；看不清报 unknown，不假报 safe",
+        "bridge": "这些状态怎么在电脑和手机看？→",
+        "cro_fix": "副标题先给结果；明确「模型给判断 / 状态机做决定」；场景编号统一为 03/12",
     },
     {
-        "id": "app_admin", "title": "同一个入口，三块屏", "duration": 14.0, "progress": 0.30,
+        "id": "app_admin", "title": "三块屏，同一现场", "duration": 14.0, "progress": 0.30,
         "kind": "video_plate", "render": build_app_admin, "bg": "console_remote_overview",
-        "right": "REAL APP UI + ADMIN SITE",
-        "footer": "真实手机录屏 + 真实管理台/手机截图；手机端入口只负责采集与查看",
-        "vo": "电脑管理台、手机补拍页和远程控制页，看到的是同一套状态和同一份证据；手机只负责上传和查看，决策仍在板端。",
+        "right": "SCENE 04/12 · REAL APP UI + ADMIN SITE",
+        "footer": "三块屏同一真源：电脑看全局 · 手机补盲上传 · 远程控制看现场；判定与证据留在本地",
+        "vo": "电脑管理台看全局，手机补拍页补盲上传，远程控制页随时看现场。三块屏看到同一套状态、同一份证据；决策始终在板端。",
         "clip": "weixin_phone_remote_20261227.mp4", "video_box": (88, 160, 464, 844),
         "material": "real phone /control clip + real console & phone /capture screenshots",
+        "takeaway": "电脑 / 手机 / 远程三块屏看同一现场；手机只采集查看，决策在板端",
+        "bridge": "如果离开厨房，会发生什么？→",
+        "cro_fix": "标题改为「三块屏，同一现场」；讲清每块屏的职责并保留「决策在板端」",
     },
     {
         "id": "danger", "title": "离开厨房 ≠ 离开画框", "duration": 18.0, "progress": 0.42,
         "kind": "plate", "render": build_danger, "bg": "console_remote_board",
-        "right": "REAL CONSOLE MIRROR + NOTIFICATION MOCK",
-        "footer": "真实管理台镜像 + 推送界面示意 · 真实 danger 红屏与手机推送待补拍",
-        "vo": "真正危险的不是看到火，而是离开厨房后，灶还热、画面里又没人。十五秒宽限一过，升级为 danger：屏幕红条、语音喊话、手机推送，同一时刻写进哈希事件链。",
+        "right": "SCENE 05/12 · REAL CONSOLE MIRROR + NOTIFICATION MOCK",
+        "footer": "危险路径：away + 灶热 + 无人 → 15s 宽限 → danger → 屏幕 + 语音 + 推送 + 哈希留痕",
+        "vo": "真正危险的不是看到火，而是离开厨房后，灶还热，画面里又没人。十五秒宽限一过，直接升级 danger：屏幕红条、语音喊话、手机推送，同一时刻写进哈希事件链。",
         "material": "real console mirror screenshot + notification mock (labeled)",
+        "takeaway": "away + 灶热 + 无人 → 15s 宽限 → danger 三端动作 + 同时留痕",
+        "bridge": "误报了怎么办？→ 一句话解除",
+        "cro_fix": "补触发公式副标题；明确标注旧截图三条隐患记录，避免被当成本次判定",
     },
     {
-        "id": "confirm", "title": "设备旁说一句：我在这里", "duration": 12.0, "progress": 0.52,
+        "id": "confirm", "title": "一句话，解除误报", "duration": 12.0, "progress": 0.52,
         "kind": "plate", "render": build_confirm, "bg": "board_hardware_hero",
-        "right": "MOTION MIMIC · 交互示意", "mimic": True,
-        "footer": "交互示意：基于已验证的确认降级逻辑；真板确认动作待补拍，手机远程确认未上线",
-        "vo": "设备旁一句「我在这里」，确认窗口内就降级为 safe；手机远程确认仍在规划，不冒充已实现。",
+        "right": "SCENE 06/12 · MOTION MIMIC · 交互示意", "mimic": True,
+        "footer": "CRO 焦虑解除：误报一句话解除，但确认必须在场；真板确认动作待补拍，手机远程确认未上线",
+        "vo": "误报？在设备旁说「我在这里」，确认窗口内降级 safe。安全边界也写清楚：确认必须在场，手机远程确认还没上线。",
         "material": "real board hardware still + motion-graphic mimic (labeled)",
+        "takeaway": "设备旁一句「我在这里」解除误报；确认必须在场，手机远程确认未上线",
+        "bridge": "做饭时手忙，怎么问？→ 语音模式",
+        "cro_fix": "结果前置标题「一句话，解除误报」；把安全边界提到与 MIMIC 标注同级",
     },
     {
         "id": "voice", "title": "边做边问，顺序多轮", "duration": 15.5, "progress": 0.60,
         "kind": "plate", "render": build_voice, "bg": "board_hardware_hero",
-        "right": "MOTION MIMIC · 交互示意", "mimic": True,
-        "footer": "交互示意：顺序多轮 / QA USB 已通过；内置麦声学打断复测失败，如实标注",
-        "vo": "回到厨房，直接问：鸡蛋要煎多久？语音模式接住追问。顺序多轮和 USB 近端输入已验证；内置麦声学打断复测未通过，如实标注。",
+        "right": "SCENE 07/12 · MOTION MIMIC · 交互示意", "mimic": True,
+        "footer": "CRO 场景价值：做饭手忙也能多轮追问；顺序多轮 / QA USB 通过，内置麦声学打断如实标注",
+        "vo": "回到厨房，直接问：鸡蛋要煎多久？它接着答，还能追问火候。顺序多轮和 USB 近端随时打断已验证；内置麦声学打断还没通过，如实说明。",
         "material": "real board hardware still + motion-graphic dialogue mimic (labeled)",
+        "takeaway": "做饭不用掏手机也能多轮追问；顺序多轮 / USB 近端通过，内置麦打断未通过",
+        "bridge": "除了问答，这块板还能教做菜 →",
+        "cro_fix": "新增使用场景副标题；边界说明改为「已验证 / 未通过」对照，不以失败项压过主价值",
     },
     {
         "id": "cook", "title": "同一块板，灶台私厨", "duration": 25.0, "progress": 0.72,
         "kind": "cook_sequence",
-        "right": "REAL CONSOLE + REAL BOARD FOOTAGE",
-        "footer": "真实素材：管理台镜像截图 3 拍 + 真板完成态实拍",
+        "right": "SCENE 08/12 · REAL CONSOLE + REAL BOARD FOOTAGE",
+        "footer": "真实素材：三次真实餐次管理台镜像 + 真板完成态实拍（菜品不同因取自不同餐次）",
         "vo": "同一块板，换个身份就是灶台私厨。拍台面、手机补图、随口说，三源汇成一个食材池；先核对，再推荐。一百六十三道真实菜谱本地确定性检索，不让模型自由编步骤。做菜时每一步有语音和计时；看不清就报 unknown，提醒留意现场。",
         "material": "real console screenshots 21:44/21:59/22:07 + real board completion clip 62.4-68.4s",
+        "takeaway": "食材池核对 → 推荐 → 分步语音计时；失败也诚实报 unknown",
+        "bridge": "做到一半被叫走怎么办？→",
+        "cro_fix": "三个子幕菜品不同加「不同真实餐次」说明；子幕标题结果化（先核对 / 推荐 / 看不清就报 unknown / 做好了）",
     },
     {
-        "id": "stack", "title": "先等等 / 回来继续", "duration": 10.0, "progress": 0.80,
+        "id": "stack", "title": "被叫走？进度留着", "duration": 10.0, "progress": 0.80,
         "kind": "plate", "render": build_stack, "bg": "board_done_hero",
-        "right": "MOTION MIMIC · 交互示意", "mimic": True,
-        "footer": "交互示意：基于已实现的挂起/恢复会话栈；真板真人语音录屏待补拍",
+        "right": "SCENE 09/12 · MOTION MIMIC · 交互示意", "mimic": True,
+        "footer": "CRO 留存点：长任务可中断、可恢复、可查询；基于已实现任务栈，真板真人语音录屏待补拍",
         "vo": "做到一半被叫走？说「先等等」，任务挂起；回来说「回来继续」，它接着刚才的步骤和计时。",
         "material": "real board completion still + motion-graphic task stack mimic (labeled)",
+        "takeaway": "中途被叫走，任务可挂起；回来继续，从原步骤和计时接着走",
+        "bridge": "这么多动作怎么查？→ 证据链",
+        "cro_fix": "标题从功能名改为利益点「被叫走？进度留着」；保留真拍待补边界",
     },
     {
         "id": "evidence", "title": "每一步，都留证据", "duration": 8.5, "progress": 0.86,
         "kind": "plate", "render": build_evidence, "bg": "console_step_unknown",
-        "right": "REAL CONSOLE + AUDIT CHAIN",
-        "footer": "真实管理台第 7/8 步与 unknown 红条；动作验证与 SHA-256 链在仓库中有实现与测试",
-        "vo": "每一步动作都有验证、带图事件和 SHA-256 哈希链，可回看、可复核。",
+        "right": "SCENE 10/12 · REAL CONSOLE + AUDIT CHAIN",
+        "footer": "CRO 信任凭证：每一步有验证、带图事件、SHA-256 链，可回看 / 可复核 / 可导出",
+        "vo": "每一步动作都有验证、带图事件和 SHA-256 哈希链，可回看、可复核、可导出。",
         "material": "real console step-unknown screenshot + audit chain motion graphic",
+        "takeaway": "每步有验证 + 带图事件 + SHA-256 链，可回看 / 复核 / 导出",
+        "bridge": "这些能力靠什么架构跑起来？→",
+        "cro_fix": "补「不是黑箱」副标题；回看卡加「可导出」，把技术点翻译成信任凭证",
     },
     {
         "id": "arch", "title": "本地 MiniCPM 三层混合架构", "duration": 14.0, "progress": 0.93,
         "kind": "plate", "render": build_arch, "bg": "architecture_one_pager",
-        "right": "ARCH · LOCAL MINICPM",
+        "right": "SCENE 11/12 · ARCH · LOCAL MINICPM",
         "footer": "自动生成架构一页图 · 来源 docs/MODEL-CONTRIBUTION.md · docs/LOCAL-MODEL.md",
         "vo": "模型不是 API 套壳：板端听和看，MiniCPM 做判定和问答；菜谱、计时、任务栈和失败兜底交给确定性工程。",
         "material": "generated architecture one-pager (docs-derived)",
+        "takeaway": "板端听看 + MiniCPM 判定问答 + 确定性闭环：不是 API 套壳",
+        "bridge": "最后，记住灶灵是什么 →",
+        "cro_fix": "保留完整流程图可读性；增加薄膜进度条维持导航一致性",
     },
     {
         "id": "outro", "title": "片尾 · 灶灵 ZaoLing", "duration": 8.5, "progress": 1.0,
         "kind": "plate", "render": build_outro, "bg": "kitchen",
-        "right": "OUTRO · 开源可复现",
-        "footer": "灶灵 ZaoLing · 一块板，三种模式 · 巡检 / 烹饪 / 语音",
-        "vo": "我家厨房请了个灶灵：替我盯灶，也教我开小灶。开源仓库：GitHub 搜索 JaceHo 斜杠 ZaoLing。",
+        "right": "SCENE 12/12 · OUTRO · 开源可复现",
+        "footer": "灶灵 ZaoLing · 一块板，三种模式 · 一个动作：GitHub 搜 JaceHo/ZaoLing",
+        "vo": "我家厨房请了个灶灵：替我盯灶，也教我开小灶。开源仓库 GitHub 搜索 JaceHo 斜杠 ZaoLing。",
         "material": "brand outro over real kitchen still",
+        "takeaway": "记住「一块板三种模式」，行动是去 GitHub 看开源仓库",
+        "bridge": "",
+        "cro_fix": "补一句记忆点 + 唯一 CTA 卡片（开源仓库 / MIT / 可复跑），repo 字号提升",
     },
 ]
 
@@ -1000,6 +1058,24 @@ def concat_media(paths: list[Path], out: Path, *, audio: bool = False) -> None:
     lst.unlink(missing_ok=True)
 
 
+def srt_timestamp(sec: float) -> str:
+    ms = max(0, int(round(float(sec) * 1000)))
+    h, ms = divmod(ms, 3600_000)
+    m, ms = divmod(ms, 60_000)
+    s, ms = divmod(ms, 1000)
+    return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+
+
+def write_srt(scenes: list[dict], vo_report: list[tuple], out: Path) -> None:
+    lines: list[str] = []
+    for i, sc in enumerate(scenes):
+        vd = vo_report[i][2]
+        start = float(sc["start"])
+        end = min(float(sc["end"]), start + float(vd if vd else sc["duration"]))
+        lines += [str(i + 1), f"{srt_timestamp(start)} --> {srt_timestamp(end)}", sc["vo"], ""]
+    out.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+
+
 def make_contact_sheet(video: Path, tmp: Path, total_dur: float) -> None:
     cols, rows = 4, 3
     tw, th, label_h, gap = 460, 259, 44, 16
@@ -1013,8 +1089,8 @@ def make_contact_sheet(video: Path, tmp: Path, total_dur: float) -> None:
     if logo.exists():
         lg = Image.open(logo).convert("RGBA").resize((48, 48), Image.LANCZOS)
         sheet.paste(lg, (gap + 4, 26), lg)
-    d.text((gap + 68, 24), f"灶灵 ZaoLing · {total_dur:.1f}s 完整成片候选（含明确标注的交互示意）", font=font(27, True), fill=FG)
-    d.text((gap + 70, 64), "2026-12-28 · 1920×1080 · 24fps · 真实素材 + MOTION MIMIC 补位", font=font(18), fill=MUTED)
+    d.text((gap + 68, 24), f"灶灵 ZaoLing · {total_dur:.1f}s 完整成片候选（CRO 分镜强化 · 含明确标注的交互示意）", font=font(27, True), fill=FG)
+    d.text((gap + 70, 64), "2026-12-28 CRO 版 · 1920×1080 · 24fps · 每场一个结论 + 一条证据 + 下一步", font=font(18), fill=MUTED)
     mid_frames = []
     for i, sc in enumerate(SCENES):
         t = sc["start"] + sc["duration"] / 2
@@ -1201,6 +1277,7 @@ def main() -> int:
         print(f"final: {OUT_MP4}  duration={final_dur:.3f}s  size={OUT_MP4.stat().st_size}")
 
         make_contact_sheet(OUT_MP4, tmp, final_dur)
+        write_srt(SCENES, vo_report, SRT_PATH)
 
         # metadata
         meta = {
@@ -1215,8 +1292,10 @@ def main() -> int:
             "voice": "macOS say Tingting (rate auto-fit 190-220) + loudnorm -16 LUFS" if not args.no_voice else "none",
             "music_bed": "generated quiet ambient pad (~-30 dBFS peak) under narration; deterministic" if not args.no_voice else "none",
             "contact_sheet": str(CONTACT_PNG.relative_to(ROOT)),
+            "subtitles": str(SRT_PATH.relative_to(ROOT)),
             "sha256": sha256_file(OUT_MP4),
             "size_bytes": OUT_MP4.stat().st_size,
+            "cro_review": "docs/CRO-SHOWCASE-VIDEO-2026-12-28.md",
             "scenes": [
                 {
                     "index": i + 1, "id": sc["id"], "title": sc["title"],
@@ -1225,6 +1304,9 @@ def main() -> int:
                     "mimic": bool(sc.get("mimic", False)),
                     "material": sc["material"],
                     "vo": sc["vo"],
+                    "takeaway": sc.get("takeaway", ""),
+                    "bridge": sc.get("bridge", ""),
+                    "cro_fix": sc.get("cro_fix", ""),
                     "vo_rate": vo_report[i][1], "vo_duration_s": round(vo_report[i][2], 2) if vo_report[i][2] else None,
                 }
                 for i, sc in enumerate(SCENES)
