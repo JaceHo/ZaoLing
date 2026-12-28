@@ -24,7 +24,7 @@
 ## 三组硬证据
 - 全量测试以 `docs/METRICS.md` 现场复算为准（`pytest --collect-only -q` 解析）；**163 道真实菜谱**（UGC 结构化+策展，非模型随机生成），常见食材池 82/82 覆盖（ratio 1.0）、高频 20 样全 ≥2 道（`scripts/coverage_report.py`）；带计时菜谱 17 道、0 越界；
 - **视觉/语音延迟**：本机 VLM 4.7-1B 冷启首图 3.47s、热态夹具 0.44–0.62s（2026-12-23 冒烟）；板上 MAP 实测 p50 1.29s / max 1.62s（3/3）；真实厨房静态机位预筛省 58.3–75.0%；断网 MAP → risk=unknown 不假报 safe（`EVAL.md`）。
-- **成片与证据**：2026-12-28 30 拍 3 技能成片候选 `video/zaoling_showcase_hybrid_draft_20261228.mp4`（160.5s，VXO v1.1 `L_VXO 0.0757` PASS/healthy；32,789,441B / SHA `e27204ab…`；Edge-TTS `zf_xiaoxiao` + 原创分层 BGM；8 拍标注示意，F5 真板动态终稿仍 pending）；远程控制单次证据 `docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`（真板截屏 640×480、远程切换/安全拦截审计哈希）；12-28 新省电短测 `data/board_power_retest_20261228.json`（sleep 预览 0.25fps/CPU 15.41%/唤醒首帧 552–616ms）；动态审计刷新 1276 轮/160.1h + 最近 24h 233 轮 unknown 10.73%；post-fix 24h 于 12-28 12:53 启动运行中；真实厨房 6 场景标签化动态评测仍缺。
+- **成片与证据**：2026-12-28 30 拍 3 技能成片候选 `video/zaoling_showcase_hybrid_draft_20261228.mp4`（160.5s，VXO v1.1 `L_VXO 0.0757` PASS/healthy；32,789,441B / SHA `e27204ab…`；Edge-TTS `zf_xiaoxiao` + 原创分层 BGM；8 拍标注示意，F5 真板动态终稿仍 pending）；远程控制单次证据 `docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`（真板截屏 640×480、远程切换/安全拦截审计哈希）；12-28 新省电短测 `data/board_power_retest_20261228.json`（sleep 预览 0.25fps/CPU 15.41%/唤醒首帧 552–616ms）；动态审计刷新 1276 轮/160.1h + 最近 24h 233 轮 unknown 10.73%；post-fix 24h（12-28 12:53 启动）因 22:10–22:26 新感知部署打断且 23:13 verdict=FAIL（stale_audit_samples=2885 / console_failures=4 / mem_avail_min_mb=5.1 + 采样器自匹配缺陷），本轮作废重跑，不宣称通过；真实厨房 6 场景标签化动态评测仍缺。
 
 ## 撞车结论（2026-12-18 终扫）
 「厨房/灶台监控」在 B站/小红书/GitHub/公开网页 **0 命中**；Discord `#showcase` 为盲区待人工复核（`COLLISION-SCAN-2026-12-18.md`）。与最强竞品差异见 `COMPETITION.md`。

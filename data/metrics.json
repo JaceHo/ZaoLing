@@ -2,7 +2,7 @@
   "schema": 1,
   "git": {
     "branch": "main",
-    "commit": "2399558",
+    "commit": "bd6f0a9",
     "dirty": true
   },
   "recipes": {
@@ -343,7 +343,39 @@
       },
       "restarts": 0,
       "source": "data/board_soak_24h_inprogress.json",
-      "note": "历史 2026-12-23 5 分钟阶段快照（非当前 post-fix 24h 终态；post-fix 24h 仍未跑）"
+      "note": "历史 2026-12-23 5 分钟阶段快照（非当前 post-fix 24h 终态）"
+    },
+    "soak_24h_post_fix_fail_20261228": {
+      "verdict": "FAIL",
+      "samples": 3639,
+      "duration_sec": 37184.48,
+      "reasons": [
+        "app_restarts=1",
+        "stale_audit_samples=2885",
+        "console_failures=4",
+        "mem_avail_min_mb=5.1<50.0"
+      ],
+      "console": {
+        "probed": true,
+        "failures": 4,
+        "latency_ms": {
+          "p50": 35.2,
+          "max": 775.7
+        }
+      },
+      "memory_avail_mb": {
+        "min": 5.1,
+        "p50": 49.8,
+        "max": 147.5
+      },
+      "app_rss_mb": {
+        "min": 22.7,
+        "p50": 96.8,
+        "max": 109.8
+      },
+      "restarts": 1,
+      "source": "data/board_soak_24h_postfix_20261228_snapshot_2313_fail.json",
+      "note": "2026-12-28 12:53 启动的 24h post-fix soak 在 23:13 聚合 FAIL 并因 22:20–22:26 部署打断、board_soak find_pids 自匹配与 stale_sec=180 口径缺陷作废重跑"
     }
   },
   "feedback": {
@@ -362,10 +394,10 @@
     "spec_doc": "docs/FEEDBACK-SPEC.md"
   },
   "tests": {
-    "collected": 2285,
+    "collected": 2296,
     "command": "pytest --collect-only -q tests",
     "ok": true
   },
-  "generated_at": "2026-12-28T13:02:01+0800",
+  "generated_at": "2026-12-28T23:15:09+0800",
   "recompute": "python3 scripts/metrics_report.py"
 }

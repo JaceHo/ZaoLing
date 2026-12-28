@@ -43,6 +43,7 @@ SOAK_JSON = ROOT / "data" / "board_soak.json"
 SOAK_PRE_FIX_JSON = ROOT / "data" / "board_soak_pre_console_fix.json"
 SOAK_24H_PROGRESS_JSON = ROOT / "data" / "board_soak_24h_inprogress.json"
 SOAK_POSTFIX_JSON = ROOT / "data" / "board_soak_postfix_20261227.json"
+SOAK_24H_FAIL_JSON = ROOT / "data" / "board_soak_24h_postfix_20261228_snapshot_2313_fail.json"
 
 
 def _read_json(path: Path) -> dict | None:
@@ -230,6 +231,7 @@ def _metrics() -> dict:
     soak_pre = _read_json(SOAK_PRE_FIX_JSON) or {}
     soak_24 = _read_json(SOAK_24H_PROGRESS_JSON) or {}
     soak_postfix = _read_json(SOAK_POSTFIX_JSON) or {}
+    soak_24_fail = _read_json(SOAK_24H_FAIL_JSON) or {}
     def _soak_brief(d: dict) -> dict:
         if not d:
             return {}
@@ -294,7 +296,12 @@ def _metrics() -> dict:
         "soak_24h_progress": dict(
             _soak_brief(soak_24),
             source="data/board_soak_24h_inprogress.json",
-            note="历史 2026-12-23 5 分钟阶段快照（非当前 post-fix 24h 终态；post-fix 24h 仍未跑）",
+            note="历史 2026-12-23 5 分钟阶段快照（非当前 post-fix 24h 终态）",
+        ),
+        "soak_24h_post_fix_fail_20261228": dict(
+            _soak_brief(soak_24_fail),
+            source="data/board_soak_24h_postfix_20261228_snapshot_2313_fail.json",
+            note="2026-12-28 12:53 启动的 24h post-fix soak 在 23:13 聚合 FAIL 并因 22:20–22:26 部署打断、board_soak find_pids 自匹配与 stale_sec=180 口径缺陷作废重跑",
         ),
     }
 
@@ -332,6 +339,7 @@ def _md(metrics: dict) -> str:
     soak_postfix = w2.get("soak_post_fix_latest") or {}
     soak_pre = w2.get("soak_pre_fix") or {}
     soak_24 = w2.get("soak_24h_progress") or {}
+    soak_24_fail = w2.get("soak_24h_post_fix_fail_20261228") or {}
     tests = metrics.get("tests") or {}
     git = metrics.get("git") or {}
     fb = metrics.get("feedback") or {}
@@ -404,7 +412,8 @@ def _md(metrics: dict) -> str:
         f"| soak pre-fix（发现问题） | verdict **{soak_pre.get('verdict') or '-'}** · {soak_pre.get('samples') or '-'} 样本 · console 失败 {((soak_pre.get('console') or {}).get('failures')) if soak_pre else '-'} | 看板每次重哈希全部历史照片导致线程堆积/OOM；见 `data/board_soak_pre_console_fix.json` |",
         f"| soak post-fix 基线（2026-12-23） | verdict **{soak.get('verdict') or '运行中'}** · {soak.get('samples') if soak.get('samples') is not None else '-'} 样本 · {soak.get('duration_sec') if soak.get('duration_sec') is not None else '-'}s · console 失败 {((soak.get('console') or {}).get('failures'))} | 来源 `data/board_soak.json`；294s 短测标 SMOKE，不冒充 24h |",
         f"| soak post-fix 最新（2026-12-27，clean 部署） | verdict **{soak_postfix.get('verdict') or '-'}** · {soak_postfix.get('samples') if soak_postfix.get('samples') is not None else '-'} 样本 · {soak_postfix.get('duration_sec') if soak_postfix.get('duration_sec') is not None else '-'}s · restarts {((soak_postfix.get('app') or {}).get('restarts')) if soak_postfix else '-'} · console 失败 {((soak_postfix.get('console') or {}).get('failures')) if soak_postfix else '-'} | 来源 `data/board_soak_postfix_20261227.json`；WARN 仅 `stale_audit_samples=3`（熄屏休眠设计）；**不是 24h 通过** |",
-        f"| 24h soak 历史快照（2026-12-23） | verdict **{soak_24.get('verdict') or '运行中'}** · {soak_24.get('samples') if soak_24.get('samples') is not None else '-'} 样本 · {soak_24.get('duration_sec') if soak_24.get('duration_sec') is not None else '-'}s · console 失败 {((soak_24.get('console') or {}).get('failures')) if soak_24 else '-'} | 来源 `data/board_soak_24h_inprogress.json`；历史 5 分钟阶段快照，**post-fix 24h 仍未跑，不写成通过** |",
+        f"| 24h soak 历史快照（2026-12-23） | verdict **{soak_24.get('verdict') or '运行中'}** · {soak_24.get('samples') if soak_24.get('samples') is not None else '-'} 样本 · {soak_24.get('duration_sec') if soak_24.get('duration_sec') is not None else '-'}s · console 失败 {((soak_24.get('console') or {}).get('failures')) if soak_24 else '-'} | 来源 `data/board_soak_24h_inprogress.json`；历史 5 分钟阶段快照，不是 post-fix 24h 终态 |",
+        f"| post-fix 24h soak（2026-12-28 启动，23:13 快照） | verdict **{soak_24_fail.get('verdict') or '-'}** · {soak_24_fail.get('samples') if soak_24_fail.get('samples') is not None else '-'} 样本 · {soak_24_fail.get('duration_sec') if soak_24_fail.get('duration_sec') is not None else '-'}s · reasons `{soak_24_fail.get('reasons') or []}` | 来源 `data/board_soak_24h_postfix_20261228_snapshot_2313_fail.json`；22:20–22:26 部署打断 + `find_pids` 自匹配 soak PID + stale 180s 口径不匹配新休眠 cadence，**本轮 FAIL 作废重跑，不写成通过** |",
         "",
         "## 7. 声光电屏反馈规范",
         "",

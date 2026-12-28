@@ -1,14 +1,14 @@
 # 灶灵 ZaoLing · 硬数字与口径清账（唯一真源）
 
-> 由 `scripts/metrics_report.py` 自动生成；生成时间 2026-12-28 13:02:01。
+> 由 `scripts/metrics_report.py` 自动生成；生成时间 2026-12-28 23:15:09。
 > 对外材料（README / PITCH / 提交材料）不再手写散落计数，统一引用本页并由 `scripts/claims_lint.py` 守门。
 
 ## 1. 代码与测试
 
 | 指标 | 数值 | 复算命令 / 说明 |
 |---|---|---|
-| 分支 / 提交 | `main` @ `2399558` | `git rev-parse --short HEAD` |
-| 全量 pytest 收集用例 | 2285 例 | `python3 -m pytest --collect-only -q`（以本机实测为准） |
+| 分支 / 提交 | `main` @ `bd6f0a9` | `git rev-parse --short HEAD` |
+| 全量 pytest 收集用例 | 2296 例 | `python3 -m pytest --collect-only -q`（以本机实测为准） |
 | claims 口径守门 | `python3 scripts/claims_lint.py` | 禁词 + 必含口径 + 数字对齐 `data/metrics.json` |
 
 ## 2. 菜谱库与覆盖率（本地确定性检索）
@@ -62,7 +62,8 @@
 | soak pre-fix（发现问题） | verdict **FAIL** · 15 样本 · console 失败 14 | 看板每次重哈希全部历史照片导致线程堆积/OOM；见 `data/board_soak_pre_console_fix.json` |
 | soak post-fix 基线（2026-12-23） | verdict **SMOKE** · 26 样本 · 294.14s · console 失败 0 | 来源 `data/board_soak.json`；294s 短测标 SMOKE，不冒充 24h |
 | soak post-fix 最新（2026-12-27，clean 部署） | verdict **WARN** · 13 样本 · 361.95s · restarts None · console 失败 0 | 来源 `data/board_soak_postfix_20261227.json`；WARN 仅 `stale_audit_samples=3`（熄屏休眠设计）；**不是 24h 通过** |
-| 24h soak 历史快照（2026-12-23） | verdict **PASS** · 11 样本 · 321.23s · console 失败 0 | 来源 `data/board_soak_24h_inprogress.json`；历史 5 分钟阶段快照，**post-fix 24h 仍未跑，不写成通过** |
+| 24h soak 历史快照（2026-12-23） | verdict **PASS** · 11 样本 · 321.23s · console 失败 0 | 来源 `data/board_soak_24h_inprogress.json`；历史 5 分钟阶段快照，不是 post-fix 24h 终态 |
+| post-fix 24h soak（2026-12-28 启动，23:13 快照） | verdict **FAIL** · 3639 样本 · 37184.48s · reasons `['app_restarts=1', 'stale_audit_samples=2885', 'console_failures=4', 'mem_avail_min_mb=5.1<50.0']` | 来源 `data/board_soak_24h_postfix_20261228_snapshot_2313_fail.json`；22:20–22:26 部署打断 + `find_pids` 自匹配 soak PID + stale 180s 口径不匹配新休眠 cadence，**本轮 FAIL 作废重跑，不写成通过** |
 
 ## 7. 声光电屏反馈规范
 

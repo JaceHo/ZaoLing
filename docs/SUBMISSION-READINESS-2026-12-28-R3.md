@@ -3,6 +3,8 @@
 > 生成时间：2026-12-28 12:44 CST；12:58 CST 增补「真板实测推进」一段；对象：`/Users/jace/code/zaoling` 最新工作树（HEAD 以 `git log -1` 为准）。
 > 旧版：`docs/SUBMISSION-READINESS-2026-12-27-R2.md`（2026-12-27 R2，仅作历史快照；其中 main=45b004f / 2198 passed / 2269 collected / 170s 草稿 / 66s 预剪均已过期）。
 > 规则不变：未做的写未做、示意的写示意、未上线的写规划中；`hybrid_draft` 与 F5 `pending=1` 不删不改名。
+> 最新状态（23:06–23:15 复审）：见 §0.2。§0.1 为 17:45 历史快照，§0 以下为 12:58–13:02 历史记录；**post-fix 24h soak 已在 23:13 判 FAIL 并因部署打断失效，不再是“运行中”**。
+
 
 ## 0.1 17:45 淘汰阶段再复审快照（只读审计）
 
@@ -24,6 +26,40 @@
 - **终评加分但非初审阻断**：W2 真实厨房 6 场景×≥10 帧标签化评测（脚本 `scripts/w2_kitchen_eval.py` 已就绪，无真实照片返回 INCOMPLETE）；W6 24h soak 等待终态。
 - **可裁掉/延后，不阻塞提交**：P1 镜头 `06_usb_barge/07c/08_a`、手动多图合并实拍、45–60s 故事版、5–8 人观众测试、30 分钟远程负载长稳；不要为这些延后 P0 终稿。
 - **不要裁掉（合规/诚信）**：内置麦声学打断未通过口径、示意镜头标注、`review_packet` pending/FAIL 如实保留、手机远程确认标规划中、无功率计不写瓦数。
+
+## 0.2 23:06–23:15 淘汰阶段再复审快照（最新，覆盖 §0.1 与下文旧门禁数字）
+
+> 触发：`60bc789` 新感知修复（视觉证据门控热告警 + 陈旧热度 TTL）与 `bd6f0a9` UI 参考图落地后，按用户要求重新复审“可提交 vs 淘汰项”。
+> **结论：形式审查与初审仍只剩 F5 真板动态实拍终稿一个硬缺口；W2 真实厨房 6 场景标签集仍缺；W6 24h soak 当前 verdict=FAIL，且本轮采样已被 22:20–22:26 部署与采样器自身缺陷破坏，不能算“运行中待通过”，更不能宣称长稳通过。**
+
+| 审计项 | 23:06–23:15 实测 | 判定 |
+|---|---|---|
+| 全量测试 | `pytest -q tests`：**2225 passed / 71 skipped / 0 failed**（337.66s，collected 2296）；较 17:45 的 2214 passed 增加 11 个新感知测试 | ✅ |
+| 文案/口径 | `claims_lint.py` PASS（19 files / 0 violations） | ✅ |
+| 菜谱覆盖 | 163 道 / pool 82 covered 82 ratio 1.0 / underused 0 / demo 20/20 | ✅ |
+| 指标真源 | `metrics_report.py` 已刷新：recipes=163 / coverage=82-82 / tests=2296；`docs/METRICS.md` 与 `data/metrics.json` 同步（旧版写 2285 已更新） | ✅ |
+| 评审包 | 默认 PASS · tests=2296 · chain ok(9) · pending=1（唯一 F5）· fail=0；`--strict` 仍 **FAIL(F5)** | ⚠️ 唯一硬闸未过 |
+| 成片（候选） | 仍为 `video/zaoling_showcase_hybrid_draft_20261228.mp4`：160.5s / 30 拍 / 32,789,441B / SHA `e27204ab…`；VXO v1.1 `L_VXO 0.0757` PASS/healthy；8 拍 `MOTION MIMIC` 共 40.5s；**非终稿** | ⚠️ F5 待真拍 |
+| F5 镜头缺口 | P0 `02 / 04a_danger_board / 04b_phone_push / 05` 仍 MISSING；P1 `06_usb_barge / 07c_suspend_resume / 08_a` 与手动多图合并真拍仍缺 | ❌ 唯一初审硬缺口 |
+| W2 真实厨房动态 | 仍无 6 场景×≥10 帧真实标签集；`scripts/w2_kitchen_eval.py` 与模板已就绪，无真实照片时返回 `INCOMPLETE`；历史审计/最近 24h 聚合不是标签集精度 | 🟡 终评未闭环 |
+| **W6 24h post-fix soak** | **23:13:29 聚合 verdict=FAIL**（`data/board_soak_24h_postfix_20261228_snapshot_2313_fail.json` 已留快照）：samples=3639 / duration=37184.48s（约 10h20m）；reasons=`app_restarts=1`、`stale_audit_samples=2885`、`console_failures=4`、`mem_avail_min_mb=5.1<50.0` | ❌ **FAIL 且本轮无效，需重跑** |
+| 真板新感知代码 | `60bc789` 已在 22:20–22:26 部署到 `/maixapp/zaoling`；本地/板端 `kitchen/perception.py`、`state.py`、`patrol.py` md5 一致；当前 App PID **128887**（22:26:05 启动）、console 128792（22:25:55）、watchdog 129038（22:26:15）；4 个 systemd 服务均 active | ✅ 代码已上板 |
+| 公开仓库 | 审计起点本地 HEAD `bd6f0a9`（UI 参考截图/文档），`github/main` 与 `origin/main` 均停在 `60bc789`；`bd6f0a9` 未推送（本轮复审随提交同步 main） | ⚠️ 已补推 |
+| 工作树杂物 | 未跟踪：`.wrangler/`、`final/.../zaoling_showcase_30microbeats_web.mp4`（5.2M）、`..._web360.mp4`（2.7M）；不是必需提交物，提交前决定保留/清理 | 低 |
+
+### W6 24h FAIL 复核（为什么不能写成“运行中”）
+
+1. **部署打断**：22:20–22:26 真板部署 `60bc789` 新感知代码，旧 App PID 13291 在 22:12 左右退出，22:26:05 新 App PID 128887 启动；console 在 22:10:24、22:12:34、22:16:41、22:25:54 共 4 次 `Connection refused`（与重启窗口一一对应）；`mem_avail_min_mb=5.1` 只在 22:10:24 出现一次（部署窗），随后恢复。
+2. **采样器自匹配 bug**：`board_soak.py --app-pattern zaoling/main.py` 的 `find_pids()` 把 soak 自身命令行（含 `--app-pattern zaoling/main.py`）也匹配进去；从 22:12:55 起 `pid` 被记成 soak 自己 **13690**（数值上 13690 < 新 App 128887，取 first 命中的正是 soak），`distinct_pids=[13291,13690]` 既没识别新 App 128887，之后 `app.rss_mb` 实际是 soak 自身约 23MB，不是板端 App（当前 App RSS ~90MB）。
+3. **stale 阈值与新省电 cadence 不匹配**：`stale_sec=180`，而 12-28 新省电逻辑在 sleep 下巡检 cadence 为 300s；12:58:39 起即累计 stale，22:28:19 板端因 `sensor_noise` 进入低光休眠后不再巡检（最后审计 22:26:34 safe），23:13 时 `last_age_sec=2814.8`；当前 2885/3639 样本 stale 是采样器口径问题，不是 App 停摆证据，但也意味着当前聚合永远无法 PASS。
+4. **结论**：本轮 `board_soak_24h_postfix_20261228` 既被部署打断、又被自身 PID 匹配与 stale 口径污染，**作废重跑**；不得作为“post-fix 24h 通过”或“运行中待通过”提交。重跑前先修 `board_soak.py`（跳过自身/soak 命令行；stale 判定考虑 sleep/低光休眠与 300s cadence），选无部署窗口的 24h 并在结束时拉回 JSON 复核。W6 属终评成熟度，非初审阻断，可与 F5 补拍并行，不因它延后终稿。
+
+### 淘汰阶段判断（23:13 版）
+
+- **必须补齐，否则初审/形式淘汰**：唯一 F5 —— 补 P0 真板动态 `02 / 04a / 04b / 05` 真拍 → 替换 8 拍 `MOTION MIMIC` 示意 → 重渲非 draft 正式终稿 → `review_packet.py --strict` 清零；补拍前保留 `hybrid_draft` 文件名与画面内示意标注，不把草稿当终稿提交。
+- **终评加分但非初审阻断**：W2 真实厨房 6 场景×≥10 帧标签化评测（4–8h，最高性价比提分项）；W6 修复采样器后重跑 24h（挂机并行，非阻断）。
+- **可裁掉/延后**：P1 镜头 `06_usb_barge / 07c / 08_a`、手动多图合并实拍、45–60s 故事版、5–8 人观众测试、30 分钟远程负载长稳；不要为这些延后 P0 终稿。
+- **不可裁（合规/诚信）**：内置麦声学打断未通过口径、示意镜头标注、`review_packet` pending/FAIL 如实保留、手机远程确认标规划中、无功率计不写瓦数、W6 当前 FAIL 如实记录、`UI-CAMERA-REF` 参考合成图不冒充真板新帧。
 
 ## 0. 本轮做了什么（先看这里）
 
