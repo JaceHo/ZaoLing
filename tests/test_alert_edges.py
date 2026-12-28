@@ -29,7 +29,7 @@ def _analyze(person_normal):
     def _a(frame):
         return {"scene": "kitchen", "hazards": [], "normal": person_normal,
                 "appliances": [{"name": "燃气灶", "state": "running",
-                                "confidence": "高", "evidence": "probe"}]}
+                                "confidence": "高", "evidence": "蓝色火焰"}]}
     return _a
 
 

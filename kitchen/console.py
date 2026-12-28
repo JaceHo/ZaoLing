@@ -611,7 +611,7 @@ class Simulator:
                     self.state, self.state.stove_hot, False, ts=self.now, mode="away")
                 grace = state_mod.AWAY_RETURN_GRACE_SEC
                 if self.state.stove_hot >= state_mod.STOVE_HOT_THRESHOLD:
-                    reply = (f"已切到「离开厨房」：灶台还热（{self.state.stove_hot:.2f}）。"
+                    reply = (f"已切到「离开厨房」：灶台还热（视觉风险分{self.state.stove_hot:.2f}，非实测温度）。"
                              f"我继续盯着；{grace:g} 秒内没看到人回到灶台就升级告警。")
                 else:
                     reply = "已切到「离开厨房」：灶台是凉的，我保持待机，等你回来。"
@@ -625,7 +625,7 @@ class Simulator:
                 self.state = state_mod.update_state(
                     self.state, 0.92, self.state.person_present, ts=self.now,
                     mode=self.state.mode)
-                reply = "灶台已开火（热度 0.92）。"
+                reply = "灶台已开火（模拟视觉风险分 0.92）。"
                 return self._refresh_risk(reply=reply, action="stove_on")
             if act in ("stove_off", "灶台关火", "关火"):
                 self.state = replace(

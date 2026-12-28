@@ -42,14 +42,26 @@
 ```
 视觉事件（每帧，≤800px）：[{name, state: running|warm|off|unknown, evidence, confidence}]
         + 音频事件（麦克风通道）：[{kind: sizzle|flame|hum|beep|whistle|speech}]
-        ── fuse() ──▶ {states, heard, hot:0..1, cooking, confidence: 高/中/低/unknown}
+        ── fuse() ──▶ {states, heard, hot:0..1, cooking, confidence: 高/中/低/unknown,
+                       heat_evidence: active|off|unknown|none,
+                       heat_strength: strong|medium|""}
 ```
 
 规则（确定性，可复算，见 `tests/test_perception.py`）：
-- `hot = max(state_score × conf)`：running 0.95 / warm 0.70 / off 0；
+- `hot = max(state_score × conf)`：running 0.95 / warm 0.70 / off 0；**`hot` 是
+  视觉热态风险分，不是实测温度**（板端无热成像/电流/温度传感器）；
+- **证据门控（2026-12-28 真板误报复盘）**：`heat_evidence_level(evidence)` 先把
+  明火/蓝焰/红热/沸腾/蒸汽/冒烟/亮灯等 active 证据与「无明火/无灯光」等否定
+  证据分开；非空 evidence 不支持 running/warm 时降为 unknown，避免把静置锅具、
+  剩菜、油膜、残渣、旋钮看不清当成正在加热；
+- 热隐患（干烧/空烧/热源离人/无人看管烹饪）必须有 active 热证据才可告警；
+  只有「锅在灶上、残渣、状态不清」一律不告警（燃气泄漏等非热隐患不受限）；
+- `heat_evidence` 分 active / off / unknown / none / audio：off 立即清状态机
+  旧热；active 有 90s 新鲜度 TTL，strong 立即生效，medium 需 120s 内连续两帧
+  确认；仅有音频旁证（audio）时既不宣告热也不清零旧热；
 - 音频**只作旁证**：滋滋/水开记「在烹饪」，风机嗡嗡记「有电器运转」，
   但单独声音**不升级高危**（误报成本 > 漏报噪音）；
-- **无任何证据 → confidence=unknown → 状态机沿用上一轮值**，由上层记
+- **无任何证据 → confidence=unknown → 状态机按 TTL 过期**，由上层记
   unknown 事件并（离家模式下）请求人工确认——不伪造安全；
 - 置信度随证据强度分级（高≥0.7 / 中≥0.4 / 其余低）。
 
@@ -71,3 +83,15 @@
 1. 真实台面样张复测：把上表每格补齐 ≥3 张（含自家煤气灶开火/关火/空烧三态）；
 2. 接麦克风跑通音频事件链路（先 beep/嗡嗡两类最容易稳定）；
 3. unknown 率纳入 EVAL.md 指标：unknown 高不代表差，**假 off 才是差**。
+
+
+## 6. 2026-12-28 真板复盘：热度 0.95 从哪来、为何「没做饭却告警」
+
+- 20:08 单帧 VLM 把静态锅具/油花判成「沸腾/油炸」→ `hot=0.95`；20:17 同一锅
+  又被旧提示词判「锅具干烧风险」；20:18 状态机仍把 20:08 的 0.95 挂在告警里
+  （`max(旧值, 新值)` + 0.04/min 慢衰减，10 分钟只降到 ~0.93）；20:28/20:30
+  画面双灶明确 off 仍继续报 warn/danger。
+- 修复：提示词改 SOTA 证据口径（单帧不是温度计）；感知层加证据门控与热隐患
+  门控；状态机加 90s TTL、off 立即清热、medium 两帧确认；告警文案去掉
+  「灶台热度 0.95」，改为「灶台仍热（视觉判断，非实测温度）」。
+- 线上 SOTA 对照与完整引用见 `docs/SOTA-RISK-JUDGEMENT-2026-12-28.md`。

@@ -29,11 +29,15 @@ import math
 import time
 from dataclasses import dataclass, replace
 
-STOVE_HOT_THRESHOLD = 0.5      # 判定「灶仍热」的置信度线
+STOVE_HOT_THRESHOLD = 0.5      # 判定「灶仍热」的视觉热态风险分线（非温度）
 PERSON_GRACE_SEC = 60.0        # home 模式允许短暂离开（拿调料/接电话）
 AWAY_RETURN_GRACE_SEC = 30.0   # away 模式的折返宽限（离开厨房后折返关火）
 ACK_SEC = 90.0                 # 「我在这里」确认的静默时长
-HOT_DECAY_PER_MIN = 0.04       # 灶温每分钟衰减
+HOT_DECAY_PER_MIN = 0.04       # 无新证据时视觉热态风险每分钟衰减
+# SOTA 时序口径（2026-12-28）：单帧 VLM 不是温度计；active 热证据必须有
+# 新鲜度，不能凭 11 分钟前的单帧把当前风险一直挂在 danger。
+HOT_EVIDENCE_TTL_SEC = 90.0    # 最近一次 active 热证据超过 90s → 旧热态过期
+HOT_CONFIRM_WINDOW_SEC = 120.0 # medium 证据连续两帧确认的时间窗
 
 # 默认值快照：管理台家庭预设可在进程启动时调用 apply_runtime_limits() 覆盖，
 # 测试/多实例可显式 reset_runtime_limits() 还原（不隐式改全局）。
@@ -82,13 +86,15 @@ def reset_runtime_limits() -> dict:
 @dataclass
 class KitchenState:
     mode: str = "home"                  # home | away
-    stove_hot: float = 0.0              # 0..1，随时间衰减
+    stove_hot: float = 0.0              # 0..1 视觉热态风险分（非实测温度），随时间衰减
     person_present: bool = True         # 人在不在厨房画面
     person_absent_since: float | None = None
     away_since: float | None = None
     acked_until: float = 0.0            # 「我在这里」确认窗口截止
     updated_ts: float | None = None    # None=从未更新；0.0 是合法 epoch 锚点，不能当哨兵
     last_risk: str = "safe"            # 上一轮风险等级：用于闭环「恢复事件」（探针 J5）
+    hot_seen_ts: float | None = None   # 最近一次 active 热证据时间；None=旧状态/未记录
+    hot_streak: int = 0                # 连续 active 热证据帧数（medium 证据需 ≥2）
 
     def evolved(self, ts: float) -> "KitchenState":
         """按流逝时间衰减灶温（脏时间源不推进、不污染状态）。"""
@@ -103,7 +109,19 @@ class KitchenState:
             return self
         minutes = max(0.0, (now - prev) / 60.0)
         hot = max(0.0, self.stove_hot - HOT_DECAY_PER_MIN * minutes)
-        return replace(self, stove_hot=hot)
+        # 旧实现 once hot 永远靠 0.04/min 慢慢衰减；20:08 单帧误报的 0.95
+        # 能挂到 20:18 之后，即使 20:28 双灶明确 off 仍显示 0.93 并告警。
+        # 新口径：记录最近一次 active 证据时间（只有新链路会写它；旧夹具/
+        # 直接构造的 state 为 None，行为保持兼容）；超过 TTL 无新证据即过期。
+        hot_seen_ts = self.hot_seen_ts
+        hot_streak = self.hot_streak
+        if (hot_seen_ts is not None
+                and now - float(hot_seen_ts) > HOT_EVIDENCE_TTL_SEC):
+            hot = 0.0
+            hot_seen_ts = None
+            hot_streak = 0
+        return replace(self, stove_hot=hot,
+                       hot_seen_ts=hot_seen_ts, hot_streak=hot_streak)
 
 
 def _coerce_ts(ts) -> float:
@@ -161,12 +179,63 @@ def update_state(
     person_present: bool,
     ts: float | None = None,
     mode: str | None = None,
+    heat_evidence: str | None = None,
+    heat_strength: str | None = None,
 ) -> KitchenState:
+    """更新跨帧状态。
+
+    heat_evidence（2026-12-28 新增，None=旧行为兼容）：
+    - "active"：有 active 可视热证据；strong 立即生效，medium 需连续
+      两帧（HOT_CONFIRM_WINDOW_SEC 内）才越过阈值，单帧中等证据不升级。
+    - "off"：所有可见灶具都明确关闭（高/中置信）→ 立即清热；相机看到关闭
+      后仍挂 0.93 的陈旧热度是本次真板误报的直接原因。
+    - "unknown"/"none"：无新 active 证据；沿用旧值但受 HOT_EVIDENCE_TTL_SEC
+      约束，超时即过期，不靠 0.04/min 拖 11 分钟。
+    """
     ts = _coerce_ts(ts)
     st = state.evolved(ts)
     hot_in = _clean_hot(stove_hot)
     if hot_in is None:
         hot_in = st.stove_hot          # 未知/脏值沿用旧值（与 -1 哨兵同口径）
+    if heat_evidence == "off":
+        hot_in = 0.0
+        st = replace(st, stove_hot=0.0, hot_seen_ts=None, hot_streak=0)
+    elif heat_evidence == "active":
+        # 负值/脏值不参与 active 计算
+        if hot_in < 0:
+            hot_in = 0.0
+        # 只有带新鲜度 provenance（hot_seen_ts 非空）的旧热才参与 max；
+        # 升级前持久化的无来源旧 hot（hot_seen_ts=None）不能直接续命。
+        prev_fresh_hot = (st.stove_hot if st.hot_seen_ts is not None else 0.0)
+        within = (st.hot_seen_ts is not None
+                  and 0 <= ts - float(st.hot_seen_ts) <= HOT_CONFIRM_WINDOW_SEC)
+        streak = (st.hot_streak + 1) if within else 1
+        if heat_strength == "strong" or streak >= 2:
+            hot_in = max(prev_fresh_hot, hot_in)
+        else:
+            # 单帧 medium（如静态图上的「沸腾/蒸汽/面板灯」）只到待确认档，
+            # 低于阈值不触发告警；下一帧仍 active 才确认为真热。
+            hot_in = min(max(prev_fresh_hot, hot_in),
+                         STOVE_HOT_THRESHOLD * 0.8)
+        st = replace(st, stove_hot=hot_in, hot_seen_ts=ts, hot_streak=streak)
+    elif heat_evidence == "audio":
+        # 仅音频旁证无视觉结论：不宣告热，也不清零此前已确认的灶热（探针 L1）
+        hot_in = st.stove_hot
+    elif heat_evidence in ("unknown", "none"):
+        # evolved() 已处理带 provenance 的 TTL；升级前持久化状态没有
+        # hot_seen_ts，只能以 updated_ts 的新鲜度判断：超过 TTL 的旧热立刻
+        # 作废，否则部署新版第一轮仍会拿旧 0.95 报 danger（真板实测）；
+        # 刚更新过的旧格式状态保持原行为，不破坏既有单测/调用方。
+        if st.hot_seen_ts is not None:
+            hot_in = st.stove_hot
+        else:
+            prev_ts = _coerce_ts(st.updated_ts) if st.updated_ts is not None else None
+            fresh = (prev_ts is not None
+                     and 0 <= ts - prev_ts <= HOT_EVIDENCE_TTL_SEC)
+            hot_in = st.stove_hot if fresh else 0.0
+            if hot_in == 0.0:
+                st = replace(st, stove_hot=0.0, hot_streak=0)
+    # None = 旧调用/单测：保持 max(st, hot_in) 旧语义
     person_present = _norm_presence(person_present)
     # 先归一当前模式（兼容外部直接构造的 " AWAY "）与本次传入模式
     cur_mode = _norm_mode(st.mode) or "home"
@@ -194,13 +263,15 @@ def update_state(
         absent_since = ts
     return KitchenState(
         mode=st.mode,
-        stove_hot=max(st.stove_hot, hot_in),
+        stove_hot=max(st.stove_hot, hot_in) if heat_evidence is None else hot_in,
         person_present=person_present,
         person_absent_since=absent_since,
         away_since=st.away_since,
         acked_until=st.acked_until,
         updated_ts=_later_ts(st.updated_ts, ts),
         last_risk=st.last_risk,
+        hot_seen_ts=st.hot_seen_ts,
+        hot_streak=st.hot_streak,
     )
 
 

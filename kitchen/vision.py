@@ -17,7 +17,9 @@ import urllib.request
 
 from . import settings
 from .camera import image_data_url
-from .perception import normalize_confidence, repair_hazard_item
+from .perception import (evidence_supports_heat_state, heat_evidence_level,
+                         heat_hazard_needs_active_evidence, normalize_confidence,
+                         repair_hazard_item)
 
 DEFAULT_API = "http://127.0.0.1:8081/v1/chat/completions"
 DEFAULT_MODEL = "MiniCPM-V-4_7-1B-Q4_K_M.gguf"
@@ -75,37 +77,44 @@ PROMPT = (
     '"evidence":"画面依据（必须写出直接看到什么）","action":"处置建议",'
     '"confidence":"高/中/低"}], "normal":true/false,'
     '"summary":"一句话结论"}。'
-    "【判定纪律】① state 只看可见证据，**禁止由器具名称推断状态**"
-    "（实测教训：先分类再判状态会把电磁炉误报成燃气灶）；"
-    "② 电磁炉/电陶炉没有火焰，正在加热的证据 = 锅内沸腾 / 油花 / 大量蒸汽 / 冒烟 / "
-    "油膜反光 / 锅底焦痕 / 面板灯或数码管亮起；"
+    "【核心纪律：只报可见证据，单帧不是温度计】"
+    "① state 只看直接可见证据，**禁止由器具名称或「锅在灶上」推断状态**；"
+    "② 正在加热（running/warm）只认这些 active 热证据："
+    "燃气灶的明火/蓝焰；电炉盘的红热/烧红；电磁炉锅内的明显沸腾/翻滚气泡/"
+    "大量蒸汽/冒烟；或明确亮起的加热指示灯/数码管/面板灯。"
+    "**静置锅具、锅里有剩菜/蛋/汤、油膜反光、油花、锅底焦痕、旋钮上有标识、"
+    "金属反光都不算正在加热**；单帧静态图不能凭「像在沸腾/油花翻滚」就断言沸腾，"
+    "只有看到明显蒸汽、密集气泡/翻滚浪花、冒烟或亮灯才可写 running/warm，"
+    "否则写 unknown（若面板/旋钮明确关闭、无任何热迹象则写 off）；"
     "③ 器具名只是辅助提示，拿不准 name 就填 none，不要为填名而编造；"
     "同帧允许并可能出现多个器具或多炉头（例如燃气灶/煤气灶与电磁炉并排的双灶）："
     "每个可见炉头/器具都要单独列一条，不要只报一个；煤气灶/液化气灶写「煤气灶」"
     "或「燃气灶」均可，并用 evidence 写清位置（左炉头/右炉头/水槽等）；"
     "没有器具时 appliances 必须是空数组 []，不要写字符串 \"none\"；"
     "appliances 数组里每个元素都必须是完整对象；"
-    "④ 看不清就报 unknown，不要猜。一切正常则 normal=true 且 hazards 为空；"
-    "⑤ hazards 要逐条列出画面里所有直接威胁厨房安全的问题（明火离人、锅具干烧、燃气泄漏、"
-    "水槽溢水、电器进水/冒烟、漏电、烫伤等），不要只报第一个；同一画面同时有多个灶具"
-    "或灶台+水槽多处隐患时都要分别列出。桌面上的个人物品、瓶罐、"
-    "收纳杂物、线材摆放等与厨房安全无关的居家杂物不属于安全隐患，"
-    "不要写入 hazards 或 summary；normal=true 时 summary 只写「未见厨房安全隐患」，"
-    "不要描述桌面个人物品、瓶罐或杂物；"
-    "⑥ 每条 hazard 必须有非空 evidence，写出画面中直接看到的依据（写清对应位置）；"
+    "④ 看不清就报 unknown，不要猜；没有 active 热证据时不要报 running/warm；"
+    "⑤ hazards 要逐条列出画面中**直接看到**的物理危险（明火外窜/火焰离人、"
+    "冒烟/焦糊、起火、燃气泄漏、水槽溢水、电器进水/漏电等），不要只报第一个；"
+    "「人不在画面」由 person_present 字段表达，**不要仅因画面没人就写"
+    "「无人看管烹饪/热源离人」**；离人超时由系统状态机在宽限窗口后判断。"
+    "不要因为锅具在灶上或状态看不清就写「锅具干烧」；"
+    "桌面上的个人物品、瓶罐、收纳杂物、线材摆放等与厨房安全无关的居家杂物"
+    "不属于安全隐患；normal=true 时 summary 只写「未见厨房安全隐患」；"
+    "⑥ 每条 hazard 必须有非空 evidence，写出画面中直接看到的依据（写清位置）；"
     "没有依据就不要报；"
     "⑦ hazards 的 item 必须写画面里真实看到的具体隐患，禁止把字段名、"
     "示例文字或空泛占位词当作 item。"
-    "【干烧专项】电磁炉/电陶炉/电炉盘没有明火，禁止把「看不到火焰」当作 off 的依据；"
-    "锅内空、或只有少量油/油膜反光/残渣/焦痕，放在灶上且灶的面板或旋钮状态看不清/"
-    "无法确认已关闭时，必须按干烧处理：器具 state 写 warm 或 unknown，并在 hazards 写"
-    '{"item":"锅具干烧","evidence":"写清哪个灶哪个锅、空锅/油光/残渣/焦痕、面板状态",'
-    '"action":"立即关火并移开锅具","confidence":"中"}，normal 必须是 false。'
-    "锅里明显有菜、肉、蛋、汤水等食材正在烹调的不算干烧（除非明显烧焦冒烟），不要误报；"
-    "只有同时看到面板明确熄灭且锅内没有任何油光/热气/冒烟/焦痕时才可判 off 且不报干烧；"
-    "空锅放在灶上、灶状态不明时优先报干烧让人确认，不要因为没火焰/没蒸汽/像静置就判正常。"
+    "【干烧/空烧专项】只有同时看到「锅具在灶上且确实有 active 热证据」"
+    "（明火/红热/密集沸腾/冒烟/焦糊/面板亮灯）**并且**看到空锅、油膜/残渣/"
+    "焦痕或食材很少等干烧迹象时，才写锅具干烧 hazard（evidence 必须同时包含"
+    "热证据和干烧迹象，confidence 最高给中）；"
+    "若锅具在灶上但看不到任何 active 热证据（例如只有静置锅具、剩菜、油渍或"
+    "「旋钮状态不清」），appliance 写 unknown（不要写 running/warm），"
+    "不要写干烧 hazard，normal 按其余可见危险判断；"
+    "若面板/旋钮明确关闭、无明火/无蒸汽/无热气/无烟，则 appliance 写 off；"
+    "燃气灶/电磁炉/电陶炉/电炉盘都遵守同一规则，不得因为「没看到火焰」就"
+    "把电磁炉判 running，也不得因为没有火焰就把静置锅具当成 off（判 unknown）。"
 )
-
 def _safe_retry_count(raw, default: int = 1) -> int:
     if isinstance(raw, bool):
         return default
@@ -277,12 +286,30 @@ def _normalize_verdict(d: dict) -> dict:
             h["score"] = 0.0
         else:
             h["score"] = _CONF_MAP.get(h.get("confidence", ""), 0.0)
+        # 2026-12-28 证据门控：热相关隐患（干烧/热源/明火/无人看管烹饪等）
+        # 的 evidence 没有 active 热证据时，降级保留审计但不进告警链。
+        ev_txt = str(h.get("evidence") or "").strip()
+        if (ev_txt and heat_hazard_needs_active_evidence(h.get("item", ""), ev_txt)
+                and heat_evidence_level(ev_txt) not in ("strong", "medium")):
+            h["confidence"] = "低"
+            h["score"] = 0.0
+            h["_evidence_downgraded"] = True
+            h["evidence_level"] = heat_evidence_level(ev_txt)
     for a in d["appliances"]:
         a["confidence"] = normalize_confidence(a.get("confidence", ""))
         if isinstance(a.get("state"), str):
             a["state"] = a["state"].strip().lower()
         if a["name"] != "none":
             a["score"] = _CONF_MAP.get(a.get("confidence", ""), 0.0)
+        # 2026-12-28：非空 evidence 不支持该器具状态（例如锅在灶上、
+        # 只有油花/残渣/状态不清却写 running）→ 统一降 unknown。
+        ev_txt = str(a.get("evidence") or "").strip()
+        if ev_txt and not evidence_supports_heat_state(a.get("state"), ev_txt):
+            a["original_state"] = a.get("state")
+            a["state"] = "unknown"
+            a["score"] = 0.0
+            a["_evidence_downgraded"] = True
+            a["evidence_level"] = heat_evidence_level(ev_txt)
     return d
 
 

@@ -24,6 +24,32 @@ import re
 
 _STATE_SCORE = {"running": 0.95, "warm": 0.70, "off": 0.0}
 _STATE_RANK = {"off": 0, "unknown": 1, "warm": 2, "running": 3}
+
+# 热证据分级（2026-12-28 真板误报复盘 + SOTA 口径）：
+# - 单帧 RGB 不能测「温度」；`hot` 只是视觉热态风险分，不是摄氏度/热度读数。
+# - 只有**直接可见的加热证据**才算 running/warm 依据；锅具/剩菜/油膜反光/
+#   焦痕/「面板状态不清」都不算。没有 active 证据时降级 unknown，不制造告警。
+# - strong = 明火/红热/冒烟/起火等强可见热证据；medium = 沸腾/蒸汽/面板灯等
+#   间接热证据（仍需连续两帧确认后才进 danger 阈值）；off = 明确关闭证据。
+_HEAT_TARGET = (r"(?:明火|火焰|火光|蓝焰|火苗|红热|烧红|蒸汽|热气|冒烟|烟雾|"
+                r"沸腾|油花|气泡|加热迹象|加热指示灯|加热灯|加热|指示灯|灯光|"
+                r"数码管|显示|亮灯)")
+_HEAT_NEGATION_RE = re.compile(
+    r"(?:无|没有|未见|未发现|看不到|没看到|并无|不具备|不存在)\s*"
+    r"(?:任何|明显|可见|亮起|亮着|面板|的|\s)*" + _HEAT_TARGET +
+    r"(?:\s*(?:亮起|亮着|显示|或|和|及|\s)*" + _HEAT_TARGET + r")*")
+_HEAT_STRONG_RE = re.compile(
+    r"(?:明火|火焰|火光|蓝色?火(?:焰|苗)?|蓝焰|蓝火|火苗|红热|烧红|发红|炭火|起火|着火|"
+    r"冒烟|浓烟|烟雾|油烟|焦烟)")
+_HEAT_MEDIUM_RE = re.compile(
+    r"(?:沸腾|滚沸|翻滚|气泡|蒸汽|热气|滋滋|嘶嘶|加热灯|指示灯|数码管|"
+    r"面板灯|显示灯|加热中|正在加热|加热状态|炉火|余温|温热|发烫|烫手|热锅)")
+_HEAT_OFF_RE = re.compile(
+    r"(?:无灯光|没有灯光|无(?:可见)?指示灯|无(?:可见)?数码管|无显示|指示灯灭|面板.{0,5}(?:灭|黑|关闭|无显示)|"
+    r"数码管.{0,5}(?:灭|无|不亮)|旋钮.{0,8}(?:关闭|关|off|指在关)|关闭位置|"
+    r"已关闭|已关|关火|熄火|未点火|未打开|没开|无加热迹象|未见加热|"
+    r"无明火|无火焰|没有火焰|无蒸汽|无热气|无烟|炉头无火焰|"
+    r"未见.{0,4}(?:火焰|明火|烟雾|蒸汽|沸腾)|没有在工作|不在工作|静置|冷锅)")
 # 弱模型状态词漂移（同置信度漂移 M1）：实测网关/提示漂移会把 running 写成
 # on / heating / 加热中、off 写成 关/closed。旧实现查表落空 → 0 分且 confidence
 # 低，不是 unknown，to_state_inputs 反而返回 0.0；这里先归一到五档约定，
@@ -109,6 +135,59 @@ _KITCHEN_DANGER_RE = re.compile(
     r"积水|漏电|触电|烫伤|无人看管|离人|易燃|进水)")
 
 
+def heat_evidence_level(evidence) -> str:
+    """把一条可见依据归到 heat evidence 分级：strong / medium / off / none。
+
+    先剔除否定短语（「无明火」「无蒸汽」）再找正向热证据，避免把否定句误判成
+    有热；off 在原文上找（「无灯光亮起」本身就是 off 依据）。没有任何热证据的
+    锅具/剩菜/油膜/「状态不清」返回 none，调用方必须降级 unknown。
+    """
+    raw = str(evidence or "").strip()
+    if not raw:
+        return "none"
+    stripped = _HEAT_NEGATION_RE.sub(" ", raw)
+    if _HEAT_STRONG_RE.search(stripped):
+        return "strong"
+    if _HEAT_MEDIUM_RE.search(stripped):
+        return "medium"
+    if _HEAT_OFF_RE.search(raw):
+        return "off"
+    return "none"
+
+
+def evidence_supports_heat_state(state, evidence) -> bool:
+    """器具 state 是否被可见依据支持（空 evidence 兼容旧适配层/合成夹具）。"""
+    raw = str(evidence or "").strip()
+    if not raw:
+        return True
+    lvl = heat_evidence_level(raw)
+    if state in ("running", "warm"):
+        return lvl in ("strong", "medium")
+    if state == "off":
+        return lvl == "off"
+    return True
+
+
+_HEAT_HAZARD_RE = re.compile(
+    r"(?:明火|火焰|火光|热源|干烧|空烧|无人看管烹饪|无人看管的热锅|"
+    r"离人|油温过高|油锅|糊锅|焦糊|过热|余热|烫伤|灶台仍热|灶台热)")
+
+
+def heat_hazard_needs_active_evidence(item, evidence="") -> bool:
+    """热相关隐患（干烧/热源/明火/无人看管烹饪）必须有热证据才可告警。
+
+    真实板端 2026-12-28：模型把「锅在灶上 + 状态不清」写成锅具干烧，
+    以及把「油花/残渣」当成沸腾；这里只约束有非空 evidence 的条目（旧
+    适配层空证据保持兼容），燃气泄漏/漏气等非热隐患不受影响。
+    """
+    text = f"{item or ''} {evidence or ''}"
+    if not _HEAT_HAZARD_RE.search(str(item or "")):
+        return False
+    if any(w in text for w in ("泄漏", "漏气", "燃气味", "煤气味")):
+        return False
+    return True
+
+
 def hazard_is_actionable(h) -> bool:
     """隐患是否值得上屏/告警：低置信且无依据、或纯居家杂物的误报只留日志。
 
@@ -116,6 +195,8 @@ def hazard_is_actionable(h) -> bool:
     evidence=""），旧逻辑仍进 abnormal/summary，UI 显示「需要留意：药品瓶罐」。
     契约：有证据才升级；低置信无依据的模型脑补与厨房安全无关的居家杂物
     不进入用户可见告警（调用方另存 _filtered_low_hazards 供审计排障）。
+    2026-12-28：热相关隐患的证据必须包含 active 热证据（明火/红热/沸腾/
+    蒸汽/冒烟/面板灯等），只有「锅在哪、残渣、状态不清」一律不告警。
     """
     if not isinstance(h, dict):
         return False
@@ -124,8 +205,13 @@ def hazard_is_actionable(h) -> bool:
         return False
     if h.get("_from_string"):
         return True
+    if h.get("_evidence_downgraded"):
+        return False
     evidence = str(h.get("evidence") or "").strip()
     conf = normalize_confidence(h.get("confidence", ""))
+    if (evidence and heat_hazard_needs_active_evidence(item, evidence)
+            and heat_evidence_level(evidence) not in ("strong", "medium")):
+        return False
     # 明确的厨房安全词（干烧/明火/燃气…）即使模型置信度字段畸形也必须保守告警；
     # 低置信且无依据只用来抑制非危险词的脑补（如药瓶杂物）。
     danger = bool(_KITCHEN_DANGER_RE.search(item + " " + evidence))
@@ -157,6 +243,7 @@ def is_clutter_only_summary(text) -> bool:
 
 
 def normalize_confidence(conf):
+
     """英文/混合大小写置信度 → 高/中/低；不认识的原样返回（保守 0 分）。
 
     非字符串（模型偶发 confidenc=[]/{}/null）：不可哈希值归一为空串，避免
@@ -199,7 +286,13 @@ def _event_list(raw) -> list:
 
 def fuse(vision_events: list[dict] | None = None,
          audio_events: list[dict] | None = None) -> dict:
-    """融合一帧视觉与一段音频，产出灶台级证据。"""
+    """融合一帧视觉与一段音频，产出灶台级证据。
+
+    `hot` 的口径自 2026-12-28 起明确为**视觉热态风险分（0..1，非温度）**：
+    running=0.95 / warm=0.70 × 置信度；它只在有 active 热证据时成立。
+    同时输出 `heat_evidence`（active/off/unknown/none）与 `heat_strength`
+    （strong/medium），供状态机做清热、过期与中证据连续帧确认。
+    """
     states: dict[str, dict] = {}
     for ev in _event_list(vision_events):
         if not isinstance(ev, dict):            # 脏条目（探针 O1）：跳过不崩
@@ -216,16 +309,32 @@ def fuse(vision_events: list[dict] | None = None,
             continue                      # 提示词约定：拿不准填 none（大小写/空白同义）
         st = normalize_state(ev.get("state", "unknown"))
         conf = normalize_confidence(ev.get("confidence", "低"))
+        evid = str(ev.get("evidence") or "").strip()
+        lvl = heat_evidence_level(evid) if evid else ""
+        original_st = st
+        # 证据门控：非空 evidence 若不支持该状态，一律降级 unknown。
+        # 兼容旧适配层/合成夹具的空 evidence（旧行为保留），但真实 VLM 输出
+        # 均带 evidence，锅具/剩菜/油膜/状态不清不会再被当成 running/warm/off。
+        if evid and not evidence_supports_heat_state(st, evid):
+            st = "unknown"
         prev = states.get(name)
         new_c = _CONF.get(conf, 0)
         prev_c = _CONF.get(prev["confidence"], 0) if prev else -1
+        # 同置信度冲突取更保守（unknown 高于 off）：一条 off 与一条 unknown
+        # 并存时应保持存疑；真正的明确 off 会由 heat_evidence=off 清热。
+        rank = _STATE_RANK.get(st, 0)
+        prev_rank = _STATE_RANK.get(prev["state"], 0) if prev else -99
         # 同置信度冲突（VLM 抖动：同一器具两条相反状态）：取更保守（更热/更
         # 存疑）的那个，结果与证据顺序无关（探针 K1，旧实现先到先得）
         if (prev is None or new_c > prev_c
-                or (new_c == prev_c
-                    and _STATE_RANK.get(st, 0) > _STATE_RANK.get(prev["state"], 0))):
-            states[name] = {"state": st, "evidence": ev.get("evidence", ""),
-                            "confidence": conf}
+                or (new_c == prev_c and rank > prev_rank)):
+            rec = {"state": st, "evidence": ev.get("evidence", ""),
+                   "confidence": conf}
+            if st != original_st:
+                rec["original_state"] = original_st
+                rec["_evidence_downgraded"] = True
+                rec["evidence_level"] = lvl or "none"
+            states[name] = rec
 
     # 音频只作旁证：标注「听到」，不单独把任何器具判 running
     heard = []
@@ -253,8 +362,43 @@ def fuse(vision_events: list[dict] | None = None,
         conf = "unknown"
     else:
         conf = "低"
-    return {"states": states, "heard": heard, "hot": round(hot, 3),
-            "cooking": cooking, "confidence": conf}
+
+    # 灶台级热证据分类：active / off / unknown / none
+    active_states = [s for s in states.values() if s["state"] in ("running", "warm")]
+    if active_states:
+        heat_evidence = "active"
+        strength = "medium"
+        for s in active_states:
+            evid = str(s.get("evidence") or "").strip()
+            lvl = heat_evidence_level(evid) if evid else "strong"  # 空证据兼容旧夹具
+            if lvl == "strong":
+                strength = "strong"
+                break
+        heat_strength = strength
+    elif states and all(s["state"] == "off"
+                        and normalize_confidence(s.get("confidence")) in ("高", "中")
+                        for s in states.values()):
+        heat_evidence = "off"
+        heat_strength = ""
+    elif states:
+        heat_evidence = "unknown"
+        heat_strength = ""
+    elif heard:
+        # 仅音频旁证（无视觉器具结论）：既不宣告热，也不能清零旧热（探针 L1）；
+        # 与「有画面但看不清」的 unknown 区分，避免部署后误清已确认热态。
+        heat_evidence = "audio"
+        heat_strength = ""
+    else:
+        heat_evidence = "none"
+        heat_strength = ""
+    out = {"states": states, "heard": heard, "hot": round(hot, 3),
+           "cooking": cooking, "confidence": conf}
+    # 空/脏容器（探针 X1）保持旧返回形状，避免破坏既有精确断言；
+    # 无有效器具结论时上层按 unknown 处理即可。
+    if states or heard:
+        out["heat_evidence"] = heat_evidence
+        out["heat_strength"] = heat_strength
+    return out
 
 
 def to_state_inputs(fused: dict, person_present: bool) -> tuple[float, bool]:

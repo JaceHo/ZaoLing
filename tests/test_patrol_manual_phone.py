@@ -253,17 +253,22 @@ def test_manual_photo_patrol_three_images_two_stoves_and_sink(tmp_path):
     assert "2 张" not in rep["summary"] and "一切正常" not in rep["summary"]
 
 
-def test_prompt_has_dry_burn_rules_for_induction_empty_pan():
-    """真板 2026-12-27 漏报：电磁炉无明火被判 off、空炒锅干烧未告警。
-    提示词必须明确：无火焰不能当 off、空锅/油膜反光/残渣在状态不明的灶上要报干烧，
-    且不能误报锅里有菜/肉/蛋/汤水正在烹调的锅。"""
+def test_prompt_has_sota_heat_evidence_rules_for_induction_empty_pan():
+    """2026-12-28 真板误报复盘（SOTA 口径）：
+    单帧 RGB 不是温度计；静置锅具/剩菜/油膜/残渣/面板状态不清不能当 running
+    或干烧；只有 active 热证据（明火/红热/沸腾/蒸汽/冒烟/亮灯）才可判加热，
+    干烧需同时有 active 热证据与空锅/焦痕迹象；无人看管由状态机宽限窗口判断。"""
     from kitchen.vision import PROMPT
 
-    for token in ("【干烧专项】", "禁止把「看不到火焰」当作 off 的依据",
-                  "油膜反光", "锅具干烧", "面板或旋钮状态看不清",
-                  "锅里明显有菜、肉、蛋、汤水等食材正在烹调的不算干烧",
-                  "不要因为没火焰/没蒸汽/像静置就判正常"):
+    for token in ("单帧不是温度计", "【干烧/空烧专项】",
+                  "静置锅具、锅里有剩菜/蛋/汤、油膜反光、油花、锅底焦痕",
+                  "不算正在加热", "不要因为锅具在灶上或状态看不清就写",
+                  "不要仅因画面没人就写",
+                  "只有同时看到「锅具在灶上且确实有 active 热证据」",
+                  "confidence 最高给中"):
         assert token in PROMPT, token
+    assert "必须按干烧处理" not in PROMPT
+    assert "不要因为没火焰/没蒸汽/像静置就判正常" not in PROMPT
 
 
 def test_auto_patrol_same_frame_dry_burn_only_stove_and_not_safe(tmp_path):
@@ -288,7 +293,7 @@ def test_auto_patrol_same_frame_dry_burn_only_stove_and_not_safe(tmp_path):
             ],
             "hazards": [{
                 "item": "锅具干烧风险", "confidence": "中", "score": 0.6,
-                "evidence": "右侧黑色电磁炉上的炒锅空锅，有油渍/残渣，面板状态不清",
+                "evidence": "右侧黑色电磁炉上的炒锅空锅，锅内油膜冒烟，面板加热指示灯亮",
             }],
             "summary": "右侧炒锅存在干烧风险，需确认灶具状态。",
         }
@@ -310,3 +315,52 @@ def test_auto_patrol_same_frame_dry_burn_only_stove_and_not_safe(tmp_path):
     rows = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines()]
     assert sum(1 for r in rows if "锅具干烧风险" in str(r.get("hazard"))) == 1
     assert alerts
+
+
+def test_cookware_only_without_active_heat_is_not_alerted(tmp_path):
+    """2026-12-28 真板误报复现：锅具/剩菜/残渣在灶上但无 active 热证据
+    （无明火/红热/沸腾蒸汽/冒烟/面板亮灯）→ 不得报干烧/无人看管烹饪，
+    appliance 降 unknown，整轮保持安全。"""
+    from kitchen.patrol import KITCHEN_TARGETS, patrol
+    frame = tmp_path / "leftover_pan.jpg"
+    frame.write_bytes(_jpeg())
+    log = tmp_path / "events.jsonl"
+    alerts: list[str] = []
+    calls = []
+
+    def analyze(_frame):
+        calls.append(1)
+        return {
+            "scene": "厨房灶台区域", "person_present": False, "normal": False,
+            "confidence": "高",
+            "appliances": [
+                {"name": "电磁炉", "state": "off", "confidence": "高",
+                 "evidence": "左侧白色方形电磁炉面板无灯光亮起，无加热迹象"},
+                {"name": "燃气灶", "state": "running", "confidence": "高",
+                 "evidence": "右侧黑色灶具上放置有锅具，锅内有少量剩菜和油渍，旋钮状态看不清"},
+            ],
+            "hazards": [{
+                "item": "锅具干烧风险", "confidence": "高", "score": 0.9,
+                "evidence": "右侧灶具上锅内有少量油渍或残渣，灶具是否开启无法确认",
+            }],
+            "summary": "右侧锅具疑似干烧，状态不明。",
+        }
+
+    rep = patrol(lambda t: str(frame), analyze, {
+        "screen_alert": lambda msg: alerts.append(str(msg)),
+        "manual_confirm": lambda msg: True,
+    }, log_path=str(log), targets=KITCHEN_TARGETS,
+        state=KitchenState(mode="home"))
+
+    assert calls
+    assert rep["risk"] == "safe", rep
+    assert rep["abnormal"] == []
+    fused = rep.get("fused") or {}
+    assert fused.get("hot") == 0.0
+    assert fused.get("heat_evidence") != "active"
+    states = fused.get("states") or {}
+    gas = states.get("燃气灶")
+    assert gas is not None and gas["state"] == "unknown", states
+    assert alerts == []
+    rows = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines()]
+    assert not any("干烧" in str(r.get("hazard", "")) for r in rows)

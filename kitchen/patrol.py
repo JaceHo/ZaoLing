@@ -222,8 +222,9 @@ _SINK_HAZARD_WORDS = ("水槽", "水龙头", "龙头", "积水", "漏水", "渗�
                       "下水", "排水", "水池", "未关紧")
 _PERSON_HAZARD_WORDS = ("儿童", "小孩", "幼儿", "婴儿", "老人", "跌倒", "摔倒",
                         "攀爬", "烫伤", "触碰")
-_STOVE_HAZARD_WORDS = ("灶", "锅", "干烧", "明火", "火焰", "燃气", "煤气", "电磁炉",
-                       "电陶炉", "微波炉", "油锅", "冒烟", "油烟", "焦", "烫", "火")
+_STOVE_HAZARD_WORDS = ("灶", "锅", "干烧", "空烧", "明火", "火焰", "燃气", "煤气", "电磁炉",
+                       "电陶炉", "微波炉", "油锅", "冒烟", "油烟", "焦", "烫", "火",
+                       "热源", "烹饪", "热锅", "余热")
 
 
 def _hazard_text(h) -> str:
@@ -320,6 +321,13 @@ def _risk_from_verdicts(verdicts: list[dict],
                 (_safe_score(h.get("score")) >= 0.8
                  or str(h.get("confidence") or "") == "高")
                 and not any(w in _hazard_text(h) for w in ("干烧", "空烧"))
+                and not (
+                    any(w in _hazard_text(h) for w in ("无人看管", "离人"))
+                    and not any(w in _hazard_text(h)
+                                for w in ("明火", "火焰", "起火", "着火",
+                                          "冒烟", "浓烟", "泄漏", "漏气",
+                                          "儿童", "小孩", "跌倒"))
+                )
                 for h in hs)
             levels.append("danger" if severe else "warn")
         else:
@@ -368,6 +376,7 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
     ids: set[str] = set()
     verdict_cache: dict = {}
     frame_owner: dict = {}
+    seen_verdict_refs: list[dict] = []
     local_cache: dict = {}
     # 三个目标共用同一帧时 VLM 结论相同：同轮同一隐患只告警/播报一次。
     round_alert_sigs: set = set()
@@ -388,6 +397,7 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
         prefilter_forced = None
         probe_same = None
         reused_same_frame = False
+        shared_verdict_obj = False
         try:
             frame = capture_fn(target)
             captured_frame = frame
@@ -431,6 +441,9 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
                     # 浅拷贝：分析层若缓存/复用 verdict 对象（同帧不重复推理），
                     # 下面写入 target_label/target_id 不能原地改写缓存（探针 L6：
                     # 旧实现让后一个目标覆盖前一个，详情/事件全标错目标）
+                    # 保存原对象引用（避免 CPython 复用 id 造成误判）
+                    shared_verdict_obj = any(obj is v for obj in seen_verdict_refs)
+                    seen_verdict_refs.append(v)
                     v = dict(v)
                     # normal 的字符串写法（"false"/"true"）也归一：否则 "false" 是
                     # 真值 → 真实隐患被当正常静默吞掉。未知写法（"不确定"/None）
@@ -483,9 +496,16 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
         v["target_label"] = label
         v["target_id"] = tid
         v["position"] = "kitchen"
-        if reused_same_frame and frame_key is not None:
-            _reassign_shared_frame_verdict(
-                v, tid, frame_owner.get(frame_key, tid), ids)
+        # 隐患归属去重对所有目标生效（不只同帧复用）：真板 2026-12-28
+        # 三个目标各自抓帧分析时，同一处锅具干烧被复制到灶台/水槽/人在场
+        # 三处；按隐患词归到灶台，其余点位不重复挂同一隐患。
+        # 分析层把同一个 verdict 对象缓存给多个目标时按旧契约保留内容
+        # （探针 L6 要求所有详情副本保留同一 hazards）；不同调用返回的
+        # 独立 verdict 才做跨目标归属去重，避免整轮误把同一隐患抄三份。
+        owner_tid = (frame_owner.get(frame_key, tid)
+                     if (reused_same_frame and frame_key is not None) else tid)
+        if reused_same_frame or not shared_verdict_obj:
+            _reassign_shared_frame_verdict(v, tid, owner_tid, ids)
         if isinstance(prefilter_forced, dict) and prefilter_forced.get("forced_reason"):
             v["_prefilter"] = {"reused": False, **prefilter_forced}
         verdicts.append(v)
@@ -681,11 +701,20 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
         else:
             person_here = bool(person_v.get("normal", True))
         stove_hot, present = to_state_inputs(fused, person_here)
-        if stove_hot < 0:                      # -1 = unknown，沿用旧值不伪造
-            stove_hot = state.stove_hot
+        heat_ev = str(fused.get("heat_evidence") or "unknown")
+        heat_strength = str(fused.get("heat_strength") or "")
+        if heat_ev != "active" or stove_hot < 0:
+            # unknown/none/off 不靠『沿用旧值+max』把陈旧热度挂住：
+            # update_state 对 off 立即清热，对 unknown 走 90s TTL 过期，
+            # 对单帧 medium active 证据降到待确认档（<阈值）。
+            stove_hot = -1.0 if heat_ev not in ("off", "active") else stove_hot
+            if stove_hot < 0 and heat_ev == "off":
+                stove_hot = 0.0
         report["fused"] = fused
         prev_risk = getattr(state, "last_risk", "safe")
-        new_state = update_state(state, stove_hot, present, ts=now, mode=mode)
+        new_state = update_state(
+            state, stove_hot, present, ts=now, mode=mode,
+            heat_evidence=heat_ev, heat_strength=heat_strength)
         computed_risk = risk_level(new_state, ts=now)
         # 任一目标判定失败/unknown 时，状态机不能把“没有证据”包装成 safe：
         # 若时序状态机本身没算出 warn/danger，则整体风险如实报 unknown。
@@ -699,6 +728,9 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
         new_state.last_risk = report["risk"]
         report["state"] = {"mode": new_state.mode,
                            "stove_hot": round(new_state.stove_hot, 3),
+                           "heat_is_measured": False,
+                           "heat_basis": "visual",
+                           "heat_evidence": heat_ev,
                            "person_present": new_state.person_present}
         report["next_state"] = new_state      # 下一轮直接续接（板上主循环用）
         # 状态机升级本身要产生处置动作：danger/warn 事件分级上链，
@@ -713,7 +745,7 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
             ev = Event(ts=now, source="patrol", position="kitchen",
                        scene=new_state.mode,
                        hazard=(f"风险{computed_risk}：{where}无人看管，"
-                               f"灶台热度{new_state.stove_hot:.2f}"),
+                               "灶台仍热（视觉判断，非实测温度）"),
                        confidence="高" if computed_risk == "danger" else "中",
                        score=0.9 if computed_risk == "danger" else 0.5,
                        verdict={"risk": computed_risk},
