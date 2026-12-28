@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """轻量预筛：低变化帧跳过完整 VLM 推理（学 S1 燎原奖韦东东「720→60 次/天」的降本公式）。
 
-实现 = 16x16 灰度帧差（Pillow，Mac dev 与板端预装环境都可用）；预筛只决定
+实现 = 16x16 灰度帧差（Pillow，Mac dev 与板端预装环境都可用），并用抗全局
+光照漂移的二次亮度拟合残差（camera.signature_diff_illumination）过滤开关灯/
+云层/自动曝光造成的整帧亮度变化（不把光照变化当画面变化）；预筛只决定
 「这一帧要不要进 VLM」，不决定最终风险结论：
 - 首帧 / 读帧失败 / 上一判定 unknown → 必分析（fail-open，不拿省调用换漏检）；
 - 画面静止 → 复用上一轮判定，状态机仍按真实时间推进（灶热衰减、宽限升级不变）；
@@ -50,6 +52,12 @@ def signature_diff(a: bytes | None, b: bytes | None) -> float:
     if not a or not b or len(a) != len(b):
         return 255.0
     return sum(abs(x - y) for x, y in zip(a, b)) / float(len(a))
+
+
+def illumination_invariant_diff(a: bytes | None, b: bytes | None) -> float:
+    """抗全局光照漂移的帧差（0–255）；实现统一在 camera.signature_diff_illumination。"""
+    from .camera import signature_diff_illumination
+    return signature_diff_illumination(a or b"", b or b"")
 
 
 # 兼容旧调用：标量指纹 → [0,1]（均值），仅作诊断/占位，不用于真实帧差预筛。
@@ -166,7 +174,9 @@ class PrefilterState:
         prev = self._sigs.get(key)
         prev_v = self._verdicts.get(key)
         had_prev = prev is not None and isinstance(prev_v, dict)
-        diff = signature_diff(prev, cur) if had_prev else None
+        raw_diff = signature_diff(prev, cur) if had_prev else None
+        diff = (illumination_invariant_diff(prev, cur)
+                if had_prev else None)
         same_frame = bool(
             had_prev and diff is not None and math.isfinite(diff)
             and diff < self.threshold)
@@ -176,6 +186,10 @@ class PrefilterState:
             "same_frame": same_frame if had_prev else None,
             "diff": (round(float(diff), 3)
                      if diff is not None and math.isfinite(diff) else None),
+            "raw_diff": (round(float(raw_diff), 3)
+                         if raw_diff is not None and math.isfinite(raw_diff)
+                         else None),
+            "illumination_invariant": True,
             "threshold": self.threshold,
             "prev_unknown": bool(had_prev and self._is_unknown(prev_v)),
         }

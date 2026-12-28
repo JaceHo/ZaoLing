@@ -2778,6 +2778,9 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 sleep_patrol_sec: float = 0.0,
                 night_patrol_sec: float = 0.0,
                 dark_patrol_sec: float = 0.0,
+                static_patrol_max_sec: float = patrol_cadence.DEFAULT_STATIC_PATROL_MAX_SEC,
+                sleep_vlm_max_age_sec: float = 180.0,
+                dim_vlm_max_age_sec: float = 120.0,
                 night_start: str = patrol_cadence.DEFAULT_NIGHT_START,
                 night_end: str = patrol_cadence.DEFAULT_NIGHT_END,
                 dark_luma_threshold: float = patrol_cadence.DEFAULT_DARK_LUMA_THRESHOLD,
@@ -3004,8 +3007,19 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             _append_ui_event(ui_log, "hw_key_bound", action="screen_toggle")
     power_stats = {"dim": 0, "sleep": 0, "wake": 0, "max_wake_ms": 0}
     ambient_last = {"ts": 0.0, "sig": None, "brightness": None, "file_key": None,
-                    "quality": None, "low_light": False, "reason": ""}
+                    "quality": None, "low_light": False, "reason": "",
+                    # 连续静止起点：只有非活动 + 画面可用时，巡检间隔才自适应拉长；
+                    # 任何触摸/语音/结构变化/离开低光都重置，避免省电拖慢响应。
+                    "static_since": None}
     cadence_last = {"tier": None, "interval": None}
+    _prefilter_base_reuse = None
+    if prefilter is not None:
+        try:
+            _prefilter_base_reuse = float(
+                getattr(prefilter, "max_reuse_sec", 0.0) or 0.0)
+        except (TypeError, ValueError):
+            _prefilter_base_reuse = 0.0
+    prefilter_reuse_last = {"value": None}
     # 复盘审计：与 events.jsonl 同目录的 audit.jsonl（照片归档到 audit_photos/）
     audit = None
     if log_path:
@@ -3376,6 +3390,8 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             # 误判有人移动立刻点亮」造成暗屏/唤醒来回抖、像 UI 在重启。
             ambient_last["sig"] = None
             ambient_last["file_key"] = None
+            if ambient_last.get("static_since") is None:
+                ambient_last["static_since"] = float(now or t0)
             _append_ui_event(
                 ui_log, "power_dim",
                 idle_s=round(power_policy.idle_sec(now or t0), 2),
@@ -3402,6 +3418,8 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             power_stats["sleep"] += 1
             ambient_last["sig"] = None
             ambient_last["file_key"] = None
+            if ambient_last.get("static_since") is None:
+                ambient_last["static_since"] = float(now or t0)
             _append_ui_event(
                 ui_log, "power_sleep",
                 idle_s=round(power_policy.idle_sec(now or t0), 2),
@@ -3436,6 +3454,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 _append_ui_event(
                     ui_log, "power_wake", reason=reason, from_state=old_state,
                     wake_ms=wake_ms, backlight=ui.backlight_current)
+            ambient_last["static_since"] = None
             ui.render()
         power_state = new_state
 
@@ -3451,6 +3470,21 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             night_start=night_start, night_end=night_end,
             dark_luma_threshold=dark_luma_threshold,
             quality=ambient_last.get("quality"))
+        # 空闲 + 连续静止：在基准/夜间/暗光档位上继续自适应退避（每静 1 分钟
+        # +30s，封顶 static_patrol_max_sec）；结构性变化/触摸/语音会重置
+        # static_since，下一轮立即恢复基准并补巡检。
+        static_age = 0.0
+        if (power_state in ("dim", "sleep") and not dec.low_light
+                and static_patrol_max_sec > 0):
+            since = ambient_last.get("static_since")
+            if since:
+                static_age = max(0.0, t - float(since))
+            out = patrol_cadence.adaptive_static_interval(
+                dec.interval, static_age, max_sec=static_patrol_max_sec)
+            if out > dec.interval + 1e-6:
+                dec = replace(
+                    dec, interval=out, tier=f"{dec.tier}_static",
+                    reason=(dec.reason or f"static_{int(static_age)}s"))
         if cadence_last["tier"] != dec.tier or cadence_last["interval"] != dec.interval:
             cadence_last["tier"] = dec.tier
             cadence_last["interval"] = dec.interval
@@ -3460,6 +3494,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 power=power_state, night=dec.night, dark=dec.dark,
                 usable=bool(dec.usable), low_light=bool(dec.low_light),
                 reason=str(dec.reason or ""),
+                static_age_s=round(static_age, 1),
                 brightness=(round(dec.brightness, 1)
                             if dec.brightness is not None else None),
                 threshold=dark_luma_threshold)
@@ -3472,6 +3507,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         ambient_last["low_light"] = True
         reason = str(q.get("reason") or "unusable")
         ambient_last["reason"] = reason
+        ambient_last["static_since"] = None
         ui.set_low_light_sleep(True, reason=reason, quality=q)
         _append_ui_event(
             ui_log, "patrol_low_light_enter", reason=reason,
@@ -3537,7 +3573,11 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 metrics, dark_luma_threshold=dark_luma_threshold)
             lum = q.get("luma")
             prev_sig = ambient_last.get("sig")
-            diff = (camera_mod.signature_diff(prev_sig, sig)
+            raw_diff = (camera_mod.signature_diff(prev_sig, sig)
+                        if prev_sig else None)
+            # 抗全局光照漂移：开灯/关灯/云层只造成仿射亮度变化，不应把屏幕
+            # 唤醒或触发巡检 VLM；只有结构性变化（有人进画面/物体位移）才算运动。
+            diff = (camera_mod.signature_diff_illumination(prev_sig, sig)
                     if prev_sig else None)
             ambient_last["sig"] = sig
             ambient_last["brightness"] = lum
@@ -3554,9 +3594,18 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 return
             if power_state == "active":
                 return
+            # 空闲静止计时：只有结构帧差低于阈值才累计；结构变化重置并唤醒。
+            if diff is not None:
+                if diff < 14.0:
+                    if ambient_last.get("static_since") is None:
+                        ambient_last["static_since"] = now_t
+                else:
+                    ambient_last["static_since"] = None
             if diff is not None and diff >= 14.0:
                 _append_ui_event(
                     ui_log, "ambient_motion_wake", diff=round(diff, 1),
+                    raw_diff=(round(raw_diff, 1)
+                              if raw_diff is not None else None),
                     brightness=(round(lum, 1) if lum is not None else None))
                 _user_activity("motion")
                 next_due = 0.0
@@ -3569,6 +3618,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         if manual_sleep and reason == "motion":
             return
         manual_sleep = False
+        ambient_last["static_since"] = None
         _activity(reason)
         if power_state != "active":
             _set_power("active", reason)
@@ -8798,6 +8848,17 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                     _sig_g, _metrics_g = camera_mod.frame_features(gate_frame)
                     _q_gate = patrol_cadence.assess_frame_quality(
                         _metrics_g, dark_luma_threshold=dark_luma_threshold)
+                    _prev_g = ambient_last.get("sig")
+                    if _prev_g:
+                        try:
+                            _diff_g = camera_mod.signature_diff_illumination(
+                                _prev_g, _sig_g)
+                            if _diff_g >= 14.0:
+                                ambient_last["static_since"] = None
+                            elif ambient_last.get("static_since") is None:
+                                ambient_last["static_since"] = time.time()
+                        except Exception:  # noqa: BLE001
+                            pass
                     ambient_last["sig"] = _sig_g
                     ambient_last["brightness"] = _q_gate.get("luma")
                     ambient_last["quality"] = _q_gate
@@ -8871,6 +8932,30 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
 
             spawn_manual = bool(manual_patrol_pending)
             manual_patrol_pending = False
+            # 空闲/静止时放宽「静止画面强制复判」窗口：activity 60s 不变（安全），
+            # dim 120s、sleep 180s；配合静止巡检退避，避免夜间每 60s 固定烧一次 VLM。
+            # 画面结构变化会重置 prefilter 同帧判断（diff 阈值），不是靠 max_age 才发现。
+            if prefilter is not None and _prefilter_base_reuse is not None:
+                _target_reuse = _prefilter_base_reuse
+                try:
+                    if power_state == "sleep":
+                        _target_reuse = max(_prefilter_base_reuse,
+                                            float(sleep_vlm_max_age_sec or 0.0))
+                    elif power_state == "dim" and not spawn_manual:
+                        _target_reuse = max(
+                            _prefilter_base_reuse,
+                            min(float(sleep_vlm_max_age_sec or 0.0),
+                                float(dim_vlm_max_age_sec or 0.0)))
+                    setattr(prefilter, "max_reuse_sec", float(_target_reuse))
+                    if prefilter_reuse_last["value"] != _target_reuse:
+                        prefilter_reuse_last["value"] = _target_reuse
+                        _append_ui_event(
+                            ui_log, "patrol_vlm_window",
+                            max_reuse_sec=round(float(_target_reuse), 1),
+                            base_reuse_sec=round(float(_prefilter_base_reuse), 1),
+                            power=power_state)
+                except Exception:  # noqa: BLE001 — 预筛窗口优化不能阻断巡检
+                    pass
             patrol_job.update({"spawn_mode": spawn_mode, "alerts": alerts,
                                "result": None, "error": None,
                                "manual": spawn_manual})
@@ -8882,7 +8967,8 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         if (pt is None and live_preview_fn is not None
                 and power_state != "sleep" and ui.page != "audit"
                 and not ui.voice_state and not ui.first_use_visible
-                and not ui.exit_confirm):
+                and not ui.exit_confirm
+                and not getattr(ui, "low_light_sleep", False)):
             try:
                 pv = live_preview_fn()
             except Exception as e:  # noqa: BLE001 — 预览失败不打断主循环
@@ -8917,7 +9003,8 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         # 识别、Omni 复用）；降亮态也保持刷新，只有熄屏才停。
         # 烹饪页画面变化时才在后台识别并入食材池，巡检页只预览不烧模型。
         if (pt is None and live_interval > 0 and time.time() >= next_live
-                and power_state != "sleep" and ui.page != "audit"):
+                and power_state != "sleep" and ui.page != "audit"
+                and not getattr(ui, "low_light_sleep", False)):
             try:
                 frame = _live_grab()
                 if frame:
@@ -9440,7 +9527,9 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                 __import__("ctypes").CDLL("libc.so.6").malloc_trim(0)
             except Exception:  # noqa: BLE001
                 pass
-        time.sleep(0.05)
+        # 空闲态（dim/sleep）没有实时预览要抢帧，主循环从 20Hz 降到 10Hz，
+        # 减少一次触摸/语音轮询的 CPU 唤醒；唤醒事件仍在一个轮询周期内响应。
+        time.sleep(0.05 if power_state == "active" else 0.10)
     try:
         if hw_key_obj is not None and hasattr(hw_key_obj, "close"):
             hw_key_obj.close()

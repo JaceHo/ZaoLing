@@ -20,6 +20,40 @@ from __future__ import annotations
 from dataclasses import dataclass
 import time
 
+DEFAULT_PATROL_INTERVAL = 20.0
+# 空闲 + 连续静止画面的自适应退避：每静态 1 分钟给巡检间隔加 30s，
+# 上限默认 300s；任何结构性变化/触摸/语音立即恢复基准，不靠挨个 VLM 唤醒。
+DEFAULT_STATIC_PATROL_MAX_SEC = 300.0
+DEFAULT_STATIC_STEP_SEC = 60.0
+DEFAULT_STATIC_STEP_ADD_SEC = 30.0
+
+
+def adaptive_static_interval(interval: float, static_age_sec: float, *,
+                             max_sec: float = DEFAULT_STATIC_PATROL_MAX_SEC,
+                             step_sec: float = DEFAULT_STATIC_STEP_SEC,
+                             step_add_sec: float = DEFAULT_STATIC_STEP_ADD_SEC) -> float:
+    """画面连续静止时逐步拉长巡检间隔（能量按事件比例，而不是固定周期烧 VLM）。
+
+    仅在调用方确认「dim/sleep 且画面可用、无结构性变化」时调用；静止越久采样
+    越稀疏，但没有取消巡检：超过上限后仍按 max_sec 定期复核，避免慢沸腾等
+    低于帧差阈值的渐变永久漏检。任何触摸/语音/结构变化重置 static_age=0。
+    """
+    try:
+        base = float(interval or 0.0)
+        age = max(0.0, float(static_age_sec or 0.0))
+        cap = max(0.0, float(max_sec or 0.0))
+        step = max(1.0, float(step_sec or DEFAULT_STATIC_STEP_SEC))
+        add = max(0.0, float(step_add_sec or DEFAULT_STATIC_STEP_ADD_SEC))
+    except (TypeError, ValueError, OverflowError):
+        return float(interval or 0.0) if isinstance(interval, (int, float)) else 20.0
+    if base <= 0 or cap <= base:
+        return base
+    steps = int(age // step)
+    if steps <= 0 or add <= 0:
+        return min(base, cap) if cap > 0 else base
+    return min(cap, base + steps * add)
+
+
 DEFAULT_NIGHT_START = "23:00"
 DEFAULT_NIGHT_END = "06:00"
 DEFAULT_DARK_LUMA_THRESHOLD = 35.0

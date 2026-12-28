@@ -203,6 +203,14 @@ def _build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--dark-patrol-sec", type=float,
                     default=float(os.environ.get("KITCHEN_DARK_PATROL_SEC", "120")),
                     help="画面亮度低于阈值且屏幕空闲时的巡检间隔秒（默认 120；0=关闭）")
+    ap.add_argument("--static-patrol-max-sec", type=float,
+                    default=float(os.environ.get("KITCHEN_STATIC_PATROL_MAX_SEC", "300")),
+                    help="空闲且画面持续静止时巡检间隔的退避上限秒（默认 300；"
+                         "每静止 1 分钟 +30s，任何结构变化/触摸/语音立即恢复基准）")
+    ap.add_argument("--sleep-vlm-max-age-sec", type=float,
+                    default=float(os.environ.get("KITCHEN_SLEEP_VLM_MAX_AGE_SEC", "180")),
+                    help="熄屏休眠中静态画面强制复判 VLM 的最长间隔秒（默认 180；"
+                         "活动态仍保持预筛原 max_reuse_sec=60 不放松）")
     ap.add_argument("--night-start", default=os.environ.get("KITCHEN_NIGHT_START", "23:00"),
                     help="夜间安静时段开始（本地 HH:MM，默认 23:00，支持跨零点）")
     ap.add_argument("--night-end", default=os.environ.get("KITCHEN_NIGHT_END", "06:00"),
@@ -405,12 +413,19 @@ def _run(args) -> int:
                 except Exception as e:  # noqa: BLE001
                     print(f"[kitchen] 启动画面渲染失败：{type(e).__name__}: {e}",
                           file=sys.stderr)
+                try:
+                    _sleep_fps = int(
+                        os.environ.get("KITCHEN_CAMERA_SLEEP_FPS", "1") or 0)
+                except ValueError:
+                    _sleep_fps = 1
+                _sleep_fps = max(0, min(8, _sleep_fps))
                 realtime_cam = board.RealtimeCamera(
                     out_dir=args.out_dir,
                     save_interval=max(0.05, args.live_interval),
                     warmup_sec=warm_sec,
                     preopen=True,
                     warm_small_first=False,
+                    sleep_fps=_sleep_fps,
                 ).start()
                 base_camera = realtime_cam
                 # 相机首次 vi init 偶发失败时主线程会每 0.5s 重试；旧 2s 超时
@@ -419,6 +434,10 @@ def _run(args) -> int:
                     ui, realtime_cam, timeout=max(8.0, warm_sec + 6.0))
                 print(f"[kitchen] 首帧预览{'已就绪' if preview_ready else '未就绪'}"
                       f"（{int((time.time() - t_ui) * 1000)}ms）", flush=True)
+                if _sleep_fps > 0:
+                    print(f"[kitchen] 熄屏相机低帧待机已启用：sleep {_sleep_fps}fps"
+                          f" → 唤醒恢复 {realtime_cam.fps}fps"
+                          "（降低无人时 ISP/CPU 功耗）", flush=True)
             if not args.no_voice_input and not exit_event.is_set():
                 # dev = Mac 本机 SenseVoice（~/code/ai/sensevoice）；qa/prod = 板载 SenseVoice。
                 local_dev = (settings.profile() == "dev"
@@ -632,6 +651,10 @@ def _run(args) -> int:
                 "sleep_patrol_sec": sleep_patrol,
                 "night_patrol_sec": night_patrol,
                 "dark_patrol_sec": dark_patrol,
+                "static_patrol_max_sec": max(
+                    0.0, float(args.static_patrol_max_sec or 0.0)),
+                "sleep_vlm_max_age_sec": max(
+                    0.0, float(args.sleep_vlm_max_age_sec or 0.0)),
                 "night_start": str(args.night_start),
                 "night_end": str(args.night_end),
                 "dark_luma_threshold": dark_threshold,
@@ -644,7 +667,9 @@ def _run(args) -> int:
                 print(f"[kitchen] 智能巡检降频：基准 {args.interval:g}s · 闲时 {sleep_patrol:g}s"
                       f" · 夜间 {args.night_start}–{args.night_end} {night_patrol:g}s"
                       f" · 暗光(≤{dark_threshold:g}) {dark_patrol:g}s；"
-                      f"夜间无光/满屏噪声帧自动休眠跳过 VLM，开灯恢复即时唤醒",
+                      f"静止退避≤{max(0.0, float(args.static_patrol_max_sec or 0.0)):g}s"
+                      f" · 熄屏VLM复判≤{max(0.0, float(args.sleep_vlm_max_age_sec or 0.0)):g}s；"
+                      f"夜间无光/满屏噪声帧自动休眠跳过 VLM，抗光照漂移不误唤醒，开灯恢复即时唤醒",
                       flush=True)
             with board.busy_lock(args.lock or None):
                 run_result = board_ui.run_ui_loop(

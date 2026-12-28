@@ -1984,7 +1984,10 @@ class RealtimeCamera:
     - capture(out_path) 把当前内存帧写到巡检/识别用的证据路径，不二次开相机；
     - pause()/resume() 供语音模型加载前让出 AX 资源（模型加载完自动恢复）；
     - set_power_eco(True) 用于降亮态：预览降到约 2fps 仍持续更新，不再冻结；
-      set_power_sleep(True) 用于熄屏态：降到每 3s 一帧省 CPU/eMMC。
+      set_power_sleep(True) 用于熄屏态：降到每 3s 一帧省 CPU/eMMC；
+    - sleep_fps>0 时，进入熄屏态由主线程把相机重开到低传感器帧率（默认 1fps，
+      对齐 AOV 低帧待机），避免 OS04D10 在无人时仍 8fps 触发 ISP；唤醒再重开
+      回正常帧率，保证首帧恢复速度。
     """
 
     def __init__(self, width: int = 640, height: int = 480,
@@ -1995,7 +1998,8 @@ class RealtimeCamera:
                  should_run: Callable[[], bool] | None = None, preopen: bool = False,
                  warm_small_first: bool = False, eco_interval: float = 0.5,
                  eco_frame_sleep: float = 0.25, sleep_interval: float = 3.0,
-                 sleep_frame_sleep: float = 2.0, fps: int = 8, _maix=None):
+                 sleep_frame_sleep: float = 2.0, fps: int = 8,
+                 sleep_fps: int = 0, _maix=None):
         self.preopen = bool(preopen)
         self.warm_small_first = bool(warm_small_first)
         self.width = int(width)
@@ -2010,6 +2014,7 @@ class RealtimeCamera:
         except ValueError:
             env_fps = 0
         self.fps = max(1, int(env_fps or fps))
+        self.sleep_fps = max(0, int(sleep_fps or 0))
         self.warmup_sec = max(0.0, float(warmup_sec))
         self.save_interval = max(0.02, float(save_interval))
         # 内存预览节拍（真·实时台面）：不落盘、不 JPEG 解码，UI 直接画新帧。
@@ -2053,6 +2058,9 @@ class RealtimeCamera:
         self._cv = threading.Condition(self._lock)
         self._stop_ev = threading.Event()
         self._pause_ev = threading.Event()
+        # 仅主线程用于切换传感器帧率（active 8fps ↔ sleep 1fps）时让相机线程
+        # 放掉旧 Camera 句柄，由主线程按 maix 预开约束重新打开。
+        self._reopen_ev = threading.Event()
         self._wake_ev = threading.Event()
         self._idle_ev = threading.Event()
         self._idle_ev.set()
@@ -2173,8 +2181,12 @@ class RealtimeCamera:
         camera, image = self._modules()
         w = int(width or self.width)
         h = int(height or self.height)
+        target_fps = self.fps
+        if self._sleep and self.sleep_fps > 0:
+            target_fps = self.sleep_fps
         try:
-            return camera.Camera(w, h, image.Format.FMT_RGB888, fps=int(self.fps))
+            return camera.Camera(w, h, image.Format.FMT_RGB888,
+                                 fps=int(target_fps))
         except TypeError:
             # 老固件/测试 fake 的函数签名只接受 (w, h, format)
             return camera.Camera(w, h, image.Format.FMT_RGB888)
@@ -2247,10 +2259,16 @@ class RealtimeCamera:
     def _loop(self) -> None:
         try:
             while not self._stop_ev.is_set():
-                if self._pause_ev.is_set() or not self._want():
+                if (self._pause_ev.is_set() or self._reopen_ev.is_set()
+                        or not self._want()):
                     self._close_cam()
                     self._idle_ev.set()
-                    time.sleep(0.05)
+                    if self._reopen_ev.is_set() and not self._stop_ev.is_set():
+                        # 等主线程按新帧率重新打开；不 busy loop。
+                        self._wake_ev.wait(0.05)
+                        self._wake_ev.clear()
+                    else:
+                        time.sleep(0.05)
                     continue
                 self._idle_ev.clear()
                 cam = self._cam
@@ -2309,7 +2327,8 @@ class RealtimeCamera:
                     self._close_cam(expected=cam)
                     time.sleep(0.5)
                 finally:
-                    if self._pause_ev.is_set() or not self._want():
+                    if (self._pause_ev.is_set() or self._reopen_ev.is_set()
+                            or not self._want()):
                         self._close_cam()
                         self._idle_ev.set()
         finally:
@@ -2333,8 +2352,39 @@ class RealtimeCamera:
                 self._next_preview = min(self._next_preview, now)
             self._wake_ev.set()
 
+    def _reopen_with_power_fps(self, timeout: float = 1.5) -> bool:
+        """主线程让相机线程放掉旧 Camera，再按当前电源态帧率重开相机。
+
+        preopen 模式下 maix 相机必须在主线程打开（与常驻 ASR 共存约束），因此
+        熄屏 8fps→1fps、唤醒 1fps→8fps 都在主线程完成；只同步等旧句柄关闭，
+        不等整段预热。测试/无 preopen 时返回 False，保持原单句柄行为。
+        """
+        if not self.preopen or self.sleep_fps <= 0:
+            return False
+        if self._stop_ev.is_set() or self._pause_ev.is_set():
+            return False
+        if threading.current_thread() is not threading.main_thread():
+            return False
+        t = self._thread
+        if t is not None and t.is_alive():
+            self._idle_ev.clear()
+            self._reopen_ev.set()
+            self._wake_ev.set()
+            self._idle_ev.wait(max(0.0, float(timeout)))
+            self._reopen_ev.clear()
+        else:
+            self._close_cam()
+        self._last_reopen_try = 0.0
+        ok = self._open_cam_main()
+        self._wake_ev.set()
+        return ok
+
     def set_power_sleep(self, enabled: bool) -> None:
-        """熄屏深度省电：预览/快照都降到 sleep_interval（默认 3s）。"""
+        """熄屏深度省电：预览/快照都降到 sleep_interval（默认 3s）。
+
+        sleep_fps>0 时同时把传感器帧率从正常档（默认 8fps）切到低帧待机
+        （默认 1fps），真正降低无人时的 ISP 触发与 CPU；唤醒恢复原帧率。
+        """
         enabled = bool(enabled)
         with self._lock:
             if self._sleep == enabled:
@@ -2344,7 +2394,9 @@ class RealtimeCamera:
                 now = time.time()
                 self._next_save = min(self._next_save, now)
                 self._next_preview = min(self._next_preview, now)
-            self._wake_ev.set()
+        self._wake_ev.set()
+        if self.sleep_fps > 0 and self.preopen:
+            self._reopen_with_power_fps()
 
     def power_state(self) -> dict:
         with self._lock:
@@ -2354,6 +2406,8 @@ class RealtimeCamera:
             return {"eco": bool(self._eco or self._sleep),
                     "sleep": bool(self._sleep),
                     "interval": interval,
+                    "fps": (self.sleep_fps if self._sleep and self.sleep_fps > 0
+                            else self.fps),
                     "seq": self._seq,
                     "preview_seq": self._preview_seq}
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import math
 import os
 import tempfile
 import threading
@@ -158,3 +159,69 @@ def signature_diff(a: bytes, b: bytes) -> float:
     if not a or not b or len(a) != len(b):
         return 255.0
     return sum(abs(x - y) for x, y in zip(a, b)) / float(len(a))
+
+
+def signature_diff_illumination(a: bytes, b: bytes) -> float:
+    """抗全局光照变化的画面差异（0–255，越小越像同一场景）。
+
+    厨房里最常见的误唤醒不是人/物变化，而是开关灯、窗帘/云层造成整帧亮度/
+    对比度漂移；直接做逐像素平均差会把「整帧变亮」误判为运动，反复唤醒屏幕
+    和 VLM。这里对两块 16×16 灰度签名拟合全局亮度映射 b ≈ f(a)（二次多项式，
+    覆盖增益、偏置、gamma 与高光截断/阴影压缩），只返回拟合后的残差均值：
+    - 全局变亮/变暗/对比度变化 → 残差≈噪声级（不唤醒、不重跑 VLM）；
+    - 人进画面、锅具/火焰位置变化 → 局部结构无法被全局亮度曲线解释，残差大。
+
+    平坦/全黑全白画面没有足够纹理拟合（std 太小），或拟合曲线异常时回退
+    原始逐像素差，避免把镜头被遮挡/黑屏误当成「同一画面」。
+    """
+    raw = signature_diff(a, b)
+    if not a or not b or len(a) != len(b) or len(a) < 4:
+        return raw
+    n = float(len(a))
+    xs = [float(x) for x in a]
+    ys = [float(y) for y in b]
+    mx = sum(xs) / n
+    my = sum(ys) / n
+    varx = sum((x - mx) ** 2 for x in xs) / n
+    vary = sum((y - my) ** 2 for y in ys) / n
+    if varx < 16.0 or vary < 16.0:
+        return raw
+    try:
+        # 二次多项式拟合 b ≈ c0 + c1*z + c2*z²（z 为零均值标准化亮度）：
+        # 一次项覆盖增益/偏置，二次项覆盖自动曝光 gamma、高光截断与阴影压缩；
+        # 仅全局单调亮度变换能被吸收，人物/物体位移仍留下局部残差。
+        sa = math.sqrt(varx)
+        zs = [(x - mx) / sa for x in xs]
+        # 正态方程 3×3（z 均值≈0，保留通用求解避免近似误差）。
+        s0 = n
+        s1 = sum(zs)
+        s2 = sum(z * z for z in zs)
+        s3 = sum(z * z * z for z in zs)
+        s4 = sum(z * z * z * z for z in zs)
+        t0 = sum(ys)
+        t1 = sum(z * y for z, y in zip(zs, ys))
+        t2 = sum(z * z * y for z, y in zip(zs, ys))
+        M = [[s0, s1, s2, t0], [s1, s2, s3, t1], [s2, s3, s4, t2]]
+        # 高斯消元（3×3，主元过小回退原始帧差）
+        for col in range(3):
+            piv = max(range(col, 3), key=lambda r: abs(M[r][col]))
+            if abs(M[piv][col]) < 1e-9:
+                return raw
+            M[col], M[piv] = M[piv], M[col]
+            for r in range(col + 1, 3):
+                k = M[r][col] / M[col][col]
+                for cc in range(col, 4):
+                    M[r][cc] -= k * M[col][cc]
+        coef = [0.0, 0.0, 0.0]
+        for r in (2, 1, 0):
+            val = M[r][3] - sum(M[r][cc] * coef[cc] for cc in range(r + 1, 3))
+            coef[r] = val / M[r][r]
+        # 反向/近零增益说明不是正常开关灯而是画面性质变化，走原始帧差。
+        if not all(math.isfinite(c) for c in coef) or coef[1] <= 0.05:
+            return raw
+        residual = sum(
+            abs(y - (coef[0] + coef[1] * z + coef[2] * z * z))
+            for z, y in zip(zs, ys)) / n
+        return min(raw, residual)
+    except Exception:  # noqa: BLE001 — 计算失败退回原始帧差（宁可多分析不漏检）
+        return raw

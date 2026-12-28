@@ -20,7 +20,7 @@
 |---|---|---|---|---|---|
 | `active` | 任意活动/告警/阻塞条件 | 标称背光（真机进入前实测 49.47） | 正常（launcher 0.25s ≈4fps） | ASR 常驻（默认） | 正常后台巡检 |
 | `dim` | 默认 30s 无操作（`--idle-dim-sec`） | 背光降到 25 左右，画面仍可扫读 | 进入 eco（~1fps） | 保持 | 继续 |
-| `sleep` | 默认 90s 无操作（`--idle-sleep-sec`） | 背光 0、跳过整屏 `render()`、辅助灯关闭 | eco（~1fps 读帧 / ~0.5fps 发布，不重开相机） | 默认保留 ASR 做语音唤醒（VAD 门控，静音/稳态噪声不跑 ASR）；可选 `--idle-sleep-audio` 暂停监听（仅触摸唤醒） | 继续巡检；新告警/风险跃变/失败强制唤醒 |
+| `sleep` | 默认 90s 无操作（`--idle-sleep-sec`） | 背光 0、跳过整屏 `render()`、辅助灯关闭 | 主线程重开相机到 **1fps 低帧待机**（`KITCHEN_CAMERA_SLEEP_FPS=1`，降亮时 8fps→熄屏 1fps→唤醒恢复 8fps；低光休眠跳过 live preview 刷新） | 默认保留 ASR 做语音唤醒（VAD 门控，静音/稳态噪声不跑 ASR）；可选 `--idle-sleep-audio` 暂停监听（仅触摸唤醒） | 继续巡检；静止画面按 60→90→…→300s 退避，熄屏 VLM 复判窗口 180s；仅结构变化/新告警唤醒 |
 
 ### 安全不变量（代码可核对）
 
@@ -42,6 +42,9 @@
 | `--idle-dim-sec` | `KITCHEN_IDLE_DIM_SEC` | `30` | 降亮阈值秒；`--idle-sleep-sec 0` 时一并关闭 |
 | `--idle-sleep-sec` | `KITCHEN_IDLE_SLEEP_SEC` | `90` | 熄屏休眠阈值秒；`0` 关闭整个闲时省电 |
 | `--idle-sleep-audio` | `KITCHEN_IDLE_SLEEP_AUDIO=1` | 关 | 休眠时同时暂停常驻 ASR；默认保持 ASR 以便语音唤醒 |
+| `--static-patrol-max-sec` | `KITCHEN_STATIC_PATROL_MAX_SEC` | `300` | 静止画面巡检间隔退避上限（从基准每 1 分钟 +30s，封顶 300s）；结构变化立即恢复基准 |
+| `--sleep-vlm-max-age-sec` | `KITCHEN_SLEEP_VLM_MAX_AGE_SEC` | `180` | 熄屏（sleep）时预筛允许复用旧判定的最长秒数；`dim=120`、`active` 保持 60s |
+| — | `KITCHEN_CAMERA_SLEEP_FPS` | `1` | 熄屏待机相机帧率；`0` 关闭重开（回到旧行为）；唤醒自动恢复 `8fps` |
 
 > 设计取舍：厨房安全助手「快速唤醒」优先于极限省电，因此默认休眠保留 SenseVoice 监听与巡检；如现场需要更深省电，可开启 `--idle-sleep-audio`，此时触摸唤醒仍可用，语音唤醒不生效。
 
@@ -85,6 +88,10 @@ pytest tests/test_power_sleep.py -q
 - `power_dim{idle_s, backlight, eco}`
 - `power_sleep{idle_s, backlight, eco, audio_paused, asr_wake}`
 - `power_wake{reason, from_state, wake_ms, backlight}`，`reason ∈ touch|voice|patrol_alert|patrol_risk|patrol_failed|cook_timer|blocked|loop_exit`
+- `patrol_cadence{tier, interval, static_age_s, ...}`：静止退避时 `tier` 为 `sleep_static` / `dim_static`
+- `patrol_vlm_window{max_reuse_sec, base_reuse_sec, power}`：按 active/dim/sleep 动态设置 VLM 复判窗口（60/120/180s）
+- `ambient_motion_wake{raw_diff, ...}`：仅结构变化触发；纯亮度变化不再误唤醒
+- `ambient_motion_wake` 采样与巡检质量门统一使用 `signature_diff_illumination`（二次全局亮度映射残差；平坦/全黑/全白回退原始帧差）
 
 ## 6. 后续可补强（不冒充已做）
 
@@ -93,3 +100,43 @@ pytest tests/test_power_sleep.py -q
 - 真实厨房 24h 长稳：统计误报告警导致无法休眠的时长占比、语音唤醒成功率/误唤醒率。
 - `--idle-sleep-audio` 的唤醒延迟与 ASR 重新监听耗时（当前只测了链路暂停/恢复，未做真机声学唤醒盲测）。
 - 把「闲时省电」写进 3 分钟演示脚本：哨兵待机 → 屏幕渐暗/熄灭 → 掌上触摸 0.2s 内亮屏（或语音口令唤醒）→ 巡检告警强制点亮。
+
+
+## 7. 相机常开能效（2026-12-28）
+
+厨房真正需要高帧率画面的时间很短，大部分时间是静止画面或只有光照变化；目标是**不靠牺牲安全来省电**，按 always-on 分级唤醒思路做：
+
+| 层级 | 实现 | 行为 |
+|---|---|---|
+| 低功耗待机域 | 相机休眠重开 1fps（`RealtimeCamera.sleep_fps=1`） | 熄屏时传感器/ISP 从 8fps 降到 1fps，唤醒或告警再切回 8fps；主线程内完成释放+重开，避免跨线程冲突 |
+| 光照鲁棒变化检测 | `signature_diff_illumination`（16×16 灰度二次多项式亮度拟合残差） | 开关灯/云影/曝光变化不触发 `ambient_motion_wake`，不重跑 VLM；人物/物体结构变化残差大仍正常触发；黑屏/遮挡/全白回退原始帧差，防把黑屏当同画面 |
+| 静止退避 | `adaptive_static_interval` | 巡检间隔从 20s 基准起，静止每 1 分钟 +30s，封顶 300s；有结构变化立即恢复基准 |
+| 按状态拉长 VLM 复判窗口 | `PrefilterState.max_reuse_sec` | active 60s / dim 120s / sleep 180s；静止同画面不反复烧云调用 |
+| 熄屏跳过预览 | `low_light_sleep` 时跳过 live preview 快通道与 `live_interval` 刷新 | 夜间满屏噪点帧不再反复解码/渲染 |
+| 主循环降频 | sleep 空闲轮询 `0.05s → 0.10s` | 进行中交互仍保持 0.05s 响应 |
+
+### Online SOTA 对照（设计依据，不是宣称本机实现）
+
+- Synaptics Edge AI 2024：always-on 低功耗域只跑 VAD/画面变化检测，确认事件才唤醒高功耗阶段（[E1W09_Mital_Synaptics_2024.pdf](https://www.edge-ai-vision.com/wp-content/uploads/2024/07/E1W09_Mital_Synaptics_2024.pdf)）。
+- IEEE 2025 always-on CIS：超低功耗 2.67mW@10fps 感测 + 片上 DNN，检测到目标再启高分辨率主处理器；采用风车边缘特征抗光照变化（[IEEE 11224711](https://ieeexplore-qa.ieee.org/document/11224711/footnotes)）。
+- arXiv 2608.23192：事件相机 always-on 触发，RGB/YOLO 只在视觉触发后启动，222µW 基线 / 1% 活动率续航 3 个月（[PDF](https://arxiv.org/pdf/arXiv:2608.23192.pdf)）。
+- 微光集电 MIS80W1 AOV：LP1 移动检测过滤光线变化/微小运动，LP2 AI 二次唤醒；支持 1fps 低帧率定时唤醒（[产品文档](http://www.imagedesign.com.cn/newproduct/186.html)）。
+- 光照不变运动检测：用光照不变量/残差抑制全局光照误报（[IET Image Processing 2013](https://ietresearch.onlinelibrary.wiley.com/doi/full/10.1049/iet-ipr.2013.0169)）。
+- BINUS 低功耗监控相机 sleep mode：开启休眠较不休眠约省 37.5% 能耗，唤醒约 1.414s（[论文](https://journal.binus.ac.id/index.php/commit/article/download/13748/5675)）；EZVIZ AOV 电池相机按预设间隔抓帧生成延时、检测活动再切正常速率（[EZVIZ HB8 Lite](https://www.ezviz.com/id/product/hb8-lite-kit/278531)）。
+
+### 真机观测（2026-12-28，maixcam2-943c，无功率计）
+
+部署后进程 PID 211403 日志已确认：进入 `power_sleep` → `patrol_vlm_window max_reuse_sec=180` → `patrol_cadence tier=sleep_static interval=90 static_age_s=91.7`；`power_wake from_state=sleep wake_ms=746 reason=patrol_alert`。同一 board CPU 忙占比采样：
+
+| 指标 | 旧版 sleep 基线 | 新版 sleep（1fps 重开 + 静止退避） | 变化 |
+|---|---|---|---|
+| `ISP_RUN_0` 线程 | 79 ticks/5s ≈ 15.8% 单核 | 79 ticks/15s ≈ 5.3% 单核 | 约 -66% |
+| 主要线程合计 | ≈ 37.6 ticks/s | ≈ 26.7 ticks/s | 约 -29% |
+
+> 诚实边界：这是 CPU 线程 ticks/忙占比，不是整机瓦数；无 USB 功率计不写“省 X 瓦”。后续二次重启应用最后一处轮询小修时，板端触发了 Maix `AX_POOL` 池耗尽（历史/反复重启遗留，watchdog 已进入 `media_fault` 冷却），需人工断电重启后复测最终版启动、熄屏 1fps→唤醒 8fps、纯光照变化不误唤醒与长稳；在此之前不改写 README 的旧省电数字为瓦数。
+
+### 单测
+
+```bash
+/opt/homebrew/bin/python3.12 -m pytest -q tests/test_camera_energy_efficiency.py tests/test_prefilter.py tests/test_patrol_cadence.py tests/test_power_sleep.py tests/test_night_low_light_sleep.py tests/test_live_preview_smooth.py tests/test_patrol_transient_timeout_recovery.py tests/test_board_load_optimization.py tests/test_live_preview_camera.py tests/test_social_ux_preview.py tests/test_board_ui.py
+```
