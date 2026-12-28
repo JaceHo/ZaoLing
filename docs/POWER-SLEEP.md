@@ -135,7 +135,7 @@ pytest tests/test_power_sleep.py -q
 | `ISP_RUN_0` 线程 | 79 ticks/5s ≈ 15.8% 单核 | 79 ticks/15s ≈ 5.3% 单核 | 约 -66% |
 | 主要线程合计 | ≈ 37.6 ticks/s | ≈ 26.7 ticks/s | 约 -29% |
 
-> 诚实边界：这是 CPU 线程 ticks/忙占比，不是整机瓦数；无 USB 功率计不写“省 X 瓦”。后续二次重启应用最后一处轮询小修时，板端触发了 Maix `AX_POOL` 池耗尽（历史/反复重启遗留，watchdog 已进入 `media_fault` 冷却），需人工断电重启后复测最终版启动、熄屏 1fps→唤醒 8fps、纯光照变化不误唤醒与长稳；在此之前不改写 README 的旧省电数字为瓦数。
+> 诚实边界：这是 CPU 线程 ticks/忙占比，不是整机瓦数；无 USB 功率计不写“省 X 瓦”。后续二次重启应用时触发过 Maix `AX_POOL` 池耗尽（历史/反复重启遗留）；根因与根治已在 [AX_POOL-LEAK-FIX-2026-12-28.md](AX_POOL-LEAK-FIX-2026-12-28.md) 记录并在真板完成 3 轮正常重启 + 2 轮 SIGKILL 验证，常驻池稳定 20/64。后续继续复测熄屏 1fps→唤醒 8fps、纯光照变化不误唤醒与长稳；在拿到功率计数据前不改写 README 的旧省电数字为瓦数。
 
 ### 单测
 

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -306,6 +307,48 @@ def test_reclaim_orphan_ax_pools_without_board_proc(tmp_path):
     res = bwd.reclaim_orphan_ax_pools(proc_root=tmp_path,
                                       mem_info=tmp_path / "missing")
     assert res["supported"] is False and res["freed"] == []
+
+
+def test_reclaim_app_owned_pools_skips_live_owner(tmp_path):
+    import json as _json
+    d = tmp_path / "owned"
+    d.mkdir()
+    f = d / f"{os.getpid()}.json"
+    f.write_text(_json.dumps({"pid": os.getpid(), "ids": [5, 11]}), encoding="utf-8")
+    fake_proc = tmp_path / "proc"
+    (fake_proc / str(os.getpid())).mkdir(parents=True)
+    res = bwd.reclaim_app_owned_pools(pool_dir=d, proc_root=fake_proc)
+    assert res["files"] == [f.name]
+    assert res["freed"] == [] and res["failed"] == []
+    assert f.exists(), "活着 App 的登记文件不能删"
+
+
+def test_watchdog_reclaims_app_owned_pools_before_pool_guard(tmp_path):
+    calls = {"owned": 0, "pids": []}
+
+    def owned_cleanup(pool_dir=None):
+        calls["owned"] += 1
+        return {"freed": [42], "failed": [], "files": [], "supported": True}
+
+    def pids():
+        return calls["pids"]
+
+    wd = bwd.Watchdog(out_path=tmp_path / "wd.json",
+                      event_log=tmp_path / "wd.jsonl",
+                      app_pids_fn=pids,
+                      pool_status_fn=lambda: {"used": 10, "ids": [], "max_id": 9},
+                      launcher_active_fn=lambda: True,
+                      media_fault_fn=lambda: False,
+                      restart_fn=lambda **kw: {"ok": True, "method": "test"},
+                      cleanup_orphans=False,
+                      app_pool_dir=tmp_path / "owned",
+                      app_pool_cleanup_fn=owned_cleanup)
+    st = wd.check_once()
+    assert calls["owned"] == 1
+    assert st["app_pids"] == []
+    assert wd.orphan_freed_total == 1
+    assert any("cleanup_app_owned_pools" in line
+               for line in (tmp_path / "wd.jsonl").read_text().splitlines())
 
 
 def test_ax_pool_usage_parser_and_pressure_guard(tmp_path):
