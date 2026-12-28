@@ -8,10 +8,13 @@
   1. 进程存活 → 重置失败计数；
   2. `launcher.service` 非 active → 跳过（尊重 power_bench/维护态，避免抢屏抢相机）；
   3. 连续 `--dead-threshold` 次发现 App 不在 → 先清理 PID 已死的陈旧 busy 锁，
-     写 `/tmp/run_app.txt`（launcher 启动时据此立即拉起 zaoling），再重启
-     `launcher.service`；若仍无进程再 `maix.app.switch_app('zaoling')` 兜底；
-  4. 连续失败按 `--backoff-base` 指数退避，上限 `--backoff-max`；成功后清零；
-  5. 状态写入 JSON，事件写 JSONL，便于 soak/评审复算。
+     写 `/tmp/run_app.txt`（launcher 启动时据此立即拉起 zaoling），优先调用
+     `maix.app.switch_app('zaoling')` 拉起（不重启 launcher，避免 launcher 的
+     VO/AX_POOL 泄漏）；只有 switch_app 无效时才回退到重启 `launcher.service`；
+  4. 启动前检查 `/proc/ax_proc/pool`：AX_POOL 接近 64 上限时不再反复拉起，
+     进入 media_fault 冷却，避免耗尽后 App/SSH/8770 一起卡死；
+  5. 连续失败按 `--backoff-base` 指数退避，上限 `--backoff-max`；成功后清零；
+  6. 状态写入 JSON，事件写 JSONL，便于 soak/评审复算。
 
 用法（板端 systemd）：
   python3 scripts/board_watchdog.py --loop --interval 15 \
@@ -63,6 +66,192 @@ def media_init_fault_recent(log_path: Path | str = DEFAULT_MEDIA_LOG,
         return False
 
 
+DEFAULT_AX_POOL_PROC = "/proc/ax_proc/pool"
+DEFAULT_POOL_PRESSURE_THRESHOLD = 48  # 正常常驻约 17 个；64 为驱动上限
+
+
+def ax_pool_usage(pool_proc: Path | str = DEFAULT_AX_POOL_PROC) -> dict:
+    """解析 `/proc/ax_proc/pool`，返回当前已占用的 AX_POOL id 列表与数量。
+
+    历史故障：kill -9 或反复重启 launcher 时，旧进程创建的 VO/VI pool 不会
+    被释放，PoolId 从 0 一路涨到 63；新进程再 init 就报 `PrivPoolInit fail`
+    / `AX_POOL_CreatePool failed` / `VO init failed`。看门狗在拉起前先看这个
+    指标，接近阈值时停止重启，保留 SSH/8770 可用并提示人工断电。
+    """
+    try:
+        text = Path(pool_proc).read_text(encoding="utf-8", errors="replace")
+    except Exception:  # noqa: BLE001
+        return {"used": None, "ids": [], "max_id": None, "error": "unreadable"}
+    ids: list[int] = []
+    expect_counts = False
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.startswith("PoolId"):
+            expect_counts = True
+            continue
+        if not expect_counts or not line:
+            continue
+        expect_counts = False
+        parts = line.split()
+        if parts and parts[0].isdigit():
+            ids.append(int(parts[0]))
+    ids = sorted(set(ids))
+    return {"used": len(ids), "ids": ids, "max_id": (ids[-1] if ids else None)}
+
+
+def pool_pressure_reached(usage: dict | None, threshold: int) -> bool:
+    try:
+        used = (usage or {}).get("used")
+        return used is not None and int(used) >= max(1, int(threshold))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+DEFAULT_MEM_CMM = "/proc/ax_proc/mem_cmm_info"
+DEFAULT_AX_SYS_LIB = "/opt/lib/libax_sys.so"
+
+
+def reclaim_orphan_ax_pools(*, proc_root: Path = Path("/proc"),
+                            mem_info: Path | str = DEFAULT_MEM_CMM,
+                            lib_path: Path | str = DEFAULT_AX_SYS_LIB) -> dict:
+    """回收已退出进程遗留的 AX_POOL（无需断电重启）。
+
+    真板实测：App/launcher 强退后 `/proc/ax_proc/mem_cmm_info` 会保留
+    `python3_<pid>_pool_<id>` / `launcher_<pid>_pool_<id>`；Owner PID 已不存在
+    时可从独立进程调用 `AX_POOL_DestroyPool(id)` 回收（部分被 VO/USER 引用
+    仍占用的池会返回 0x800B0111，保留不破坏）。这是防止 PoolId 涨到 64
+    导致 `PrivPoolInit fail` / `VO init failed` 的兜底；正常退出路径由
+    `KitchenUI.close()` 同进程回收，不再产生新的孤儿池。
+    """
+    import ctypes
+    import re
+    p = Path(mem_info)
+    if not p.exists():
+        return {"freed": [], "failed": [], "orphans": [], "supported": False}
+    try:
+        txt = p.read_text(encoding="utf-8", errors="replace")
+    except Exception:  # noqa: BLE001
+        return {"freed": [], "failed": [], "orphans": [], "supported": False}
+    orphans = sorted({
+        (int(m.group(2)), int(m.group(1)))  # (pool_id, owner_pid)
+        for m in re.finditer(r'name="(?:python3|launcher)_(\d+)_pool_(\d+)"', txt)
+        if not (Path(proc_root) / m.group(1)).exists()
+    })
+    if not orphans:
+        return {"freed": [], "failed": [], "orphans": [], "supported": True}
+    try:
+        lib = ctypes.CDLL(str(lib_path))
+        sys_init = getattr(lib, "AX_SYS_Init", None)
+        pool_init = getattr(lib, "AX_POOL_Init", None)
+        for fn in (sys_init, pool_init):
+            if fn is not None:
+                fn.argtypes = []
+                fn.restype = ctypes.c_int
+                fn()
+        destroy = lib.AX_POOL_DestroyPool
+        destroy.argtypes = [ctypes.c_int]
+        destroy.restype = ctypes.c_int
+    except Exception:  # noqa: BLE001
+        return {"freed": [], "failed": [], "orphans": orphans, "supported": False}
+    freed: list[int] = []
+    failed: list[int] = []
+    for pool_id, _owner in orphans:
+        try:
+            (freed if destroy(pool_id) == 0 else failed).append(pool_id)
+        except Exception:  # noqa: BLE001
+            failed.append(pool_id)
+    return {"freed": freed, "failed": failed, "orphans": orphans, "supported": True}
+
+
+DEFAULT_APP_POOL_DIR = "/maixapp/zaoling/data/app_owned_pools"
+
+
+def _live_pool_ids(pool_proc: Path | str = DEFAULT_AX_POOL_PROC) -> set[int]:
+    try:
+        text = Path(pool_proc).read_text(encoding="utf-8", errors="replace")
+    except Exception:  # noqa: BLE001
+        return set()
+    out = set()
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if line.strip().startswith("PoolId") and i + 1 < len(lines):
+            parts = lines[i + 1].split()
+            if parts and parts[0].isdigit():
+                out.add(int(parts[0]))
+    return out
+
+
+def reclaim_app_owned_pools(*, pool_dir: Path | str = DEFAULT_APP_POOL_DIR,
+                            proc_root: Path = Path("/proc"),
+                            lib_path: Path | str = DEFAULT_AX_SYS_LIB,
+                            pool_proc: Path | str = DEFAULT_AX_POOL_PROC) -> dict:
+    """回收已退出 App 自己登记过的 AX_POOL（覆盖 SIGKILL/崩溃场景）。
+
+    板端 App 启动时记录基线 pool ids，运行中把「当前 ids - 基线」写入
+    `data/app_owned_pools/<pid>.json`（包含 libmaix 分配的无名相机池）。
+    App 被 kill -9 时同进程 UI.close 来不及跑；看门狗发现对应 pid 不存在后，
+    按登记表用 AX_POOL_DestroyPool 回收剩余池并删除登记文件。
+    """
+    import ctypes
+    import json
+    d = Path(pool_dir)
+    if not d.is_dir():
+        return {"freed": [], "failed": [], "files": [], "supported": False}
+    files = sorted(d.glob("*.json"))
+    if not files:
+        return {"freed": [], "failed": [], "files": [], "supported": True}
+    lib = None
+    freed: list[int] = []
+    failed: list[int] = []
+    for f in files:
+        try:
+            obj = json.loads(f.read_text(encoding="utf-8"))
+            pid = int(obj.get("pid"))
+            ids = [int(x) for x in (obj.get("ids") or [])]
+        except Exception:  # noqa: BLE001
+            continue
+        if (Path(proc_root) / str(pid)).exists():
+            continue  # App 还活着，不回收
+        if lib is None:
+            try:
+                lib = ctypes.CDLL(str(lib_path))
+                for name in ("AX_SYS_Init", "AX_POOL_Init"):
+                    fn = getattr(lib, name, None)
+                    if fn is not None:
+                        fn.argtypes = []
+                        fn.restype = ctypes.c_int
+                        fn()
+                destroy = lib.AX_POOL_DestroyPool
+                destroy.argtypes = [ctypes.c_int]
+                destroy.restype = ctypes.c_int
+                lib._zl_destroy = destroy  # type: ignore[attr-defined]
+            except Exception:  # noqa: BLE001
+                return {"freed": freed, "failed": failed, "files": [],
+                        "supported": False}
+        destroy = lib._zl_destroy  # type: ignore[attr-defined]
+        live = _live_pool_ids(pool_proc)
+        bad = []
+        for pool_id in ids:
+            if pool_id not in live:
+                continue  # 正常退出时 UI/相机已释放，池不存在无需处理
+            try:
+                if destroy(pool_id) == 0:
+                    freed.append(pool_id)
+                else:
+                    bad.append(pool_id)
+            except Exception:  # noqa: BLE001
+                bad.append(pool_id)
+        failed.extend(bad)
+        # 只尝试一次：池 id 被销毁后可能被新 App 立刻复用，保留旧登记文件重试
+        # 会误杀新 App 刚分配的池。失败项多为仍被 VO 引用的历史池，跳过即可。
+        try:
+            f.unlink()
+        except Exception:  # noqa: BLE001
+            pass
+    return {"freed": freed, "failed": failed,
+            "files": [f.name for f in files], "supported": True}
+
+
 def _read(path: Path) -> str:
     try:
         return path.read_text(encoding="utf-8", errors="replace")
@@ -76,15 +265,24 @@ def find_pids(proc_root: Path, pattern: str) -> list[int]:
         entries = list(proc_root.iterdir())
     except Exception:  # noqa: BLE001
         return out
+    pat = str(pattern).strip().strip("/")
     for ent in entries:
         if not ent.name.isdigit():
             continue
         try:
-            cmd = (ent / "cmdline").read_bytes().replace(b"\x00", b" ").decode(
-                "utf-8", "replace").strip()
+            raw = (ent / "cmdline").read_bytes()
         except Exception:  # noqa: BLE001
             continue
-        if pattern in cmd:
+        args = [a.decode("utf-8", "replace").strip()
+                for a in raw.split(b"\x00") if a]
+        if len(args) < 2:
+            continue
+        # 只认 python 进程的脚本 argv：避免把 `ssh bash -c "...zaoling/main.py..."`
+        # 或 pgrep/deploy/echo 命令误判成 App 进程（真板实测曾让看门狗误以为 App 还在）。
+        exe = os.path.basename(args[0]).lower()
+        if not ("python" in exe or exe == "env"):
+            continue
+        if any(a == pat or a.endswith("/" + pat) for a in args[1:]):
             out.append(int(ent.name))
     return sorted(out)
 
@@ -190,21 +388,33 @@ def default_restart_fn(*, proc_root: Path = Path("/proc"),
                        launcher_service: str = "launcher.service",
                        sleep_fn=time.sleep,
                        run_app_path: Path = Path(DEFAULT_RUN_APP_FILE),
-                       run_app_fn=None) -> dict:
-    """App 被 kill -9 后：先写 `/tmp/run_app.txt`，再重启 launcher。
-    实测 launcher 启动时读 run_app.txt 立即拉起 zaoling（约 0.7s）；若没有该文件
-    launcher 只停在桌面（之前 restart 失败/耗时 25s 的根因）。失败再 switch_app 兜底。"""
+                       run_app_fn=None,
+                       restart_launcher_fn=None):
+    """App 消失后拉起：靠常驻 `/tmp/run_app.txt` 让 launcher_daemon 直接起 App。
+
+    真板实测：launcher_daemon 在 App 退出时会读 `/tmp/run_app.txt`，文件存在就
+    直接 fork/exec `zaoling/main.py`，**不会启动 launcher 桌面 GUI**（也就不再
+    每组泄漏 3 个 launcher AX_POOL）。看门狗平时持续重写该文件（App 启动时
+    daemon 会删除一次），App 意外退出后 daemon 通常已自动把新 App 拉起；只有
+    等不到进程时（例如文件缺失时 daemon 已进入桌面）才回退重启 launcher.service。
+    """
     steps = []
     writer = run_app_fn or (lambda: write_run_app(run_app_path))
     steps.append({"method": "prepare_run_app", "result": writer()})
-    steps.append({"method": "restart_launcher",
-                  "result": _restart_launcher(launcher_service)})
-    if _wait_app(proc_root, app_pattern, 5.0, sleep_fn):
-        return {"ok": True, "method": "run_app_restart_launcher", "steps": steps}
+    pids = _wait_app(proc_root, app_pattern, 3.0, sleep_fn)
+    if pids:
+        return {"ok": True, "method": "run_app_daemon_relaunch", "steps": steps}
+    restarter = restart_launcher_fn or _restart_launcher
+    steps.append({"method": "restart_launcher_fallback",
+                  "result": restarter(launcher_service)})
+    pids = _wait_app(proc_root, app_pattern, 8.0, sleep_fn)
+    if pids:
+        return {"ok": True, "method": "run_app_restart_launcher_fallback",
+                "steps": steps}
     steps.append({"method": "write_run_app_retry", "result": writer()})
-    steps.append({"method": "switch_app_after_launcher", "result": _switch_app()})
-    if _wait_app(proc_root, app_pattern, 3.0, sleep_fn):
-        return {"ok": True, "method": "switch_app_after_launcher", "steps": steps}
+    pids = _wait_app(proc_root, app_pattern, 3.0, sleep_fn)
+    if pids:
+        return {"ok": True, "method": "run_app_retry_fallback", "steps": steps}
     return {"ok": False, "method": "failed", "steps": steps}
 
 
@@ -220,7 +430,15 @@ class Watchdog:
                  clean_lock_fn=None, clock=time.time, sleep_fn=time.sleep,
                  check_launcher: bool = True, media_log: str | Path = DEFAULT_MEDIA_LOG,
                  media_fault_fn=None, media_fault_window: float = 120.0,
-                 media_fault_cooldown: float = 300.0):
+                 media_fault_cooldown: float = 300.0,
+                 pool_status_fn=None,
+                 pool_pressure_threshold: int = DEFAULT_POOL_PRESSURE_THRESHOLD,
+                 run_app_path: Path | str | None = None,
+                 run_app_writer=None,
+                 orphan_cleanup_fn=None,
+                 cleanup_orphans: bool = True,
+                 app_pool_dir: Path | str | None = None,
+                 app_pool_cleanup_fn=None):
         self.out_path = out_path
         self.event_log = event_log
         self.app_pattern = app_pattern
@@ -250,6 +468,20 @@ class Watchdog:
             lambda: media_init_fault_recent(self.media_log, self.media_fault_window))
         self.media_fault_cooldown = max(30.0, float(media_fault_cooldown))
         self.media_fault_skips = 0
+        self.pool_status_fn = pool_status_fn or ax_pool_usage
+        self.pool_pressure_threshold = max(1, int(pool_pressure_threshold))
+        self.pool_skips = 0
+        self.run_app_path = Path(run_app_path) if run_app_path else None
+        self.run_app_writer = run_app_writer or write_run_app
+        self.cleanup_orphans = bool(cleanup_orphans)
+        self.orphan_cleanup_fn = orphan_cleanup_fn or reclaim_orphan_ax_pools
+        self.orphan_cleanup: dict = {}
+        self.orphan_freed_total = 0
+        self.app_pool_dir = Path(app_pool_dir) if app_pool_dir else None
+        self.app_pool_cleanup_fn = app_pool_cleanup_fn or reclaim_app_owned_pools
+        env_dir = os.environ.get("KITCHEN_APP_POOL_DIR", "")
+        if self.app_pool_dir is None and env_dir:
+            self.app_pool_dir = Path(env_dir)
         self.started_at = self.clock()
         self.checks = 0
         self.restarts = 0
@@ -277,6 +509,11 @@ class Watchdog:
             "next_attempt_in_sec": max(0.0, round(self.next_attempt_ts - self.clock(), 1)),
             "last_action": self.last_action,
             "media_fault_skips": self.media_fault_skips,
+            "pool_skips": self.pool_skips,
+            "pool_pressure_threshold": self.pool_pressure_threshold,
+            "orphan_freed_total": self.orphan_freed_total,
+            "orphan_cleanup": self.orphan_cleanup,
+            "run_app_path": str(self.run_app_path) if self.run_app_path else None,
             "last_check": self.last_check,
             "restart_history": self.history[-10:],
             "mode": "loop",
@@ -306,8 +543,44 @@ class Watchdog:
     def check_once(self) -> dict:
         ts = float(self.clock())
         self.checks += 1
+        if self.run_app_path is not None and not self.run_app_path.exists():
+            try:
+                self.run_app_writer(self.run_app_path)
+            except Exception:  # noqa: BLE001
+                pass
+        if self.cleanup_orphans:
+            try:
+                oc = self.orphan_cleanup_fn()
+            except Exception as e:  # noqa: BLE001
+                oc = {"freed": [], "failed": [], "error": f"{type(e).__name__}: {e}"}
+            freed = list(oc.get("freed") or [])
+            if freed:
+                self.orphan_freed_total += len(freed)
+                self.orphan_cleanup = {k: oc.get(k) for k in
+                                       ("freed", "failed", "orphans", "supported")}
+                self._persist(event={"ts": ts, "event": "cleanup_orphan_pools",
+                                     "freed": freed, "failed": oc.get("failed"),
+                                     "pool_used": self.pool_status_fn().get("used")})
+            elif not self.orphan_cleanup and oc.get("orphans"):
+                self.orphan_cleanup = {k: oc.get(k) for k in
+                                       ("freed", "failed", "orphans", "supported")}
+        if self.app_pool_dir is not None:
+            try:
+                ac = self.app_pool_cleanup_fn(pool_dir=self.app_pool_dir)
+            except Exception as e:  # noqa: BLE001
+                ac = {"freed": [], "failed": [], "error": f"{type(e).__name__}: {e}"}
+            afreed = list(ac.get("freed") or [])
+            if afreed:
+                self.orphan_freed_total += len(afreed)
+                self.orphan_cleanup = {**(self.orphan_cleanup or {}),
+                                       "app_owned_freed": (self.orphan_cleanup.get("app_owned_freed") or []) + afreed}
+                self._persist(event={"ts": ts, "event": "cleanup_app_owned_pools",
+                                     "freed": afreed, "failed": ac.get("failed"),
+                                     "pool_used": self.pool_status_fn().get("used")})
         pids = self.app_pids_fn()
+        pool = self.pool_status_fn()
         state = {"ts": ts, "check": self.checks, "app_pids": pids,
+                 "ax_pool": pool,
                  "action": "running" if pids else "dead", "restarted": False}
         if pids:
             self.consecutive_dead = 0
@@ -347,6 +620,25 @@ class Watchdog:
             state["media_fault"] = True
             self.last_check = state
             self._persist(event={"ts": ts, "event": self.last_action,
+                                 "retry_in_sec": round(self.media_fault_cooldown, 1)})
+            return state
+        if pool_pressure_reached(pool, self.pool_pressure_threshold):
+            # 历史 kill -9 / launcher 重启遗留 pool 接近 64：继续拉起只会把
+            # 最后一个 pool id 也耗掉，导致 SSH/8770 卡死；停止拉起并告警，
+            # 等人工断电重启（重启后 watchdog 会立即恢复正常自启）。
+            self.pool_skips += 1
+            self.media_fault_skips += 1
+            self.next_attempt_ts = ts + self.media_fault_cooldown
+            self.last_action = "skip_pool_pressure"
+            state["action"] = self.last_action
+            state["retry_in_sec"] = round(self.media_fault_cooldown, 1)
+            state["media_fault"] = True
+            state["pool_pressure"] = True
+            self.last_check = state
+            self._persist(event={"ts": ts, "event": self.last_action,
+                                 "pool_used": pool.get("used"),
+                                 "pool_max_id": pool.get("max_id"),
+                                 "threshold": self.pool_pressure_threshold,
                                  "retry_in_sec": round(self.media_fault_cooldown, 1)})
             return state
         if ts < self.next_attempt_ts:
@@ -420,6 +712,10 @@ def main(argv=None) -> int:
     ap.add_argument("--backoff-base", type=float, default=5.0)
     ap.add_argument("--backoff-max", type=float, default=60.0)
     ap.add_argument("--media-log", default=DEFAULT_MEDIA_LOG)
+    ap.add_argument("--pool-pressure-threshold", type=int,
+                    default=DEFAULT_POOL_PRESSURE_THRESHOLD)
+    ap.add_argument("--no-reclaim-orphans", action="store_true",
+                    help="禁用已退出进程遗留 AX_POOL 回收（排障用）")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--check-launcher", action="store_true", default=True)
     ap.add_argument("--ignore-launcher-state", action="store_true",
@@ -431,7 +727,11 @@ def main(argv=None) -> int:
                   dry_run=args.dry_run, dead_threshold=args.dead_threshold,
                   backoff_base=args.backoff_base, backoff_max=args.backoff_max,
                   check_launcher=not args.ignore_launcher_state,
-                  media_log=args.media_log)
+                  media_log=args.media_log,
+                  pool_pressure_threshold=args.pool_pressure_threshold,
+                  run_app_path=Path(DEFAULT_RUN_APP_FILE),
+                  cleanup_orphans=not args.no_reclaim_orphans,
+                  app_pool_dir=Path(DEFAULT_APP_POOL_DIR))
     stop = {"flag": False}
 
     def _sig(_s, _f):
@@ -453,9 +753,15 @@ def main(argv=None) -> int:
             break
         remaining = max(0.1, args.interval)
         while remaining > 0 and not stop["flag"]:
-            step = min(1.0, remaining)
+            step = min(0.25, remaining)
             time.sleep(step)
             remaining -= step
+            # launcher_daemon 启动 App 时会删除一次 run_app.txt；这里持续补回，
+            # App 意外退出时 daemon 直接拉新 App，不落入 launcher 桌面（避免泄漏 3 个池）。
+            if not args.dry_run and Path("/proc/ax_proc").exists():
+                rp = Path(DEFAULT_RUN_APP_FILE)
+                if not rp.exists():
+                    write_run_app(rp)
     return 0
 
 

@@ -9,7 +9,7 @@
 #   3) 统一家庭站：安装/刷新 zaoling-console.service（systemd；端口 8770 同时提供
 #      管理台 `/` 与手机补拍 `/capture`，共用一套鉴权；不再启动 8765 第二服务）
 #   4) 健康检查：本机回环检查管理台、统一补拍 API、App 进程，并打印唯一入口 URL
-#   5) 前端 App 重启：重启 launcher.service → maix.app.switch_app("zaoling") 拉起新版
+#   5) 前端 App 重启：写 /tmp/run_app.txt → 优雅停旧 App，launcher_daemon 直接拉新版（不启动 launcher GUI，避免 AX_POOL 泄漏）
 #   5b) App 看门狗：安装 zaoling-watchdog.service（崩溃自动拉起、陈旧 busy 锁清理、指数退避）
 #   6) 输出手机/电脑统一入口（http://<lan>:8770/ 与 /capture）
 #
@@ -280,6 +280,9 @@ if [ "$RESTART_APP" = 1 ]; then
     systemctl stop '${WATCHDOG_SERVICE}' 2>/dev/null || true
     OLDS=\$(pgrep -f '^python3 /maixapp/apps/(kitchen_agent|zaoling)/main.py' || true)
     if [ -n \"\$OLDS\" ]; then
+      # 先写 /tmp/run_app.txt：launcher_daemon 在旧 App 退出的瞬间会读取它并直接
+      # fork/exec 新版 App，不会启动 launcher 桌面 GUI（每次会泄漏 3 个 AX_POOL）。
+      printf '/maixapp/apps/zaoling/main.py\nzaoling\n\n' > /tmp/run_app.txt
       # Omni 语音模式会 fork 独立语音子进程；先只给父进程 SIGTERM，让它走完整
       # 清理（停 Omni 子进程→相机→语音→AX 资源）。同时 TERM 子进程会打断父进程
       # 清理，旧实测曾把 VO/VI/AudioIn 留在半释放状态，新 App 启动卡死。
@@ -334,26 +337,25 @@ if [ "$RESTART_APP" = 1 ]; then
       systemctl start sensevoice.service 2>/dev/null || true
     fi
     : > /maixapp/tmp/last_run.log 2>/dev/null || true
-    systemctl restart launcher.service
-    sleep 6
-    for attempt in 1 2 3; do
-      python3 - <<'PY'
-from maix import app as maix_app
-fn = getattr(maix_app, 'switch_app', None)
-if not callable(fn):
-    raise SystemExit('maix.app.switch_app unavailable')
-fn('zaoling')
-print('APP_SWITCH_REQUESTED')
-PY
-      for i in \$(seq 1 12); do
+    # 不重启 launcher、也不调用 maix.app.switch_app（外部进程调用只会设置自己的退出标志）：
+    # /tmp/run_app.txt 已常驻，launcher_daemon 会在旧 App 退出后直接拉起新版 App。
+    # 极少数异常（旧 App 退出时文件恰好被消费/daemon 已进入桌面）才回退重启 launcher.service，
+    # 并保持 run_app.txt 存在，让新 daemon 直接起 App。
+    printf '/maixapp/apps/zaoling/main.py\nzaoling\n\n' > /tmp/run_app.txt
+    STARTED=0
+    for i in \$(seq 1 20); do
+      if pgrep -f '^python3 /maixapp/apps/zaoling/main.py' >/dev/null 2>&1; then STARTED=1; break; fi
+      sleep 1
+    done
+    if [ \"\$STARTED\" != 1 ]; then
+      echo 'run_app 直拉未生效，回退：保持 run_app.txt 并重启 launcher.service（仅异常路径）'
+      printf '/maixapp/apps/zaoling/main.py\nzaoling\n\n' > /tmp/run_app.txt
+      systemctl restart launcher.service
+      for i in \$(seq 1 15); do
         if pgrep -f '^python3 /maixapp/apps/zaoling/main.py' >/dev/null 2>&1; then break; fi
         sleep 1
       done
-      if pgrep -f '^python3 /maixapp/apps/zaoling/main.py' >/dev/null 2>&1; then break; fi
-      echo \"launcher 尚未拉起 App，重试（\$attempt/3）\"
-      systemctl restart launcher.service
-      sleep 5
-    done
+    fi
     PID=\$(pgrep -f '^python3 /maixapp/apps/zaoling/main.py' | head -1 || true)
     if [ -z \"\$PID\" ]; then echo 'APP_NOT_RUNNING'; exit 1; fi
     echo \"APP_RUNNING pid=\$PID cwd=\$(readlink /proc/\$PID/cwd)\"

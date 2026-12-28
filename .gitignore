@@ -15,3 +15,7 @@ data/board_frames/
 # VXO final deliverables (result videos/review bundle) stay visible/trackable
 !final/
 !final/**
+
+# local locks & scratch
+scratch/
+data/.golden_path.dev.jsonl.lock

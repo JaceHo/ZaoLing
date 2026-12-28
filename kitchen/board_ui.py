@@ -326,6 +326,66 @@ class KitchenUI:
         self._canvas = image.Image(self.w, self.h, bg=self._color(image, BG))
         self._read_backlight()
 
+    def close(self) -> None:
+        """释放显示/触摸屏句柄并回收本进程遗留的 AX_POOL。
+
+        真板实测（2026-12-28）：`maix.display.Display.close()` 会释放显示设备，
+        但留下 1 个 4-block VO pool（`python3_<pid>_pool_<id>`，约 1.8MB）不销毁；
+        每次 App 重启累积 1 个 PoolId，64 个上限耗尽后新进程报 `PrivPoolInit fail`/
+        `VO init failed`。同进程内调用 `AX_POOL_DestroyPool(id)` 可以把它回收（返回 0）。
+        这里必须在相机 stop 之后调用，因此剩余的自有 pool 都是 Display 遗留。
+        """
+        disp, self._disp = self._disp, None
+        touch, self._touch = getattr(self, "_touch", None), None
+        canvas, self._canvas = getattr(self, "_canvas", None), None
+        for obj in (disp, touch, canvas):
+            if obj is None:
+                continue
+            fn = getattr(obj, "close", None)
+            if callable(fn):
+                try:
+                    fn()
+                except Exception:  # noqa: BLE001
+                    pass
+        try:
+            self._reclaim_own_ax_pools()
+        except Exception:  # noqa: BLE001 — 清理失败不能影响退出
+            pass
+
+    @staticmethod
+    def _reclaim_own_ax_pools() -> list[int]:
+        """销毁本进程名下的孤儿 AX_POOL（仅板端 /proc/ax_proc 存在时生效）。"""
+        import os
+        import re
+        import ctypes
+        from pathlib import Path as _Path
+        mem_info = _Path("/proc/ax_proc/mem_cmm_info")
+        if not mem_info.exists():
+            return []
+        pid = os.getpid()
+        txt = mem_info.read_text(encoding="utf-8", errors="replace")
+        ids = sorted({int(m.group(1)) for m in
+                      re.finditer(rf'name="python3_{pid}_pool_(\d+)"', txt)})
+        if not ids:
+            return []
+        lib_path = "/opt/lib/libax_sys.so"
+        if not _Path(lib_path).exists():
+            return []
+        lib = ctypes.CDLL(lib_path)
+        fn = lib.AX_POOL_DestroyPool
+        fn.argtypes = [ctypes.c_int]
+        fn.restype = ctypes.c_int
+        freed = []
+        for pool_id in ids:
+            try:
+                if fn(pool_id) == 0:
+                    freed.append(pool_id)
+            except Exception:  # noqa: BLE001
+                pass
+        if freed:
+            print(f"[kitchen] UI 退出回收 AX_POOL：{freed}", flush=True)
+        return freed
+
     def _color(self, image, rgb):
         if self._maix is not None and not hasattr(image, "Color"):
             return rgb
@@ -8864,6 +8924,20 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                     ambient_last["quality"] = _q_gate
                     ambient_last["ts"] = time.time()
                     if not bool(_q_gate.get("usable", True)):
+                        # 后台巡检（烹饪/复盘/语音页）看到的暗帧只跳过本轮巡检，
+                        # 不把全局 UI 置为 low_light_sleep：否则 live_interval 与
+                        # 实时台面识别会被一起冻结，烹饪页在暗光/换场景后失明。
+                        if _bg_patrol_page:
+                            _append_ui_event(
+                                ui_log, "patrol_bg_low_light_skip",
+                                reason=str(_q_gate.get("reason") or ""),
+                                page=ui.page, luma=_q_gate.get("luma"),
+                                contrast=_q_gate.get("contrast"),
+                                noise=_q_gate.get("noise"))
+                            next_due = time.time() + max(
+                                1.0, float(interval or 1.0))
+                            time.sleep(0.02)
+                            continue
                         _enter_low_light_sleep(_q_gate)
                         if manual_patrol_pending:
                             manual_patrol_pending = False
@@ -8964,11 +9038,14 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             th.start()
         # 实时台面预览（快通道）：RealtimeCamera 一有新内存帧就画，不等 0.5s
         # 落盘/JPEG 解码节拍；已建立整屏骨架时只重绘左侧 368×276 台面。
+        # 低光休眠只冻结巡检页的预览/刷新；烹饪页仍保留实时台面与识别。
+        _low_light_live_blocked = (
+            bool(getattr(ui, "low_light_sleep", False)) and ui.page == "patrol")
         if (pt is None and live_preview_fn is not None
                 and power_state != "sleep" and ui.page != "audit"
                 and not ui.voice_state and not ui.first_use_visible
                 and not ui.exit_confirm
-                and not getattr(ui, "low_light_sleep", False)):
+                and not _low_light_live_blocked):
             try:
                 pv = live_preview_fn()
             except Exception as e:  # noqa: BLE001 — 预览失败不打断主循环
@@ -9004,7 +9081,7 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
         # 烹饪页画面变化时才在后台识别并入食材池，巡检页只预览不烧模型。
         if (pt is None and live_interval > 0 and time.time() >= next_live
                 and power_state != "sleep" and ui.page != "audit"
-                and not getattr(ui, "low_light_sleep", False)):
+                and not _low_light_live_blocked):
             try:
                 frame = _live_grab()
                 if frame:

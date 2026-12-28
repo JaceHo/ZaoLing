@@ -309,6 +309,75 @@ def _wait_first_preview(ui, cam, *, timeout: float = 2.5,
         time.sleep(max(0.01, float(poll)))
 
 
+def _read_ax_pool_ids() -> set[int]:
+    """读取板端 /proc/ax_proc/pool 当前 PoolId 集合（非板端返回空集）。"""
+    try:
+        lines = Path("/proc/ax_proc/pool").read_text(
+            encoding="utf-8", errors="replace").splitlines()
+    except Exception:  # noqa: BLE001
+        return set()
+    ids: set[int] = set()
+    for i, line in enumerate(lines):
+        if line.strip().startswith("PoolId") and i + 1 < len(lines):
+            parts = lines[i + 1].split()
+            if parts and parts[0].isdigit():
+                ids.add(int(parts[0]))
+    return ids
+
+
+class _OwnedPoolTracker:
+    """把本进程运行期间新建的 AX_POOL id 登记到 app_owned_pools/<pid>.json。
+
+    看门狗据此在 App 被 SIGKILL/崩溃后回收匿名相机池等遗留资源；正常退出由
+    KitchenUI.close() 同进程销毁，不依赖看门狗。
+    """
+
+    def __init__(self, pool_dir: Path, baseline: set[int], interval: float = 1.0):
+        self.pool_dir = Path(pool_dir)
+        self.baseline = set(baseline)
+        self.interval = max(0.2, float(interval))
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._run, name="owned-pool-tracker",
+                                        daemon=True)
+
+    def start(self):
+        try:
+            self.pool_dir.mkdir(parents=True, exist_ok=True)
+        except Exception:  # noqa: BLE001
+            return self
+        self._thread.start()
+        return self
+
+    def stop(self) -> None:
+        self._stop.set()
+        try:
+            self._thread.join(timeout=1.0)
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _write(self) -> None:
+        ids = sorted(i for i in _read_ax_pool_ids() if i not in self.baseline)
+        if not ids:
+            return
+        path = self.pool_dir / f"{os.getpid()}.json"
+        tmp = path.with_suffix(".json.tmp")
+        try:
+            tmp.write_text(json.dumps({"pid": os.getpid(), "ids": ids,
+                                       "ts": time.time()}), encoding="utf-8")
+            os.replace(tmp, path)
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _run(self) -> None:
+        last = None
+        while not self._stop.is_set():
+            ids = tuple(sorted(i for i in _read_ax_pool_ids() if i not in self.baseline))
+            if ids and ids != last:
+                self._write()
+                last = ids
+            self._stop.wait(self.interval)
+
+
 def _run(args) -> int:
     targets = parse_targets(args.targets)
     log_path = args.log or resolve_log()
@@ -385,8 +454,14 @@ def _run(args) -> int:
                  and os.environ.get("KITCHEN_NO_PREFILTER") != "1"),
         unknown_retry_sec=args.prefilter_unknown_retry_sec)
 
+    pool_tracker = None
     if args.ui:
         from kitchen import board_ui
+        if Path("/proc/ax_proc/pool").exists():
+            _pool_dir = Path(os.environ.get(
+                "KITCHEN_APP_POOL_DIR",
+                str(ROOT / "data" / "app_owned_pools")))
+            pool_tracker = _OwnedPoolTracker(_pool_dir, _read_ax_pool_ids()).start()
         t_ui = time.time()
         ui = board_ui.KitchenUI()
         _, _, _, app_mod = ui._modules()
@@ -710,6 +785,12 @@ def _run(args) -> int:
                     pass
             if realtime_cam is not None:
                 realtime_cam.stop()
+            try:
+                ui.close()
+            except Exception:  # noqa: BLE001
+                pass
+            if pool_tracker is not None:
+                pool_tracker.stop()
             if voice_input is not None:
                 _handoff_planned = ((run_result or {}).get("handoff_app")
                                     if isinstance(run_result, dict) else None)

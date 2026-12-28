@@ -89,6 +89,8 @@ pytest tests/test_power_sleep.py -q
 - `power_sleep{idle_s, backlight, eco, audio_paused, asr_wake}`
 - `power_wake{reason, from_state, wake_ms, backlight}`，`reason ∈ touch|voice|patrol_alert|patrol_risk|patrol_failed|cook_timer|blocked|loop_exit`
 - `patrol_cadence{tier, interval, static_age_s, ...}`：静止退避时 `tier` 为 `sleep_static` / `dim_static`
+- `patrol_low_light_enter` / `patrol_low_light_wake`：巡检页低光休眠进入/唤醒；`patrol_bg_low_light_skip`：后台巡检（烹饪/复盘/语音页）遇暗帧只跳过本轮，不冻结实时台面
+- `patrol_low_light_manual_skip`：手动巡检请求遇暗帧跳过（不把噪点当结论）
 - `patrol_vlm_window{max_reuse_sec, base_reuse_sec, power}`：按 active/dim/sleep 动态设置 VLM 复判窗口（60/120/180s）
 - `ambient_motion_wake{raw_diff, ...}`：仅结构变化触发；纯亮度变化不再误唤醒
 - `ambient_motion_wake` 采样与巡检质量门统一使用 `signature_diff_illumination`（二次全局亮度映射残差；平坦/全黑/全白回退原始帧差）
@@ -112,7 +114,7 @@ pytest tests/test_power_sleep.py -q
 | 光照鲁棒变化检测 | `signature_diff_illumination`（16×16 灰度二次多项式亮度拟合残差） | 开关灯/云影/曝光变化不触发 `ambient_motion_wake`，不重跑 VLM；人物/物体结构变化残差大仍正常触发；黑屏/遮挡/全白回退原始帧差，防把黑屏当同画面 |
 | 静止退避 | `adaptive_static_interval` | 巡检间隔从 20s 基准起，静止每 1 分钟 +30s，封顶 300s；有结构变化立即恢复基准 |
 | 按状态拉长 VLM 复判窗口 | `PrefilterState.max_reuse_sec` | active 60s / dim 120s / sleep 180s；静止同画面不反复烧云调用 |
-| 熄屏跳过预览 | `low_light_sleep` 时跳过 live preview 快通道与 `live_interval` 刷新 | 夜间满屏噪点帧不再反复解码/渲染 |
+| 熄屏/巡检页低光跳过预览 | `low_light_sleep` 时跳过巡检页 live preview 快通道与 `live_interval` 刷新；烹饪页保留实时台面与识别 | 夜间满屏噪点帧不再反复解码/渲染；后台巡检看到暗帧只写 `patrol_bg_low_light_skip` 并跳过本轮，不把全局 UI 置为低光休眠，避免烹饪页/语音页被冻结 |
 | 主循环降频 | sleep 空闲轮询 `0.05s → 0.10s` | 进行中交互仍保持 0.05s 响应 |
 
 ### Online SOTA 对照（设计依据，不是宣称本机实现）

@@ -84,3 +84,34 @@ def test_night_noise_frame_sleeps_without_vlm_then_wakes_on_light(tmp_path):
         str((a.get("meta") or {}).get("risk") or "") == "unknown" for a in audit), audit
     # 状态最终已离开休眠
     assert ui.low_light_sleep is False
+
+
+def test_recipe_page_dark_frame_background_skip_keeps_live_recognition(tmp_path):
+    """后台巡检的暗帧只跳过本轮巡检，不能冻结烹饪页实时台面/识别。"""
+    from tests.test_pool_ui_flow import _events as _pool_events, _img, _make_ui as _pool_ui
+
+    ui, _touch = _pool_ui(tmp_path)
+    dark = _img(tmp_path / "dark.jpg", (0, 0, 0))
+    calls = []
+    ui.page = "recipe"
+    t0 = time.time()
+
+    def need_exit():
+        return time.time() - t0 > 0.45
+
+    board_ui.run_ui_loop(
+        ui, lambda t: "", lambda p: {"normal": True},
+        targets=[{"id": "stove"}],
+        log_path=str(tmp_path / "events.jsonl"),
+        state=KitchenState(mode="home"), mode="home",
+        interval=999, rounds=0, live_interval=0.02,
+        live_frame_fn=lambda: dark, need_exit=need_exit,
+        recognize_fn=lambda p: calls.append(p) or {"ingredients": [], "notes": ""},
+        sinks={"log_only": lambda m: None},
+    )
+    events = _pool_events(tmp_path)
+    assert ui.low_light_sleep is False
+    assert not any(e.get("event") == "patrol_low_light_enter" for e in events), events
+    assert any(e.get("event") == "patrol_bg_low_light_skip" for e in events), events
+    starts = [e for e in events if e.get("event") == "camera_recognize_start"]
+    assert calls and len(starts) == len(calls), (calls, starts)

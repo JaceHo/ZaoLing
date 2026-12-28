@@ -245,30 +245,102 @@ def test_watchdog_board_env_includes_maix_libs(monkeypatch):
     assert "/usr/bin" in env["PATH"]
 
 
-def test_default_restart_writes_run_app_before_launcher_restart(tmp_path, monkeypatch):
+def test_default_restart_relaunch_without_launcher_restart(tmp_path, monkeypatch):
     run_file = tmp_path / "run_app.txt"
-    order = []
+    calls = {"launcher": 0}
+
+    def fail_launcher(service):
+        calls["launcher"] += 1
+        raise AssertionError("run_app.txt 已常驻时不应重启 launcher（会泄漏 AX_POOL）")
+
+    def fake_wait(proc_root, pattern, timeout, sleep_fn):
+        return [1234]
+
+    monkeypatch.setattr(bwd, "_restart_launcher", fail_launcher)
+    monkeypatch.setattr(bwd, "_wait_app", fake_wait)
+    res = bwd.default_restart_fn(run_app_path=run_file)
+    assert res["ok"] is True
+    assert res["method"] == "run_app_daemon_relaunch"
+    assert [s["method"] for s in res["steps"]] == ["prepare_run_app"]
+    assert res["steps"][0]["result"]["written"] is True
+    content = run_file.read_text(encoding="utf-8").splitlines()
+    assert content[0] == "/maixapp/apps/zaoling/main.py"
+    assert content[1] == "zaoling"
+    assert calls["launcher"] == 0
+
+
+def test_default_restart_falls_back_to_launcher_once(tmp_path, monkeypatch):
+    run_file = tmp_path / "run_app.txt"
+    calls = {"launcher": 0, "wait": 0}
 
     def fake_launcher(service):
-        order.append(("restart", service, run_file.read_text(encoding="utf-8")))
+        calls["launcher"] += 1
         return {"rc": 0}
 
     def fake_wait(proc_root, pattern, timeout, sleep_fn):
-        order.append(("wait", timeout))
-        return [1234]
+        calls["wait"] += 1
+        return [1234] if calls["launcher"] >= 1 else []
 
     monkeypatch.setattr(bwd, "_restart_launcher", fake_launcher)
     monkeypatch.setattr(bwd, "_wait_app", fake_wait)
     res = bwd.default_restart_fn(run_app_path=run_file)
     assert res["ok"] is True
-    assert res["method"] == "run_app_restart_launcher"
-    assert res["steps"][0]["method"] == "prepare_run_app"
-    assert res["steps"][0]["result"]["written"] is True
-    content = run_file.read_text(encoding="utf-8").splitlines()
-    assert content[0] == "/maixapp/apps/zaoling/main.py"
-    assert content[1] == "zaoling"
-    assert order[0][0] == "restart"
-    assert "zaoling" in order[0][2]
+    assert res["method"] == "run_app_restart_launcher_fallback"
+    assert calls["launcher"] == 1
+
+
+def test_find_pids_only_matches_python_app_argv(tmp_path):
+    proc = tmp_path / "proc"
+    for pid, parts in {
+        "100": [b"bash", b"-c", b"pgrep -f /maixapp/apps/zaoling/main.py"],
+        "101": [b"python3", b"/maixapp/apps/zaoling/main.py"],
+        "102": [b"bash", b"-c", b"echo /maixapp/apps/zaoling/main.py"],
+        "103": [b"pgrep", b"-f", b"zaoling/main.py"],
+    }.items():
+        (proc / pid).mkdir(parents=True)
+        (proc / pid / "cmdline").write_bytes(b"\x00".join(parts) + b"\x00")
+    assert bwd.find_pids(proc, "zaoling/main.py") == [101]
+
+
+def test_reclaim_orphan_ax_pools_without_board_proc(tmp_path):
+    res = bwd.reclaim_orphan_ax_pools(proc_root=tmp_path,
+                                      mem_info=tmp_path / "missing")
+    assert res["supported"] is False and res["freed"] == []
+
+
+def test_ax_pool_usage_parser_and_pressure_guard(tmp_path):
+    pool = tmp_path / "pool"
+    blocks = ["----ALL POOL INFO----"]
+    for i in range(49):
+        blocks.append("PoolId\tIsComm\tIsCache")
+        blocks.append(f"{i}\t1\t0\tanonymous\t0x0\t4096\t4096\t1\t1\t0\t0")
+        blocks.append("")
+        blocks.append("Index\tBlockId")
+    pool.write_text("\n".join(blocks), encoding="utf-8")
+    usage = bwd.ax_pool_usage(pool)
+    assert usage["used"] == 49 and usage["max_id"] == 48
+    assert bwd.pool_pressure_reached(usage, 48) is True
+    assert bwd.pool_pressure_reached(usage, 50) is False
+    assert bwd.ax_pool_usage(tmp_path / "missing")["used"] is None
+    calls = {"restart": 0}
+
+    def restart():
+        calls["restart"] += 1
+        return {"ok": True}
+
+    wd = bwd.Watchdog(out_path=tmp_path / "wd.json", event_log=tmp_path / "wd.jsonl",
+                      app_pids_fn=lambda: [], launcher_active_fn=lambda: True,
+                      restart_fn=restart, clean_lock_fn=lambda: {},
+                      media_fault_fn=lambda: False,
+                      pool_status_fn=lambda: usage,
+                      pool_pressure_threshold=48,
+                      clock=lambda: 1000.0)
+    st = wd.check_once()
+    assert st["action"] == "skip_pool_pressure"
+    assert st["pool_pressure"] is True and st["media_fault"] is True
+    assert calls["restart"] == 0
+    snap = json.loads((tmp_path / "wd.json").read_text(encoding="utf-8"))
+    assert snap["pool_skips"] == 1 and snap["media_fault_skips"] == 1
 
 
 def test_verify_photos_cache_and_start_line(tmp_path, monkeypatch):
