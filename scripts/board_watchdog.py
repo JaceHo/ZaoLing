@@ -191,6 +191,8 @@ def reclaim_app_owned_pools(*, pool_dir: Path | str = DEFAULT_APP_POOL_DIR,
     `data/app_owned_pools/<pid>.json`（包含 libmaix 分配的无名相机池）。
     App 被 kill -9 时同进程 UI.close 来不及跑；看门狗发现对应 pid 不存在后，
     按登记表用 AX_POOL_DestroyPool 回收剩余池并删除登记文件。
+    安全约束：只回收仍存活且不属于任何存活 App 登记表的 pool id，避免
+    pool id 被新 App 复用后误杀；正常退出时 App 会自行删除登记文件。
     """
     import ctypes
     import json
@@ -200,18 +202,26 @@ def reclaim_app_owned_pools(*, pool_dir: Path | str = DEFAULT_APP_POOL_DIR,
     files = sorted(d.glob("*.json"))
     if not files:
         return {"freed": [], "failed": [], "files": [], "supported": True}
-    lib = None
-    freed: list[int] = []
-    failed: list[int] = []
+    records = []
+    live_owned: set[int] = set()
     for f in files:
         try:
             obj = json.loads(f.read_text(encoding="utf-8"))
             pid = int(obj.get("pid"))
-            ids = [int(x) for x in (obj.get("ids") or [])]
+            ids = {int(x) for x in (obj.get("ids") or [])}
         except Exception:  # noqa: BLE001
             continue
-        if (Path(proc_root) / str(pid)).exists():
-            continue  # App 还活着，不回收
+        alive = (Path(proc_root) / str(pid)).exists()
+        records.append((f, pid, ids, alive))
+        if alive:
+            live_owned |= ids
+    lib = None
+    freed: list[int] = []
+    failed: list[int] = []
+    live_pool_ids = _live_pool_ids(pool_proc)
+    for f, pid, ids, alive in records:
+        if alive:
+            continue
         if lib is None:
             try:
                 lib = ctypes.CDLL(str(lib_path))
@@ -229,14 +239,14 @@ def reclaim_app_owned_pools(*, pool_dir: Path | str = DEFAULT_APP_POOL_DIR,
                 return {"freed": freed, "failed": failed, "files": [],
                         "supported": False}
         destroy = lib._zl_destroy  # type: ignore[attr-defined]
-        live = _live_pool_ids(pool_proc)
         bad = []
-        for pool_id in ids:
-            if pool_id not in live:
-                continue  # 正常退出时 UI/相机已释放，池不存在无需处理
+        for pool_id in sorted(ids):
+            if pool_id not in live_pool_ids or pool_id in live_owned:
+                continue
             try:
                 if destroy(pool_id) == 0:
                     freed.append(pool_id)
+                    live_pool_ids.discard(pool_id)
                 else:
                     bad.append(pool_id)
             except Exception:  # noqa: BLE001
