@@ -355,6 +355,13 @@ class _OwnedPoolTracker:
         except Exception:  # noqa: BLE001
             pass
 
+    def mark_clean_exit(self) -> None:
+        """正常退出且已释放资源：删除登记文件，避免看门狗误处理旧 pool id。"""
+        try:
+            (self.pool_dir / f"{os.getpid()}.json").unlink()
+        except Exception:  # noqa: BLE001
+            pass
+
     def _write(self) -> None:
         ids = sorted(i for i in _read_ax_pool_ids() if i not in self.baseline)
         if not ids:
@@ -370,9 +377,10 @@ class _OwnedPoolTracker:
 
     def _run(self) -> None:
         last = None
+        path = self.pool_dir / f"{os.getpid()}.json"
         while not self._stop.is_set():
             ids = tuple(sorted(i for i in _read_ax_pool_ids() if i not in self.baseline))
-            if ids and ids != last:
+            if ids and (ids != last or not path.exists()):
                 self._write()
                 last = ids
             self._stop.wait(self.interval)
@@ -791,6 +799,7 @@ def _run(args) -> int:
                 pass
             if pool_tracker is not None:
                 pool_tracker.stop()
+                pool_tracker.mark_clean_exit()
             if voice_input is not None:
                 _handoff_planned = ((run_result or {}).get("handoff_app")
                                     if isinstance(run_result, dict) else None)
