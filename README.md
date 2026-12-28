@@ -56,10 +56,10 @@
 |---|---|---|
 | 板端 MAP MiniCPM-V-4.7-1B | **3/3 成功，p50 1.29s，max 1.62s** | 含网络请求；`data/map_latency.json` |
 | 预筛省 VLM 调用（真实厨房静态） | **12→5（58.3%）** · **12→3（75.0%）** | 16×16 帧差复用旧判定；`data/board_prefilter_bench.json` / `kitchen_real_prefilter_stove_view.json` |
-| 历史巡检审计 | **822 轮 / 45.3h；unknown 3.53%（目标 3.68%）；预筛 2277→129（94.3%）** | `data/board_dynamic_eval.json`；**历史场景以办公桌为主，不是真实厨房 6 场景动态评测** |
+| 历史巡检审计（2026-12-28 刷新） | **1276 轮 / 160.1h；unknown 20.38%（目标 14.14%）；预筛 10449→6404（省 38.7%，已见 60s cap）；最近 24h 真板窗 233 轮：safe 105 / warn 102 / danger 1 / unknown 25（10.73%）** | `data/board_dynamic_eval.json`、`data/board_dynamic_eval_recent24h_20261228.json`；全历史厨房/办公桌混合，**不是真实厨房 6 场景标签化动态评测** |
 | 看门狗 `kill -9` 自恢复 | **3.523s 恢复（≤10s）** | 写 `/tmp/run_app.txt` + 重启 launcher；`data/board_watchdog_restart_test.json` |
-| 长稳 soak + OOM 修复 | post-fix 最新（2026-12-27）**362s clean soak：0 重启、console 0 失败、RSS 94.8–118.9MB、可用内存 min 94.2MB；WARN 仅 `stale_audit_samples=3`（熄屏休眠审计静默）**；2026-12-23 基线 294s SMOKE、pre-fix 曾内存 9.4MB / console 失败 14；**post-fix 24h 仍未跑**，不写成通过 | `data/board_soak_postfix_20261227.json`、`data/board_soak.json`、`docs/METRICS.md`；旧 24h FAIL 保留 |
-| 闲时省电 | 背光 **49.47→24.21→0**；触摸/语音唤醒 **156 / 267ms**；CPU 忙占比 **32.94%→20.03%**；熄屏相机重开 **1fps**、静止巡检退避 **≤300s**、光照变化不误唤醒（2026-12-28 起） | 无功率计，不写瓦数；旧基准 `data/board_power_test.json`，新逻辑与观测见 `docs/POWER-SLEEP.md` |
+| 长稳 soak + OOM 修复 | post-fix 短测（2026-12-27）**362s clean soak：0 重启、console 0 失败、RSS 94.8–118.9MB、可用内存 min 94.2MB；WARN 仅 `stale_audit_samples=3`**；**2026-12-28 12:53 已启动 24h post-fix soak（运行中，预计 12-29 12:53 结束）**；2026-12-23 基线 294s SMOKE、pre-fix 曾内存 9.4MB / console 失败 14，不写成通过 | `data/board_soak_postfix_20261227.json`、`data/board_soak.json`、`docs/METRICS.md`；旧 24h FAIL 保留 |
+| 闲时省电 | 12-22 基准：背光 **49.47→24.21→0**、唤醒 **156/267ms**、CPU **32.94%→20.03%**；**12-28 新逻辑短测（sleep_fps=1，10.91s）**：预览刷新 active 3.36→dim 1.19→sleep 0.25fps、CPU **26.78%→15.41%**、唤醒首帧 **552/616ms**（比旧慢 0.3–0.4s） | 无功率计，不写瓦数；`data/board_power_test.json` + `data/board_power_retest_20261228.json`；新逻辑长稳随 24h soak 进行中 |
 | 本地菜谱检索 | **163 道菜谱；82/82 食材池；检索平均 26.57ms / p95 43.7ms（板端）** | 确定性检索，不含 VLM/网络；`docs/METRICS.md` |
 | 全量质量门禁 | `pytest tests/ -q`（收集/通过数见 `docs/METRICS.md`）· `claims_lint.py` · `coverage_report.py` · `review_packet.py` | 统一由 `docs/METRICS.md` 与 `docs/REVIEW-PACKET.md` 记账 |
 
@@ -207,7 +207,7 @@ ssh camai 'cd /maixapp/zaoling && KITCHEN_ENV=qa \
 ## 已知限制（诚实清单）
 
 - 语音打断口径：**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**。真板内置麦 2026-12-27 复测未通过（AEC 抑制不足、降 gate 会回声自触发假打断），仅保留近端输入路径口径，不升级为无条件承诺。
-- 识别样本仍小：真实厨房有静态小样本；**历史板端审计（822 轮/45.3h，unknown 3.53%）场景以办公桌为主，真实厨房 6 场景×≥10 帧标签化动态评测仍未完成**；post-fix 长稳最新为 362s clean soak（WARN 仅熄屏审计静默），**post-fix 24h 未跑满**；**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**。
+- 识别样本仍小：真实厨房有静态小样本；**历史板端审计刷新至 1276 轮/160.1h（厨房/办公混合，unknown 20.38%；最近 24h 真板窗 233 轮 unknown 10.73%），真实厨房 6 场景×≥10 帧标签化动态评测仍未完成**；**post-fix 24h soak 已于 2026-12-28 12:53 启动，运行中未终态**；**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**。
 - 菜谱库 163 道；常见食材池 82/82 覆盖，演示高频 20 样都有 ≥2 道（`python3 scripts/coverage_report.py` 可复算），其余部分按匹配兜底。
 - 单块板只有厨房一个机位；扩展位（窗/门）需后续板卡；away 目前靠语音/触屏切换，门磁/地理围栏是建议扩展。
 - 手机端当前仅补拍/只读回看；**手机远程确认规划中**，当前仅设备旁语音/触屏确认（`docs/PITCH.md` §3.1）。

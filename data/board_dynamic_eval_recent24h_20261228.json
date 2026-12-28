@@ -1,0 +1,21 @@
+{
+  "schema": "zaoling.board_dynamic_recent_window.v1",
+  "generated_at": "2026-12-28T12:55:38+08:00",
+  "window_hours": 24,
+  "audit_records": 743,
+  "patrol_rounds": 233,
+  "risk_counts": {
+    "safe": 105,
+    "warn": 102,
+    "danger": 1,
+    "unknown": 25
+  },
+  "unknown_round_rate": 0.1073,
+  "danger_rounds": 1,
+  "scene_hints": {
+    "灶": 101,
+    "水槽": 35,
+    "锅": 104
+  },
+  "note": "只聚合板端 audit.jsonl 最近 24h 运行窗（不搬运照片）；仍不是真实厨房 6 场景×≥10 帧标签化评测，不能冒充 W2 标签集精度"
+}

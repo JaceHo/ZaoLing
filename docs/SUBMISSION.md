@@ -14,7 +14,7 @@
 | 项目说明 | 场景/用户/问题/闭环/创新点 | `docs/PROJECT.md`（3 技能厨房 Agent 口径）+ `docs/PITCH.md`；视频叙事见 `docs/CRO-SHOWCASE-VIDEO-2026-12-28.md` |
 | 开源仓库 | 提示词+Skill+配置+日志样本 | **已公开**：<https://github.com/JaceHo/ZaoLing>（main；MIT `LICENSE`）；提交前复核公开 HEAD 与匿名 raw/视频 HTTP 200 |
 | 事件日志 | 画面+判断+处置三件套 | `kitchen/events.py` 自动落盘（SHA-256 哈希链）；`scripts/golden_path_demo.py` chain ok(9)；2026-12-28 live 管理台记录页显示审计链 OK；远程控制本次真实写入 `remote_toggle/remote_mode/remote_blocked` 并有哈希（`docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`） |
-| 真机评测 | 识别链路实测数字 | `docs/EVAL.md` + `docs/METRICS.md`（自动生成真源）；板端 MAP p50 1.29s / max 1.62s；预筛 58.3–75.0%；post-fix 362s clean soak（0 重启/0 console 失败，WARN 仅熄屏审计静默）；**真实厨房 6 场景动态评测与 post-fix 24h 仍未完成**，不写成已通过 |
+| 真机评测 | 识别链路实测数字 | `docs/EVAL.md` + `docs/METRICS.md`（自动生成真源）；板端 MAP p50 1.29s / max 1.62s；预筛 58.3–75.0%；12-28 刷新动态审计 1276 轮/160.1h（厨房/办公混合 unknown 20.38%；最近 24h 233 轮 unknown 10.73%）与新省电短测（sleep 0.25fps/CPU 15.41%/唤醒 552–616ms）；post-fix 362s clean soak；**真实厨房 6 场景标签化动态评测与 post-fix 24h（12-28 12:53 已启动，运行中）仍未完成**，不写成已通过 |
 | 远程控制证据 | 查看/控制/安全边界/截屏 | `docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md` + `data/remote_control_evidence_20261228.json` + `assets/demo/remote_control_board_20261228.jpg`（真实 640×480 截屏）；`docs/REMOTE-LOAD-BENCH.md` 保留三态 60s 负载与 30 分钟长稳未通过的历史 |
 | 总复审 / 待办表 | 当前缺口与下一步 | `docs/SUBMISSION-READINESS-2026-12-28-R3.md`（2026-12-28 最新；旧 R2/R1 仅作历史快照） |
 

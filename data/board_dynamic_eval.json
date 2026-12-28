@@ -1,180 +1,191 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-23T18:04:08+08:00",
+  "generated_at": "2026-12-28T12:52:52+08:00",
   "audit_file": "/maixapp/zaoling/data/audit.jsonl",
-  "records_total": 857,
+  "records_total": 1616,
   "bad_lines": 0,
   "patrol": {
-    "rounds": 822,
+    "rounds": 1276,
     "first_ts": 1797857161.638,
-    "last_ts": 1798020234.737,
-    "span_hours": 45.3,
-    "max_gap_sec": 75913.219,
+    "last_ts": 1798433528.912,
+    "span_hours": 160.1,
+    "max_gap_sec": 77492.076,
     "risk_counts": {
-      "safe": 788,
-      "unknown": 34
+      "safe": 456,
+      "unknown": 705,
+      "warn": 107,
+      "danger": 8
     },
-    "unknown_round_rate": 0.0353,
-    "target_verdicts": 2447,
-    "target_unknown": 90,
-    "target_unknown_rate": 0.0368,
+    "unknown_round_rate": 0.2038,
+    "target_verdicts": 2008,
+    "target_unknown": 284,
+    "target_unknown_rate": 0.1414,
     "unknown_reasons": [
       {
-        "reason": "采集/判定失败（RuntimeError），转人工确认",
-        "count": 72
+        "reason": "判定失败（HTTPError）",
+        "count": 140
       },
       {
-        "reason": "判定失败（URLError）",
-        "count": 9
+        "reason": "JSON 损坏",
+        "count": 78
       },
       {
         "reason": "判定失败（TimeoutError）",
-        "count": 9
+        "count": 34
+      },
+      {
+        "reason": "判定失败（URLError）",
+        "count": 20
+      },
+      {
+        "reason": "采集/判定失败（RuntimeError），转人工确认",
+        "count": 12
       }
     ],
-    "vlm_calls_sum": 45,
+    "vlm_calls_sum": 771,
     "scene_hints": {
-      "灶": 15,
-      "厨房": 78,
-      "桌面": 352,
+      "灶": 123,
+      "厨房": 754,
+      "桌面": 613,
       "线缆": 9,
-      "办公": 1494
+      "办公": 21,
+      "锅": 167
     },
     "top_summaries": [
       {
-        "summary": "办公桌上摆放着保温杯、打印机等物品，环境整洁。",
-        "count": 603
+        "summary": "未见厨房安全隐患",
+        "count": 601
       },
       {
-        "summary": "办公桌上有保温杯、打印机及杂物，环境静止无活动。",
-        "count": 450
+        "summary": "判定失败（HTTPError）",
+        "count": 140
       },
       {
-        "summary": "办公桌面物品摆放，无异常活动",
-        "count": 186
+        "summary": "画面未见明确的厨房安全隐患。",
+        "count": 133
       },
       {
-        "summary": "画面为杂乱的工作台，无可见烹饪器具，状态未知",
-        "count": 156
+        "summary": "JSON 损坏",
+        "count": 78
       },
       {
-        "summary": "画面为电子工作区，无明确电器，电线较乱。",
-        "count": 138
+        "summary": "判定失败（TimeoutError）",
+        "count": 34
       },
       {
-        "summary": "办公桌上杂物摆放，无异常活动",
-        "count": 96
+        "summary": "判定失败（URLError）",
+        "count": 20
+      },
+      {
+        "summary": "桌面杂物堆放，存在安全隐患",
+        "count": 15
       },
       {
         "summary": "采集/判定失败（RuntimeError），转人工确认",
-        "count": 72
+        "count": 12
       },
       {
-        "summary": "A computer monitor displays a user profile on a desk.",
-        "count": 60
+        "summary": "桌面摆放着多种药品与个人护理用品",
+        "count": 12
       },
       {
-        "summary": "A computer monitor displaying a settings screen on a desk.",
-        "count": 57
-      },
-      {
-        "summary": "办公桌面场景，无人员活动，物品摆放有序。",
-        "count": 51
+        "summary": "桌面杂乱，存在瓶罐遮挡及未知状态器具，需检查安全",
+        "count": 9
       }
     ]
   },
   "prefilter": {
-    "sessions": 19,
-    "total": 2277,
-    "analyzed": 129,
-    "skipped": 2148,
-    "save_pct": 94.3,
-    "forced_max_age": 0,
+    "sessions": 56,
+    "total": 10449,
+    "analyzed": 6404,
+    "skipped": 4045,
+    "save_pct": 38.7,
+    "forced_max_age": 4374,
     "max_reuse_cap_seen": true,
     "per_session": [
       {
-        "first_ts": 1797960102.865,
-        "last_ts": 1797960743.106,
-        "rounds": 22,
-        "total": 33,
-        "analyzed": 3,
-        "skipped": 30,
-        "save_pct": 90.9,
-        "forced_max_age": 0,
-        "has_cap": false
+        "first_ts": 1798370853.506,
+        "last_ts": 1798382475.74,
+        "rounds": 43,
+        "total": 816,
+        "analyzed": 419,
+        "skipped": 397,
+        "save_pct": 48.7,
+        "forced_max_age": 210,
+        "has_cap": true
       },
       {
-        "first_ts": 1797960762.768,
-        "last_ts": 1797960848.645,
-        "rounds": 6,
-        "total": 15,
-        "analyzed": 3,
-        "skipped": 12,
-        "save_pct": 80.0,
-        "forced_max_age": 0,
-        "has_cap": false
-      },
-      {
-        "first_ts": 1797962094.504,
-        "last_ts": 1797963170.969,
-        "rounds": 53,
-        "total": 156,
-        "analyzed": 3,
-        "skipped": 153,
-        "save_pct": 98.1,
-        "forced_max_age": 0,
-        "has_cap": false
-      },
-      {
-        "first_ts": 1797984229.194,
-        "last_ts": 1797992893.113,
-        "rounds": 408,
-        "total": 1221,
-        "analyzed": 36,
-        "skipped": 1185,
-        "save_pct": 97.1,
-        "forced_max_age": 0,
-        "has_cap": false
-      },
-      {
-        "first_ts": 1797992926.631,
-        "last_ts": 1797993271.642,
-        "rounds": 18,
-        "total": 51,
-        "analyzed": 3,
-        "skipped": 48,
-        "save_pct": 94.1,
-        "forced_max_age": 0,
-        "has_cap": false
-      },
-      {
-        "first_ts": 1797993298.969,
-        "last_ts": 1797993602.76,
-        "rounds": 16,
-        "total": 45,
-        "analyzed": 3,
-        "skipped": 42,
-        "save_pct": 93.3,
-        "forced_max_age": 0,
-        "has_cap": false
-      },
-      {
-        "first_ts": 1797994205.495,
-        "last_ts": 1797995462.991,
-        "rounds": 60,
-        "total": 177,
-        "analyzed": 3,
-        "skipped": 174,
-        "save_pct": 98.3,
-        "forced_max_age": 0,
-        "has_cap": false
-      },
-      {
-        "first_ts": 1798020031.223,
-        "last_ts": 1798020234.737,
+        "first_ts": 1798382608.981,
+        "last_ts": 1798382904.136,
         "rounds": 4,
-        "total": 6,
+        "total": 18,
+        "analyzed": 9,
+        "skipped": 9,
+        "save_pct": 50.0,
+        "forced_max_age": 0,
+        "has_cap": true
+      },
+      {
+        "first_ts": 1798382953.538,
+        "last_ts": 1798387363.745,
+        "rounds": 20,
+        "total": 132,
+        "analyzed": 99,
+        "skipped": 33,
+        "save_pct": 25.0,
+        "forced_max_age": 72,
+        "has_cap": true
+      },
+      {
+        "first_ts": 1798403830.615,
+        "last_ts": 1798425867.752,
+        "rounds": 67,
+        "total": 747,
+        "analyzed": 584,
+        "skipped": 163,
+        "save_pct": 21.8,
+        "forced_max_age": 549,
+        "has_cap": true
+      },
+      {
+        "first_ts": 1798425969.087,
+        "last_ts": 1798426208.83,
+        "rounds": 3,
+        "total": 15,
         "analyzed": 6,
+        "skipped": 9,
+        "save_pct": 60.0,
+        "forced_max_age": 3,
+        "has_cap": true
+      },
+      {
+        "first_ts": 1798426890.746,
+        "last_ts": 1798431560.807,
+        "rounds": 19,
+        "total": 129,
+        "analyzed": 76,
+        "skipped": 53,
+        "save_pct": 41.1,
+        "forced_max_age": 42,
+        "has_cap": true
+      },
+      {
+        "first_ts": 1798431976.357,
+        "last_ts": 1798432293.163,
+        "rounds": 5,
+        "total": 12,
+        "analyzed": 9,
+        "skipped": 3,
+        "save_pct": 25.0,
+        "forced_max_age": 0,
+        "has_cap": true
+      },
+      {
+        "first_ts": 1798432389.745,
+        "last_ts": 1798433525.38,
+        "rounds": 11,
+        "total": 3,
+        "analyzed": 3,
         "skipped": 0,
         "save_pct": 0.0,
         "forced_max_age": 0,
@@ -185,15 +196,15 @@
   "frame_diff_archive": {
     "enabled": true,
     "threshold": 6.0,
-    "pairs_compared": 797,
+    "pairs_compared": 902,
     "missing_photos": 0,
-    "static_lt_threshold": 756,
-    "dynamic_ge_threshold": 41,
-    "dynamic_share_pct": 5.1,
-    "diff_p50": 0.309,
-    "diff_p95": 6.034,
-    "diff_max": 91.02,
-    "diff_mean": 2.234,
+    "static_lt_threshold": 677,
+    "dynamic_ge_threshold": 225,
+    "dynamic_share_pct": 24.9,
+    "diff_p50": 0.506,
+    "diff_p95": 43.78,
+    "diff_max": 151.113,
+    "diff_mean": 8.086,
     "note": "帧差来自历史巡检照片相邻帧（16×16 灰度、阈值 6.0）；若画面静止为主，dynamic_share 会偏低，不等同于厨房明火/蒸汽动态评测"
   },
   "notes": [

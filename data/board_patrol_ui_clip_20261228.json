@@ -1,0 +1,57 @@
+{
+  "schema": "zaoling.board_ui_clip.v1",
+  "apply": true,
+  "tap": "patrol",
+  "duration": 13.0,
+  "interval": 0.35,
+  "frames": 22,
+  "timestamps": [
+    2.97,
+    4.33,
+    4.6,
+    5.14,
+    5.68,
+    6.14,
+    6.66,
+    6.98,
+    7.27,
+    8.14,
+    8.59,
+    8.98,
+    9.87,
+    10.21,
+    10.62,
+    10.85,
+    11.26,
+    11.77,
+    12.19,
+    12.55,
+    12.86,
+    13.34
+  ],
+  "tap_response": {
+    "ok": true,
+    "request_ms": 1061.9
+  },
+  "elapsed_sec": 13.34,
+  "file": "assets/demo/board_patrol_ui_clip_20261228.mp4",
+  "sha256": "a47e9e6bf0dda108a78816fee86dfbc0500e3e7c0389971ac4255c3e15d875db",
+  "probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 640,
+        "height": 480,
+        "r_frame_rate": "24/1"
+      }
+    ],
+    "format": {
+      "duration": "11.083333",
+      "size": "671994"
+    }
+  },
+  "captured_at": "2026-12-28 12:55 CST",
+  "remote_disabled": true,
+  "note": "通过远程控制 /api/hw-test 按需开启后轮询板端截屏合成的真板 UI 动态证据（640×480，巡检页 3 目标告警）；不是外部相机真拍 P0 镜头，巡检点击返回「画面无变化」，故屏幕内容无状态切换"
+}

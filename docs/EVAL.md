@@ -59,7 +59,9 @@
 | 唤醒路径 | `power_wake reason=touch`、`reason=voice` + `voice_mode_switch` | `cycles=2`、`timed_out=false`、约 7.8s |
 | 安全约束 | 休眠仅 `risk=safe` 且无未确认告警；告警/失败/unknown/计时/交互强制 active | 单测 `tests/test_power_sleep.py` |
 
-边界：无 USB 功率计（不写“省 X 瓦”）；未做 24h 长稳与真实厨房噪声下唤醒率；真机 bench 未走真实 VLM；辅助灯硬件存在（pin B25，默认关）关/恢复仅单测覆盖。2026-12-28 起新增熄屏相机 1fps、巡检 300s 退避、60/120/180s VLM 窗口（见 `docs/POWER-SLEEP.md`，代码+单测已入库），本表仍是 2026-12-22 真板基准，新逻辑尚无新真板量化复测。
+边界：无 USB 功率计（不写“省 X 瓦”）；未做 24h 长稳与真实厨房噪声下唤醒率；真机 bench 未走真实 VLM；辅助灯硬件存在（pin B25，默认关）关/恢复仅单测覆盖。
+
+**2026-12-28 新省电逻辑真板复测**（`data/board_power_retest_20261228.json`，10.91s 短测 2 轮 dim→sleep→触摸/语音唤醒；`idle_dim_sec=1.2`、`idle_sleep_sec=2.2` 为短测压缩参数，非默认 30/90s）：预览刷新估计 active **3.36** → dim **1.19** → sleep **0.25** fps；进程 CPU busy active **26.78%** → dim **26.04%** → sleep **15.41%**；唤醒首帧 **触摸 552ms / 语音 616ms**（`wake_ms` 400/354ms），比 12-22 旧基线（156/267ms）慢约 0.3–0.4s，是熄屏相机重开到 1fps 的真实代价；背光仍为 dim 25 / sleep 0 / wake 49.47；`touch_woke=true`、`voice_woke=true`。**边界**：短窗口、非默认参数、软件 CPU 采样，不是 24h 长稳也不是整机瓦数；长测以 2026-12-28 启动的 24h post-fix soak 为准。
 
 ## 3.2 家庭饮食记忆与营养粗估（2026-12-22，dev）
 
@@ -78,12 +80,14 @@
 
 ## 3.3 长稳 / 看门狗 / 历史动态审计（2026-12-23 真板补测）
 
-- `data/board_dynamic_eval.json`（只读解析板端 `audit.jsonl` + 历史照片，不搬运照片）：
-  - 历史审计 **857 条记录**，其中巡检 **822 轮**，跨度 **45.3h**（含 1 段约 21.1h 停机间隔）；
-  - 巡检 `risk=safe 788 / unknown 34`，**unknown 轮次率 3.53%**；目标判定 2447 条，unknown 90，**目标 unknown 率 3.68%**；原因：`RuntimeError` 72、`URLError` 9、`TimeoutError` 9；
-  - 预筛按会话累计 **19 会话 / total 2277 / analyzed 129 / skipped 2148，省 94.3%**；已出现 `max_reuse_sec=60` 上限字段（旧历史会话多为旧代码无 cap）；
-  - 历史照片相邻帧差（16×16 灰度、阈值 6.0）**797 对**：静态 <6 共 756、动态 ≥6 共 41，**历史动态占比 5.1%**（p50 0.309 / p95 6.034 / max 91.02）。
-  - **边界**：历史照片/摘要绝大多数是办公桌/工作台，不是真实厨房；5.1% 不能冒充「真实厨房 6 场景动态评测」。真实厨房 6 场景×≥10 帧标签化评测仍需现场采帧后补（4–8h，0 现金）。
+- `data/board_dynamic_eval.json`（2026-12-28 12:52 刷新；只读解析板端 `audit.jsonl` + 历史照片，不搬运照片；12-23 旧值归档于 `data/board_dynamic_eval_20261223.json`）：
+  - 历史审计 **1616 条记录**，其中巡检 **1276 轮**，跨度 **160.1h**（首尾 1797857161.6–1798433528.9；含停机间隔，未知率按全历史口径统计）；
+  - 巡检 `risk=safe 456 / unknown 705 / warn 107 / danger 8`，**unknown 轮次率 20.38%**；目标判定 2008 条，unknown 284，**目标 unknown 率 14.14%**；原因：`HTTPError` 140、`JSON 损坏` 78、`TimeoutError` 34、`URLError` 20、`RuntimeError` 12；
+  - 预筛按会话累计 **56 会话 / total 10449 / analyzed 6404 / skipped 4045，省 38.7%**（`forced_max_age=4374`，`max_reuse_cap_seen=true`，已按 60s 上限强制复判）；
+  - 历史照片相邻帧差（16×16 灰度、阈值 6.0）**902 对**：静态 677、动态 225，**历史动态占比 24.9%**（p50 0.506 / p95 43.78 / max 151.113）；
+  - 场景线索：`厨房 754 / 桌面 613 / 锅 167 / 灶 123 / 办公 21 / 线缆 9`；**边界**：全历史混合了真实厨房与办公桌，unknown 偏高主要来自历史网络/JSON 失败；**不是真实厨房 6 场景标签化评测**，不能冒充 W2 标签集精度；
+  - **最近 24h 真板运行窗**（`data/board_dynamic_eval_recent24h_20261228.json`，2026-12-27 12:55→12-28 12:55）：233 轮巡检，`safe 105 / warn 102 / danger 1 / unknown 25`（unknown 轮次率 **10.73%**）；提示词集中在 `锅 104 / 灶 101 / 水槽 35`；仍是运行窗聚合，不是固定 6 场景 ×≥10 帧标签集。
+  - **真实厨房 6 场景×≥10 帧标签化评测**（空灶/沸腾蒸汽/明火离人/人进出/弱光逆光/水槽线缆干扰，`manifest.csv`）仍未建立/采集（4–8h 现场，0 现金）；入口校验脚手架已就绪：`scripts/w2_kitchen_eval.py`（`--write-template` 生成 `data/w2_kitchen_manifest_template.csv`；校验 6 场景×≥10 帧、640×480 JPEG、manifest 字段，无真实照片时返回 `INCOMPLETE`，不伪造样本）。
 - `data/board_watchdog_restart_test.json`（看门狗真板 kill -9 受控测试）：
   - `zaoling-watchdog.service` 常驻（interval 5s / dead-threshold 1）；`kill -9` App 后 **3.523s 自动恢复**（≤10s 通过），路径 `write /tmp/run_app.txt -> restart launcher`（`method=run_app_restart_launcher`；stale busy lock 已清理；`restarts=1 / failures=0`）。
   - 关键修复：launcher 启动时读 `/tmp/run_app.txt` 决定立即拉起 App；不写该文件时只停在桌面（此前 25s/失败根因）。`board_watchdog.py` 已将该写入内置并配退避与 launcher inactive 维护态跳过。
@@ -92,7 +96,7 @@
   - **修复**：`kitchen/console.py` 看板只校验最近 12 条照片（`start_line` 保留真实行号）；`kitchen/audit_log.py` 按 `(path,size,mtime,declared_sha)` 缓存照片哈希；`scripts/board_soak.py` 内存下限按 447MB 板带相机基线调为 50MB、console 超时 5s。修复后板端 `/api/dashboard` 实测 **1.66 / 1.50 / 1.37s**（链 872 条 ok；修复前 >10s 超时/堆积）。
   - **post-fix 300s 基线**（`data/board_soak.json`）：26 样本 / 294.14s（<300s 标 `SMOKE`，不冒充长稳）；console **0 失败**（delay p50 1652.6ms / max 2903.3ms）；可用内存 min 81.7 / p50 84.85MB；App RSS 93.9–96.7MB；restarts 0；stale 0；温度最高 46.35°C；audit +18.91KB / events +41.9KB。
   - **post-fix 最新 clean 部署 soak（2026-12-27）**（`data/board_soak_postfix_20261227.json`）：361.95s，verdict **WARN**，`reasons=['stale_audit_samples=3']`（熄屏休眠期间审计采样静默，属设计边界）；console 0 失败、restarts 0、RSS 94.8–118.9MB、MemAvailable min 94.2MB、温度最高 53.35°C。**不是 24h 通过**。
-  - **post-fix 24h soak**：历史 5 分钟阶段快照 `data/board_soak_24h_inprogress.json` 仅 321.23s / 11 样本 PASS checkpoint（console 0 失败、mem min 80.2MB、restarts 0、stale 0），**不是当前 post-fix 24h 终态**；`board_soak_24h.json` 未跑满 24h，**post-fix 24h 仍未完成，不写成通过**；旧 24h FAIL（`data/board_soak_24h_pre_console_fix.json`，466.79s / console 失败 10 / mem 最低 9.1MB）保留为真实失败证据。
+  - **post-fix 24h soak**：历史 5 分钟阶段快照 `data/board_soak_24h_inprogress.json` 仅 321.23s / 11 样本 PASS checkpoint（console 0 失败、mem min 80.2MB、restarts 0、stale 0），**不是当前 post-fix 24h 终态**；旧 24h FAIL（`data/board_soak_24h_pre_console_fix.json`，466.79s / console 失败 10 / mem 最低 9.1MB）保留为真实失败证据。**2026-12-28 12:53:44 已在真板启动新的 post-fix 24h soak**：systemd 临时服务 `zaoling-soak24h-20261228.service`（`board_soak.py --duration 86400 --interval 10`），输出 `/maixapp/zaoling/data/board_soak_24h_postfix_20261228.{json,jsonl,log}`，预计 2026-12-29 12:53:44 结束；首样本 12:53:55：App PID 13291 / RSS 93.4MB / HWM 115.2MB / MemAvailable 68.6MB / thermal 51.35°C。**当前运行中，未终态，不写成通过**。
 
 ## 4. MiniCPM-o 板端实测（qa profile，2026-12-21）
 
@@ -148,14 +152,14 @@
 | 指标 | 条件 | 状态 / 原因 |
 |---|---|---|
 | 真实厨房双灶三态（开火/关火/空烧）unknown 率 | 自家厨房机位、≥3 张/态 | **部分实测/未完成**：关火态已测（灶台视角 MAP 判 `off` 高置信，锅具无火焰）；开火/空烧未在无人值守下开启真实明火，unknown 率样本不足未统计；另一次采集机位指向灶台旁线缆/置物架视角 |
-| 动态厨房帧预筛跳过率 | 真实灶台动态帧、帧差预筛 vs 完整推理 | **部分实测/未完成**：真实厨房静态小样本 12→5（58.3%）与 12→3（75.0%）；历史板端审计（办公桌场景为主）+帧差归档 797 对 → 动态占比 5.1%、预筛省 94.3%（19 会话/2277 次目标）；**真实厨房 6 场景×≥10 帧标签化动态评测仍未完成** |
+| 动态厨房帧预筛跳过率 | 真实灶台动态帧、帧差预筛 vs 完整推理 | **部分实测/未完成**：真实厨房静态小样本 12→5（58.3%）与 12→3（75.0%）；12-28 刷新历史板端审计（厨房/办公混合）1276 轮/160.1h unknown 20.38%，帧差 902 对动态 24.9%，预筛省 38.7%（56 会话/10449 次目标，已见 60s cap）；最近 24h 真板运行窗 233 轮：safe 105 / warn 102 / danger 1 / unknown 25（10.73%）；**真实厨房 6 场景×≥10 帧标签化动态评测仍未完成** |
 | 并行语音负载时帧率 / 最大帧间隔 | o5 通话中跑巡检 | **未测**（未做并发压测） |
 | 小时 token / 费用 | 1 小时真实使用 | **未测**（按 MAP 计费页核对后回填） |
 | 本地 MiniCPM-V 多帧统计延迟 / unknown 率 | LAN 本地模式、≥30 帧 | **未测**（已有真实厨房 2 目标单轮 + 早前屏幕帧样本；观察到结构化漂移与高置信线缆告警；样本不足统计均值/unknown 率） |
 | 真实厨房 MAP 误报/unknown 率 | 真实厨房小样本 | **未统计**（灶台视角 1 轮 3 目标中水槽目标误报置物架瓶罐 1 次；仅小样本观察） |
 | 真人厨房外放回声/打断 | 真实厨房环境 | 自动播报回声闭环与顺序多轮已真板实测；产品已接入近端 VAD + `force_listen` 停播重放，QA USB 输入路径 3 轮通过（`ENVIRONMENTS.md`）；**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**（固定 160ms AEC + 参考能量归一化门控 + 1.5–2s 假打断恢复已实现，2026-12-27 内置麦复测未通过）；**真人自然语音与真实厨房噪声仍未测** |
 | 闲时省电整机功耗（瓦/电流） | active/dim/sleep 各 10 分钟，USB 功率计 | **未测**（无功率计；只测了背光硬件值、预览帧率、`/proc/stat` CPU 忙占比） |
-| 闲时省电 24h 长稳/语音唤醒率 | 真实厨房常驻 | **未完成**：post-fix 最新为 `data/board_soak_postfix_20261227.json`（361.95s WARN，仅 `stale_audit_samples=3` 熄屏审计静默，0 重启/0 console 失败/mem min 94.2MB）；历史 5 分钟快照 `data/board_soak_24h_inprogress.json`（321s PASS checkpoint）不是 24h 终态；**post-fix 24h 仍未跑满**；`--idle-sleep-audio` 真机声学唤醒未测；2026-12-28 新相机省电逻辑（1fps/300s 退避/60-120-180s 窗口）无新真板量化复测 |
+| 闲时省电 24h 长稳/语音唤醒率 | 真实厨房常驻 | **进行中/未完成**：post-fix 最新短测为 `data/board_soak_postfix_20261227.json`（361.95s WARN，仅 `stale_audit_samples=3`，0 重启/0 console 失败/mem min 94.2MB）；2026-12-28 12:53:44 已启动 24h post-fix soak（`zaoling-soak24h-20261228.service`，预计 12-29 12:53:44 结束），**未终态**；新相机省电（sleep_fps=1/300s/60-120-180s）已完成 10.91s 真板短测（sleep 预览 0.25fps / CPU 15.41% / 唤醒首帧 552/616ms，`data/board_power_retest_20261228.json`），**不是长稳**；`--idle-sleep-audio` 真机声学唤醒未测 |
 | 看门狗 kill -9 自恢复 | 板端 `zaoling-watchdog.service`，受控 kill -9 | **通过（单次实测）**：3.523s 恢复（≤10s 目标），`data/board_watchdog_restart_test.json`；stale busy lock 清理成功，退避逻辑单测覆盖 |
 | 营养粗估误差/份量真实克重 | 实际称重对照（≥20 道） | **未测**（菜谱无克重，只按食材类别默认克重 + ±30% 区间；不声称临床/精确） |
 | 饮食记忆真实用户留存/首次记录率 | 真实家庭使用 | **未验证**（本轮仅 dev 集成测试；无用户基线，不编造漏斗数字） |

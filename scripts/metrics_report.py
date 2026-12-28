@@ -37,6 +37,7 @@ PREFILTER_REAL = ROOT / "data" / "kitchen_real_prefilter_stove_view.json"
 POWER_JSON = ROOT / "data" / "board_power_test.json"
 MAP_JSON = ROOT / "data" / "map_latency.json"
 DYNAMIC_JSON = ROOT / "data" / "board_dynamic_eval.json"
+POWER_RETEST_JSON = ROOT / "data" / "board_power_retest_20261228.json"
 WATCHDOG_TEST_JSON = ROOT / "data" / "board_watchdog_restart_test.json"
 SOAK_JSON = ROOT / "data" / "board_soak.json"
 SOAK_PRE_FIX_JSON = ROOT / "data" / "board_soak_pre_console_fix.json"
@@ -164,8 +165,9 @@ def _metrics() -> dict:
     metrics["prefilter"] = {"runs": pf_list,
                             "note": "预筛 = 16×16 灰度帧差命中则复用旧判定；省的是 VLM 调用次数，不是准确率"}
 
-    # 板端省电/唤醒
+    # 板端省电/唤醒（2026-12-22 基准 + 2026-12-28 新相机省电复测）
     pw = _read_json(POWER_JSON) or {}
+    pwr = _read_json(POWER_RETEST_JSON) or {}
     wake = {}
     for row in pw.get("wake_preview") or []:
         if isinstance(row, dict) and row.get("trigger"):
@@ -183,7 +185,27 @@ def _metrics() -> dict:
         "sleep_backlight": sleep_bl[0] if sleep_bl else None,
         "initial_backlight": (pw.get("hw") or {}).get("backlight_initial"),
         "config": pw.get("config") or {},
-        "note": "唤醒预览时延=休眠中被触摸/语音唤醒到首帧预览刷新；音频保持监听（idle_sleep_audio=false）；2026-12-28 起新增熄屏 1fps/巡检 300s 退避/60-120-180s VLM 窗口（代码+单测），本表仍是 2026-12-22 真板基准，新逻辑尚无新真板量化复测",
+        "note": "唤醒预览时延=休眠中被触摸/语音唤醒到首帧预览刷新；音频保持监听（idle_sleep_audio=false）；2026-12-22 基准保留；2026-12-28 新相机省电（sleep_fps=1/静止退避/60-120-180s 窗口）已真板短测复测（见 retest_20261228；10.9s 短样本，非瓦数）",
+        "retest_20261228": {
+            "source": "data/board_power_retest_20261228.json",
+            "measured_at": pwr.get("ts"),
+            "wake_preview_ms": {
+                str(row.get("trigger")): row.get("preview_ms")
+                for row in (pwr.get("wake_preview") or [])
+                if isinstance(row, dict) and row.get("trigger")
+            },
+            "preview_fps": {
+                k: (pwr.get("preview_fps") or {}).get(k)
+                for k in ("active_est", "dim_est", "sleep_est", "eco_est")
+            },
+            "cpu_busy_pct": {
+                k: (pwr.get("cpu_busy_pct") or {}).get(k)
+                for k in ("active_est", "dim_est", "sleep_est", "eco_est")
+            },
+            "config": pwr.get("config") or {},
+            "loop_elapsed_s": pwr.get("loop_elapsed_s"),
+            "timed_out": pwr.get("timed_out"),
+        },
     }
 
     # VLM/MAP 延迟
@@ -248,7 +270,9 @@ def _metrics() -> dict:
                 "diff_p95": fd.get("diff_p95"),
                 "diff_max": fd.get("diff_max"),
             },
-            "note": "历史审计照片/摘要以办公桌为主，不是真实厨房 6 场景动态评测",
+            "scene_hints": patrol.get("scene_hints") or {},
+            "unknown_reasons": patrol.get("unknown_reasons") or [],
+            "note": "历史审计 160.1h 场景含厨房/办公桌混合（灶台/水槽/锅等），仍不是真实厨房 6 场景标签化动态评测",
         },
         "watchdog": {
             "source": "data/board_watchdog_restart_test.json",
@@ -302,6 +326,7 @@ def _md(metrics: dict) -> str:
     mp = metrics.get("map_latency") or {}
     w2 = metrics.get("board_w2_w6") or {}
     de = w2.get("dynamic_eval") or {}
+    pwr = pw.get("retest_20261228") or {}
     wd = w2.get("watchdog") or {}
     soak = w2.get("soak") or {}
     soak_postfix = w2.get("soak_post_fix_latest") or {}
@@ -366,12 +391,13 @@ def _md(metrics: dict) -> str:
         "|---|---|---|",
         f"| 唤醒首帧预览 | {('触摸 ' + str(wake.get('touch')) + ' ms') if wake.get('touch') is not None else '未测'} · {('语音 ' + str(wake.get('voice')) + ' ms') if wake.get('voice') is not None else '未测'} | 休眠中触摸/语音唤醒到预览刷新；来源 `data/board_power_test.json` |",
         f"| 降亮 / 熄屏背光 | {pw.get('dim_backlight')} / {pw.get('sleep_backlight')}（初始 {pw.get('initial_backlight')}） | 熄屏时停止 UI 重绘与相机高频预览，语音监听保持 |",
+        f"| 2026-12-28 新相机省电复测（sleep_fps=1） | 首帧唤醒 触摸 **{(pwr.get('wake_preview_ms') or {}).get('touch')}ms** / 语音 **{(pwr.get('wake_preview_ms') or {}).get('voice')}ms**；预览 fps active **{(pwr.get('preview_fps') or {}).get('active_est')}** → dim **{(pwr.get('preview_fps') or {}).get('dim_est')}** → sleep **{(pwr.get('preview_fps') or {}).get('sleep_est')}**；CPU busy **{(pwr.get('cpu_busy_pct') or {}).get('active_est')}%** → sleep **{(pwr.get('cpu_busy_pct') or {}).get('sleep_est')}%** | 来源 `data/board_power_retest_20261228.json`；10.91s 短样本（2 轮 dim→sleep→触摸/语音唤醒）；CPU 是软件采样，不是瓦数 |",
         "",
-        "## 6.5 W2/W6 真板补测（2026-12-23）",
+        "## 6.5 W2/W6 真板补测（2026-12-23；W2 刷新至 2026-12-28）",
         "",
         "| 指标 | 数值 | 说明 / 边界 |",
         "|---|---|---|",
-        f"| 历史巡检审计（W2） | {de.get('rounds')} 轮 / {de.get('span_hours')}h；unknown 轮次率 **{(float(de.get('unknown_round_rate') or 0) * 100):.2f}%**；目标 unknown 率 {(float(de.get('target_unknown_rate') or 0) * 100):.2f}% | 来源 `data/board_dynamic_eval.json`；**历史场景以办公桌为主，不是真实厨房动态评测** |",
+        f"| 历史巡检审计（W2） | {de.get('records_total')} 条记录 / {de.get('rounds')} 轮 / {de.get('span_hours')}h；unknown 轮次率 **{(float(de.get('unknown_round_rate') or 0) * 100):.2f}%**；目标 unknown 率 {(float(de.get('target_unknown_rate') or 0) * 100):.2f}% | 来源 `data/board_dynamic_eval.json`（2026-12-28 刷新）；场景含厨房/办公桌混合（{json.dumps(de.get('scene_hints') or {}, ensure_ascii=False)}）；**仍不是真实厨房 6 场景标签化动态评测** |",
         f"| 历史预筛节省（W2） | {(de.get('prefilter') or {}).get('sessions')} 会话 / {(de.get('prefilter') or {}).get('total')} 次目标 / 省 **{(de.get('prefilter') or {}).get('save_pct')}%** | `max_reuse_cap_seen={(de.get('prefilter') or {}).get('max_reuse_cap_seen')}`（旧历史会话多无 cap） |",
         f"| 历史相邻帧差（W2） | {(de.get('frame_diff') or {}).get('pairs_compared')} 对；动态占比 **{(de.get('frame_diff') or {}).get('dynamic_share_pct')}%**（阈值 {(de.get('frame_diff') or {}).get('threshold')}，p95={(de.get('frame_diff') or {}).get('diff_p95')}） | 只输出聚合，不搬运照片；不代表真实厨房动态率 |",
         f"| 看门狗 kill -9 自恢复（W6） | **{wd.get('recovery_elapsed_sec')}s**（≤10s pass={wd.get('under_10s')}） | 来源 `data/board_watchdog_restart_test.json`；`write /tmp/run_app.txt + restart launcher` |",

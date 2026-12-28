@@ -1,14 +1,14 @@
 # 灶灵 ZaoLing · 硬数字与口径清账（唯一真源）
 
-> 由 `scripts/metrics_report.py` 自动生成；生成时间 2026-12-28 12:44:27。
+> 由 `scripts/metrics_report.py` 自动生成；生成时间 2026-12-28 13:02:01。
 > 对外材料（README / PITCH / 提交材料）不再手写散落计数，统一引用本页并由 `scripts/claims_lint.py` 守门。
 
 ## 1. 代码与测试
 
 | 指标 | 数值 | 复算命令 / 说明 |
 |---|---|---|
-| 分支 / 提交 | `main` @ `1f99efb` | `git rev-parse --short HEAD` |
-| 全量 pytest 收集用例 | 2283 例 | `python3 -m pytest --collect-only -q`（以本机实测为准） |
+| 分支 / 提交 | `main` @ `2399558` | `git rev-parse --short HEAD` |
+| 全量 pytest 收集用例 | 2285 例 | `python3 -m pytest --collect-only -q`（以本机实测为准） |
 | claims 口径守门 | `python3 scripts/claims_lint.py` | 禁词 + 必含口径 + 数字对齐 `data/metrics.json` |
 
 ## 2. 菜谱库与覆盖率（本地确定性检索）
@@ -49,14 +49,15 @@
 |---|---|---|
 | 唤醒首帧预览 | 触摸 156 ms · 语音 267 ms | 休眠中触摸/语音唤醒到预览刷新；来源 `data/board_power_test.json` |
 | 降亮 / 熄屏背光 | 25.0 / 0.0（初始 49.47） | 熄屏时停止 UI 重绘与相机高频预览，语音监听保持 |
+| 2026-12-28 新相机省电复测（sleep_fps=1） | 首帧唤醒 触摸 **552ms** / 语音 **616ms**；预览 fps active **3.36** → dim **1.19** → sleep **0.25**；CPU busy **26.78%** → sleep **15.41%** | 来源 `data/board_power_retest_20261228.json`；10.91s 短样本（2 轮 dim→sleep→触摸/语音唤醒）；CPU 是软件采样，不是瓦数 |
 
-## 6.5 W2/W6 真板补测（2026-12-23）
+## 6.5 W2/W6 真板补测（2026-12-23；W2 刷新至 2026-12-28）
 
 | 指标 | 数值 | 说明 / 边界 |
 |---|---|---|
-| 历史巡检审计（W2） | 822 轮 / 45.3h；unknown 轮次率 **3.53%**；目标 unknown 率 3.68% | 来源 `data/board_dynamic_eval.json`；**历史场景以办公桌为主，不是真实厨房动态评测** |
-| 历史预筛节省（W2） | 19 会话 / 2277 次目标 / 省 **94.3%** | `max_reuse_cap_seen=True`（旧历史会话多无 cap） |
-| 历史相邻帧差（W2） | 797 对；动态占比 **5.1%**（阈值 6.0，p95=6.034） | 只输出聚合，不搬运照片；不代表真实厨房动态率 |
+| 历史巡检审计（W2） | 1616 条记录 / 1276 轮 / 160.1h；unknown 轮次率 **20.38%**；目标 unknown 率 14.14% | 来源 `data/board_dynamic_eval.json`（2026-12-28 刷新）；场景含厨房/办公桌混合（{"灶": 123, "厨房": 754, "桌面": 613, "线缆": 9, "办公": 21, "锅": 167}）；**仍不是真实厨房 6 场景标签化动态评测** |
+| 历史预筛节省（W2） | 56 会话 / 10449 次目标 / 省 **38.7%** | `max_reuse_cap_seen=True`（旧历史会话多无 cap） |
+| 历史相邻帧差（W2） | 902 对；动态占比 **24.9%**（阈值 6.0，p95=43.78） | 只输出聚合，不搬运照片；不代表真实厨房动态率 |
 | 看门狗 kill -9 自恢复（W6） | **3.523s**（≤10s pass=True） | 来源 `data/board_watchdog_restart_test.json`；`write /tmp/run_app.txt + restart launcher` |
 | soak pre-fix（发现问题） | verdict **FAIL** · 15 样本 · console 失败 14 | 看板每次重哈希全部历史照片导致线程堆积/OOM；见 `data/board_soak_pre_console_fix.json` |
 | soak post-fix 基线（2026-12-23） | verdict **SMOKE** · 26 样本 · 294.14s · console 失败 0 | 来源 `data/board_soak.json`；294s 短测标 SMOKE，不冒充 24h |

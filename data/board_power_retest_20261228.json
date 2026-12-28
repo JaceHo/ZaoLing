@@ -1,0 +1,633 @@
+{
+  "board": "maixcam2-943c",
+  "ts": "2026-12-28 12:52:34",
+  "hw": {
+    "display": "640x480",
+    "backlight_initial": 49.47,
+    "backlight_nominal": 49.47,
+    "aux_light_available": true,
+    "aux_light_probed": true,
+    "aux_light_was_on": false
+  },
+  "config": {
+    "idle_dim_sec": 1.2,
+    "idle_sleep_sec": 2.2,
+    "idle_sleep_audio": false,
+    "asr_wake": "kept_running",
+    "camera_eco_interval_s": 0.5,
+    "camera_normal_interval_s": 0.25,
+    "camera_sleep_fps": 1,
+    "camera_sleep_interval_s": 3.0
+  },
+  "loop_elapsed_s": 10.91,
+  "timed_out": false,
+  "cycles": 2,
+  "touch_woke": true,
+  "voice_woke": true,
+  "events": {
+    "dim": [
+      {
+        "ts": 1798433545.261,
+        "idle_s": 1.21,
+        "backlight": 25.0,
+        "eco": true,
+        "event": "power_dim"
+      },
+      {
+        "ts": 1798433550.08,
+        "idle_s": 1.24,
+        "backlight": 25.0,
+        "eco": true,
+        "event": "power_dim"
+      }
+    ],
+    "sleep": [
+      {
+        "ts": 1798433546.706,
+        "idle_s": 2.27,
+        "backlight": 0.0,
+        "eco": true,
+        "audio_paused": false,
+        "asr_wake": true,
+        "event": "power_sleep"
+      },
+      {
+        "ts": 1798433551.492,
+        "idle_s": 2.3,
+        "backlight": 0.0,
+        "eco": true,
+        "audio_paused": false,
+        "asr_wake": true,
+        "event": "power_sleep"
+      }
+    ],
+    "wake": [
+      {
+        "ts": 1798433549.235,
+        "reason": "touch",
+        "from_state": "sleep",
+        "wake_ms": 400,
+        "backlight": 49.47368240356445,
+        "event": "power_wake"
+      },
+      {
+        "ts": 1798433554.012,
+        "reason": "voice",
+        "from_state": "sleep",
+        "wake_ms": 354,
+        "backlight": 49.47368240356445,
+        "event": "power_wake"
+      }
+    ]
+  },
+  "wake_preview": [
+    {
+      "cycle": 1,
+      "trigger": "touch",
+      "preview_ms": 552,
+      "backlight": 49.47
+    },
+    {
+      "cycle": 2,
+      "trigger": "voice",
+      "preview_ms": 616,
+      "backlight": 49.47
+    }
+  ],
+  "samples": [
+    {
+      "ts": 0.0,
+      "state": "start",
+      "reason": "initial",
+      "backlight": 49.47,
+      "cam_seq": 1,
+      "cam_eco": false,
+      "cpu_busy": 111287,
+      "cpu_total": 321681
+    },
+    {
+      "ts": 0.267,
+      "state": "active",
+      "reason": "periodic",
+      "backlight": 49.47,
+      "cam_seq": 2,
+      "cam_eco": false,
+      "cpu_busy": 111304,
+      "cpu_total": 321731
+    },
+    {
+      "ts": 0.268,
+      "state": "active",
+      "reason": "transition",
+      "backlight": 49.47,
+      "cam_seq": 2,
+      "cam_eco": false,
+      "cpu_busy": 111305,
+      "cpu_total": 321733
+    },
+    {
+      "ts": 0.698,
+      "state": "active",
+      "reason": "periodic",
+      "backlight": 49.47,
+      "cam_seq": 3,
+      "cam_eco": false,
+      "cpu_busy": 111347,
+      "cpu_total": 321821
+    },
+    {
+      "ts": 1.053,
+      "state": "active",
+      "reason": "periodic",
+      "backlight": 49.47,
+      "cam_seq": 5,
+      "cam_eco": false,
+      "cpu_busy": 111368,
+      "cpu_total": 321890
+    },
+    {
+      "ts": 1.332,
+      "state": "dim",
+      "reason": "transition",
+      "backlight": 24.21,
+      "cam_seq": 5,
+      "cam_eco": true,
+      "cpu_busy": 111385,
+      "cpu_total": 321947
+    },
+    {
+      "ts": 1.434,
+      "state": "dim",
+      "reason": "periodic",
+      "backlight": 24.21,
+      "cam_seq": 5,
+      "cam_eco": true,
+      "cpu_busy": 111388,
+      "cpu_total": 321967
+    },
+    {
+      "ts": 1.921,
+      "state": "dim",
+      "reason": "periodic",
+      "backlight": 24.21,
+      "cam_seq": 6,
+      "cam_eco": true,
+      "cpu_busy": 111414,
+      "cpu_total": 322064
+    },
+    {
+      "ts": 2.767,
+      "state": "sleep",
+      "reason": "periodic",
+      "backlight": 0.0,
+      "cam_seq": 7,
+      "cam_eco": true,
+      "cpu_busy": 111463,
+      "cpu_total": 322233
+    },
+    {
+      "ts": 2.767,
+      "state": "sleep",
+      "reason": "transition",
+      "backlight": 0.0,
+      "cam_seq": 7,
+      "cam_eco": true,
+      "cpu_busy": 111463,
+      "cpu_total": 322233
+    },
+    {
+      "ts": 3.173,
+      "state": "sleep",
+      "reason": "periodic",
+      "backlight": 0.0,
+      "cam_seq": 7,
+      "cam_eco": true,
+      "cpu_busy": 111481,
+      "cpu_total": 322315
+    },
+    {
+      "ts": 3.578,
+      "state": "sleep",
+      "reason": "periodic",
+      "backlight": 0.0,
+      "cam_seq": 7,
+      "cam_eco": true,
+      "cpu_busy": 111491,
+      "cpu_total": 322397
+    },
+    {
+      "ts": 3.983,
+      "state": "sleep",
+      "reason": "periodic",
+      "backlight": 0.0,
+      "cam_seq": 7,
+      "cam_eco": true,
+      "cpu_busy": 111500,
+      "cpu_total": 322478
+    },
+    {
+      "ts": 4.388,
+      "state": "sleep",
+      "reason": "periodic",
+      "backlight": 0.0,
+      "cam_seq": 7,
+      "cam_eco": true,
+      "cpu_busy": 111512,
+      "cpu_total": 322559
+    },
+    {
+      "ts": 4.792,
+      "state": "sleep",
+      "reason": "periodic",
+      "backlight": 0.0,
+      "cam_seq": 8,
+      "cam_eco": true,
+      "cpu_busy": 111525,
+      "cpu_total": 322637
+    },
+    {
+      "ts": 5.23,
+      "state": "active",
+      "reason": "periodic",
+      "backlight": 49.47,
+      "cam_seq": 8,
+      "cam_eco": false,
+      "cpu_busy": 111556,
+      "cpu_total": 322725
+    },
+    {
+      "ts": 5.231,
+      "state": "active",
+      "reason": "transition",
+      "backlight": 49.47,
+      "cam_seq": 8,
+      "cam_eco": false,
+      "cpu_busy": 111556,
+      "cpu_total": 322725
+    },
+    {
+      "ts": 5.66,
+      "state": "active",
+      "reason": "periodic",
+      "backlight": 49.47,
+      "cam_seq": 10,
+      "cam_eco": false,
+      "cpu_busy": 111579,
+      "cpu_total": 322812
+    },
+    {
+      "ts": 6.037,
+      "state": "active",
+      "reason": "periodic",
+      "backlight": 49.47,
+      "cam_seq": 11,
+      "cam_eco": false,
+      "cpu_busy": 111602,
+      "cpu_total": 322886
+    },
+    {
+      "ts": 6.153,
+      "state": "dim",
+      "reason": "transition",
+      "backlight": 24.21,
+      "cam_seq": 11,
+      "cam_eco": true,
+      "cpu_busy": 111605,
+      "cpu_total": 322910
+    },
+    {
+      "ts": 6.39,
+      "state": "dim",
+      "reason": "periodic",
+      "backlight": 24.21,
+      "cam_seq": 12,
+      "cam_eco": true,
+      "cpu_busy": 111616,
+      "cpu_total": 322958
+    },
+    {
+      "ts": 6.743,
+      "state": "dim",
+      "reason": "periodic",
+      "backlight": 24.21,
+      "cam_seq": 12,
+      "cam_eco": true,
+      "cpu_busy": 111634,
+      "cpu_total": 323030
+    },
+    {
+      "ts": 7.552,
+      "state": "sleep",
+      "reason": "periodic",
+      "backlight": 0.0,
+      "cam_seq": 13,
+      "cam_eco": true,
+      "cpu_busy": 111668,
+      "cpu_total": 323190
+    },
+    {
+      "ts": 7.553,
+      "state": "sleep",
+      "reason": "transition",
+      "backlight": 0.0,
+      "cam_seq": 13,
+      "cam_eco": true,
+      "cpu_busy": 111668,
+      "cpu_total": 323190
+    },
+    {
+      "ts": 7.96,
+      "state": "sleep",
+      "reason": "periodic",
+      "backlight": 0.0,
+      "cam_seq": 13,
+      "cam_eco": true,
+      "cpu_busy": 111679,
+      "cpu_total": 323273
+    },
+    {
+      "ts": 8.365,
+      "state": "sleep",
+      "reason": "periodic",
+      "backlight": 0.0,
+      "cam_seq": 13,
+      "cam_eco": true,
+      "cpu_busy": 111691,
+      "cpu_total": 323353
+    },
+    {
+      "ts": 8.77,
+      "state": "sleep",
+      "reason": "periodic",
+      "backlight": 0.0,
+      "cam_seq": 13,
+      "cam_eco": true,
+      "cpu_busy": 111705,
+      "cpu_total": 323434
+    },
+    {
+      "ts": 9.175,
+      "state": "sleep",
+      "reason": "periodic",
+      "backlight": 0.0,
+      "cam_seq": 13,
+      "cam_eco": true,
+      "cpu_busy": 111716,
+      "cpu_total": 323515
+    },
+    {
+      "ts": 9.579,
+      "state": "sleep",
+      "reason": "periodic",
+      "backlight": 0.0,
+      "cam_seq": 13,
+      "cam_eco": true,
+      "cpu_busy": 111731,
+      "cpu_total": 323597
+    },
+    {
+      "ts": 10.195,
+      "state": "active",
+      "reason": "periodic",
+      "backlight": 49.47,
+      "cam_seq": 15,
+      "cam_eco": false,
+      "cpu_busy": 111777,
+      "cpu_total": 323718
+    },
+    {
+      "ts": 10.196,
+      "state": "active",
+      "reason": "transition",
+      "backlight": 49.47,
+      "cam_seq": 15,
+      "cam_eco": false,
+      "cpu_busy": 111777,
+      "cpu_total": 323718
+    },
+    {
+      "ts": 10.579,
+      "state": "active",
+      "reason": "periodic",
+      "backlight": 49.47,
+      "cam_seq": 16,
+      "cam_eco": false,
+      "cpu_busy": 111795,
+      "cpu_total": 323796
+    }
+  ],
+  "preview_fps": {
+    "active_est": 3.36,
+    "dim_est": 1.19,
+    "sleep_est": 0.25,
+    "eco_est": 0.41,
+    "active_samples": [
+      4.66,
+      2.65,
+      2.61
+    ],
+    "dim_samples": [
+      2.05,
+      0.0
+    ],
+    "sleep_samples": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      2.48,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "eco_samples": [
+      2.05,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      2.48,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "normal_interval_s": 0.25,
+    "eco_interval_s": 0.5,
+    "sleep_interval_s": 3.0
+  },
+  "cpu_busy_pct": {
+    "active_est": 26.78,
+    "dim_est": 26.04,
+    "sleep_est": 15.41,
+    "eco_est": 17.24,
+    "active_samples": [
+      26.44,
+      31.08,
+      23.08
+    ],
+    "dim_samples": [
+      26.8,
+      25.0
+    ],
+    "sleep_samples": [
+      21.95,
+      12.2,
+      11.11,
+      14.81,
+      16.67,
+      13.25,
+      15.0,
+      17.28,
+      13.58,
+      18.29
+    ],
+    "eco_samples": [
+      26.8,
+      25.0,
+      21.95,
+      12.2,
+      11.11,
+      14.81,
+      16.67,
+      13.25,
+      15.0,
+      17.28,
+      13.58,
+      18.29
+    ]
+  },
+  "ui_event_tail": [
+    {
+      "ts": 1798433544.153,
+      "action": "screen_toggle",
+      "event": "hw_key_bound"
+    },
+    {
+      "ts": 1798433544.164,
+      "chain_ok": true,
+      "entries": 0,
+      "meals_today": 0,
+      "members": 1,
+      "has_file": false,
+      "event": "diet_loaded"
+    },
+    {
+      "ts": 1798433544.176,
+      "chain_ok": true,
+      "snapshots": 0,
+      "stored": true,
+      "event": "experience_loaded"
+    },
+    {
+      "ts": 1798433544.306,
+      "loop": [
+        "observe",
+        "decide",
+        "act",
+        "verify",
+        "remember"
+      ],
+      "actions": [
+        "verify_visual",
+        "remember_experience",
+        "start_cook",
+        "cook_next",
+        "log_meal",
+        "gap_recommend",
+        "acknowledge_alert"
+      ],
+      "has_verifier": false,
+      "has_experience": true,
+      "visual_async": true,
+      "public_actions": [
+        "start_cook",
+        "cook_next",
+        "log_meal",
+        "gap_recommend",
+        "acknowledge_alert"
+      ],
+      "available_actions": [
+        "acknowledge_alert"
+      ],
+      "event": "harness_ready"
+    },
+    {
+      "ts": 1798433544.677,
+      "tier": "active",
+      "interval": 999.0,
+      "base": 999.0,
+      "power": "active",
+      "night": false,
+      "dark": false,
+      "usable": true,
+      "low_light": false,
+      "reason": "",
+      "static_age_s": 0.0,
+      "brightness": 117.9,
+      "threshold": 35.0,
+      "event": "patrol_cadence"
+    },
+    {
+      "ts": 1798433545.261,
+      "idle_s": 1.21,
+      "backlight": 25.0,
+      "eco": true,
+      "event": "power_dim"
+    },
+    {
+      "ts": 1798433546.706,
+      "idle_s": 2.27,
+      "backlight": 0.0,
+      "eco": true,
+      "audio_paused": false,
+      "asr_wake": true,
+      "event": "power_sleep"
+    },
+    {
+      "ts": 1798433549.235,
+      "reason": "touch",
+      "from_state": "sleep",
+      "wake_ms": 400,
+      "backlight": 49.47368240356445,
+      "event": "power_wake"
+    },
+    {
+      "ts": 1798433550.08,
+      "idle_s": 1.24,
+      "backlight": 25.0,
+      "eco": true,
+      "event": "power_dim"
+    },
+    {
+      "ts": 1798433551.492,
+      "idle_s": 2.3,
+      "backlight": 0.0,
+      "eco": true,
+      "audio_paused": false,
+      "asr_wake": true,
+      "event": "power_sleep"
+    },
+    {
+      "ts": 1798433554.012,
+      "reason": "voice",
+      "from_state": "sleep",
+      "wake_ms": 354,
+      "backlight": 49.47368240356445,
+      "event": "power_wake"
+    },
+    {
+      "ts": 1798433554.062,
+      "text": "巡检",
+      "target": "patrol",
+      "source": "ambient",
+      "from_page": "patrol",
+      "changed": false,
+      "event": "voice_mode_switch"
+    }
+  ]
+}

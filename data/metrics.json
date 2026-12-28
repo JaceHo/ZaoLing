@@ -2,7 +2,7 @@
   "schema": 1,
   "git": {
     "branch": "main",
-    "commit": "1f99efb",
+    "commit": "2399558",
     "dirty": true
   },
   "recipes": {
@@ -101,7 +101,39 @@
       "camera_eco_interval_s": 1.0,
       "camera_normal_interval_s": 0.25
     },
-    "note": "唤醒预览时延=休眠中被触摸/语音唤醒到首帧预览刷新；音频保持监听（idle_sleep_audio=false）；2026-12-28 起新增熄屏 1fps/巡检 300s 退避/60-120-180s VLM 窗口（代码+单测），本表仍是 2026-12-22 真板基准，新逻辑尚无新真板量化复测"
+    "note": "唤醒预览时延=休眠中被触摸/语音唤醒到首帧预览刷新；音频保持监听（idle_sleep_audio=false）；2026-12-22 基准保留；2026-12-28 新相机省电（sleep_fps=1/静止退避/60-120-180s 窗口）已真板短测复测（见 retest_20261228；10.9s 短样本，非瓦数）",
+    "retest_20261228": {
+      "source": "data/board_power_retest_20261228.json",
+      "measured_at": "2026-12-28 12:52:34",
+      "wake_preview_ms": {
+        "touch": 552,
+        "voice": 616
+      },
+      "preview_fps": {
+        "active_est": 3.36,
+        "dim_est": 1.19,
+        "sleep_est": 0.25,
+        "eco_est": 0.41
+      },
+      "cpu_busy_pct": {
+        "active_est": 26.78,
+        "dim_est": 26.04,
+        "sleep_est": 15.41,
+        "eco_est": 17.24
+      },
+      "config": {
+        "idle_dim_sec": 1.2,
+        "idle_sleep_sec": 2.2,
+        "idle_sleep_audio": false,
+        "asr_wake": "kept_running",
+        "camera_eco_interval_s": 0.5,
+        "camera_normal_interval_s": 0.25,
+        "camera_sleep_fps": 1,
+        "camera_sleep_interval_s": 3.0
+      },
+      "loop_elapsed_s": 10.91,
+      "timed_out": false
+    }
   },
   "map_latency": {
     "source": "data/map_latency.json",
@@ -116,36 +148,68 @@
   "board_w2_w6": {
     "dynamic_eval": {
       "source": "data/board_dynamic_eval.json",
-      "records_total": 857,
-      "rounds": 822,
-      "span_hours": 45.3,
-      "max_gap_sec": 75913.219,
+      "records_total": 1616,
+      "rounds": 1276,
+      "span_hours": 160.1,
+      "max_gap_sec": 77492.076,
       "risk_counts": {
-        "safe": 788,
-        "unknown": 34
+        "safe": 456,
+        "unknown": 705,
+        "warn": 107,
+        "danger": 8
       },
-      "unknown_round_rate": 0.0353,
-      "target_verdicts": 2447,
-      "target_unknown_rate": 0.0368,
+      "unknown_round_rate": 0.2038,
+      "target_verdicts": 2008,
+      "target_unknown_rate": 0.1414,
       "prefilter": {
-        "sessions": 19,
-        "total": 2277,
-        "analyzed": 129,
-        "skipped": 2148,
-        "save_pct": 94.3,
+        "sessions": 56,
+        "total": 10449,
+        "analyzed": 6404,
+        "skipped": 4045,
+        "save_pct": 38.7,
         "max_reuse_cap_seen": true
       },
       "frame_diff": {
-        "pairs_compared": 797,
+        "pairs_compared": 902,
         "threshold": 6.0,
-        "static_lt_threshold": 756,
-        "dynamic_ge_threshold": 41,
-        "dynamic_share_pct": 5.1,
-        "diff_p50": 0.309,
-        "diff_p95": 6.034,
-        "diff_max": 91.02
+        "static_lt_threshold": 677,
+        "dynamic_ge_threshold": 225,
+        "dynamic_share_pct": 24.9,
+        "diff_p50": 0.506,
+        "diff_p95": 43.78,
+        "diff_max": 151.113
       },
-      "note": "历史审计照片/摘要以办公桌为主，不是真实厨房 6 场景动态评测"
+      "scene_hints": {
+        "灶": 123,
+        "厨房": 754,
+        "桌面": 613,
+        "线缆": 9,
+        "办公": 21,
+        "锅": 167
+      },
+      "unknown_reasons": [
+        {
+          "reason": "判定失败（HTTPError）",
+          "count": 140
+        },
+        {
+          "reason": "JSON 损坏",
+          "count": 78
+        },
+        {
+          "reason": "判定失败（TimeoutError）",
+          "count": 34
+        },
+        {
+          "reason": "判定失败（URLError）",
+          "count": 20
+        },
+        {
+          "reason": "采集/判定失败（RuntimeError），转人工确认",
+          "count": 12
+        }
+      ],
+      "note": "历史审计 160.1h 场景含厨房/办公桌混合（灶台/水槽/锅等），仍不是真实厨房 6 场景标签化动态评测"
     },
     "watchdog": {
       "source": "data/board_watchdog_restart_test.json",
@@ -298,10 +362,10 @@
     "spec_doc": "docs/FEEDBACK-SPEC.md"
   },
   "tests": {
-    "collected": 2283,
+    "collected": 2285,
     "command": "pytest --collect-only -q tests",
     "ok": true
   },
-  "generated_at": "2026-12-28T12:44:27+0800",
+  "generated_at": "2026-12-28T13:02:01+0800",
   "recompute": "python3 scripts/metrics_report.py"
 }

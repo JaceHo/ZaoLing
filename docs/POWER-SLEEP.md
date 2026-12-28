@@ -135,7 +135,22 @@ pytest tests/test_power_sleep.py -q
 | `ISP_RUN_0` 线程 | 79 ticks/5s ≈ 15.8% 单核 | 79 ticks/15s ≈ 5.3% 单核 | 约 -66% |
 | 主要线程合计 | ≈ 37.6 ticks/s | ≈ 26.7 ticks/s | 约 -29% |
 
-> 诚实边界：这是 CPU 线程 ticks/忙占比，不是整机瓦数；无 USB 功率计不写“省 X 瓦”。后续二次重启应用时触发过 Maix `AX_POOL` 池耗尽（历史/反复重启遗留）；根因与根治已在 [AX_POOL-LEAK-FIX-2026-12-28.md](AX_POOL-LEAK-FIX-2026-12-28.md) 记录并在真板完成 3 轮正常重启 + 2 轮 SIGKILL 验证，常驻池稳定 20/64。后续继续复测熄屏 1fps→唤醒 8fps、纯光照变化不误唤醒与长稳；在拿到功率计数据前不改写 README 的旧省电数字为瓦数。
+> 诚实边界：这是 CPU 线程 ticks/忙占比，不是整机瓦数；无 USB 功率计不写“省 X 瓦”。后续二次重启应用时触发过 Maix `AX_POOL` 池耗尽（历史/反复重启遗留）；根因与根治已在 [AX_POOL-LEAK-FIX-2026-12-28.md](AX_POOL-LEAK-FIX-2026-12-28.md) 记录并在真板完成 3 轮正常重启 + 2 轮 SIGKILL 验证，常驻池稳定 20/64。
+
+### 新省电逻辑真板量化复测（2026-12-28 12:52:34，maixcam2-943c）
+
+`scripts/board_power_bench.py` 已补 `--sleep-fps`（默认 1）与 `sleep_preview_fn=cam.set_power_sleep`，按 active/dim/sleep 状态聚合 UI 预览 FPS 与进程 CPU jiffies；在真板停 `launcher.service` 后短跑 2 轮 dim→sleep→触摸/语音唤醒并恢复 `launcher.service`。原始数据：`data/board_power_retest_20261228.json`（旧 2026-12-22 基准保留在 `data/board_power_test.json`）。
+
+| 指标 | 复测值 | 说明 |
+|---|---|---|
+| bench 配置 | `idle_dim_sec=1.2`、`idle_sleep_sec=2.2`、`camera_sleep_fps=1`、`sleep_interval=3.0s`、正常 `0.25s`、eco `0.5s` | 为短测压缩了 dim/sleep 进入时间；**不是默认 30s/90s 口径** |
+| 运行结果 | `loop_elapsed_s=10.91`，`timed_out=false`，`cycles=2`，`touch_woke=true`，`voice_woke=true` | 短窗口 2 轮唤醒闭环 |
+| 预览刷新 FPS 估计 | active **3.36** → dim **1.19** → sleep **0.25**（eco 0.41） | UI 主循环实测刷新；sleep 下相机按 1fps 重开、预览按 3s 轮询刷新，非 1fps 整屏重绘 |
+| 进程 CPU 忙占比（jiffies 采样） | active **26.78%** → dim **26.04%** → sleep **15.41%**（eco 17.24%） | 软件采样，不是整机瓦数；无 USB 功率计 |
+| 唤醒首帧预览 | 触摸 **552ms** / 语音 **616ms**；`wake_ms` 400 / 354ms | 较 2026-12-22 旧基线（156 / 267ms）变慢约 0.3–0.4s：这是熄屏相机 1fps 重开的真实代价；换得 sleep 预览刷新/CPU 更低 |
+| 背光 | dim 25.0 / sleep 0.0 / wake 49.47 | 与旧基线一致 |
+
+> 边界：10.91s 短测只验证新相机 1fps 重开、状态切换与触摸/语音唤醒闭环，**不是 24h 长稳**；24h post-fix soak 已于 2026-12-28 12:53:44 在真板启动（运行中，结果另见 `docs/EVAL.md`/`docs/SUBMISSION-READINESS-2026-12-28-R3.md`）。纯光照变化不误唤醒、长稳与 30s/90s 默认参数仍以长测和单测为准；拿到功率计数据前不写瓦数。
 
 ### 单测
 

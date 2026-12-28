@@ -70,6 +70,8 @@ def main(argv=None) -> int:
     ap.add_argument("--sleep-sec", type=float, default=1.8)
     ap.add_argument("--dwell-sec", type=float, default=1.5,
                     help="每次进入休眠后停留多久再触发唤醒")
+    ap.add_argument("--sleep-fps", type=int, default=1,
+                    help="熄屏时相机低帧待机 fps（0=保持原 fps；默认 1 对齐 board_run）")
     args = ap.parse_args(argv)
 
     tmp_dir = Path("/tmp/kitchen_power_bench")
@@ -92,6 +94,7 @@ def main(argv=None) -> int:
     cam = board.RealtimeCamera(
         out_dir=tmp_dir / "frames", save_interval=0.25, frame_sleep=0.02,
         warmup_sec=0.5, preopen=True, warm_small_first=False,
+        sleep_fps=max(0, int(args.sleep_fps)),
     ).start()
     resume_after = float(os.environ.get("KITCHEN_POWER_BENCH_RESUME_AFTER", "0") or 0)
     started = time.time()
@@ -233,6 +236,7 @@ def main(argv=None) -> int:
             voice_queue=voice_q,
             idle_dim_sec=args.dim_sec, idle_sleep_sec=args.sleep_sec,
             eco_preview_fn=cam.set_power_eco,
+            sleep_preview_fn=cam.set_power_sleep,
         )
     finally:
         try:
@@ -248,29 +252,71 @@ def main(argv=None) -> int:
     dims = [e for e in ev if e.get("event") == "power_dim"]
     # 从周期 samples 中估算 active 与 sleep 期间的预览帧率（真实相机 seq）与 CPU 忙占比
     active_fps_vals: list[float] = []
-    eco_fps_vals: list[float] = []
+    dim_fps_vals: list[float] = []
+    sleep_fps_vals: list[float] = []
     active_cpu_vals: list[float] = []
-    eco_cpu_vals: list[float] = []
+    dim_cpu_vals: list[float] = []
+    sleep_cpu_vals: list[float] = []
+    # 用各状态窗口内的总帧增量/总时长求聚合帧率，避免 0.35s 采样把每 3s 一帧
+    # 的 sleep 预览按单窗平均成虚高或 0；CPU 忙占比同样按累计 jiffies 加权。
+    agg = {st: {"dt": 0.0, "seq": 0, "busy": 0, "total": 0}
+           for st in ("active", "dim", "sleep")}
     for i in range(1, len(samples)):
         prev, cur = samples[i - 1], samples[i]
         if cur["state"] != prev["state"]:
             continue
+        st = cur["state"]
+        if st not in agg:
+            continue
         dt = cur["ts"] - prev["ts"]
         if dt < 0.25:
             continue
+        if st == "active" and cur["ts"] <= 2.0:
+            continue
+        a = agg[st]
+        a["dt"] += dt
         if prev.get("cam_seq") is not None and cur.get("cam_seq") is not None:
-            fps = round((cur["cam_seq"] - prev["cam_seq"]) / dt, 2)
-            if cur["state"] == "sleep":
-                eco_fps_vals.append(fps)
-            elif cur["state"] == "active" and cur["ts"] > 2.0:
-                active_fps_vals.append(fps)
-        bp = _busy_pct((prev.get("cpu_busy", 0), prev.get("cpu_total", 0)),
-                       (cur.get("cpu_busy", 0), cur.get("cpu_total", 0)))
-        if bp is not None:
-            if cur["state"] == "sleep":
-                eco_cpu_vals.append(bp)
-            elif cur["state"] == "active" and cur["ts"] > 2.0:
+            dseq = cur["cam_seq"] - prev["cam_seq"]
+            if dseq >= 0:
+                a["seq"] += dseq
+                fps = round(dseq / dt, 2)
+                if st == "active":
+                    active_fps_vals.append(fps)
+                elif st == "dim":
+                    dim_fps_vals.append(fps)
+                else:
+                    sleep_fps_vals.append(fps)
+        db = cur.get("cpu_busy", 0) - prev.get("cpu_busy", 0)
+        dtot = cur.get("cpu_total", 0) - prev.get("cpu_total", 0)
+        if db >= 0 and dtot > 0:
+            a["busy"] += db
+            a["total"] += dtot
+            bp = 100.0 * db / dtot
+            if st == "active":
                 active_cpu_vals.append(bp)
+            elif st == "dim":
+                dim_cpu_vals.append(bp)
+            else:
+                sleep_cpu_vals.append(bp)
+
+    def _agg_fps(st):
+        a = agg[st]
+        return round(a["seq"] / a["dt"], 2) if a["dt"] > 0 else None
+
+    def _agg_cpu(st):
+        a = agg[st]
+        return round(100.0 * a["busy"] / a["total"], 2) if a["total"] > 0 else None
+
+    def _combined_fps(states):
+        dts = sum(agg[st]["dt"] for st in states)
+        seqs = sum(agg[st]["seq"] for st in states)
+        return round(seqs / dts, 2) if dts > 0 else None
+
+    def _combined_cpu(states):
+        busy = sum(agg[st]["busy"] for st in states)
+        total = sum(agg[st]["total"] for st in states)
+        return round(100.0 * busy / total, 2) if total > 0 else None
+
     out = {
         "board": os.uname().nodename,
         "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -289,6 +335,8 @@ def main(argv=None) -> int:
             "asr_wake": "kept_running",
             "camera_eco_interval_s": cam.eco_interval,
             "camera_normal_interval_s": cam.save_interval,
+            "camera_sleep_fps": max(0, int(args.sleep_fps)),
+            "camera_sleep_interval_s": cam.sleep_interval,
         },
         "loop_elapsed_s": round(time.time() - ui_started, 2),
         "timed_out": phase["timed_out"],
@@ -303,18 +351,27 @@ def main(argv=None) -> int:
         "wake_preview": wake_preview,
         "samples": samples,
         "preview_fps": {
-            "active_est": round(sum(active_fps_vals) / len(active_fps_vals), 2) if active_fps_vals else None,
-            "eco_est": round(sum(eco_fps_vals) / len(eco_fps_vals), 2) if eco_fps_vals else None,
+            "active_est": _agg_fps("active"),
+            "dim_est": _agg_fps("dim"),
+            "sleep_est": _agg_fps("sleep"),
+            "eco_est": _combined_fps(("dim", "sleep")),
             "active_samples": active_fps_vals,
-            "eco_samples": eco_fps_vals,
+            "dim_samples": dim_fps_vals,
+            "sleep_samples": sleep_fps_vals,
+            "eco_samples": dim_fps_vals + sleep_fps_vals,
             "normal_interval_s": cam.save_interval,
             "eco_interval_s": cam.eco_interval,
+            "sleep_interval_s": cam.sleep_interval,
         },
         "cpu_busy_pct": {
-            "active_est": round(sum(active_cpu_vals) / len(active_cpu_vals), 2) if active_cpu_vals else None,
-            "eco_est": round(sum(eco_cpu_vals) / len(eco_cpu_vals), 2) if eco_cpu_vals else None,
-            "active_samples": active_cpu_vals,
-            "eco_samples": eco_cpu_vals,
+            "active_est": _agg_cpu("active"),
+            "dim_est": _agg_cpu("dim"),
+            "sleep_est": _agg_cpu("sleep"),
+            "eco_est": _combined_cpu(("dim", "sleep")),
+            "active_samples": [round(x, 2) for x in active_cpu_vals],
+            "dim_samples": [round(x, 2) for x in dim_cpu_vals],
+            "sleep_samples": [round(x, 2) for x in sleep_cpu_vals],
+            "eco_samples": [round(x, 2) for x in dim_cpu_vals + sleep_cpu_vals],
         },
         "ui_event_tail": ev[-20:],
     }
