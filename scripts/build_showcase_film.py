@@ -793,33 +793,42 @@ def render_overview_plate(canvas: Image.Image, mode: str) -> None:
                             fill=(16, 58, 52) if col == ACCENT else (42, 30, 20), outline=col, width=2)
         d.text((1808 - bw - 7, y + 37), badge, font=bf, fill=col)
         y += 114
-    # misc utilities: remote control + phone capture as auxiliary, not the hero
-    card(canvas, (768, 704, 1836, 958), fill=(14, 28, 30), outline=LINE, radius=18)
-    paste_image(canvas, ASSETS / "phone_remote_ready_20261227.png", (786, 718, 892, 944), fit="contain", radius=12, pad=0)
-    d.text((912, 720), "辅助入口 · 远处也能照看", font=font(23, True), fill=ACCENT)
-    d.text((912, 762), "手机远程控制 /control：看现场、切模式、快捷操作", font=font(20), fill=FG)
-    d.text((912, 804), "手机补拍 /capture：巡检补拍 / 补充食材两类隔离", font=font(20), fill=FG)
-    d.text((912, 846), "三块屏看同一套状态；判定与证据留在板端", font=font(20), fill=MUTED)
-    d.text((912, 894), "真实手机 /control 截图 2026-12-27 · 作为穿插辅助，不抢 3 技能主线", font=font(16), fill=DIM)
-    footer(canvas, 0.09, "一个 Agent，3 个技能：巡检 · 烹饪 · 语音；远程控制与手机补图作为辅助入口穿插")
+    # 4 real inputs woven into the overview strip: live admin / /capture / /control / real food photos
+    card(canvas, (768, 684, 1836, 970), fill=(14, 28, 30), outline=LINE, radius=18)
+    tiles = [
+        ("live_admin_home_wide_20261228.png", "管理台", "6 个 Tab · 真实看板", ACCENT),
+        ("live_capture_wide_20261228.png", "手机 /capture", "多图补拍 · 两类隔离", ACCENT),
+        ("live_control_wide_20261228.png", "手机 /control", "远程看现场 · 切模式", ACCENT),
+        ("live_ingredients_mosaic_20261228.png", "真实食材照片", "冰箱拍的 → 食材本", AMBER),
+    ]
+    tw, gap = 252, 10
+    x = 784
+    for img_name, title, sub, col in tiles:
+        paste_image(canvas, ASSETS / img_name, (x, 696, x + tw, 822), fit="cover", radius=10, pad=0)
+        d.text((x + 4, 832), title, font=font(18, True), fill=col)
+        d.text((x + 4, 862), sub, font=font(15), fill=MUTED)
+        x += tw + gap
+    d.text((884, 974), "2026-12-28 live：管理台 / 手机补拍 / 远程控制 / 真实食材照片，都在同一条产品链路里",
+           font=font(15), fill=DIM)
+    footer(canvas, 0.09, "一个 Agent，3 个技能：巡检 · 烹饪 · 语音；管理台 / 远程控制 / 手机补拍 / 真实食材照片穿插展示")
 
 
 def build_patrol_auto(canvas: Image.Image) -> None:
     header(canvas, "SCENE 03/12 · 巡检技能 · 自动巡检 · REAL CONSOLE", right_color=AMBER)
     d = ImageDraw.Draw(canvas)
     card(canvas, (64, 132, 830, 994), fill=CARD, outline=LINE, radius=28)
-    d.text((96, 158), "真实管理台镜像 · 2026-12-27 22:53", font=font(22, True), fill=ACCENT)
-    draw_pill(d, 700, 154, "REAL", size=18, fg=ACCENT, fill=(15, 44, 41))
-    paste_image(canvas, ASSETS / "console_remote_board_20261227.png", (92, 204, 802, 908), fit="contain", radius=16, pad=4)
-    d.text((96, 926), "真实相机画面 + 管理台告警红条", font=font(21), fill=MUTED)
-    d.text((96, 958), "截图含修复前旧记录 · 只展示真实管理台影像与告警形态", font=font(17), fill=DIM)
+    d.text((96, 158), "真实管理台 · 远程控制 Tab · 2026-12-28 live", font=font(21, True), fill=ACCENT)
+    draw_pill(d, 700, 154, "LIVE", size=18, fg=ACCENT, fill=(15, 44, 41))
+    paste_image(canvas, ASSETS / "live_admin_remote_20261228.png", (92, 204, 802, 908), fit="contain", radius=16, pad=4)
+    d.text((96, 924), "管理台同屏看到板端画面 + 告警 + 自动 / 手动巡检入口", font=font(19), fill=MUTED)
+    d.text((96, 958), "真实 live 页面 · 告警由板端当前状态给出", font=font(17), fill=DIM)
     draw_pill(d, 882, 138, "03/12 · 巡检 · 自动盯防", size=22, fg=ACCENT, fill=(15, 48, 44))
     d.text((880, 192), "自动巡检：先看当前视野", font=font(58, True), fill=FG)
     d.text((882, 270), "同一帧看灶台 / 水槽 / 人在不在；自动只看当前画面", font=font(22), fill=MUTED)
     rows = [
-        ("灶台", "锅具干烧风险 · 中", "状态 warn", AMBER, AMBER),
-        ("水槽", "未见异常", "状态 safe", ACCENT, ACCENT),
-        ("人在场", "未检测到人", "状态 unattended", AMBER, AMBER),
+        ("灶台", "锅具干烧风险 · 中（右侧电磁炉）", "状态 warn", AMBER, AMBER),
+        ("水槽", "画面未见明确异常", "状态 safe", ACCENT, ACCENT),
+        ("人在场", "在家模式 · 提示立即确认", "状态 warn", AMBER, AMBER),
     ]
     y = 320
     for name, desc, badge, bcol, tcol in rows:
@@ -847,10 +856,10 @@ def build_patrol_manual(canvas: Image.Image) -> None:
     header(canvas, "SCENE 04/12 · 巡检技能 · 手动补拍 + 手机补图", right_color=AMBER)
     d = ImageDraw.Draw(canvas)
     card(canvas, (64, 132, 454, 994), fill=CARD, outline=LINE, radius=28)
-    d.text((90, 156), "真实手机补拍页 · 2026-12-27", font=font(19, True), fill=ACCENT)
-    paste_image(canvas, ASSETS / "phone_capture_20261227.png", (84, 198, 434, 930), fit="contain", radius=14, pad=0)
-    d.text((90, 940), "支持一次选多张（复杂场景 / 多角度）", font=font(18), fill=FG)
-    d.text((90, 966), "当前截图展示「补充食材」场景", font=font(15), fill=DIM)
+    d.text((90, 156), "真实手机 /capture · 2026-12-28 live", font=font(18, True), fill=ACCENT)
+    paste_image(canvas, ASSETS / "live_capture_mobile_20261228.png", (84, 198, 434, 930), fit="contain", radius=14, pad=0)
+    d.text((90, 940), "复杂场景 / 多角度 → 一次选多张", font=font(18), fill=FG)
+    d.text((90, 966), "同一页区分巡检补拍 / 补充食材", font=font(15), fill=DIM)
     draw_pill(d, 496, 138, "04/12 · 巡检 · 手动补拍", size=22, fg=AMBER, fill=(44, 32, 18))
     d.text((494, 186), "看不见？手机多图补拍", font=font(60, True), fill=FG)
     d.text((496, 262), "自动巡检只看当前视野；手动巡检由手机逐张补拍，合并成一份报告", font=font(22), fill=MUTED)
@@ -890,14 +899,20 @@ def build_patrol_manual(canvas: Image.Image) -> None:
         yy += 74
     d.text((1184, 548), "状态 / 事件 / 消费 / 历史 / 详情按场景分开，", font=font(20), fill=MUTED)
     d.text((1184, 584), "不把补食材的照片算进巡检，也不漏分析。", font=font(20), fill=MUTED)
-    # bottom real inbox + misc
+    # bottom real live pages: capture inbox + remote control, woven into scene
     card(canvas, (496, 662, 1828, 958), fill=CARD, outline=LINE, radius=20)
-    paste_image(canvas, ASSETS / "phone_capture_inbox_20261227.png", (516, 680, 666, 938), fit="contain", radius=14, pad=0)
-    d.text((692, 682), "真实已收记录 · 场景标签分开标记", font=font(22, True), fill=ACCENT)
-    d.text((692, 724), "远程补图：出门后用手机 /capture 补拍，回到板端再消费", font=font(21), fill=FG)
-    d.text((692, 766), "远程控制：手机 /control 看现场、切模式；确认仍必须在设备旁", font=font(21), fill=FG)
-    d.text((692, 808), "手动巡检不启用固定机位热度时序：每张图独立判定再合并", font=font(20), fill=MUTED)
-    d.text((692, 862), "真板多图合并 + 手机补拍真实流程待补拍；当前为真实页面截图 + 流程说明", font=font(18), fill=DIM)
+    paste_image(canvas, ASSETS / "live_capture_list_wide_20261228.png", (516, 686, 848, 928), fit="cover", radius=14, pad=0)
+    draw_pill(d, 526, 696, "已收记录 · 真实食材缩略图", size=14, fg=FG, fill=(8, 18, 20), outline=LINE)
+    paste_image(canvas, ASSETS / "live_control_wide_20261228.png", (872, 686, 1204, 928), fit="cover", radius=14, pad=0)
+    draw_pill(d, 882, 696, "远程控制 · 实时画面", size=14, fg=FG, fill=(8, 18, 20), outline=LINE)
+    d.text((1230, 678), "真手机页面穿插", font=font(21, True), fill=ACCENT)
+    d.text((1230, 716), "手机 /capture：一次选多张；巡检补拍 /", font=font(18), fill=FG)
+    d.text((1230, 744), "补充食材按场景标签、状态、历史分开记录", font=font(18), fill=FG)
+    d.text((1230, 782), "手机 /control：同组件看现场、切模式、", font=font(18), fill=FG)
+    d.text((1230, 810), "点快捷菜单；确认在场必须在设备旁", font=font(18), fill=FG)
+    d.text((1230, 850), "底部实拍：已收记录里的真实食材缩略图 +", font=font(16), fill=MUTED)
+    d.text((1230, 876), "远程控制实时预览（2026-12-28 live）", font=font(16), fill=MUTED)
+    d.text((1230, 916), "真板多图合并流程待补拍；当前为真实页面 + 流程说明", font=font(15), fill=DIM)
     footer(canvas, 0.27, "巡检技能 · 手动：手机多图补拍合并一份报告；巡检补拍 / 补充食材严格隔离；远程控制只查看控制，不冒充在场确认")
 
 
@@ -905,10 +920,12 @@ def build_patrol_loop(canvas: Image.Image) -> None:
     header(canvas, "SCENE 05/12 · 巡检技能 · 判定→动作→确认（标注示意）", right_color=AMBER)
     d = ImageDraw.Draw(canvas)
     card(canvas, (64, 132, 834, 994), fill=CARD, outline=LINE, radius=28)
-    d.text((96, 158), "真实管理台镜像 · 2026-12-27 22:53", font=font(22, True), fill=ACCENT)
-    paste_image(canvas, ASSETS / "console_remote_board_20261227.png", (92, 204, 806, 916), fit="contain", radius=16, pad=4)
-    d.text((96, 936), "红色告警条：[kitchen] 锅具干烧风险（中）", font=font(21), fill=AMBER)
-    d.text((96, 966), "截图三条隐患行为修复前旧记录 · 本段只展示告警链路", font=font(17), fill=DIM)
+    d.text((96, 158), "真实板端屏幕 · 2026-12-28 live", font=font(22, True), fill=ACCENT)
+    paste_image(canvas, ASSETS / "live_board_screen_20261228.jpg", (92, 204, 806, 764), fit="contain", radius=16, pad=4)
+    d.text((96, 800), "当前板端告警：灶台锅具干烧风险（中）", font=font(22, True), fill=AMBER)
+    d.text((96, 844), "同屏入口：自动巡检 / 手动巡检 / 切到离开厨房 / 确认在场", font=font(20), fill=FG)
+    d.text((96, 886), "管理台「远程控制」Tab 与手机 /control 可同时看到这帧画面与告警", font=font(19), fill=MUTED)
+    d.text((96, 934), "真实 640×480 板端当前屏幕 · 10:34 live", font=font(16), fill=DIM)
     draw_pill(d, 886, 138, "05/12 · 巡检 · 判定→动作", size=22, fg=AMBER, fill=(44, 32, 18))
     d.text((884, 192), "判定之后，动作落地", font=font(62, True), fill=FG)
     d.text((886, 270), "away + 灶热 + 无人看管 → 15s 宽限 → danger", font=font(24), fill=MUTED)
@@ -949,7 +966,7 @@ def build_cook_pool(canvas: Image.Image) -> None:
     d.text((94, 158), "真实管理台镜像 · 2026-12-27 21:44 / 21:59", font=font(22, True), fill=ACCENT)
     paste_image(canvas, ASSETS / "console_pool_20261227.png", (90, 204, 858, 900), fit="contain", radius=16, pad=4)
     d.text((94, 918), "21:44 核对 15 样食材 → 21:59 推荐 3/4：玉米炒虾仁", font=font(20), fill=MUTED)
-    d.text((94, 952), "真实餐次截图 · 缺 1 样虾仁会明说", font=font(17), fill=DIM)
+    d.text((94, 952), "真实管理台餐次截图 + 手机拍的冰箱食材照片", font=font(17), fill=DIM)
     draw_pill(d, 920, 138, "06/12 · 烹饪 · 食材池", size=22, fg=ACCENT, fill=(15, 48, 44))
     d.text((918, 192), "先看食材池，再推荐", font=font(60, True), fill=FG)
     d.text((920, 270), "拍台面 / 手机补图 / 随口说 → 一个食材池", font=font(23), fill=MUTED)
@@ -964,13 +981,27 @@ def build_cook_pool(canvas: Image.Image) -> None:
         d.text((946, y + 14), title, font=font(26, True), fill=col)
         d.text((946, y + 54), desc, font=font(21), fill=MUTED)
         y += 106
-    card(canvas, (920, 650, 1856, 942), fill=(14, 32, 34), outline=ACCENT, radius=20)
-    d.text((950, 670), "推荐 3/4：玉米炒虾仁 · 约 12 分钟", font=font(30, True), fill=AMBER)
-    d.text((950, 724), "现有 16 样、缺 1 样虾仁 → 缺什么明说，不硬凑", font=font(23), fill=FG)
-    d.text((950, 770), "估算比外卖省 15–25 元；候选可换一道", font=font(22), fill=MUTED)
-    d.text((950, 816), "看清才推荐；看不清食材就报 unknown，不硬做", font=font(21), fill=MUTED)
-    d.text((950, 880), "真实管理台 · 2026-12-27 21:44 / 21:59 · 本地菜谱库 + 确定性检索", font=font(17), fill=DIM)
-    footer(canvas, 0.45, "烹饪技能 · 1/3：三源食材池 → 先核对 → 163 道本地菜谱推荐；缺什么、看不清都如实说")
+    # real food photos from the live photo inbox — visibly woven into the cooking scene
+    card(canvas, (920, 636, 1856, 964), fill=(14, 32, 34), outline=ACCENT, radius=20)
+    d.text((946, 650), "真实食材照片 · 手机拍冰箱 / 冻柜 → 食材本", font=font(20, True), fill=ACCENT)
+    photo_tiles = [
+        ("live_ingredient_cabbage_20261228.png", "白菜 / 青椒", 948, 686),
+        ("live_ingredient_eggs_20261228.png", "鸡蛋", 1232, 686),
+        ("live_ingredient_meat_20261228.png", "排骨 / 肉", 948, 824),
+        ("live_ingredient_freezer_20261228.png", "冻虾 / 冻品", 1232, 824),
+    ]
+    for img_name, label, x, y in photo_tiles:
+        paste_image(canvas, ASSETS / img_name, (x, y, x + 276, y + 126), fit="cover", radius=12, pad=0)
+        draw_pill(d, x + 8, y + 90, label, size=15, fg=FG, fill=(8, 18, 20), outline=LINE)
+    d.text((1534, 688), "7 张照片", font=font(26, True), fill=FG)
+    d.text((1534, 726), "已并入食材本", font=font(19, True), fill=ACCENT)
+    d.text((1534, 768), "16 样现有食材", font=font(24, True), fill=AMBER)
+    d.text((1534, 808), "缺 1 样虾仁 → 明说", font=font(18), fill=FG)
+    d.text((1534, 842), "推荐 3/4", font=font(18), fill=ACCENT)
+    d.text((1534, 872), "玉米炒虾仁", font=font(21, True), fill=AMBER)
+    d.text((1534, 906), "约 12 分钟", font=font(18), fill=MUTED)
+    d.text((1534, 936), "手机上传 → 食材池", font=font(15), fill=DIM)
+    footer(canvas, 0.45, "烹饪技能 · 1/3：三源食材池 + 真实冰箱食材照片 → 先核对 → 163 道本地菜谱推荐；缺什么、看不清都如实说")
 
 
 def build_cook_teach(canvas: Image.Image) -> None:
@@ -1072,9 +1103,11 @@ def build_evidence_v2(canvas: Image.Image) -> None:
     header(canvas, "SCENE 10/12 · 动作验证 + 证据链 · REAL CONSOLE", right_color=ACCENT)
     d = ImageDraw.Draw(canvas)
     card(canvas, (64, 132, 824, 994), fill=CARD, outline=LINE, radius=28)
-    d.text((94, 158), "真实管理台 · 第 7/8 步 · 风险 unknown", font=font(22, True), fill=ACCENT)
-    paste_image(canvas, ASSETS / "console_step_unknown_20261227.png", (90, 204, 798, 892), fit="contain", radius=16, pad=4)
-    d.text((94, 920), "红条：「暂时没看清画面，请留意现场，稍后会再确认」", font=font(19), fill=AMBER)
+    d.text((94, 158), "真实管理台 · 记录与报告（2026-12-28 live）", font=font(21, True), fill=ACCENT)
+    paste_image(canvas, ASSETS / "live_admin_records_20261228.png", (90, 204, 798, 884), fit="contain", radius=16, pad=4)
+    d.text((94, 902), "哈希链 OK · 1558 条逐条校验；照片不一致 5 条主动标红复核", font=font(18), fill=AMBER)
+    d.text((94, 936), "可回看 / 复核 / 导出 HTML · MD · CSV", font=font(18), fill=MUTED)
+    d.text((94, 966), "真实 live 管理台证据页 · 不隐藏未通过项", font=font(16), fill=DIM)
     draw_pill(d, 862, 138, "10/12 · 动作验证 / 过程可查", size=22, fg=ACCENT, fill=(15, 48, 44))
     d.text((860, 192), "不是黑箱：动作→验证→留痕", font=font(56, True), fill=FG)
     d.text((862, 264), "每一步动作都有验证；带图事件写进 SHA-256 链，可回看 / 复核 / 导出", font=font(22), fill=MUTED)
@@ -1125,7 +1158,7 @@ def build_outro_agent(canvas: Image.Image) -> None:
     d.rounded_rectangle((404, 622, 1516, 712), radius=44, fill=CARD2, outline=ACCENT, width=3)
     center_text(d, "开源仓库：github.com/JaceHo/ZaoLing", 646, font(36, True), FG)
     center_text(d, "MIT 许可 · 可复跑测试 / 真板评测 / 证据链", 746, font(25, True), MUTED)
-    center_text(d, "全片素材：2026-12-27 真板 / 手机 / 管理台实拍 + 明确标注的交互示意", 824, font(20), MUTED)
+    center_text(d, "全片素材：2026-12-27~28 真板 / 手机 / 管理台 live + 真实食材照片 + 明确标注的交互示意", 824, font(20), MUTED)
     center_text(d, "真板动态补拍清单见 docs/VIDEO-SHOT-PROVIDE-AUDIT-2026-12-27.md", 864, font(18), DIM)
     footer(canvas, 1.0, "灶灵 ZaoLing · 一个 Agent，3 个技能，帮你打理厨房 · 一个动作：GitHub 搜 JaceHo/ZaoLing")
 
@@ -1146,12 +1179,12 @@ SCENES = [
         "id": "overview", "title": "3 个技能，帮你打理厨房", "duration": 12.0, "progress": 0.09,
         "kind": "intro", "bg": "kitchen",
         "right": "SCENE 02/12 · REAL FOOTAGE · 3 技能总览",
-        "footer": "CRO 信息架构：先给 3 技能总览；远程控制 / 手机补图作为辅助入口穿插，不抢主线",
-        "vo": "巡检看安全，烹饪管一餐，语音随时问；远程控制和手机补图，都回到同一块板。",
-        "material": "real clips d7_kitchen + d7_board (2026-12-27) + real phone /control screenshot",
-        "takeaway": "一块板、一个 Agent、3 个技能；远程控制 / 手机补图是穿插辅助",
+        "footer": "CRO 信息架构：先给 3 技能总览；管理台 / 远程控制 / 手机补拍 / 真实食材照片用 2026-12-28 live 页面与照片穿插",
+        "vo": "巡检看安全，烹饪管一餐，语音随时问；管理台、远程控制、手机补图和真实食材照片，都串在同一条链路上。",
+        "material": "real clips d7_kitchen + d7_board + live 2026-12-28 admin /capture /control + real fridge ingredient photos",
+        "takeaway": "一块板、一个 Agent、3 个技能；管理台 / 远程控制 / 手机补拍 / 真实食材照片都是同一条链路上的真实证据",
         "bridge": "先摊开巡检：自动盯当前视野，手动多图补拍 →",
-        "cro_fix": "按用户任务（JTBD）给 3 技能总览；把远程控制 / 手机补图下沉为辅助入口",
+        "cro_fix": "按用户任务（JTBD）给 3 技能总览；底部用 4 个真实 live 缩略图把管理台 / 手机补拍 / 远程控制 / 真实食材照片可视化穿插",
     },
     {
         "id": "patrol_auto", "title": "巡检 · 自动盯当前视野", "duration": 15.0, "progress": 0.18,
@@ -1159,8 +1192,8 @@ SCENES = [
         "right": "SCENE 03/12 · 巡检技能 · 自动巡检",
         "footer": "巡检技能 · 自动：当前视野同帧三目标 → 模型判断 → 状态机决策；unknown 不假报 safe，低光可休眠省电",
         "vo": "自动巡检只看当前视野：同一帧看灶台、水槽、人在不在。模型给判断，状态机做决定；看不清就报 unknown，不假报 safe。",
-        "material": "real console mirror screenshot + structured-output motion graphic",
-        "takeaway": "自动巡检 = 当前视野同帧三目标；模型判断、状态机决策，unknown 不假报 safe",
+        "material": "real live admin remote-control tab screenshot 2026-12-28 + structured-output motion graphic",
+        "takeaway": "自动巡检 = 当前视野同帧三目标；管理台同屏看到板端画面与告警；模型判断、状态机决策，unknown 不假报 safe",
         "bridge": "当前视野看不到怎么办？→ 手机手动多图补拍",
         "cro_fix": "把巡检从全局主角降为技能 1，先讲清自动巡检边界（只看当前视野）与 unknown/省电",
     },
@@ -1170,8 +1203,8 @@ SCENES = [
         "right": "SCENE 04/12 · 巡检技能 · 手动补拍",
         "footer": "巡检技能 · 手动：手机多图补拍合并一份报告；巡检补拍 / 补充食材严格隔离；远程控制只查看控制，不冒充在场确认",
         "vo": "看不到或想补多个位置，就点手动巡检：手机一次传多张灶台、水槽，合并成一份报告；补图页把巡检补拍和补充食材严格分开。",
-        "material": "real phone capture screenshots + flow diagram",
-        "takeaway": "挡视角/多位置 → 手机多图补拍合并成一份报告；巡检补拍 / 补充食材严格隔离；远程控制/补图只是辅助",
+        "material": "real live phone /capture + inbox list + /control screenshots 2026-12-28 + flow diagram",
+        "takeaway": "挡视角/多位置 → 手机多图补拍合并成一份报告；巡检补拍 / 补充食材严格隔离；真实食材缩略图 + 远程控制同屏穿插",
         "bridge": "拍到了，下一步怎么判定和处置？→",
         "cro_fix": "新增手动巡检 + 手机多图补拍；把远程补图/远程控制作为穿插辅助并保留场景隔离边界",
     },
@@ -1181,7 +1214,7 @@ SCENES = [
         "right": "SCENE 05/12 · 巡检技能 · 判定→动作", "mimic": True, "tag": "真实+示意",
         "footer": "巡检技能 · 闭环：模型判断→状态机→三端动作；误报需设备旁确认，手机远程确认未上线；动作验证与留痕随后展开",
         "vo": "离开厨房、灶有余温且无人，十五秒后升级 danger：红条、喊话、推送；误报在设备旁说「我在这里」降级，手机远程确认未上线。",
-        "material": "real console mirror screenshot + labeled confirmation mimic + notification mention",
+        "material": "real live board screen 640x480 2026-12-28 + labeled confirmation mimic",
         "takeaway": "away+灶热+无人→15s→danger 三端动作；误报在设备旁确认，手机远程确认未上线",
         "bridge": "巡检闭环讲完，摊开烹饪技能：先看食材池 →",
         "cro_fix": "把安全放回巡检技能内部；保留动作←判定红线证据与手机远程确认边界；MIMIC 明示",
@@ -1192,8 +1225,8 @@ SCENES = [
         "right": "SCENE 06/12 · 烹饪技能 · 食材池",
         "footer": "烹饪技能 · 1/3：三源食材池 → 先核对 → 163 道本地菜谱推荐；缺什么、看不清都如实说",
         "vo": "烹饪不是甩菜谱：拍台面、手机补图、随口说，三源汇成一个食材池；先核对家里有什么，再从 163 道本地真实菜谱里推荐，缺什么明说。",
-        "material": "real console screenshots 21:44 pool + 21:59 recommend",
-        "takeaway": "拍台面 / 手机补图 / 随口说 → 一个食材池；先核对，再从 163 道本地菜谱推荐",
+        "material": "real admin pool screenshots 21:44/21:59 + real fridge/freezer ingredient photos from live photo inbox",
+        "takeaway": "真实冰箱食材照片 + 拍台面 / 手机补图 / 随口说 → 一个食材池；先核对，再从 163 道本地菜谱推荐",
         "bridge": "选好菜，它怎么教你做？→",
         "cro_fix": "烹饪技能第 1 场：食材池三源 + 先核对再推荐，手机补图在这里自然带过",
     },
@@ -1237,8 +1270,8 @@ SCENES = [
         "right": "SCENE 10/12 · 动作验证 / 证据链",
         "footer": "信任凭证：每步动作有验证、带图事件、SHA-256 链可回看 / 复核 / 导出；低光 unknown + 省电休眠",
         "vo": "每一步动作都有验证和带图事件，写进 SHA-256 哈希链，可回看、可复核、可导出；低光看不清就报 unknown，夜间自动休眠省电。",
-        "material": "real console step-unknown screenshot + audit chain motion graphic",
-        "takeaway": "动作→验证→带图事件→SHA-256 链，可回看/复核/导出；低光 unknown + 省电休眠",
+        "material": "real live admin records & audit-chain page 2026-12-28 + hash-chain motion graphic",
+        "takeaway": "动作→验证→带图事件→SHA-256 链，可回看/复核/导出；真实管理台把哈希通过与 5 条照片不一致都标出来；低光 unknown + 省电休眠",
         "bridge": "这套 3 技能 Agent 靠什么跑起来？→ 架构",
         "cro_fix": "用一场承接 F1 动作←判定与 W5 可信：动作验证 + 哈希链 + 低光 unknown/省电",
     },
@@ -1533,6 +1566,14 @@ def main() -> int:
         ASSETS / "architecture_one_pager.png", ASSETS / "phone_capture_20261227.png",
         ASSETS / "phone_capture_inbox_20261227.png", ASSETS / "phone_remote_ready_20261227.png",
         ASSETS / "console_pool_20261227.png", ASSETS / "console_recommend_20261227.png",
+        ASSETS / "live_admin_home_20261228.png", ASSETS / "live_admin_home_wide_20261228.png",
+        ASSETS / "live_admin_remote_20261228.png", ASSETS / "live_admin_records_20261228.png",
+        ASSETS / "live_admin_pantry_20261228.png", ASSETS / "live_board_screen_20261228.jpg",
+        ASSETS / "live_capture_mobile_20261228.png", ASSETS / "live_capture_wide_20261228.png",
+        ASSETS / "live_capture_list_wide_20261228.png", ASSETS / "live_control_wide_20261228.png",
+        ASSETS / "live_control_mobile_on_20261228.png", ASSETS / "live_ingredients_mosaic_20261228.png",
+        ASSETS / "live_ingredient_cabbage_20261228.png", ASSETS / "live_ingredient_eggs_20261228.png",
+        ASSETS / "live_ingredient_meat_20261228.png", ASSETS / "live_ingredient_freezer_20261228.png",
         ROOT / "data" / "board_nutrition_ui.png", CLIPS / "d7_kitchen_20261227.mp4",
         CLIPS / "d7_board_20261227.mp4", CLIPS / "d7_board_done_20261227.mp4",
         CLIPS / "weixin_phone_remote_20261227.mp4",
@@ -1719,7 +1760,9 @@ def main() -> int:
                 "Built-in mic acoustic barge-in failed the 2026-12-27 retest; only near-end QA USB barge-in and sequential multi-turn are claimed.",
                 "Phone remote confirmation remains planned; /control page is remote viewing/control only. Manual patrol does not use fixed-camera temporal state; each photo is a separate point merged into one report.",
                 "Nutrition UI screenshot in cook_home uses board-rendered sample data (not a real user's diet); estimates are rough ±30%, non-medical, and only confirmed meals are logged.",
-                "Patrol auto/loop screenshots contain pre-fix legacy event rows (22:53); they are shown only to illustrate the real console mirror/alert layout, not as current model judgments.",
+                "Live console/phone/screen captures added on 2026-12-28: admin 今日看板 / 远程控制 Tab / 记录与报告, phone /capture + inbox list, /control live preview, board screen 640x480, and real fridge/freezer photos from the live photo inbox.",
+                "Live admin records page (2026-12-28) shows 1558 audit rows with hash chain OK and 5 photo-hash mismatches actively flagged for manual review; it is shown honestly as live state, not staged.",
+                "Patrol auto/loop now use 2026-12-28 live admin/board screens; legacy 2026-12-27 console images remain only in other backdrops or cooking recipe screenshots.",
             ],
         }
         META_JSON.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

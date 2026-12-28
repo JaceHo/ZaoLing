@@ -1,0 +1,103 @@
+{
+  "schema": "zaoling.live_media_ingest.v1",
+  "date": "2026-12-28",
+  "captured_at_cst": "2026-12-28 10:31-10:37",
+  "board": "http://192.168.31.186:8770",
+  "capture_tool": "ego-browser (local logged-in profile, TaskSpace zaoling-live-captures)",
+  "sources": [
+    {
+      "name": "admin_home_live",
+      "route": "/ (今日看板)",
+      "raw_capture": "/tmp/live_admin_home_loaded.png",
+      "derived": ["assets/demo/live_admin_home_20261228.png", "assets/demo/live_admin_home_wide_20261228.png"],
+      "crop": "x=740..1810, y=14..1080 (wide: y=14..610)",
+      "usage": ["overview tile: admin 6 tabs + dashboard", "provenance only for live admin state"]
+    },
+    {
+      "name": "admin_remote_live",
+      "route": "/ (远程控制 Tab)",
+      "raw_capture": "/tmp/live_admin_remote.png",
+      "derived": ["assets/demo/live_admin_remote_20261228.png"],
+      "crop": "x=740..1810, y=14..1230",
+      "note": "Remote control briefly enabled for capture and then disabled; board screen shows current 巡检模式 warning.",
+      "usage": ["patrol_auto left card: admin remote tab + live board preview + 自动/手动巡检 entry"]
+    },
+    {
+      "name": "admin_records_live",
+      "route": "/ (记录与报告 Tab)",
+      "raw_capture": "/tmp/live_admin_records.png",
+      "derived": ["assets/demo/live_admin_records_20261228.png"],
+      "crop": "x=740..1810, y=14..1230",
+      "note": "Live page showed hash chain OK for 1558 rows and 5 photo-hash mismatches actively flagged for manual review; shown honestly.",
+      "usage": ["evidence left card: live admin records / audit chain"]
+    },
+    {
+      "name": "admin_pantry_live",
+      "route": "/ (菜谱与食材 Tab)",
+      "raw_capture": "/tmp/live_admin_pantry_loaded.png",
+      "derived": ["assets/demo/live_admin_pantry_20261228.png"],
+      "crop": "x=740..1810, y=14..1230",
+      "usage": ["provenance / optional still"]
+    },
+    {
+      "name": "board_screen_live",
+      "route": "/api/hw-test/screen.jpg (while remote enabled)",
+      "raw_capture": "/tmp/live_board_screen.jpg",
+      "derived": ["assets/demo/live_board_screen_20261228.jpg"],
+      "size": "640x480",
+      "usage": ["patrol_loop left card: current board screen + warning + auto/manual patrol entries"]
+    },
+    {
+      "name": "phone_control_live",
+      "route": "/control (mobile viewport 390x844, remote enabled)",
+      "raw_capture": "/tmp/live_control_mobile_on.png",
+      "derived": ["assets/demo/live_control_mobile_on_20261228.png"],
+      "crop": "390x805 (trimmed bottom browser bubble)",
+      "usage": ["provenance / optional still"]
+    },
+    {
+      "name": "phone_control_wide",
+      "route": "/control (live preview + side controls)",
+      "raw_capture": "/tmp/live_control_on.png",
+      "derived": ["assets/demo/live_control_wide_20261228.png"],
+      "crop": "x=820..1720, y=315..812",
+      "usage": ["overview tile: /control", "patrol_manual bottom card: /control same components"]
+    },
+    {
+      "name": "phone_capture_live",
+      "route": "/capture (mobile viewport 390x844)",
+      "raw_capture": "/tmp/live_capture_mobile.png",
+      "derived": ["assets/demo/live_capture_mobile_20261228.png", "assets/demo/live_capture_wide_20261228.png"],
+      "crop": "wide: 390x215 y=470..685",
+      "usage": ["overview tile: /capture", "patrol_manual left phone: live capture page with multi-select"]
+    },
+    {
+      "name": "phone_capture_list",
+      "route": "/capture (已收照片记录, scrolled)",
+      "raw_capture": "/tmp/live_capture_mobile_list.png",
+      "derived": ["assets/demo/live_capture_list_wide_20261228.png"],
+      "crop": "390x285 top rows",
+      "usage": ["patrol_manual bottom card: inbox rows with scene tags + real food thumbnails"]
+    },
+    {
+      "name": "ingredient_photos",
+      "route": "board /maixapp/zaoling/data/photo_inbox/inbox via SSH",
+      "raw_capture": "/tmp/zaoling_live_photos/*IMG_20261221*.jpg",
+      "derived": [
+        "assets/demo/live_ingredient_cabbage_20261228.png",
+        "assets/demo/live_ingredient_eggs_20261228.png",
+        "assets/demo/live_ingredient_meat_20261228.png",
+        "assets/demo/live_ingredient_freezer_20261228.png",
+        "assets/demo/live_ingredients_mosaic_20261228.png"
+      ],
+      "note": "Only the 5 real fridge/freezer photos were shown as food photos; test uploads up_stove.jpg / up_sink.jpg were not presented as ingredients.",
+      "usage": ["overview tile: 真实食材照片", "cook_pool bottom grid: 4 real food photos"]
+    }
+  ],
+  "excluded": [
+    "~/Desktop/Screenshot 2026-12-27 at 22.26.18.png (personal chat)",
+    "~/Desktop/Screenshot 2026-12-27 at 22.27.41.png (personal chat)",
+    "up_stove.jpg / up_sink.jpg (non-food test uploads; not shown as food photos)",
+    "raw desktop/board originals remain local; only derived crops are committed"
+  ]
+}
