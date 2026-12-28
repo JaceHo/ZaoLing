@@ -9,3 +9,9 @@ data/journey.dev.jsonl
 data/board_state.json
 data/board_last_report.json
 data/board_frames/
+
+# VXO process workspace (intermediates, caches, memory, audit) — keep out of Git
+.vxo/
+# VXO final deliverables (result videos/review bundle) stay visible/trackable
+!final/
+!final/**

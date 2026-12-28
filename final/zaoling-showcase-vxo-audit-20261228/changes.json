@@ -1,0 +1,62 @@
+{
+  "project_id": "zaoling-showcase-20261228",
+  "mode": "manual_microbeat_plan",
+  "plan_only": true,
+  "source_video": "video/zaoling_showcase_hybrid_draft_20261228.mp4",
+  "before": {
+    "L_VXO": 0.1254,
+    "duration_s": 160.5,
+    "scenes": 12,
+    "gate": "PASS"
+  },
+  "after_plan": {
+    "L_VXO": 0.0757,
+    "duration_s": 160.5,
+    "scenes": 30,
+    "gate": "PASS",
+    "note": "predicted; not yet re-rendered"
+  },
+  "auto_optimizer_rejected": {
+    "manifest": ".vxo/optimize/optimized_manifest.auto_rejected.json",
+    "duration_s": 67.0,
+    "scenes": 12,
+    "L_VXO": 0.1399,
+    "reason": "optimizer 将场景压到 ≤6–8s 但未拆分 VO 文本，导致旁白截断、VO/场景时长不匹配，loss 从 0.1254 恶化到 0.1399"
+  },
+  "changes": [
+    {
+      "type": "split_scenes",
+      "from": 12,
+      "to": 30,
+      "description": "按 VO 子句拆 micro-beat，保持总长 160.5s 不变，每个 beat ≤8s"
+    },
+    {
+      "type": "hook",
+      "description": "首场拆 3.4s 身份钩子 + 2.6s 3 技能总览，消除 hook_too_long（6s > 3s）"
+    },
+    {
+      "type": "on_screen_text",
+      "description": "全部屏幕字压到 ≤20 units，长屏字改逐拍短句，原 s08 31 units / s11 30 units 已拆"
+    },
+    {
+      "type": "visual_progression",
+      "description": "每拍给出高亮/放大/卡片切换的视觉动作 prompt，避免 3–5s 视觉停滞"
+    },
+    {
+      "type": "cta",
+      "description": "片尾拆 3.6s 品牌记忆 + 5.4s 唯一 CTA；保留单一 CTA 与开源仓库 URL"
+    },
+    {
+      "type": "evidence_boundaries",
+      "description": "保留 05/07/09 MOTION MIMIC 标注、5 条照片不一致、打断/手机确认未上线等诚实边界"
+    },
+    {
+      "type": "resources",
+      "description": "全部使用既有 22 个真实资源变体，不新造假 UI/假食材/假证据"
+    }
+  ],
+  "before_report": ".vxo/optimize/before_report.md",
+  "after_report": ".vxo/optimize/after_report.md",
+  "blueprint": ".vxo/optimize/blueprint.md",
+  "storyboard": ".vxo/optimize/storyboard.md"
+}

@@ -1,0 +1,6385 @@
+{
+  "engine": "vxo-loss/1.0",
+  "project_id": "zaoling-showcase-20261228",
+  "title": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（3 技能厨房 Agent 版）",
+  "platform": "competition",
+  "project_type": "product_demo",
+  "classification": {
+    "taxonomy_version": "vxo-types/1.0",
+    "category": "product_demo",
+    "category_label": "产品演示 / 教程",
+    "category_source": "manifest",
+    "format": "mixed",
+    "format_label": "混合形式",
+    "duration_band": "60-300",
+    "duration_band_label": "1–5 分钟：教程 / 测评 / 深度口播",
+    "declared_duration_band": null,
+    "duration_band_mismatch": false,
+    "target_duration_s": 160.5,
+    "status": "classified",
+    "needs_user_input": false,
+    "questions": [],
+    "job": "建立信任 / 成交",
+    "default_objective": "explain",
+    "suitable_for": "独立开发者、SaaS、工具类",
+    "real_demo_required": true,
+    "ai_expected": false,
+    "solo_dev_advice": "recommended: 产品演示+录屏 / 口播+录屏 / 对比案例，真实、快、信任高",
+    "guidance": [
+      "真实功能、真实界面、真实录屏为主；AI 只做片头/转场/包装/配音，不冒充真实功能。",
+      "先给结果，再回放 2–4 个关键步骤；一屏只演示一个动作。",
+      "录屏放大关键区域/光标高亮，配屏幕文字写清动作与结果。",
+      "标清环境与版本（真机/模拟器、系统、版本号），每个数字给可核实证据。"
+    ],
+    "format_guidance": [
+      "按最接近的形式套用规则，保持每 3–5 秒一个视觉变化。"
+    ],
+    "script_rule": "按类型组合：口播 + 录屏 + 对比画面；一镜只讲一个意思。",
+    "structure_hint": "章节化：开头给结果/目录，每 15–30 秒一个信息峰值或小结论，中段给案例/步骤，结尾总结+一个动作。",
+    "structure": [
+      "hook",
+      "context",
+      "proof",
+      "proof",
+      "complication",
+      "payoff",
+      "cta"
+    ],
+    "format_max_scene_s": 6.0,
+    "format_hook_max_s": 3.0,
+    "band_hook_max_s": 3.5,
+    "band_default_target_s": 120.0,
+    "band_max_scenes": 18,
+    "allowed_formats": [
+      "screen_tutorial",
+      "talking_head",
+      "carousel",
+      "montage"
+    ],
+    "format_recommended": false,
+    "arc_soft_roles": []
+  },
+  "blueprint": {
+    "classification": {
+      "taxonomy_version": "vxo-types/1.0",
+      "category": "product_demo",
+      "category_label": "产品演示 / 教程",
+      "category_source": "manifest",
+      "format": "mixed",
+      "format_label": "混合形式",
+      "duration_band": "60-300",
+      "duration_band_label": "1–5 分钟：教程 / 测评 / 深度口播",
+      "declared_duration_band": null,
+      "duration_band_mismatch": false,
+      "target_duration_s": 160.5,
+      "status": "classified",
+      "needs_user_input": false,
+      "questions": [],
+      "job": "建立信任 / 成交",
+      "default_objective": "explain",
+      "suitable_for": "独立开发者、SaaS、工具类",
+      "real_demo_required": true,
+      "ai_expected": false,
+      "solo_dev_advice": "recommended: 产品演示+录屏 / 口播+录屏 / 对比案例，真实、快、信任高",
+      "guidance": [
+        "真实功能、真实界面、真实录屏为主；AI 只做片头/转场/包装/配音，不冒充真实功能。",
+        "先给结果，再回放 2–4 个关键步骤；一屏只演示一个动作。",
+        "录屏放大关键区域/光标高亮，配屏幕文字写清动作与结果。",
+        "标清环境与版本（真机/模拟器、系统、版本号），每个数字给可核实证据。"
+      ],
+      "format_guidance": [
+        "按最接近的形式套用规则，保持每 3–5 秒一个视觉变化。"
+      ],
+      "script_rule": "按类型组合：口播 + 录屏 + 对比画面；一镜只讲一个意思。",
+      "structure_hint": "章节化：开头给结果/目录，每 15–30 秒一个信息峰值或小结论，中段给案例/步骤，结尾总结+一个动作。",
+      "structure": [
+        "hook",
+        "context",
+        "proof",
+        "proof",
+        "complication",
+        "payoff",
+        "cta"
+      ],
+      "format_max_scene_s": 6.0,
+      "format_hook_max_s": 3.0,
+      "band_hook_max_s": 3.5,
+      "band_default_target_s": 120.0,
+      "band_max_scenes": 18,
+      "allowed_formats": [
+        "screen_tutorial",
+        "talking_head",
+        "carousel",
+        "montage"
+      ],
+      "format_recommended": false,
+      "arc_soft_roles": []
+    },
+    "timeline": {
+      "n_scenes": 30,
+      "duration_s": 160.5,
+      "fps": 24.0,
+      "resolution": "1920x1080",
+      "scenes": [
+        {
+          "id": "s01a",
+          "role": "hook",
+          "start_s": 0.0,
+          "end_s": 3.4,
+          "duration_s": 3.4,
+          "has_time": true
+        },
+        {
+          "id": "s01b",
+          "role": "context",
+          "start_s": 3.4,
+          "end_s": 6.0,
+          "duration_s": 2.6,
+          "has_time": true
+        },
+        {
+          "id": "s02a",
+          "role": "context",
+          "start_s": 6.0,
+          "end_s": 10.4,
+          "duration_s": 4.4,
+          "has_time": true
+        },
+        {
+          "id": "s02b",
+          "role": "proof",
+          "start_s": 10.4,
+          "end_s": 18.0,
+          "duration_s": 7.6,
+          "has_time": true
+        },
+        {
+          "id": "s03a",
+          "role": "proof",
+          "start_s": 18.0,
+          "end_s": 24.3,
+          "duration_s": 6.3,
+          "has_time": true
+        },
+        {
+          "id": "s03b",
+          "role": "proof",
+          "start_s": 24.3,
+          "end_s": 27.4,
+          "duration_s": 3.1,
+          "has_time": true
+        },
+        {
+          "id": "s03c",
+          "role": "proof",
+          "start_s": 27.4,
+          "end_s": 33.0,
+          "duration_s": 5.6,
+          "has_time": true
+        },
+        {
+          "id": "s04a",
+          "role": "proof",
+          "start_s": 33.0,
+          "end_s": 37.1,
+          "duration_s": 4.1,
+          "has_time": true
+        },
+        {
+          "id": "s04b",
+          "role": "proof",
+          "start_s": 37.1,
+          "end_s": 41.9,
+          "duration_s": 4.8,
+          "has_time": true
+        },
+        {
+          "id": "s04c",
+          "role": "proof",
+          "start_s": 41.9,
+          "end_s": 46.0,
+          "duration_s": 4.1,
+          "has_time": true
+        },
+        {
+          "id": "s05a",
+          "role": "proof",
+          "start_s": 46.0,
+          "end_s": 49.1,
+          "duration_s": 3.1,
+          "has_time": true
+        },
+        {
+          "id": "s05b",
+          "role": "proof",
+          "start_s": 49.1,
+          "end_s": 54.7,
+          "duration_s": 5.6,
+          "has_time": true
+        },
+        {
+          "id": "s05c",
+          "role": "proof",
+          "start_s": 54.7,
+          "end_s": 61.0,
+          "duration_s": 6.3,
+          "has_time": true
+        },
+        {
+          "id": "s06a",
+          "role": "proof",
+          "start_s": 61.0,
+          "end_s": 68.3,
+          "duration_s": 7.3,
+          "has_time": true
+        },
+        {
+          "id": "s06b",
+          "role": "proof",
+          "start_s": 68.3,
+          "end_s": 76.0,
+          "duration_s": 7.7,
+          "has_time": true
+        },
+        {
+          "id": "s07a",
+          "role": "proof",
+          "start_s": 76.0,
+          "end_s": 84.0,
+          "duration_s": 8.0,
+          "has_time": true
+        },
+        {
+          "id": "s07b",
+          "role": "complication",
+          "start_s": 84.0,
+          "end_s": 92.0,
+          "duration_s": 8.0,
+          "has_time": true
+        },
+        {
+          "id": "s08a",
+          "role": "proof",
+          "start_s": 92.0,
+          "end_s": 97.2,
+          "duration_s": 5.2,
+          "has_time": true
+        },
+        {
+          "id": "s08b",
+          "role": "proof",
+          "start_s": 97.2,
+          "end_s": 104.5,
+          "duration_s": 7.3,
+          "has_time": true
+        },
+        {
+          "id": "s08c",
+          "role": "proof",
+          "start_s": 104.5,
+          "end_s": 108.0,
+          "duration_s": 3.5,
+          "has_time": true
+        },
+        {
+          "id": "s09a",
+          "role": "proof",
+          "start_s": 108.0,
+          "end_s": 114.7,
+          "duration_s": 6.7,
+          "has_time": true
+        },
+        {
+          "id": "s09b",
+          "role": "proof",
+          "start_s": 114.7,
+          "end_s": 117.2,
+          "duration_s": 2.5,
+          "has_time": true
+        },
+        {
+          "id": "s09c",
+          "role": "proof",
+          "start_s": 117.2,
+          "end_s": 121.7,
+          "duration_s": 4.5,
+          "has_time": true
+        },
+        {
+          "id": "s09d",
+          "role": "proof",
+          "start_s": 121.7,
+          "end_s": 125.5,
+          "duration_s": 3.8,
+          "has_time": true
+        },
+        {
+          "id": "s10a",
+          "role": "payoff",
+          "start_s": 125.5,
+          "end_s": 133.0,
+          "duration_s": 7.5,
+          "has_time": true
+        },
+        {
+          "id": "s10b",
+          "role": "payoff",
+          "start_s": 133.0,
+          "end_s": 137.5,
+          "duration_s": 4.5,
+          "has_time": true
+        },
+        {
+          "id": "s11a",
+          "role": "proof",
+          "start_s": 137.5,
+          "end_s": 144.4,
+          "duration_s": 6.9,
+          "has_time": true
+        },
+        {
+          "id": "s11b",
+          "role": "proof",
+          "start_s": 144.4,
+          "end_s": 151.5,
+          "duration_s": 7.1,
+          "has_time": true
+        },
+        {
+          "id": "s12a",
+          "role": "payoff",
+          "start_s": 151.5,
+          "end_s": 155.1,
+          "duration_s": 3.6,
+          "has_time": true
+        },
+        {
+          "id": "s12b",
+          "role": "cta",
+          "start_s": 155.1,
+          "end_s": 160.5,
+          "duration_s": 5.4,
+          "has_time": true
+        }
+      ]
+    },
+    "audio": {
+      "modes": [
+        "voice+music"
+      ],
+      "scenes": [
+        {
+          "id": "s01a",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 2.96,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s01b",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 2.33,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s02a",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 4.28,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s02b",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 7.37,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s03a",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 5.1,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s03b",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 2.55,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s03c",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 4.51,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s04a",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 3.99,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s04b",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 4.66,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s04c",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 3.99,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s05a",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 2.69,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s05b",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 4.77,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s05c",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 5.39,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s06a",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 7.05,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s06b",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 7.5,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s07a",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 8.02,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s07b",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 7.4,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s08a",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 4.3,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s08b",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 6.1,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s08c",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 2.94,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s09a",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 6.53,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s09b",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 2.4,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s09c",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 4.36,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s09d",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 3.7,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s10a",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 7.1,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s10b",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 4.23,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s11a",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 6.39,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s11b",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 6.6,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s12a",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 2.9,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s12b",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 4.36,
+          "av_offset_ms": 0.0
+        }
+      ],
+      "bgm": true,
+      "ducking": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "loudness_lufs": -14.86,
+      "true_peak_db": -1.48,
+      "audio_streams": 1.0
+    },
+    "scripts": {
+      "scenes": [
+        {
+          "id": "s01a",
+          "vo": "灶灵：一个帮你打理厨房的 Agent。",
+          "on_screen_text": "一个 Agent，帮你打理厨房",
+          "captions": "灶灵：一个帮你打理厨房的 Agent。"
+        },
+        {
+          "id": "s01b",
+          "vo": "巡检、烹饪、语音，3 个技能。",
+          "on_screen_text": "3 个技能：巡检 · 烹饪 · 语音",
+          "captions": "巡检、烹饪、语音，3 个技能。"
+        },
+        {
+          "id": "s02a",
+          "vo": "巡检看安全，烹饪管一餐，语音随时问；",
+          "on_screen_text": "3 个技能，共用一块板",
+          "captions": "巡检看安全，烹饪管一餐，语音随时问；"
+        },
+        {
+          "id": "s02b",
+          "vo": "管理台、远程控制、手机补图和真实食材照片，都串在同一条链路上。",
+          "on_screen_text": "管理台 / capture / control / 真实食材",
+          "captions": "管理台、远程控制、手机补图和真实食材照片，都串在同一条链路上。"
+        },
+        {
+          "id": "s03a",
+          "vo": "自动巡检只看当前视野：同一帧看灶台、水槽、人在不在。",
+          "on_screen_text": "自动巡检：只看当前视野",
+          "captions": "自动巡检只看当前视野：同一帧看灶台、水槽、人在不在。"
+        },
+        {
+          "id": "s03b",
+          "vo": "模型给判断，状态机做决定；",
+          "on_screen_text": "模型判断 → 状态机决策",
+          "captions": "模型给判断，状态机做决定；"
+        },
+        {
+          "id": "s03c",
+          "vo": "看不清就报 unknown，不假报 safe。",
+          "on_screen_text": "看不清 → unknown，不假报 safe",
+          "captions": "看不清就报 unknown，不假报 safe。"
+        },
+        {
+          "id": "s04a",
+          "vo": "看不到或想补多个位置，就点手动巡检：",
+          "on_screen_text": "手机多图补拍：一次传多张",
+          "captions": "看不到或想补多个位置，就点手动巡检："
+        },
+        {
+          "id": "s04b",
+          "vo": "手机一次传多张灶台、水槽，合并成一份报告；",
+          "on_screen_text": "逐张分析 → 合并 1 份报告",
+          "captions": "手机一次传多张灶台、水槽，合并成一份报告；"
+        },
+        {
+          "id": "s04c",
+          "vo": "补图页把巡检补拍和补充食材严格分开。",
+          "on_screen_text": "巡检补拍 / 补充食材：场景隔离",
+          "captions": "补图页把巡检补拍和补充食材严格分开。"
+        },
+        {
+          "id": "s05a",
+          "vo": "离开厨房、灶有余温且无人，",
+          "on_screen_text": "away + 灶热 + 无人",
+          "captions": "离开厨房、灶有余温且无人，"
+        },
+        {
+          "id": "s05b",
+          "vo": "十五秒后升级 danger：红条、喊话、推送；",
+          "on_screen_text": "15s → danger：红条/喊话/推送",
+          "captions": "十五秒后升级 danger：红条、喊话、推送；"
+        },
+        {
+          "id": "s05c",
+          "vo": "误报在设备旁说「我在这里」降级，手机远程确认未上线。",
+          "on_screen_text": "设备旁确认；手机远程确认未上线",
+          "captions": "误报在设备旁说「我在这里」降级，手机远程确认未上线。"
+        },
+        {
+          "id": "s06a",
+          "vo": "烹饪不是甩菜谱：拍台面、手机补图、随口说，三源汇成一个食材池；",
+          "on_screen_text": "三源汇池：台面 / 补图 / 随口说",
+          "captions": "烹饪不是甩菜谱：拍台面、手机补图、随口说，三源汇成一个食材池；"
+        },
+        {
+          "id": "s06b",
+          "vo": "先核对家里有什么，再从 163 道本地真实菜谱里推荐，缺什么明说。",
+          "on_screen_text": "先核对 → 163 道本地菜谱推荐",
+          "captions": "先核对家里有什么，再从 163 道本地真实菜谱里推荐，缺什么明说。"
+        },
+        {
+          "id": "s07a",
+          "vo": "选好菜就开火：每一步有语音、屏幕步骤卡和计时提醒；看不清就报 unknown。",
+          "on_screen_text": "分步教学 + 提醒；看不清报 unknown",
+          "captions": "选好菜就开火：每一步有语音、屏幕步骤卡和计时提醒；看不清就报 unknown。"
+        },
+        {
+          "id": "s07b",
+          "vo": "做到一半被叫走，说先等等，任务挂起；回来说回来继续，接着原步骤和计时走。",
+          "on_screen_text": "先等等 → 挂起；回来继续 → 接着走",
+          "captions": "做到一半被叫走，说先等等，任务挂起；回来说回来继续，接着原步骤和计时走。"
+        },
+        {
+          "id": "s08a",
+          "vo": "它还会记住你家：家庭档案、忌口和份量；",
+          "on_screen_text": "家庭档案 / 忌口 / 份量",
+          "captions": "它还会记住你家：家庭档案、忌口和份量；"
+        },
+        {
+          "id": "s08b",
+          "vo": "确认吃掉哪一顿，才记一顿，粗估营养并推荐下一顿缺什么；",
+          "on_screen_text": "只记确认餐次；营养粗估 ±30%",
+          "captions": "确认吃掉哪一顿，才记一顿，粗估营养并推荐下一顿缺什么；"
+        },
+        {
+          "id": "s08c",
+          "vo": "说错了能改、能删，不编造。",
+          "on_screen_text": "说错能改、能删，不编造",
+          "captions": "说错了能改、能删，不编造。"
+        },
+        {
+          "id": "s09a",
+          "vo": "语音不只是问菜谱：鸡蛋煎多久、今天吃了什么、刚才巡检怎么样，",
+          "on_screen_text": "带上下文：烹饪 / 饮食记忆 / 巡检",
+          "captions": "语音不只是问菜谱：鸡蛋煎多久、今天吃了什么、刚才巡检怎么样，"
+        },
+        {
+          "id": "s09b",
+          "vo": "都能顺着当前上下文答。",
+          "on_screen_text": "自动带入当前厨房状态",
+          "captions": "都能顺着当前上下文答。"
+        },
+        {
+          "id": "s09c",
+          "vo": "顺序多轮和 USB 近端随时打断已验证；",
+          "on_screen_text": "顺序多轮 + USB 近端打断已验证",
+          "captions": "顺序多轮和 USB 近端随时打断已验证；"
+        },
+        {
+          "id": "s09d",
+          "vo": "内置麦声学打断还没通过，如实说明。",
+          "on_screen_text": "内置麦声学打断未通过，如实说明",
+          "captions": "内置麦声学打断还没通过，如实说明。"
+        },
+        {
+          "id": "s10a",
+          "vo": "每一步动作都有验证和带图事件，写进 SHA-256 哈希链，可回看、可复核、可导出；",
+          "on_screen_text": "动作 → 验证 → 带图事件 → SHA-256",
+          "captions": "每一步动作都有验证和带图事件，写进 SHA-256 哈希链，可回看、可复核、可导出；"
+        },
+        {
+          "id": "s10b",
+          "vo": "低光看不清就报 unknown，夜间自动休眠省电。",
+          "on_screen_text": "可回看/复核/导出；低光 unknown + 省电",
+          "captions": "低光看不清就报 unknown，夜间自动休眠省电。"
+        },
+        {
+          "id": "s11a",
+          "vo": "不是 API 套壳：板端听和看，MiniCPM 做判定和问答；",
+          "on_screen_text": "不是 API 套壳：板端听看 + MiniCPM",
+          "captions": "不是 API 套壳：板端听和看，MiniCPM 做判定和问答；"
+        },
+        {
+          "id": "s11b",
+          "vo": "菜谱、计时、任务栈和失败兜底交给确定性工程，3 技能才稳定闭环。",
+          "on_screen_text": "确定性闭环：菜谱 / 计时 / 任务栈 / 兜底",
+          "captions": "菜谱、计时、任务栈和失败兜底交给确定性工程，3 技能才稳定闭环。"
+        },
+        {
+          "id": "s12a",
+          "vo": "灶灵，一个帮你打理厨房的三技能 Agent；",
+          "on_screen_text": "一个 Agent，3 个技能，帮你打理厨房",
+          "captions": "灶灵，一个帮你打理厨房的三技能 Agent；"
+        },
+        {
+          "id": "s12b",
+          "vo": "开源仓库 GitHub 搜索 JaceHo 斜杠 ZaoLing。",
+          "on_screen_text": "开源仓库 github.com/JaceHo/ZaoLing",
+          "captions": "开源仓库 GitHub 搜索 JaceHo 斜杠 ZaoLing。"
+        }
+      ],
+      "full_text": "",
+      "vo_count": 30,
+      "ost_count": 30,
+      "captions_count": 30
+    },
+    "scenes": {
+      "rows": [
+        {
+          "id": "s01a",
+          "role": "hook",
+          "text": "一个 Agent，帮你打理厨房",
+          "prompt": "真实厨房静帧右栏、左栏大标题「一个 Agent，帮你打理厨房」；首帧直接给身份，不做 logo 开场。",
+          "description": "真实厨房静帧 + 首屏大标题",
+          "shot": "closeup",
+          "resource_ids": [
+            "r_kitchen"
+          ]
+        },
+        {
+          "id": "s01b",
+          "role": "context",
+          "text": "3 个技能：巡检 · 烹饪 · 语音",
+          "prompt": "3 个技能徽章在 0.5s 内依次弹出（巡检/烹饪/语音），保持真实厨房背景。",
+          "description": "3 技能徽章弹出 + 真板/厨房背景",
+          "shot": "closeup",
+          "resource_ids": [
+            "r_kitchen_skills"
+          ]
+        },
+        {
+          "id": "s02a",
+          "role": "context",
+          "text": "3 个技能，共用一块板",
+          "prompt": "左栏真实厨房/真板画面；右栏 3 技能卡逐项高亮，只强调「共用一块板」。",
+          "description": "左真实厨房，右 3 技能卡高亮",
+          "shot": "screen",
+          "resource_ids": [
+            "r_kitchen_overview"
+          ]
+        },
+        {
+          "id": "s02b",
+          "role": "proof",
+          "text": "管理台 / capture / control / 真实食材",
+          "prompt": "4 个 live 缩略图从底部依次放大（管理台、/capture、/control、真实食材），虚线链路连起来；均为真实 live 截图/照片。",
+          "description": "底部 4 个 live 缩略图逐个放大高亮",
+          "shot": "screen",
+          "resource_ids": [
+            "r_admin_home_thumb",
+            "r_capture_wide",
+            "r_control_wide_ctx",
+            "r_food_mosaic"
+          ]
+        },
+        {
+          "id": "s03a",
+          "role": "proof",
+          "text": "自动巡检：只看当前视野",
+          "prompt": "左侧 live 管理台远程控制 Tab 放大到板端画面；右侧同帧三目标卡（灶台/水槽/人在）依次点亮。",
+          "description": "live 管理台远程控制 Tab 放大到板端画面",
+          "shot": "screen",
+          "resource_ids": [
+            "r_admin_remote"
+          ]
+        },
+        {
+          "id": "s03b",
+          "role": "proof",
+          "text": "模型判断 → 状态机决策",
+          "prompt": "镜头推到右侧流程条：MiniCPM 结构化判断 → 确定性状态机；不换假界面。",
+          "description": "右侧三目标卡切换为模型→状态机流程条",
+          "shot": "screen",
+          "resource_ids": [
+            "r_admin_remote_targets"
+          ]
+        },
+        {
+          "id": "s03c",
+          "role": "proof",
+          "text": "看不清 → unknown，不假报 safe",
+          "prompt": "底部弹出 unknown 边界提示 + 低光休眠说明；保持 live 截图，不伪造结果。",
+          "description": "unknown 红/黄提示高亮，低光说明出现",
+          "shot": "screen",
+          "resource_ids": [
+            "r_admin_remote_unknown"
+          ]
+        },
+        {
+          "id": "s04a",
+          "role": "proof",
+          "text": "手机多图补拍：一次传多张",
+          "prompt": "左侧 live 手机 /capture 放大到「＋ 一次选多张」；右侧标题给关键词。",
+          "description": "live /capture 页放大到「一次选多张」按钮",
+          "shot": "screen",
+          "resource_ids": [
+            "r_capture_mobile"
+          ]
+        },
+        {
+          "id": "s04b",
+          "role": "proof",
+          "text": "逐张分析 → 合并 1 份报告",
+          "prompt": "动画：灶台 A → 灶台 B → 水槽三张缩略图飞入 → 合并成 1 份报告；底部保留 live 已收记录真实食材缩略图。",
+          "description": "灶台A/灶台B/水槽 → 1份报告 流程动画",
+          "shot": "screen",
+          "resource_ids": [
+            "r_capture_mobile_multi",
+            "r_capture_list"
+          ]
+        },
+        {
+          "id": "s04c",
+          "role": "proof",
+          "text": "巡检补拍 / 补充食材：场景隔离",
+          "prompt": "右侧两行并列「巡检补拍→巡检报告」「补充食材→食材本」；右下 live /control 小窗显示远程查看/控制。",
+          "description": "两列场景隔离卡 + live /control 小窗",
+          "shot": "screen",
+          "resource_ids": [
+            "r_capture_list",
+            "r_control_wide"
+          ]
+        },
+        {
+          "id": "s05a",
+          "role": "proof",
+          "text": "away + 灶热 + 无人",
+          "prompt": "左侧 live 板端 640×480 屏幕；右侧三条件逐个亮起。",
+          "description": "live 板端屏 + away/灶热/无人 三条件逐个点亮",
+          "shot": "closeup",
+          "resource_ids": [
+            "r_board_screen"
+          ]
+        },
+        {
+          "id": "s05b",
+          "role": "proof",
+          "text": "15s → danger：红条/喊话/推送",
+          "prompt": "倒计时 15s → 屏幕红条、语音喊话、手机推送三端依次点亮；保留 live 板端告警屏，标注示意补位。",
+          "description": "倒计时 15s → 红条/喊话/推送三端动作",
+          "shot": "closeup",
+          "resource_ids": [
+            "r_board_screen_alert"
+          ]
+        },
+        {
+          "id": "s05c",
+          "role": "proof",
+          "text": "设备旁确认；手机远程确认未上线",
+          "prompt": "镜头推到板端确认按钮「我在这里」；底部明确标注 MOTION MIMIC 与手机远程确认未上线。",
+          "description": "确认按钮高亮 + 「手机远程确认未上线」警示",
+          "shot": "closeup",
+          "resource_ids": [
+            "r_board_screen_confirm"
+          ]
+        },
+        {
+          "id": "s06a",
+          "role": "proof",
+          "text": "三源汇池：台面 / 补图 / 随口说",
+          "prompt": "左侧 live 管理台食材池核对页；三源标签（拍台面/手机补图/随口说）逐个飞入同一个池子。",
+          "description": "live 食材池核对页 + 三源标签逐个汇入",
+          "shot": "screen",
+          "resource_ids": [
+            "r_console_pool"
+          ]
+        },
+        {
+          "id": "s06b",
+          "role": "proof",
+          "text": "先核对 → 163 道本地菜谱推荐",
+          "prompt": "左侧 live 推荐截图；右下 2×2 真实食材照片依次高亮，出现「16 样现有食材 → 推荐 3/4 玉米炒虾仁，缺 1 样虾仁明说」。",
+          "description": "2×2 真实冰箱/冻柜照片 + 管理台推荐 3/4 玉米炒虾仁",
+          "shot": "screen",
+          "resource_ids": [
+            "r_console_recommend",
+            "r_food_cabbage",
+            "r_food_eggs",
+            "r_food_meat",
+            "r_food_freezer"
+          ]
+        },
+        {
+          "id": "s07a",
+          "role": "proof",
+          "text": "分步教学 + 提醒；看不清报 unknown",
+          "prompt": "左侧真板完成态实拍；右侧教学步骤卡与计时提醒卡逐个出现。",
+          "description": "真板完成态实拍 + 教学/提醒卡",
+          "shot": "closeup",
+          "resource_ids": [
+            "r_board_done_step"
+          ]
+        },
+        {
+          "id": "s07b",
+          "role": "complication",
+          "text": "先等等 → 挂起；回来继续 → 接着走",
+          "prompt": "任务栈示意卡切换：说「先等等」→ 保存步骤/计时/上下文；说「回来继续」→ 恢复原步骤；明确标注 MOTION MIMIC。",
+          "description": "任务栈示意卡：挂起/恢复两个状态切换",
+          "shot": "closeup",
+          "resource_ids": [
+            "r_board_done_stack"
+          ]
+        },
+        {
+          "id": "s08a",
+          "role": "proof",
+          "text": "家庭档案 / 忌口 / 份量",
+          "prompt": "左侧真板营养条渲染（标注示例数据）；右侧家庭档案/忌口/份量卡突出，说明可多人叠加参考。",
+          "description": "真板营养条渲染（示例数据）+ 家庭档案卡",
+          "shot": "screen",
+          "resource_ids": [
+            "r_board_nutrition_family"
+          ]
+        },
+        {
+          "id": "s08b",
+          "role": "proof",
+          "text": "只记确认餐次；营养粗估 ±30%",
+          "prompt": "左侧营养条与「只记确认餐次」提示；右侧显示粗估 ±30%、非医疗、下一顿缺什么。",
+          "description": "营养条 + 下一顿缺口推荐高亮",
+          "shot": "screen",
+          "resource_ids": [
+            "r_board_nutrition_estimate"
+          ]
+        },
+        {
+          "id": "s08c",
+          "role": "proof",
+          "text": "说错能改、能删，不编造",
+          "prompt": "卡片切换为「可改份数 / 删上一顿 / 清空记录」；标注本地存储、不含照片与音频。",
+          "description": "改/删操作提示 + 本地存储说明",
+          "shot": "screen",
+          "resource_ids": [
+            "r_board_nutrition_edit"
+          ]
+        },
+        {
+          "id": "s09a",
+          "role": "proof",
+          "text": "带上下文：烹饪 / 饮食记忆 / 巡检",
+          "prompt": "左侧真板硬件实拍；右侧三条问答卡（鸡蛋煎多久/今天吃了什么/刚才巡检怎么样）逐条弹出。",
+          "description": "真板硬件实拍 + 三条问答卡逐条出现",
+          "shot": "closeup",
+          "resource_ids": [
+            "r_board_hardware_qa"
+          ]
+        },
+        {
+          "id": "s09b",
+          "role": "proof",
+          "text": "自动带入当前厨房状态",
+          "prompt": "三个上下文 chip 高亮：当前菜/步骤、食材池、计时、巡检状态、饮食记忆。",
+          "description": "上下文 chips 高亮（当前菜/食材池/计时/巡检状态）",
+          "shot": "closeup",
+          "resource_ids": [
+            "r_board_hardware_ctx"
+          ]
+        },
+        {
+          "id": "s09c",
+          "role": "proof",
+          "text": "顺序多轮 + USB 近端打断已验证",
+          "prompt": "底部边界框高亮「顺序多轮 + QA USB 近端打断已验证」。",
+          "description": "边界框：已验证项高亮",
+          "shot": "closeup",
+          "resource_ids": [
+            "r_board_hardware_multi"
+          ]
+        },
+        {
+          "id": "s09d",
+          "role": "proof",
+          "text": "内置麦声学打断未通过，如实说明",
+          "prompt": "边界框用红色标注「内置麦声学打断 2026-12-27 复测未通过 — 不宣称随时打断」。",
+          "description": "边界框：未通过项红色标注",
+          "shot": "closeup",
+          "resource_ids": [
+            "r_board_hardware_boundary"
+          ]
+        },
+        {
+          "id": "s10a",
+          "role": "payoff",
+          "text": "动作 → 验证 → 带图事件 → SHA-256",
+          "prompt": "左侧 live 管理台记录与报告放大到顶部审计统计与哈希链状态；右侧四步流程。",
+          "description": "live 管理台记录与报告上部（审计总数/哈希链 OK）",
+          "shot": "screen",
+          "resource_ids": [
+            "r_admin_records_hash"
+          ]
+        },
+        {
+          "id": "s10b",
+          "role": "payoff",
+          "text": "可回看/复核/导出；低光 unknown + 省电",
+          "prompt": "镜头下移：5 条照片不一致人工复核、导出按钮；底部叠「低光 unknown + 夜间自动休眠省电」。",
+          "description": "live 管理台记录列表 + 5 条不一致复核 + 低光/省电提示",
+          "shot": "screen",
+          "resource_ids": [
+            "r_admin_records_lowlight"
+          ]
+        },
+        {
+          "id": "s11a",
+          "role": "proof",
+          "text": "不是 API 套壳：板端听看 + MiniCPM",
+          "prompt": "架构一页图先高亮板端边缘层与本地/云端 MiniCPM 路由，保持docs-derived架构图原样。",
+          "description": "架构图上半：板端边缘层 + 本地/云端 MiniCPM 层依次高亮",
+          "shot": "closeup",
+          "resource_ids": [
+            "r_architecture"
+          ]
+        },
+        {
+          "id": "s11b",
+          "role": "proof",
+          "text": "确定性闭环：菜谱 / 计时 / 任务栈 / 兜底",
+          "prompt": "镜头推到下方确定性闭环：结构化判定 → 状态机 → 风险分级 → 分级动作 → 哈希链；底部菜谱 163 道。",
+          "description": "架构图下半：确定性闭环流程放大高亮",
+          "shot": "closeup",
+          "resource_ids": [
+            "r_architecture_loop"
+          ]
+        },
+        {
+          "id": "s12a",
+          "role": "payoff",
+          "text": "一个 Agent，3 个技能，帮你打理厨房",
+          "prompt": "Logo + 「一个 Agent，3 个技能，帮你打理厨房」+ 巡检/烹饪/语音三标签；背景真实厨房静帧虚化。",
+          "description": "品牌收尾：Logo + 3 技能记忆点",
+          "shot": "closeup",
+          "resource_ids": [
+            "r_outro"
+          ]
+        },
+        {
+          "id": "s12b",
+          "role": "cta",
+          "text": "开源仓库 github.com/JaceHo/ZaoLing",
+          "prompt": "画面中心唯一 CTA 条「开源仓库 github.com/JaceHo/ZaoLing」+ MIT 许可/可复跑测试/证据链；不叠第二个 CTA。",
+          "description": "唯一 CTA 条 + MIT / 可复跑说明",
+          "shot": "closeup",
+          "resource_ids": [
+            "r_outro_repo"
+          ]
+        }
+      ]
+    },
+    "storyboard": {
+      "rows": [
+        {
+          "id": "s01a",
+          "role": "hook",
+          "shot": "closeup",
+          "transition": "cut",
+          "resources": [
+            "r_kitchen"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s01b",
+          "role": "context",
+          "shot": "closeup",
+          "transition": "cut",
+          "resources": [
+            "r_kitchen_skills"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s02a",
+          "role": "context",
+          "shot": "screen",
+          "transition": "cut",
+          "resources": [
+            "r_kitchen_overview"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s02b",
+          "role": "proof",
+          "shot": "screen",
+          "transition": "cut",
+          "resources": [
+            "r_admin_home_thumb",
+            "r_capture_wide",
+            "r_control_wide_ctx",
+            "r_food_mosaic"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s03a",
+          "role": "proof",
+          "shot": "screen",
+          "transition": "cut",
+          "resources": [
+            "r_admin_remote"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s03b",
+          "role": "proof",
+          "shot": "screen",
+          "transition": "cut",
+          "resources": [
+            "r_admin_remote_targets"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s03c",
+          "role": "proof",
+          "shot": "screen",
+          "transition": "cut",
+          "resources": [
+            "r_admin_remote_unknown"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s04a",
+          "role": "proof",
+          "shot": "screen",
+          "transition": "cut",
+          "resources": [
+            "r_capture_mobile"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s04b",
+          "role": "proof",
+          "shot": "screen",
+          "transition": "cut",
+          "resources": [
+            "r_capture_mobile_multi",
+            "r_capture_list"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s04c",
+          "role": "proof",
+          "shot": "screen",
+          "transition": "cut",
+          "resources": [
+            "r_capture_list",
+            "r_control_wide"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s05a",
+          "role": "proof",
+          "shot": "closeup",
+          "transition": "cut",
+          "resources": [
+            "r_board_screen"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s05b",
+          "role": "proof",
+          "shot": "closeup",
+          "transition": "cut",
+          "resources": [
+            "r_board_screen_alert"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s05c",
+          "role": "proof",
+          "shot": "closeup",
+          "transition": "cut",
+          "resources": [
+            "r_board_screen_confirm"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s06a",
+          "role": "proof",
+          "shot": "screen",
+          "transition": "cut",
+          "resources": [
+            "r_console_pool"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s06b",
+          "role": "proof",
+          "shot": "screen",
+          "transition": "cut",
+          "resources": [
+            "r_console_recommend",
+            "r_food_cabbage",
+            "r_food_eggs",
+            "r_food_meat",
+            "r_food_freezer"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s07a",
+          "role": "proof",
+          "shot": "closeup",
+          "transition": "cut",
+          "resources": [
+            "r_board_done_step"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s07b",
+          "role": "complication",
+          "shot": "closeup",
+          "transition": "cut",
+          "resources": [
+            "r_board_done_stack"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s08a",
+          "role": "proof",
+          "shot": "screen",
+          "transition": "cut",
+          "resources": [
+            "r_board_nutrition_family"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s08b",
+          "role": "proof",
+          "shot": "screen",
+          "transition": "cut",
+          "resources": [
+            "r_board_nutrition_estimate"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s08c",
+          "role": "proof",
+          "shot": "screen",
+          "transition": "cut",
+          "resources": [
+            "r_board_nutrition_edit"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s09a",
+          "role": "proof",
+          "shot": "closeup",
+          "transition": "cut",
+          "resources": [
+            "r_board_hardware_qa"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s09b",
+          "role": "proof",
+          "shot": "closeup",
+          "transition": "cut",
+          "resources": [
+            "r_board_hardware_ctx"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s09c",
+          "role": "proof",
+          "shot": "closeup",
+          "transition": "cut",
+          "resources": [
+            "r_board_hardware_multi"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s09d",
+          "role": "proof",
+          "shot": "closeup",
+          "transition": "cut",
+          "resources": [
+            "r_board_hardware_boundary"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s10a",
+          "role": "payoff",
+          "shot": "screen",
+          "transition": "cut",
+          "resources": [
+            "r_admin_records_hash"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s10b",
+          "role": "payoff",
+          "shot": "screen",
+          "transition": "cut",
+          "resources": [
+            "r_admin_records_lowlight"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s11a",
+          "role": "proof",
+          "shot": "closeup",
+          "transition": "cut",
+          "resources": [
+            "r_architecture"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s11b",
+          "role": "proof",
+          "shot": "closeup",
+          "transition": "cut",
+          "resources": [
+            "r_architecture_loop"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s12a",
+          "role": "payoff",
+          "shot": "closeup",
+          "transition": "cut",
+          "resources": [
+            "r_outro"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s12b",
+          "role": "cta",
+          "shot": "closeup",
+          "transition": "cut",
+          "resources": [
+            "r_outro_repo"
+          ],
+          "keypoint": ""
+        }
+      ],
+      "keypoint_count": 0
+    },
+    "showcase_keypoints": [
+      {
+        "time_s": 0.0,
+        "scene_id": "s01_hook",
+        "label": "一个 Agent，3 个技能，帮你打理厨房",
+        "why": "前 6 秒身份钩子：先立 3 技能厨房 Agent，不先讲灶热",
+        "source": "explicit"
+      },
+      {
+        "time_s": 6.0,
+        "scene_id": "s02_overview",
+        "label": "3 技能总览 + 管理台 / 手机 capture / control / 真实食材 4 个 live 缩略图",
+        "why": "把 3 技能与真实链路资产一次对齐",
+        "source": "explicit"
+      },
+      {
+        "time_s": 18.0,
+        "scene_id": "s03_patrol_auto",
+        "label": "live 管理台远程控制 Tab + 同帧三目标卡",
+        "why": "巡检技能 proof 1：当前视野边界 + unknown 口径",
+        "source": "explicit"
+      },
+      {
+        "time_s": 33.0,
+        "scene_id": "s04_patrol_manual",
+        "label": "手机 /capture 多图补拍 + 巡检补拍/补充食材隔离 + 真实食材缩略图 + /control",
+        "why": "巡检技能 proof 2：复杂多位置场景与场景隔离",
+        "source": "explicit"
+      },
+      {
+        "time_s": 61.0,
+        "scene_id": "s06_cook_pool",
+        "label": "食材池 + 2×2 真实冰箱/冻柜照片 + 163 道菜谱推荐",
+        "why": "烹饪技能核心 proof：真实食材到推荐",
+        "source": "explicit"
+      },
+      {
+        "time_s": 108.0,
+        "scene_id": "s09_voice",
+        "label": "带上下文自由问答 + 边界说明",
+        "why": "语音技能 proof：三类上下文问答与诚实边界",
+        "source": "explicit"
+      },
+      {
+        "time_s": 125.5,
+        "scene_id": "s10_evidence",
+        "label": "live 管理台记录与报告 + SHA-256 链 + 5 条不一致复核",
+        "why": "可信证据与可复核性",
+        "source": "explicit"
+      },
+      {
+        "time_s": 151.5,
+        "scene_id": "s12_outro",
+        "label": "唯一 CTA：开源仓库 github.com/JaceHo/ZaoLing",
+        "why": "片尾只留一个动作",
+        "source": "explicit"
+      }
+    ],
+    "showcase_keypoints_source": "explicit",
+    "audit": [
+      {
+        "module": "video_type",
+        "label": "视频类型（先判定）",
+        "status": "ready",
+        "evidence": "产品演示 / 教程 / 混合形式 / 1–5 分钟：教程 / 测评 / 深度口播",
+        "gaps": "—"
+      },
+      {
+        "module": "timeline",
+        "label": "Timeline 时间线",
+        "status": "ready",
+        "evidence": "30 scenes · 160.50s · hook → context → context → proof → proof → proof → proof → proof → proof → proof → proof → proof → proof → proof → proof → proof → complication → proof → proof → proof → proof → proof → proof → proof → payoff → payoff → proof → proof → payoff → cta · 1920x1080@24fps",
+        "gaps": "—"
+      },
+      {
+        "module": "audio",
+        "label": "Audio 声音",
+        "status": "ready",
+        "evidence": "modes=voice+music · BGM · ducking 30/30 · -14.9 LUFS · TP -1.5 dBTP",
+        "gaps": "—"
+      },
+      {
+        "module": "scripts",
+        "label": "Scripts 脚本",
+        "status": "ready",
+        "evidence": "VO 30/30 · 屏幕文字 30/30 · 字幕 30/30",
+        "gaps": "—"
+      },
+      {
+        "module": "scenes",
+        "label": "Scenes 文本 + Prompt",
+        "status": "ready",
+        "evidence": "text 30/30 · prompt 30/30",
+        "gaps": "—"
+      },
+      {
+        "module": "storyboard",
+        "label": "Storyboard 分镜",
+        "status": "ready",
+        "evidence": "镜头 30/30 · 转场 30/30 · s01a:closeup → s01b:closeup → s02a:screen → s02b:screen → s03a:screen → s03b:screen → s03c:screen → s04a:screen → s04b:screen → s04c:screen → s05a:closeup → s05b:closeup → s05c:closeup → s06a:screen → s06b:screen → s07a:closeup → s07b:closeup → s08a:screen → s08b:screen → s08c:screen → s09a:closeup → s09b:closeup → s09c:closeup → s09d:closeup → s10a:screen → s10b:screen → s11a:closeup → s11b:closeup → s12a:closeup → s12b:closeup",
+        "gaps": "—"
+      },
+      {
+        "module": "showcase_keypoints",
+        "label": "Showcase 关键点",
+        "status": "ready",
+        "evidence": "8 个（显式）· s01_hook @0s 一个 Agent，3 个技能，帮你打理厨房；s02_overview @6s 3 技能总览 + 管理台 / 手机 capture / control / 真实食材 4 个 live 缩略图；s03_patrol_auto @18s live 管理台远程控制 Tab + 同帧三目标卡；s04_patrol_manual @33s 手机 /capture 多图补拍 + 巡检补拍/补充食材隔离 + 真实食材缩略图 + /control；s06_cook_pool @61s 食材池 + 2×2 真实冰箱/冻柜照片 + 163 道菜谱推荐",
+        "gaps": "—"
+      }
+    ],
+    "status": "ready"
+  },
+  "lambda": 0.5,
+  "beta": 0.15,
+  "L_VXO": 0.0757,
+  "L_raw": 0.0757,
+  "grade": "healthy",
+  "gate": {
+    "pass": true,
+    "gate_fail": false,
+    "p0": [],
+    "p1": [],
+    "penalty": 0.0,
+    "p0_penalty": 0.0,
+    "p1_penalty": 0
+  },
+  "coverage": 0.9955,
+  "confidence": "high",
+  "evidence_grade": "E1-measured",
+  "feature_coverage": 1.0,
+  "low_coverage": false,
+  "plan_only": false,
+  "L_top": {
+    "loss": 0.0529,
+    "coverage": 1.0,
+    "confidence": "high",
+    "components": {
+      "promise_clarity": {
+        "name": "promise_clarity",
+        "score": 0.955,
+        "loss": 0.045,
+        "weight": 0.1415,
+        "normalized_weight": 0.1415,
+        "contribution": 0.0064,
+        "available": true,
+        "source": "structural",
+        "details": {
+          "promise": "灶灵用一个 Agent、3 个技能帮你打理厨房，真实 live 页面与证据链可复核",
+          "promise_score": 0.9,
+          "audience_score": 1.0,
+          "objective": "建立信任"
+        },
+        "evidence": []
+      },
+      "hook_strength": {
+        "name": "hook_strength",
+        "score": 0.9239,
+        "loss": 0.0761,
+        "weight": 0.2075,
+        "normalized_weight": 0.2075,
+        "contribution": 0.0158,
+        "available": true,
+        "source": "features+structural",
+        "details": {
+          "hook_beat_id": "s01a",
+          "hook_role": "hook",
+          "hook_start_s": 0.0,
+          "hook_duration_s": 3.4,
+          "attention_feature": 0.9,
+          "structural_components": {
+            "0": 1.0,
+            "1": 0.6,
+            "2": 1.0,
+            "3": 1.0,
+            "4": 0.9
+          }
+        },
+        "evidence": []
+      },
+      "story_arc": {
+        "name": "story_arc",
+        "score": 1.0,
+        "loss": 0.0,
+        "weight": 0.1415,
+        "normalized_weight": 0.1415,
+        "contribution": 0.0,
+        "available": true,
+        "source": "structural",
+        "details": {
+          "role_sequence": [
+            "hook",
+            "context",
+            "context",
+            "proof",
+            "proof",
+            "proof",
+            "proof",
+            "proof",
+            "proof",
+            "proof",
+            "proof",
+            "proof",
+            "proof",
+            "proof",
+            "proof",
+            "proof",
+            "complication",
+            "proof",
+            "proof",
+            "proof",
+            "proof",
+            "proof",
+            "proof",
+            "proof",
+            "payoff",
+            "payoff",
+            "proof",
+            "proof",
+            "payoff",
+            "cta"
+          ],
+          "role_coverage": 1.0,
+          "ordering_score": 1.0,
+          "spine_score": 1.0,
+          "checks": {
+            "hook": 1.0,
+            "context": 1.0,
+            "proof_or_turn": 1.0,
+            "payoff": 1.0,
+            "ending": 1.0
+          }
+        },
+        "evidence": []
+      },
+      "pacing_retention": {
+        "name": "pacing_retention",
+        "score": 0.8814,
+        "loss": 0.1186,
+        "weight": 0.1415,
+        "normalized_weight": 0.1415,
+        "contribution": 0.0168,
+        "available": true,
+        "source": "features+structural",
+        "details": {
+          "actual_duration_s": 160.5,
+          "target_duration_s": 160.5,
+          "duration_fit": 1.0,
+          "first5_score": 0.7,
+          "long_scene_ratio": 0.0,
+          "rhythm_score": 0.85,
+          "retention_proxy": 0.79,
+          "avg_scene_duration_s": 5.35,
+          "timing_estimated_count": 0
+        },
+        "evidence": []
+      },
+      "proof_truth": {
+        "name": "proof_truth",
+        "score": 0.9891,
+        "loss": 0.0109,
+        "weight": 0.1472,
+        "normalized_weight": 0.1472,
+        "contribution": 0.0016,
+        "available": true,
+        "source": "structural",
+        "details": {
+          "claims_score": 1.0,
+          "proof_points_score": 1.0,
+          "demo_integrity_score": 0.964,
+          "n_claims": 9,
+          "n_proof_points": 5,
+          "project_is_demo": true,
+          "ai_expected": false
+        },
+        "evidence": []
+      },
+      "cta_end": {
+        "name": "cta_end",
+        "score": 0.8575,
+        "loss": 0.1425,
+        "weight": 0.0792,
+        "normalized_weight": 0.0792,
+        "contribution": 0.0113,
+        "available": true,
+        "source": "structural",
+        "details": {
+          "end_role": "cta",
+          "has_cta": true,
+          "cta_beats": 1,
+          "cta_text": "GitHub 搜索 JaceHo/ZaoLing 看开源仓库 开源仓库 GitHub 搜索 JaceHo 斜杠 ZaoLing。 开源仓库 github.com/JaceHo/ZaoLing",
+          "cta_specificity": 0.4
+        },
+        "evidence": [
+          {
+            "code": "cta_too_long",
+            "message": "ending beat is 5.4s; trim to 2-3s",
+            "severity": "info"
+          }
+        ]
+      },
+      "platform_fit": {
+        "name": "platform_fit",
+        "score": 1.0,
+        "loss": 0.0,
+        "weight": 0.0943,
+        "normalized_weight": 0.0943,
+        "contribution": 0.0,
+        "available": true,
+        "source": "structural",
+        "details": {
+          "platform": "competition",
+          "expected_aspect": "16:9",
+          "actual_aspect": 1.778,
+          "aspect_score": 1.0,
+          "caption_coverage_ratio": 1.0,
+          "captions_burned": false,
+          "safe_zone": true,
+          "duration_s": 160.5
+        },
+        "evidence": []
+      },
+      "audio_design": {
+        "name": "audio_design",
+        "score": 0.9776,
+        "loss": 0.0224,
+        "weight": 0.0472,
+        "normalized_weight": 0.0472,
+        "contribution": 0.0011,
+        "available": true,
+        "source": "technical+structural",
+        "details": {
+          "loudness_lufs": -14.86,
+          "true_peak_db": -1.48,
+          "bgm_beats": 30,
+          "speech_fit_beats": 30
+        },
+        "evidence": []
+      }
+    }
+  },
+  "L_bottom": {
+    "loss": 0.0984,
+    "coverage": 0.991,
+    "confidence": "high",
+    "beta": 0.15,
+    "scene_loss": 0.1158,
+    "scene_coverage": 1.0,
+    "scene_weights_sum": 148.725,
+    "scene_components": {
+      "clarity": {
+        "loss": 0.0123,
+        "normalized_weight": 0.1799,
+        "contribution": 0.0022,
+        "available": true
+      },
+      "appeal": {
+        "loss": 0.0498,
+        "normalized_weight": 0.1564,
+        "contribution": 0.0078,
+        "available": true
+      },
+      "resource_fit": {
+        "loss": 0.0008,
+        "normalized_weight": 0.1799,
+        "contribution": 0.0001,
+        "available": true
+      },
+      "audio_sync": {
+        "loss": 0.0035,
+        "normalized_weight": 0.1369,
+        "contribution": 0.0005,
+        "available": true
+      },
+      "continuity": {
+        "loss": 0.0005,
+        "normalized_weight": 0.0978,
+        "contribution": 0.0001,
+        "available": true
+      },
+      "retention_risk": {
+        "loss": 0.0409,
+        "normalized_weight": 0.1369,
+        "contribution": 0.0056,
+        "available": true
+      },
+      "credibility": {
+        "loss": 0.008,
+        "normalized_weight": 0.1124,
+        "contribution": 0.0009,
+        "available": true
+      }
+    },
+    "technical": {
+      "loss": 0.0,
+      "coverage": 0.94,
+      "components": {
+        "resolution": {
+          "name": "resolution",
+          "score": 1.0,
+          "loss": 0.0,
+          "weight": 0.12,
+          "normalized_weight": 0.1277,
+          "contribution": 0.0,
+          "available": true,
+          "source": "structural",
+          "details": {},
+          "evidence": []
+        },
+        "fps": {
+          "name": "fps",
+          "score": 1.0,
+          "loss": 0.0,
+          "weight": 0.08,
+          "normalized_weight": 0.0851,
+          "contribution": 0.0,
+          "available": true,
+          "source": "structural",
+          "details": {},
+          "evidence": []
+        },
+        "codecs": {
+          "name": "codecs",
+          "score": 1.0,
+          "loss": 0.0,
+          "weight": 0.1,
+          "normalized_weight": 0.1064,
+          "contribution": 0.0,
+          "available": true,
+          "source": "structural",
+          "details": {},
+          "evidence": []
+        },
+        "duration": {
+          "name": "duration",
+          "score": 1.0,
+          "loss": 0.0,
+          "weight": 0.12,
+          "normalized_weight": 0.1277,
+          "contribution": 0.0,
+          "available": true,
+          "source": "structural",
+          "details": {},
+          "evidence": []
+        },
+        "loudness": {
+          "name": "loudness",
+          "score": 1.0,
+          "loss": 0.0,
+          "weight": 0.16,
+          "normalized_weight": 0.1702,
+          "contribution": 0.0,
+          "available": true,
+          "source": "structural",
+          "details": {},
+          "evidence": []
+        },
+        "true_peak": {
+          "name": "true_peak",
+          "score": 1.0,
+          "loss": 0.0,
+          "weight": 0.08,
+          "normalized_weight": 0.0851,
+          "contribution": 0.0,
+          "available": true,
+          "source": "structural",
+          "details": {},
+          "evidence": []
+        },
+        "black_frames": {
+          "name": "black_frames",
+          "score": 1.0,
+          "loss": 0.0,
+          "weight": 0.1,
+          "normalized_weight": 0.1064,
+          "contribution": 0.0,
+          "available": true,
+          "source": "structural",
+          "details": {},
+          "evidence": []
+        },
+        "silence": {
+          "name": "silence",
+          "score": 1.0,
+          "loss": 0.0,
+          "weight": 0.08,
+          "normalized_weight": 0.0851,
+          "contribution": 0.0,
+          "available": true,
+          "source": "structural",
+          "details": {},
+          "evidence": []
+        },
+        "captions": {
+          "name": "captions",
+          "score": 1.0,
+          "loss": 0.0,
+          "weight": 0.1,
+          "normalized_weight": 0.1064,
+          "contribution": 0.0,
+          "available": true,
+          "source": "structural",
+          "details": {},
+          "evidence": []
+        },
+        "av_sync": {
+          "name": "av_sync",
+          "score": null,
+          "loss": null,
+          "weight": 0.06,
+          "normalized_weight": 0.0,
+          "contribution": null,
+          "available": false,
+          "source": "structural",
+          "details": {},
+          "evidence": []
+        }
+      },
+      "evidence": [],
+      "source": "technical"
+    },
+    "scenes": [
+      {
+        "beat_id": "s01a",
+        "role": "hook",
+        "start_s": 0.0,
+        "end_s": 3.4,
+        "duration_s": 3.4,
+        "estimated_duration": false,
+        "importance": 1.0,
+        "loss": 0.0789,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.964,
+            "loss": 0.036,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0065,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 12.7,
+              "ost_units": 9.7,
+              "vo_per_s": 3.72
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.78,
+            "loss": 0.22,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0344,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.8,
+                "emotion": 0.64,
+                "attention": 0.9
+              },
+              "structural_proxy": 0.55
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_kitchen",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "actual_footage",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 2.96,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.78,
+            "loss": 0.22,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0301,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.9,
+              "retention_risk_feature": 0.22,
+              "duration_s": 3.4
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.93,
+            "loss": 0.07,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0079,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.86
+            },
+            "evidence": []
+          }
+        },
+        "weight": 3.4,
+        "weight_share": 0.0229
+      },
+      {
+        "beat_id": "s01b",
+        "role": "context",
+        "start_s": 3.4,
+        "end_s": 6.0,
+        "duration_s": 2.6,
+        "estimated_duration": false,
+        "importance": 1.0,
+        "loss": 0.095,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.952,
+            "loss": 0.048,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0086,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 10.7,
+              "ost_units": 10.7,
+              "vo_per_s": 4.1
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.74,
+            "loss": 0.26,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0407,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.78,
+                "emotion": 0.6,
+                "attention": 0.84
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_kitchen_skills",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "actual_footage",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 2.33,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.74,
+            "loss": 0.26,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0356,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.84,
+              "retention_risk_feature": 0.26,
+              "duration_s": 2.6
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.91,
+            "loss": 0.09,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0101,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.82
+            },
+            "evidence": []
+          }
+        },
+        "weight": 2.6,
+        "weight_share": 0.0175
+      },
+      {
+        "beat_id": "s02a",
+        "role": "context",
+        "start_s": 6.0,
+        "end_s": 10.4,
+        "duration_s": 4.4,
+        "estimated_duration": false,
+        "importance": 1.0,
+        "loss": 0.1115,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.928,
+            "loss": 0.072,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.013,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 15.0,
+              "ost_units": 9.7,
+              "vo_per_s": 3.41
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.7,
+            "loss": 0.3,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0469,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.78,
+                "emotion": 0.52,
+                "attention": 0.8
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_kitchen_overview",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "actual_footage",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 4.28,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.68,
+            "loss": 0.32,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0438,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.8,
+              "retention_risk_feature": 0.32,
+              "duration_s": 4.4
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.93,
+            "loss": 0.07,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0079,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.86
+            },
+            "evidence": []
+          }
+        },
+        "weight": 4.4,
+        "weight_share": 0.0296
+      },
+      {
+        "beat_id": "s02b",
+        "role": "proof",
+        "start_s": 10.4,
+        "end_s": 18.0,
+        "duration_s": 7.6,
+        "estimated_duration": false,
+        "importance": 1.0,
+        "loss": 0.0964,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.916,
+            "loss": 0.084,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0151,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 27.0,
+              "ost_units": 10.3,
+              "vo_per_s": 3.55
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.7467,
+            "loss": 0.2533,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0396,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.84,
+                "emotion": 0.54,
+                "attention": 0.86
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_admin_home_thumb",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "screen_recording",
+                  "notes": []
+                },
+                {
+                  "id": "r_capture_wide",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "screen_recording",
+                  "notes": []
+                },
+                {
+                  "id": "r_control_wide_ctx",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "screen_recording",
+                  "notes": []
+                },
+                {
+                  "id": "r_food_mosaic",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "actual_footage",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 7.37,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.72,
+            "loss": 0.28,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0383,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.86,
+              "retention_risk_feature": 0.28,
+              "duration_s": 7.6
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.97,
+            "loss": 0.03,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0034,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 4,
+              "credibility_feature": 0.94
+            },
+            "evidence": []
+          }
+        },
+        "weight": 7.6,
+        "weight_share": 0.0511
+      },
+      {
+        "beat_id": "s03a",
+        "role": "proof",
+        "start_s": 18.0,
+        "end_s": 24.3,
+        "duration_s": 6.3,
+        "estimated_duration": false,
+        "importance": 1.0,
+        "loss": 0.1173,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.928,
+            "loss": 0.072,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.013,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 22.0,
+              "ost_units": 10.0,
+              "vo_per_s": 3.49
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.6867,
+            "loss": 0.3133,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.049,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.78,
+                "emotion": 0.42,
+                "attention": 0.86
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_admin_remote",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "screen_recording",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 0.9,
+            "loss": 0.1,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0137,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 5.1,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.72,
+            "loss": 0.28,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0383,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.86,
+              "retention_risk_feature": 0.28,
+              "duration_s": 6.3
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.97,
+            "loss": 0.03,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0034,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.94
+            },
+            "evidence": []
+          }
+        },
+        "weight": 6.3,
+        "weight_share": 0.0424
+      },
+      {
+        "beat_id": "s03b",
+        "role": "proof",
+        "start_s": 24.3,
+        "end_s": 27.4,
+        "duration_s": 3.1,
+        "estimated_duration": false,
+        "importance": 1.0,
+        "loss": 0.1243,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.952,
+            "loss": 0.048,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0086,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 11.0,
+              "ost_units": 9.0,
+              "vo_per_s": 3.55
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.6467,
+            "loss": 0.3533,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0553,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.72,
+                "emotion": 0.4,
+                "attention": 0.82
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_admin_remote_targets",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "screen_recording",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 0.9,
+            "loss": 0.1,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0137,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 2.55,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.7,
+            "loss": 0.3,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0411,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.82,
+              "retention_risk_feature": 0.3,
+              "duration_s": 3.1
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.95,
+            "loss": 0.05,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0056,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.9
+            },
+            "evidence": []
+          }
+        },
+        "weight": 3.1,
+        "weight_share": 0.0208
+      },
+      {
+        "beat_id": "s03c",
+        "role": "proof",
+        "start_s": 27.4,
+        "end_s": 33.0,
+        "duration_s": 5.6,
+        "estimated_duration": false,
+        "importance": 1.0,
+        "loss": 0.1167,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.952,
+            "loss": 0.048,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0086,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 11.3,
+              "ost_units": 9.3,
+              "vo_per_s": 2.02
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.67,
+            "loss": 0.33,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0516,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.72,
+                "emotion": 0.45,
+                "attention": 0.84
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_admin_remote_unknown",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "screen_recording",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 0.9,
+            "loss": 0.1,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0137,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 4.51,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.72,
+            "loss": 0.28,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0383,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.84,
+              "retention_risk_feature": 0.28,
+              "duration_s": 5.6
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.96,
+            "loss": 0.04,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0045,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.92
+            },
+            "evidence": []
+          }
+        },
+        "weight": 5.6,
+        "weight_share": 0.0377
+      },
+      {
+        "beat_id": "s04a",
+        "role": "proof",
+        "start_s": 33.0,
+        "end_s": 37.1,
+        "duration_s": 4.1,
+        "estimated_duration": false,
+        "importance": 1.0,
+        "loss": 0.1043,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.928,
+            "loss": 0.072,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.013,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 16.0,
+              "ost_units": 11.0,
+              "vo_per_s": 3.9
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.69,
+            "loss": 0.31,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0485,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.78,
+                "emotion": 0.45,
+                "attention": 0.84
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_capture_mobile",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "screen_recording",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 3.99,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.72,
+            "loss": 0.28,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0383,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.84,
+              "retention_risk_feature": 0.28,
+              "duration_s": 4.1
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.96,
+            "loss": 0.04,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0045,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.92
+            },
+            "evidence": []
+          }
+        },
+        "weight": 4.1,
+        "weight_share": 0.0276
+      },
+      {
+        "beat_id": "s04b",
+        "role": "proof",
+        "start_s": 37.1,
+        "end_s": 41.9,
+        "duration_s": 4.8,
+        "estimated_duration": false,
+        "importance": 1.0,
+        "loss": 0.108,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.928,
+            "loss": 0.072,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.013,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 18.0,
+              "ost_units": 10.7,
+              "vo_per_s": 3.75
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.6833,
+            "loss": 0.3167,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0495,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.76,
+                "emotion": 0.45,
+                "attention": 0.84
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_capture_mobile_multi",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "screen_recording",
+                  "notes": []
+                },
+                {
+                  "id": "r_capture_list",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "screen_recording",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 4.66,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.7,
+            "loss": 0.3,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0411,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.84,
+              "retention_risk_feature": 0.3,
+              "duration_s": 4.8
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.96,
+            "loss": 0.04,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0045,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 2,
+              "credibility_feature": 0.92
+            },
+            "evidence": []
+          }
+        },
+        "weight": 4.8,
+        "weight_share": 0.0323
+      },
+      {
+        "beat_id": "s04c",
+        "role": "proof",
+        "start_s": 41.9,
+        "end_s": 46.0,
+        "duration_s": 4.1,
+        "estimated_duration": false,
+        "importance": 1.0,
+        "loss": 0.1272,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.94,
+            "loss": 0.06,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0108,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 17.0,
+              "ost_units": 12.0,
+              "vo_per_s": 4.15
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.66,
+            "loss": 0.34,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0532,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.72,
+                "emotion": 0.44,
+                "attention": 0.82
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_capture_list",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "screen_recording",
+                  "notes": []
+                },
+                {
+                  "id": "r_control_wide",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "screen_recording",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 3.99,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 0.8075,
+            "loss": 0.1925,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0188,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": [
+              {
+                "code": "same_asset_adjacent",
+                "message": "beat s04c reuses visual asset from previous beat",
+                "severity": "warn"
+              }
+            ]
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.7,
+            "loss": 0.3,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0411,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.82,
+              "retention_risk_feature": 0.3,
+              "duration_s": 4.1
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.97,
+            "loss": 0.03,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0034,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 2,
+              "credibility_feature": 0.94
+            },
+            "evidence": []
+          }
+        },
+        "weight": 4.1,
+        "weight_share": 0.0276
+      },
+      {
+        "beat_id": "s05a",
+        "role": "proof",
+        "start_s": 46.0,
+        "end_s": 49.1,
+        "duration_s": 3.1,
+        "estimated_duration": false,
+        "importance": 0.85,
+        "loss": 0.109,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.928,
+            "loss": 0.072,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.013,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 11.0,
+              "ost_units": 5.7,
+              "vo_per_s": 3.55
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.7133,
+            "loss": 0.2867,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0448,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.72,
+                "emotion": 0.56,
+                "attention": 0.86
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_board_screen",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "actual_footage",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 2.69,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.7,
+            "loss": 0.3,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0411,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.86,
+              "retention_risk_feature": 0.3,
+              "duration_s": 3.1
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.91,
+            "loss": 0.09,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0101,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.82
+            },
+            "evidence": []
+          }
+        },
+        "weight": 2.635,
+        "weight_share": 0.0177
+      },
+      {
+        "beat_id": "s05b",
+        "role": "proof",
+        "start_s": 49.1,
+        "end_s": 54.7,
+        "duration_s": 5.6,
+        "estimated_duration": false,
+        "importance": 0.85,
+        "loss": 0.0941,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.94,
+            "loss": 0.06,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0108,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 13.7,
+              "ost_units": 9.3,
+              "vo_per_s": 2.44
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.7667,
+            "loss": 0.2333,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0365,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.74,
+                "emotion": 0.68,
+                "attention": 0.88
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_board_screen_alert",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "actual_footage",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 4.77,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.74,
+            "loss": 0.26,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0356,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.88,
+              "retention_risk_feature": 0.26,
+              "duration_s": 5.6
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.9,
+            "loss": 0.1,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0112,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.8
+            },
+            "evidence": []
+          }
+        },
+        "weight": 4.76,
+        "weight_share": 0.032
+      },
+      {
+        "beat_id": "s05c",
+        "role": "proof",
+        "start_s": 54.7,
+        "end_s": 61.0,
+        "duration_s": 6.3,
+        "estimated_duration": false,
+        "importance": 0.85,
+        "loss": 0.1205,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.94,
+            "loss": 0.06,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0108,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 22.0,
+              "ost_units": 14.0,
+              "vo_per_s": 3.49
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.6533,
+            "loss": 0.3467,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0542,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.68,
+                "emotion": 0.48,
+                "attention": 0.8
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_board_screen_confirm",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "actual_footage",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 5.39,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.66,
+            "loss": 0.34,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0465,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.8,
+              "retention_risk_feature": 0.34,
+              "duration_s": 6.3
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.92,
+            "loss": 0.08,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.009,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.84
+            },
+            "evidence": []
+          }
+        },
+        "weight": 5.355,
+        "weight_share": 0.036
+      },
+      {
+        "beat_id": "s06a",
+        "role": "proof",
+        "start_s": 61.0,
+        "end_s": 68.3,
+        "duration_s": 7.3,
+        "estimated_duration": false,
+        "importance": 1.0,
+        "loss": 0.1034,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.928,
+            "loss": 0.072,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.013,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 26.0,
+              "ost_units": 11.0,
+              "vo_per_s": 3.56
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.72,
+            "loss": 0.28,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0438,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.8,
+                "emotion": 0.52,
+                "attention": 0.84
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_console_pool",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "screen_recording",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 7.05,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.7,
+            "loss": 0.3,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0411,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.84,
+              "retention_risk_feature": 0.3,
+              "duration_s": 7.3
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.95,
+            "loss": 0.05,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0056,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.9
+            },
+            "evidence": []
+          }
+        },
+        "weight": 7.3,
+        "weight_share": 0.0491
+      },
+      {
+        "beat_id": "s06b",
+        "role": "proof",
+        "start_s": 68.3,
+        "end_s": 76.0,
+        "duration_s": 7.7,
+        "estimated_duration": false,
+        "importance": 1.0,
+        "loss": 0.0917,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.916,
+            "loss": 0.084,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0151,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 26.6,
+              "ost_units": 11.7,
+              "vo_per_s": 3.46
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.7667,
+            "loss": 0.2333,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0365,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.84,
+                "emotion": 0.58,
+                "attention": 0.88
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_console_recommend",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "screen_recording",
+                  "notes": []
+                },
+                {
+                  "id": "r_food_cabbage",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "actual_footage",
+                  "notes": []
+                },
+                {
+                  "id": "r_food_eggs",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "actual_footage",
+                  "notes": []
+                },
+                {
+                  "id": "r_food_meat",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "actual_footage",
+                  "notes": []
+                },
+                {
+                  "id": "r_food_freezer",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "actual_footage",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 7.5,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.74,
+            "loss": 0.26,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0356,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.88,
+              "retention_risk_feature": 0.26,
+              "duration_s": 7.7
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.96,
+            "loss": 0.04,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0045,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 5,
+              "credibility_feature": 0.92
+            },
+            "evidence": []
+          }
+        },
+        "weight": 7.7,
+        "weight_share": 0.0518
+      },
+      {
+        "beat_id": "s07a",
+        "role": "proof",
+        "start_s": 76.0,
+        "end_s": 84.0,
+        "duration_s": 8.0,
+        "estimated_duration": false,
+        "importance": 0.85,
+        "loss": 0.1228,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.916,
+            "loss": 0.084,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0151,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 28.6,
+              "ost_units": 11.7,
+              "vo_per_s": 3.58
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.6667,
+            "loss": 0.3333,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0521,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.74,
+                "emotion": 0.46,
+                "attention": 0.8
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_board_done_step",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "actual_footage",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 8.02,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.66,
+            "loss": 0.34,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0465,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.8,
+              "retention_risk_feature": 0.34,
+              "duration_s": 8.0
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.92,
+            "loss": 0.08,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.009,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.84
+            },
+            "evidence": []
+          }
+        },
+        "weight": 6.8,
+        "weight_share": 0.0457
+      },
+      {
+        "beat_id": "s07b",
+        "role": "complication",
+        "start_s": 84.0,
+        "end_s": 92.0,
+        "duration_s": 8.0,
+        "estimated_duration": false,
+        "importance": 0.85,
+        "loss": 0.1251,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.928,
+            "loss": 0.072,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.013,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 31.0,
+              "ost_units": 12.0,
+              "vo_per_s": 3.88
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.6667,
+            "loss": 0.3333,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0521,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.7,
+                "emotion": 0.52,
+                "attention": 0.78
+              },
+              "structural_proxy": 0.55
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_board_done_stack",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "actual_footage",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 7.4,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.66,
+            "loss": 0.34,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0465,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.78,
+              "retention_risk_feature": 0.34,
+              "duration_s": 8.0
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.88,
+            "loss": 0.12,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0135,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.76
+            },
+            "evidence": []
+          }
+        },
+        "weight": 6.8,
+        "weight_share": 0.0457
+      },
+      {
+        "beat_id": "s08a",
+        "role": "proof",
+        "start_s": 92.0,
+        "end_s": 97.2,
+        "duration_s": 5.2,
+        "estimated_duration": false,
+        "importance": 0.85,
+        "loss": 0.1384,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.928,
+            "loss": 0.072,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.013,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 16.0,
+              "ost_units": 8.0,
+              "vo_per_s": 3.08
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.6333,
+            "loss": 0.3667,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0573,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.7,
+                "emotion": 0.44,
+                "attention": 0.76
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_board_nutrition_family",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "screen_recording",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 0.9,
+            "loss": 0.1,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0137,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 4.3,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.66,
+            "loss": 0.34,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0465,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.76,
+              "retention_risk_feature": 0.34,
+              "duration_s": 5.2
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.93,
+            "loss": 0.07,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0079,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.86
+            },
+            "evidence": []
+          }
+        },
+        "weight": 4.42,
+        "weight_share": 0.0297
+      },
+      {
+        "beat_id": "s08b",
+        "role": "proof",
+        "start_s": 97.2,
+        "end_s": 104.5,
+        "duration_s": 7.3,
+        "estimated_duration": false,
+        "importance": 0.85,
+        "loss": 0.1383,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.94,
+            "loss": 0.06,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0108,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 24.0,
+              "ost_units": 11.7,
+              "vo_per_s": 3.29
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.62,
+            "loss": 0.38,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0594,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.68,
+                "emotion": 0.42,
+                "attention": 0.76
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_board_nutrition_estimate",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "screen_recording",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 0.9,
+            "loss": 0.1,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0137,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 6.1,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.66,
+            "loss": 0.34,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0465,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.76,
+              "retention_risk_feature": 0.34,
+              "duration_s": 7.3
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.93,
+            "loss": 0.07,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0079,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.86
+            },
+            "evidence": []
+          }
+        },
+        "weight": 6.205,
+        "weight_share": 0.0417
+      },
+      {
+        "beat_id": "s08c",
+        "role": "proof",
+        "start_s": 104.5,
+        "end_s": 108.0,
+        "duration_s": 3.5,
+        "estimated_duration": false,
+        "importance": 0.85,
+        "loss": 0.1452,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.94,
+            "loss": 0.06,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0108,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 10.0,
+              "ost_units": 9.0,
+              "vo_per_s": 2.86
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.5933,
+            "loss": 0.4067,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0636,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.64,
+                "emotion": 0.42,
+                "attention": 0.72
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_board_nutrition_edit",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "screen_recording",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 0.9,
+            "loss": 0.1,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0137,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 2.94,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.64,
+            "loss": 0.36,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0493,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.72,
+              "retention_risk_feature": 0.36,
+              "duration_s": 3.5
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.93,
+            "loss": 0.07,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0079,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.86
+            },
+            "evidence": []
+          }
+        },
+        "weight": 2.975,
+        "weight_share": 0.02
+      },
+      {
+        "beat_id": "s09a",
+        "role": "proof",
+        "start_s": 108.0,
+        "end_s": 114.7,
+        "duration_s": 6.7,
+        "estimated_duration": false,
+        "importance": 0.85,
+        "loss": 0.1131,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.928,
+            "loss": 0.072,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.013,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 26.0,
+              "ost_units": 12.0,
+              "vo_per_s": 3.88
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.6867,
+            "loss": 0.3133,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.049,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.74,
+                "emotion": 0.5,
+                "attention": 0.82
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_board_hardware_qa",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "actual_footage",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 6.53,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.7,
+            "loss": 0.3,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0411,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.82,
+              "retention_risk_feature": 0.3,
+              "duration_s": 6.7
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.91,
+            "loss": 0.09,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0101,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.82
+            },
+            "evidence": []
+          }
+        },
+        "weight": 5.695,
+        "weight_share": 0.0383
+      },
+      {
+        "beat_id": "s09b",
+        "role": "proof",
+        "start_s": 114.7,
+        "end_s": 117.2,
+        "duration_s": 2.5,
+        "estimated_duration": false,
+        "importance": 0.85,
+        "loss": 0.12,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.94,
+            "loss": 0.06,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0108,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 10.0,
+              "ost_units": 10.0,
+              "vo_per_s": 4.0
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.6467,
+            "loss": 0.3533,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0553,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.7,
+                "emotion": 0.46,
+                "attention": 0.78
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_board_hardware_ctx",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "actual_footage",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 2.4,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.68,
+            "loss": 0.32,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0438,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.78,
+              "retention_risk_feature": 0.32,
+              "duration_s": 2.5
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.91,
+            "loss": 0.09,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0101,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.82
+            },
+            "evidence": []
+          }
+        },
+        "weight": 2.125,
+        "weight_share": 0.0143
+      },
+      {
+        "beat_id": "s09c",
+        "role": "proof",
+        "start_s": 117.2,
+        "end_s": 121.7,
+        "duration_s": 4.5,
+        "estimated_duration": false,
+        "importance": 0.85,
+        "loss": 0.116,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.94,
+            "loss": 0.06,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0108,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 15.7,
+              "ost_units": 12.7,
+              "vo_per_s": 3.48
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.64,
+            "loss": 0.36,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0563,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.68,
+                "emotion": 0.44,
+                "attention": 0.8
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_board_hardware_multi",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "actual_footage",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 4.36,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.7,
+            "loss": 0.3,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0411,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.8,
+              "retention_risk_feature": 0.3,
+              "duration_s": 4.5
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.93,
+            "loss": 0.07,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0079,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.86
+            },
+            "evidence": []
+          }
+        },
+        "weight": 3.825,
+        "weight_share": 0.0257
+      },
+      {
+        "beat_id": "s09d",
+        "role": "proof",
+        "start_s": 121.7,
+        "end_s": 125.5,
+        "duration_s": 3.8,
+        "estimated_duration": false,
+        "importance": 0.85,
+        "loss": 0.1068,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.952,
+            "loss": 0.048,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0086,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 15.0,
+              "ost_units": 14.0,
+              "vo_per_s": 3.95
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.6533,
+            "loss": 0.3467,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0542,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.68,
+                "emotion": 0.46,
+                "attention": 0.82
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_board_hardware_boundary",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "actual_footage",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 3.7,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.72,
+            "loss": 0.28,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0383,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.82,
+              "retention_risk_feature": 0.28,
+              "duration_s": 3.8
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.95,
+            "loss": 0.05,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0056,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.9
+            },
+            "evidence": []
+          }
+        },
+        "weight": 3.23,
+        "weight_share": 0.0217
+      },
+      {
+        "beat_id": "s10a",
+        "role": "payoff",
+        "start_s": 125.5,
+        "end_s": 133.0,
+        "duration_s": 7.5,
+        "estimated_duration": false,
+        "importance": 1.0,
+        "loss": 0.111,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.916,
+            "loss": 0.084,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0151,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 29.6,
+              "ost_units": 9.7,
+              "vo_per_s": 3.95
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.6533,
+            "loss": 0.3467,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0542,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.7,
+                "emotion": 0.42,
+                "attention": 0.84
+              },
+              "structural_proxy": 0.55
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_admin_records_hash",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "screen_recording",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 7.1,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.72,
+            "loss": 0.28,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0383,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.84,
+              "retention_risk_feature": 0.28,
+              "duration_s": 7.5
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.97,
+            "loss": 0.03,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0034,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.94
+            },
+            "evidence": []
+          }
+        },
+        "weight": 7.5,
+        "weight_share": 0.0504
+      },
+      {
+        "beat_id": "s10b",
+        "role": "payoff",
+        "start_s": 133.0,
+        "end_s": 137.5,
+        "duration_s": 4.5,
+        "estimated_duration": false,
+        "importance": 1.0,
+        "loss": 0.1195,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.928,
+            "loss": 0.072,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.013,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 16.6,
+              "ost_units": 12.7,
+              "vo_per_s": 3.7
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.62,
+            "loss": 0.38,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0594,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.66,
+                "emotion": 0.4,
+                "attention": 0.8
+              },
+              "structural_proxy": 0.55
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_admin_records_lowlight",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "screen_recording",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 4.23,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.68,
+            "loss": 0.32,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0438,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.8,
+              "retention_risk_feature": 0.32,
+              "duration_s": 4.5
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.97,
+            "loss": 0.03,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0034,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.94
+            },
+            "evidence": []
+          }
+        },
+        "weight": 4.5,
+        "weight_share": 0.0303
+      },
+      {
+        "beat_id": "s11a",
+        "role": "proof",
+        "start_s": 137.5,
+        "end_s": 144.4,
+        "duration_s": 6.9,
+        "estimated_duration": false,
+        "importance": 0.85,
+        "loss": 0.1467,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.892,
+            "loss": 0.108,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0194,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 18.3,
+              "ost_units": 11.3,
+              "vo_per_s": 2.65
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.62,
+            "loss": 0.38,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0594,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.7,
+                "emotion": 0.36,
+                "attention": 0.8
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_architecture",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "motion_graphic",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 6.39,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.66,
+            "loss": 0.34,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0465,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.8,
+              "retention_risk_feature": 0.34,
+              "duration_s": 6.9
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.81,
+            "loss": 0.19,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0214,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.9
+            },
+            "evidence": []
+          }
+        },
+        "weight": 5.865,
+        "weight_share": 0.0394
+      },
+      {
+        "beat_id": "s11b",
+        "role": "proof",
+        "start_s": 144.4,
+        "end_s": 151.5,
+        "duration_s": 7.1,
+        "estimated_duration": false,
+        "importance": 0.85,
+        "loss": 0.1467,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.904,
+            "loss": 0.096,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0173,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 27.6,
+              "ost_units": 14.0,
+              "vo_per_s": 3.89
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.6067,
+            "loss": 0.3933,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0615,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.68,
+                "emotion": 0.36,
+                "attention": 0.78
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_architecture_loop",
+                  "score": 1.0,
+                  "kind": "image",
+                  "evidence_type": "motion_graphic",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 6.6,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.66,
+            "loss": 0.34,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0465,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.78,
+              "retention_risk_feature": 0.34,
+              "duration_s": 7.1
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.81,
+            "loss": 0.19,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0214,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.9
+            },
+            "evidence": []
+          }
+        },
+        "weight": 6.035,
+        "weight_share": 0.0406
+      },
+      {
+        "beat_id": "s12a",
+        "role": "payoff",
+        "start_s": 151.5,
+        "end_s": 155.1,
+        "duration_s": 3.6,
+        "estimated_duration": false,
+        "importance": 1.0,
+        "loss": 0.1196,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.964,
+            "loss": 0.036,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0065,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 15.7,
+              "ost_units": 14.3,
+              "vo_per_s": 4.35
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.7467,
+            "loss": 0.2533,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0396,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.78,
+                "emotion": 0.64,
+                "attention": 0.82
+              },
+              "structural_proxy": 0.55
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 0.9,
+            "loss": 0.1,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.018,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_outro",
+                  "score": 0.9,
+                  "kind": "image",
+                  "evidence_type": "actual_footage",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 0.9,
+            "loss": 0.1,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0137,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 2.9,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.76,
+            "loss": 0.24,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0328,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.82,
+              "retention_risk_feature": 0.24,
+              "duration_s": 3.6
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.92,
+            "loss": 0.08,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.009,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.84
+            },
+            "evidence": []
+          }
+        },
+        "weight": 3.6,
+        "weight_share": 0.0242
+      },
+      {
+        "beat_id": "s12b",
+        "role": "cta",
+        "start_s": 155.1,
+        "end_s": 160.5,
+        "duration_s": 5.4,
+        "estimated_duration": false,
+        "importance": 1.0,
+        "loss": 0.1066,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.976,
+            "loss": 0.024,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.0043,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 12.9,
+              "ost_units": 10.6,
+              "vo_per_s": 2.4
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.7267,
+            "loss": 0.2733,
+            "weight": 0.1564,
+            "normalized_weight": 0.1564,
+            "contribution": 0.0428,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.76,
+                "emotion": 0.58,
+                "attention": 0.84
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 0.95,
+            "loss": 0.05,
+            "weight": 0.1799,
+            "normalized_weight": 0.1799,
+            "contribution": 0.009,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_outro_repo",
+                  "score": 0.95,
+                  "kind": "image",
+                  "evidence_type": "actual_footage",
+                  "notes": []
+                }
+              ],
+              "notes": []
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 0.9,
+            "loss": 0.1,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0137,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 4.36,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.0978,
+            "normalized_weight": 0.0978,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.78,
+            "loss": 0.22,
+            "weight": 0.1369,
+            "normalized_weight": 0.1369,
+            "contribution": 0.0301,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.84,
+              "retention_risk_feature": 0.22,
+              "duration_s": 5.4
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.94,
+            "loss": 0.06,
+            "weight": 0.1124,
+            "normalized_weight": 0.1124,
+            "contribution": 0.0067,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.88
+            },
+            "evidence": []
+          }
+        },
+        "weight": 5.4,
+        "weight_share": 0.0363
+      }
+    ]
+  },
+  "timeline": {
+    "duration_s": 160.5,
+    "n_scenes": 30,
+    "beats": [
+      {
+        "id": "s01a",
+        "role": "hook",
+        "start_s": 0.0,
+        "end_s": 3.4,
+        "duration_s": 3.4
+      },
+      {
+        "id": "s01b",
+        "role": "context",
+        "start_s": 3.4,
+        "end_s": 6.0,
+        "duration_s": 2.6
+      },
+      {
+        "id": "s02a",
+        "role": "context",
+        "start_s": 6.0,
+        "end_s": 10.4,
+        "duration_s": 4.4
+      },
+      {
+        "id": "s02b",
+        "role": "proof",
+        "start_s": 10.4,
+        "end_s": 18.0,
+        "duration_s": 7.6
+      },
+      {
+        "id": "s03a",
+        "role": "proof",
+        "start_s": 18.0,
+        "end_s": 24.3,
+        "duration_s": 6.3
+      },
+      {
+        "id": "s03b",
+        "role": "proof",
+        "start_s": 24.3,
+        "end_s": 27.4,
+        "duration_s": 3.1
+      },
+      {
+        "id": "s03c",
+        "role": "proof",
+        "start_s": 27.4,
+        "end_s": 33.0,
+        "duration_s": 5.6
+      },
+      {
+        "id": "s04a",
+        "role": "proof",
+        "start_s": 33.0,
+        "end_s": 37.1,
+        "duration_s": 4.1
+      },
+      {
+        "id": "s04b",
+        "role": "proof",
+        "start_s": 37.1,
+        "end_s": 41.9,
+        "duration_s": 4.8
+      },
+      {
+        "id": "s04c",
+        "role": "proof",
+        "start_s": 41.9,
+        "end_s": 46.0,
+        "duration_s": 4.1
+      },
+      {
+        "id": "s05a",
+        "role": "proof",
+        "start_s": 46.0,
+        "end_s": 49.1,
+        "duration_s": 3.1
+      },
+      {
+        "id": "s05b",
+        "role": "proof",
+        "start_s": 49.1,
+        "end_s": 54.7,
+        "duration_s": 5.6
+      },
+      {
+        "id": "s05c",
+        "role": "proof",
+        "start_s": 54.7,
+        "end_s": 61.0,
+        "duration_s": 6.3
+      },
+      {
+        "id": "s06a",
+        "role": "proof",
+        "start_s": 61.0,
+        "end_s": 68.3,
+        "duration_s": 7.3
+      },
+      {
+        "id": "s06b",
+        "role": "proof",
+        "start_s": 68.3,
+        "end_s": 76.0,
+        "duration_s": 7.7
+      },
+      {
+        "id": "s07a",
+        "role": "proof",
+        "start_s": 76.0,
+        "end_s": 84.0,
+        "duration_s": 8.0
+      },
+      {
+        "id": "s07b",
+        "role": "complication",
+        "start_s": 84.0,
+        "end_s": 92.0,
+        "duration_s": 8.0
+      },
+      {
+        "id": "s08a",
+        "role": "proof",
+        "start_s": 92.0,
+        "end_s": 97.2,
+        "duration_s": 5.2
+      },
+      {
+        "id": "s08b",
+        "role": "proof",
+        "start_s": 97.2,
+        "end_s": 104.5,
+        "duration_s": 7.3
+      },
+      {
+        "id": "s08c",
+        "role": "proof",
+        "start_s": 104.5,
+        "end_s": 108.0,
+        "duration_s": 3.5
+      },
+      {
+        "id": "s09a",
+        "role": "proof",
+        "start_s": 108.0,
+        "end_s": 114.7,
+        "duration_s": 6.7
+      },
+      {
+        "id": "s09b",
+        "role": "proof",
+        "start_s": 114.7,
+        "end_s": 117.2,
+        "duration_s": 2.5
+      },
+      {
+        "id": "s09c",
+        "role": "proof",
+        "start_s": 117.2,
+        "end_s": 121.7,
+        "duration_s": 4.5
+      },
+      {
+        "id": "s09d",
+        "role": "proof",
+        "start_s": 121.7,
+        "end_s": 125.5,
+        "duration_s": 3.8
+      },
+      {
+        "id": "s10a",
+        "role": "payoff",
+        "start_s": 125.5,
+        "end_s": 133.0,
+        "duration_s": 7.5
+      },
+      {
+        "id": "s10b",
+        "role": "payoff",
+        "start_s": 133.0,
+        "end_s": 137.5,
+        "duration_s": 4.5
+      },
+      {
+        "id": "s11a",
+        "role": "proof",
+        "start_s": 137.5,
+        "end_s": 144.4,
+        "duration_s": 6.9
+      },
+      {
+        "id": "s11b",
+        "role": "proof",
+        "start_s": 144.4,
+        "end_s": 151.5,
+        "duration_s": 7.1
+      },
+      {
+        "id": "s12a",
+        "role": "payoff",
+        "start_s": 151.5,
+        "end_s": 155.1,
+        "duration_s": 3.6
+      },
+      {
+        "id": "s12b",
+        "role": "cta",
+        "start_s": 155.1,
+        "end_s": 160.5,
+        "duration_s": 5.4
+      }
+    ],
+    "timing_issues": [],
+    "estimated_timing_count": 0
+  },
+  "fixes": []
+}

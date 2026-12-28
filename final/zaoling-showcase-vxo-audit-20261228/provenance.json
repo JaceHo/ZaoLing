@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "bundle": "zaoling-showcase-vxo-audit-20261228",
+  "exported_at": "2026-12-28T03:11:51Z",
+  "run_id": "20261228T031037Z-loss-945280",
+  "project_dir": "/Users/jace/code/zaoling",
+  "workspace_dir": "/Users/jace/code/zaoling/.vxo",
+  "git": {
+    "is_repo": true,
+    "toplevel": "/Users/jace/code/zaoling",
+    "commit": "beebf5a",
+    "branch": "main",
+    "dirty": true
+  },
+  "video": null,
+  "before_loss": {
+    "L_VXO": 0.1254,
+    "grade": "healthy",
+    "gate": "PASS",
+    "coverage": 0.9955,
+    "evidence_grade": "E1-measured"
+  },
+  "after_loss": {
+    "L_VXO": 0.0757,
+    "grade": "healthy",
+    "gate": "PASS",
+    "coverage": 0.9955,
+    "evidence_grade": "E1-measured"
+  },
+  "files": [
+    {
+      "name": "storyboard.md",
+      "source": ".vxo/optimize/storyboard.md",
+      "size_bytes": 19253
+    },
+    {
+      "name": "blueprint.md",
+      "source": ".vxo/optimize/blueprint.md",
+      "size_bytes": 4496
+    },
+    {
+      "name": "report.md",
+      "source": ".vxo/loss/report.md",
+      "size_bytes": 8124
+    },
+    {
+      "name": "manifest.json",
+      "source": ".vxo/optimize/optimized_manifest.json",
+      "size_bytes": 79237
+    },
+    {
+      "name": "changes.json",
+      "source": ".vxo/optimize/changes.json",
+      "size_bytes": 2088
+    }
+  ],
+  "workspace_artifacts_kept": [
+    ".vxo/ingest",
+    ".vxo/loss",
+    ".vxo/optimize",
+    ".vxo/runs",
+    ".vxo/memory"
+  ]
+}
