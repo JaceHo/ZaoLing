@@ -1,11 +1,11 @@
 # 灶灵 ZaoLing · 2026-12-28 完整成片候选与脚本（3 技能厨房 Agent · 30 拍 VXO 版）
 
-> 产物：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（**160.5s / 30 micro-beats / 1920×1080 / 24fps / H.264 + AAC 48kHz 立体声 / 32,789,441 bytes（31.27 MiB）**）
-> 校验：SHA-256 `e27204ab8d37de5b7671d1a6df72ef9827939410d942d402a6d0a88686a46643` · 分镜接触表 `video/storyboard_showcase_contact_sheet_20261228.png`（5×6 / 30 拍）· 字幕 `video/zaoling_showcase_20261228.zh.srt`（30 条，外挂不烧录）
-> VXO 审计：`docs/VXO-AUDIT-SHOWCASE-2026-12-28.md`（当前 `vxo-loss/1.1`：`L_VXO=0.0757`、`gate PASS / healthy`、`coverage 0.9955`、`E1-measured`；v1.1 新增 `idea_strength`，与旧 v1.0 的 0.0586 不可直接比大小；自动 67s 方案已拒绝）
+> 产物：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（**160.5s / 30 micro-beats / 1920×1080 / 24fps / H.264 + AAC 48kHz 立体声 / 33,224,483 bytes（31.69 MiB）**；**2026-12-29 重渲：s03a–c 已换入真板巡检屏实拍 `video/shots/02.mp4`**）
+> 校验：SHA-256 `164dbab075dee6b56d9be48a29e1c4c42438897f1817ffcc65953aaad1fff386` · 分镜接触表 `video/storyboard_showcase_contact_sheet_20261228.png`（5×6 / 30 拍）· 字幕 `video/zaoling_showcase_20261228.zh.srt`（30 条，外挂不烧录）
+> VXO 审计：`docs/VXO-AUDIT-SHOWCASE-2026-12-28.md`（上一版 12-28 `vxo-loss/1.1`：`L_VXO=0.0757`、`gate PASS / healthy`、`coverage 0.9955`、`E1-measured`，对应旧 hash `e27204ab…`；2026-12-29 换入 s03 真拍后时长/旁白/BGM 未变，但 VXO 需复测，不能把旧读数当新片实测）
 > CRO 审计：`docs/CRO-SHOWCASE-VIDEO-2026-12-28.md`（3 技能主线 / 8 个示意拍 / 诚实边界）
 > Live 素材溯源：`docs/LIVE-MEDIA-INGEST-2026-12-28.md` · `data/live_media_ingest_20261228.json` · 远程控制证据：`docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md` · `data/remote_control_evidence_20261228.json`
-> 定位：**3 技能厨房 Agent 成片候选**，不是终稿。主线是「一个 Agent，3 个技能，帮你打理厨房」：巡检（自动 / 手动多图）→ 烹饪（食材池 / 教学 / 家庭设置 / 营养 / 提醒 / 记忆）→ 语音（事实与自由问答 / 上下文）；管理台 / 远程控制 / 手机补拍 / 真实食材照片用 2026-12-28 live 页面与冰箱实拍照片穿插。仍缺的真板动态镜头用**画面内明确标注的 MOTION MIMIC** 补位：**8 拍 / 40.5s / 25.2%**（`s05a/b/c`、`s07b`、`s09a/b/c/d`）；文件名保留 `hybrid_draft`，因此 `scripts/review_packet.py` 的 F5 真板成片项仍保持 `pending=1`，不把示意补位冒充真板实拍。
+> 定位：**3 技能厨房 Agent 成片候选**，不是终稿。主线是「一个 Agent，3 个技能，帮你打理厨房」：巡检（自动 / 手动多图）→ 烹饪（食材池 / 教学 / 家庭设置 / 营养 / 提醒 / 记忆）→ 语音（事实与自由问答 / 上下文）；管理台 / 远程控制 / 手机补拍 / 真实食材照片用 2026-12-28 live 页面与冰箱实拍照片穿插。P0 `02.mp4` 已于 2026-12-29 补齐并接入 s03a–c（真板巡检屏实拍，三项 [OK] 全无隐患）；其余真板动态镜头仍用**画面内明确标注的 MOTION MIMIC** 补位：**8 拍 / 40.5s / 25.2%**（`s05a/b/c`、`s07b`、`s09a/b/c/d`）；P0 还剩 `04a / 04b / 05`，文件名保留 `hybrid_draft`，因此 `scripts/review_packet.py` 的 F5 真板成片项仍保持 `pending=1`。
 
 ## 1. 时间线 / 30 拍微切（保持 160.5s，按 VO 子句拆拍，每拍 ≤8s）
 
@@ -15,9 +15,9 @@
 | 2 | s01b | 0:02.8–0:06.0 | 3.2s | 片头 · 3 个技能 | 真实厨房静帧 + 3 个技能徽章依次弹出 | 巡检、烹饪、语音，都会。 | |
 | 3 | s02a | 0:06.0–0:10.4 | 4.4s | 总览 · 3 技能共用一块板 | 真实厨房静帧 + 3 技能卡逐项高亮 | 巡检看安全，烹饪管一餐，语音随时问； | |
 | 4 | s02b | 0:10.4–0:18.0 | 7.6s | 总览 · live 入口与真实食材 | 4 张 live 截图/照片依次放大（管理台 / `/capture` / `/control` / 真实食材） | 管理台、远程控制、手机补图和真实食材照片，都串在同一条链路上。 | |
-| 5 | s03a | 0:18.0–0:25.0 | 7.0s | 自动巡检 · 只看当前视野 | live 管理台远程控制 Tab + 同帧三目标卡依次点亮 | 自动巡检只看当前视野：同一帧看灶台、水槽、人在不在。 | |
-| 6 | s03b | 0:25.0–0:28.4 | 3.4s | 自动巡检 · 模型判断 → 状态机决策 | 结构化输出流程框 + 箭头 | 模型给判断，状态机做决定； | |
-| 7 | s03c | 0:28.4–0:33.0 | 4.6s | 自动巡检 · unknown 不假报 safe | live 管理台截图 + unknown 边界/低光休眠卡 | 看不清就报 unknown，不假报 safe。 | |
+| 5 | s03a | 0:18.0–0:25.0 | 7.0s | 自动巡检 · 只看当前视野 | **真板巡检屏实拍** `02.mp4`（0–7s，裁切/去抖/降噪）+ 三目标全 [OK] 卡 | 自动巡检只看当前视野：同一帧看灶台、水槽、人在不在。 | |
+| 6 | s03b | 0:25.0–0:28.4 | 3.4s | 自动巡检 · 模型判断 → 状态机决策 | **真板实拍续段** `02.mp4`（7.0–10.4s）+ MiniCPM→状态机两卡 | 模型给判断，状态机做决定； | |
+| 7 | s03c | 0:28.4–0:33.0 | 4.6s | 自动巡检 · unknown 不假报 safe | **真板实拍续段** `02.mp4`（10.1–14.7s，20:47 刷新仍全 [OK]）+ unknown 边界卡 | 看不清就报 unknown，不假报 safe。 | |
 | 8 | s04a | 0:33.0–0:37.1 | 4.1s | 手动巡检 · 手机多图补拍 | live 手机 `/capture` 放大到一次选多张 | 看不到或想补多个位置，就点手动巡检： | |
 | 9 | s04b | 0:37.1–0:41.9 | 4.8s | 手动巡检 · 多图合并成一份报告 | 3 张补拍卡 → 1 份报告流程示意 + live 已收记录 | 手机一次传多张灶台、水槽，合并成一份报告； | |
 | 10 | s04c | 0:41.9–0:46.0 | 4.1s | 手动巡检 · 巡检补拍 / 补充食材隔离 | 两行场景隔离卡 + 真实 `/capture`、`/control` 缩略图 | 补图页把巡检补拍和补充食材分开。 | |
@@ -126,14 +126,13 @@ video/zaoling_showcase_20261228.zh.srt
 | s05a/b/c 巡检判定→确认（`patrol_loop`） | 46.0–61.0s（3.1+5.6+6.3s） | 3 拍 | MOTION MIMIC：live 2026-12-28 板端屏 + 条件卡/三端动作/确认交互示意 | `MOTION MIMIC` / `示意补位`；「安全边界：确认必须在设备旁；手机远程确认仍为规划中，不冒充已实现」；`/control` 只做远程查看与控制 |
 | s07b 烹饪任务栈（`cook_teach`） | 84.0–92.0s（8.0s） | 1 拍 | MOTION MIMIC：真实板端静帧 + 任务挂起/恢复双卡示意 | pill `交互示意 · 真拍待补`；「任务栈实现与单测已入库；真人语音验收录屏待补拍」 |
 | s09a–d 语音上下文问答（`voice`） | 108.0–125.5s（6.7+2.5+4.5+3.8s） | 4 拍 | MOTION MIMIC：真实板端硬件静帧 + 对话气泡/上下文/验证/红色未通过卡 | 画面内 `示意补位`；「语音交互为标注示意；真板动态片段待补拍」；边界说明「已验证：顺序多轮 + QA USB 近端随时打断；未通过：内置麦声学打断（2026-12-27 复测）」 |
-| s03a–c 自动巡检右侧三目标/流程 | 18.0–33.0s | 3 拍 | 结构化输出重构示意（非真板动态） | 左侧 live 管理台远程控制 Tab；底部「结构化输出重构示意 · 同帧三目标真板动态待补拍」 |
 | s10a 哈希链 | 125.5–133.0s | 1 拍 | 哈希链结构示意 | 「哈希链示意（SHA-256 · prev → next）」；左侧 live 管理台记录与报告（采集时 1558 条 / 5 条不一致标红） |
 
-合计明确标注的 `MOTION MIMIC` 为 **8 拍 / 40.5s（25.2%）**；其余 22 拍使用真实素材、真实 live 页面或自动生成架构图。营养条画面为示例数据（369 千卡等），标注 `示例数据 / ±30% 非医疗 / 只记确认餐次 / 可改可删`。
+合计明确标注的 `MOTION MIMIC` 为 **8 拍 / 40.5s（25.2%）**；其余 22 拍使用真实素材、真实 live 页面或自动生成架构图。**s03a–c（18.0–33.0s）已于 2026-12-29 从示意替换为真板巡检屏实拍 `video/shots/02.mp4`**：16:9 裁切放大、去抖、视频/音频降噪，20:46:18 → 20:47:10/20:47:33 自动巡检刷新；灶台 / 水槽 / 人在场逐条 `[OK] 未见厨房安全隐患`，`本轮无新事件`；处理证据 `data/shot_02_processing_20261229.json`。营养条画面为示例数据（369 千卡等），标注 `示例数据 / ±30% 非医疗 / 只记确认餐次 / 可改可删`。
 
 ## 4. 仍缺的真板动态镜头（保持诚实边界）
 
-- **F5 P0**：`02.mp4`（同帧三目标动态）、`04a_danger_board.mp4`（danger 红屏/喊话）、`04b_phone_push.mp4`（真实手机推送脱敏）、`05.mp4`（设备旁「我在这里」确认降级）。
+- **F5 P0**：`02.mp4` 已于 2026-12-29 补齐并接入 s03a–c（真板巡检屏实拍，三项全 [OK]）；**仅剩** `04a_danger_board.mp4`（danger 红屏/喊话）、`04b_phone_push.mp4`（真实手机推送脱敏）、`05.mp4`（设备旁「我在这里」确认降级）。
 - **P1**：`03.mp4`（主动语音汇报）、`06_usb_barge.mp4`（QA USB 近端打断）、`07c_suspend_resume.mp4`（真人语音挂起/恢复）、`08_a.mp4`（证据链/审计动态）、手动巡检真板多图合并。
 - 口径不变：内置麦声学打断 2026-12-27 复测未通过；**近端输入路径支持随时打断**；手机远程确认仍是规划中，`/control` 只能讲远程查看/控制。
 - 03/05 已用 2026-12-28 live 管理台远程控制 Tab / 板端 640×480 当前屏幕；10 用 live 管理台记录与报告（哈希链 OK；5 条照片不一致主动标红复核，不藏未通过项）。
@@ -159,10 +158,10 @@ video/zaoling_showcase_20261228.zh.srt
 ```
 
 实测验收（2026-12-28 30 拍 VXO 版，音频修复轮后）：
-- 成片 `duration=160.500s`（≤180s），3852 帧，1920×1080，24fps，H.264 + AAC 48kHz 立体声；`size=32,789,441 bytes`（31.27 MiB）；`SHA-256=e27204ab…`；`ebur128` **-14.12 LUFS / -1.27 dBTP**；black 0.0 / silence 0.0042。
-- 30 拍全部按时间线落盘，旁白为 edge-tts-local `zf_xiaoxiao`（zh-CN-XiaoxiaoNeural, speed 1.10）30/30 句、`overflow_count=0`、VO 起始 +0.06s；BGM 为 `scripts/showcase_music.py` 原创分层配乐，预混 -20.5 LUFS + sidechain ducking + 最终 -14.12 LUFS / -1.27 dBTP；单拍最长 8.0s；外挂字幕 30 条，`captions_burned=false`，`caption_safe_zone=true`。
+- 成片 `duration=160.500s`（≤180s），3852 帧，1920×1080，24fps，H.264 + AAC 48kHz 立体声；`size=33,224,483 bytes`（31.69 MiB）；`SHA-256=164dbab0…`；混音日志 **-14.1 LUFS / -1.3 dBTP**；black 0.0 / silence 0.0042。
+- 30 拍全部按时间线落盘，旁白为 edge-tts-local `zf_xiaoxiao`（zh-CN-XiaoxiaoNeural, speed 1.10）30/30 句、`overflow_count=0`、VO 起始 +0.06s；BGM 为 `scripts/showcase_music.py` 原创分层配乐，预混 -20.5 LUFS + sidechain ducking + 最终 -14.1 LUFS / -1.3 dBTP；单拍最长 8.0s；外挂字幕 30 条，`captions_burned=false`，`caption_safe_zone=true`。
 - 接触表 `video/storyboard_showcase_contact_sheet_20261228.png` 为 5×6 / 30 拍中点抽帧。
 - VXO（`vxo-loss/1.1`，新增 `idea_strength`）：`L_VXO=0.0757`（`L_top=0.0545`，`L_bottom=0.0968`），`gate PASS / healthy`，`coverage 0.9955`，`E1-measured`；与旧 v1.0 读数 0.0586 口径不同，不直接相减；`audio_design` 无 `robotic_tts_provider` 告警；自动 optimizer 67s 方案已拒绝。
-- `final/zaoling-showcase-vxo-audit-20261228/final.mp4` 与主成片 SHA-256 一致（`e27204ab…`；`provenance.json` 记录的是本次 VXO 导出时的 git 快照，不改变成片哈希）。
+- `final/zaoling-showcase-vxo-audit-20261228/final.mp4` 是 2026-12-28 VXO 审计时的旧快照（SHA `e27204ab…`），**不等于** 2026-12-29 换入 s03 真拍后的主成片（主成片 SHA `164dbab0…`）；该目录内 web 预览已从新主成片重生成。VXO 新片读数待复测。
 - 保留 `hybrid_draft` 命名，`scripts/review_packet.py` F5 仍 `pending=1`；`--strict` 在补完真板动态终稿前预期 FAIL，不删项不造数。
 - `scripts/claims_lint.py` 通过（19 files，0 violations）；新增远程证据清单见 `docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`。

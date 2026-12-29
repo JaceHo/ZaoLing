@@ -64,6 +64,10 @@ def D(name: str) -> Path:
     return DATA / name
 
 
+def V(name: str) -> Path:
+    return ROOT / "video" / "shots" / name
+
+
 # ---------------------------------------------------------------------------
 # Micro-beat specs: 30 beats, 160.5s total (same 12 parent scenes).
 # s01a 2.8s + s01b 3.2s keeps hook <=3s and gives the 3-skill line enough room.
@@ -114,41 +118,46 @@ BEATS = [
         "takeaway": "管理台 / capture / control / 真实食材都在同一条链路上", "notes": "4 个 live 缩略图依次放大",
     },
     {
-        "id": "s03a", "parent": "s03_patrol_auto", "title": "自动巡检 · 只看当前视野", "duration": 7.0,
-        "role": "proof", "kicker": "巡检 · 自动", "accent": AMBER, "layout": "image_sidecards",
+        "id": "s03a", "parent": "s03_patrol_auto", "title": "自动巡检 · 只看当前视野（真板实拍）", "duration": 7.0,
+        "role": "proof", "kicker": "巡检 · 自动", "accent": AMBER, "layout": "board_video_bottom",
         "headline": "自动巡检：\n只看当前视野", "vo": "自动巡检只看当前视野：同一帧看灶台、水槽、人在不在。",
-        "on_screen_text": "自动巡检：只看当前视野",
-        "bg": A("live_admin_remote_20261228.png"), "images": [A("live_admin_remote_20261228.png")],
-        "image_label": "真实管理台 · 远程控制 Tab · live",
-        "sidecards": [("灶台", "锅具干烧风险 · warn", AMBER), ("水槽", "当前画面未见异常 · safe", ACCENT), ("人在场", "在家模式 · 提示确认", AMBER)],
-        "source_label": "2026-12-28 live 管理台",
-        "footer": "自动巡检处理当前视野：同帧看灶台 / 水槽 / 人在不在",
-        "mimic": False, "material": "live admin remote-control tab screenshot",
-        "takeaway": "自动巡检只看当前视野，同帧三目标", "notes": "live 管理台 + 同帧三目标卡依次点亮",
+        "on_screen_text": "自动巡检：同帧三目标 · 全部未见隐患",
+        "bg": A("board_patrol_safe_20261229.jpg"), "images": [A("board_patrol_safe_20261229.jpg")],
+        "video": V("02.mp4"), "video_start": 0.0,
+        "subline": "真板巡检屏实拍：20:46 → 20:47 刷新后仍全 [OK]",
+        "sidecards": [("灶台", "[OK] 未见厨房安全隐患", ACCENT), ("水槽", "[OK] 未见厨房安全隐患", ACCENT), ("人在场", "[OK] 未见厨房安全隐患", ACCENT)],
+        "source_label": "真板巡检屏实拍 · 2026-12-29",
+        "footer": "真板实拍：同帧三目标逐条 [OK]，本轮无新事件；20:47 刷新仍全 [OK]",
+        "mimic": False, "material": "real board patrol clip (2026-12-29) + all-OK status cards",
+        "takeaway": "自动巡检只看当前视野，同帧三目标逐条 [OK]", "notes": "真实板端巡检屏动态 + 三目标 [OK] 卡",
     },
     {
         "id": "s03b", "parent": "s03_patrol_auto", "title": "自动巡检 · 模型判断 → 状态机决策", "duration": 3.4,
-        "role": "proof", "kicker": "巡检 · 自动", "accent": ACCENT, "layout": "flow2",
+        "role": "proof", "kicker": "巡检 · 自动", "accent": ACCENT, "layout": "board_video_bottom",
         "headline": "模型判断 →\n状态机决策", "vo": "模型给判断，状态机做决定；",
         "on_screen_text": "模型判断 → 状态机决策",
-        "bg": A("live_admin_remote_20261228.png"),
-        "flow": [("MiniCPM", "结构化判断", AMBER), ("状态机", "跨帧 + 确定性规则", ACCENT)],
-        "source_label": "结构化输出流程示意", "footer": "模型给判断，确定性状态机做决定",
-        "mimic": False, "material": "structured-output flow diagram",
-        "takeaway": "MiniCPM 给结构化判断，状态机做决定", "notes": "流程框 + 箭头",
+        "bg": A("board_patrol_safe_20261229.jpg"), "images": [A("board_patrol_safe_20261229.jpg")],
+        "video": V("02.mp4"), "video_start": 7.0,
+        "subline": "真板实拍：自动巡检刷新，三项仍全 [OK]",
+        "sidecards": [("MiniCPM", "结构化判断", AMBER), ("状态机", "跨帧 + 确定性规则", ACCENT)],
+        "source_label": "真板巡检屏实拍 + 流程标注",
+        "footer": "真板实拍：20:47 刷新三项 [OK]；模型给判断，确定性状态机做决定",
+        "mimic": False, "material": "real board patrol clip continuation + labeled model/state cards",
+        "takeaway": "MiniCPM 给结构化判断，状态机做决定", "notes": "真板实拍续段 + 两卡流程标注",
     },
     {
         "id": "s03c", "parent": "s03_patrol_auto", "title": "自动巡检 · unknown 不假报 safe", "duration": 4.6,
-        "role": "proof", "kicker": "巡检 · 自动", "accent": AMBER, "layout": "image_sidecards",
+        "role": "proof", "kicker": "巡检 · 自动", "accent": AMBER, "layout": "board_video_bottom",
         "headline": "看不清 → unknown，\n不假报 safe", "vo": "看不清就报 unknown，不假报 safe。",
         "on_screen_text": "看不清 → unknown，不假报 safe",
-        "bg": A("live_admin_remote_20261228.png"), "images": [A("live_admin_remote_20261228.png")],
-        "image_label": "真实管理台 · live",
-        "sidecards": [("unknown", "看不清 / 遮挡时如实上报", AMBER), ("低光 / 遮挡", "可进入省电休眠，不硬猜", ACCENT), ("唤醒", "告警 / 触摸 / 开灯恢复预览", ACCENT)],
-        "source_label": "真实管理台 + 边界说明",
-        "footer": "看不清就报 unknown，不假报 safe；低光可休眠省电",
-        "mimic": False, "material": "live admin screenshot + boundary cards",
-        "takeaway": "unknown 不假报 safe，低光可休眠", "notes": "unknown 边界提示 + 低光休眠说明",
+        "bg": A("board_patrol_safe_20261229.jpg"), "images": [A("board_patrol_safe_20261229.jpg")],
+        "video": V("02.mp4"), "video_start": 10.1,
+        "subline": "真板实拍：当前帧三项 [OK]；看不到时不硬猜",
+        "sidecards": [("unknown", "看不清 / 遮挡时如实上报", AMBER), ("当前巡检", "三项 [OK] 不等于永远安全", ACCENT)],
+        "source_label": "真板巡检屏实拍 + 边界说明",
+        "footer": "真板实拍：当前三项 [OK]；看不清仍报 unknown，低光可休眠省电",
+        "mimic": False, "material": "real board patrol clip continuation + unknown boundary cards",
+        "takeaway": "unknown 不假报 safe，低光可休眠", "notes": "真板实拍续段 + unknown/当前 [OK] 边界卡",
     },
     {
         "id": "s04a", "parent": "s04_patrol_manual", "title": "手动巡检 · 手机多图补拍", "duration": 4.1,
@@ -563,6 +572,21 @@ def draw_sidecards(canvas: Image.Image, box: tuple[int, int, int, int], items: l
                            (x1 - x0) - 70, desc_size + 10)
 
 
+def draw_bottom_cards(canvas: Image.Image, box: tuple[int, int, int, int], items: list, *, gap: int = 14) -> None:
+    x0, y0, x1, y1 = box
+    n = max(1, len(items))
+    w = int((x1 - x0 - gap * (n - 1)) / n)
+    for i, item in enumerate(items):
+        title, desc, col = item[0], item[1], item[2]
+        xx0 = x0 + i * (w + gap)
+        xx1 = xx0 + w
+        base.card(canvas, (xx0, y0, xx1, y1), fill=CARD2, outline=col if col == RED else LINE, radius=18)
+        d = ImageDraw.Draw(canvas)
+        d.rounded_rectangle((xx0 + 18, y0 + 16, xx1 - 18, y0 + 23), radius=3, fill=col)
+        d.text((xx0 + 18, y0 + 38), title, font=base.font(25, True), fill=FG)
+        draw_wrapped_lines(d, desc, xx0 + 18, y0 + 86, base.font(18), MUTED, w - 36, 26)
+
+
 def render_visual(canvas: Image.Image, beat: dict) -> None:
     layout = beat["layout"]
     accent = beat.get("accent", ACCENT)
@@ -627,6 +651,10 @@ def render_visual(canvas: Image.Image, beat: dict) -> None:
             base.card(canvas, (x, y, x + tw, y + th), fill=(8, 15, 17), outline=LINE, radius=16)
             base.paste_image(canvas, img, (x + 8, y + 8, x + tw - 8, y + th - 8), fit="contain", radius=10, pad=2)
             d.text((x + 8, y + th + 8), label, font=base.font(23, True), fill=col)
+    elif layout == "board_video_bottom":
+        # Right box is reserved for the real board clip overlay (920,160,1832,672).
+        base.card(canvas, (900, 140, 1852, 694), fill=(8, 15, 17), outline=accent, radius=22, width=2)
+        draw_bottom_cards(canvas, (900, 712, 1848, 942), beat.get("sidecards", []), gap=14)
     elif layout == "image_sidecards":
         left_box = (904, 146, 1320, 952)
         image_card(canvas, beat["images"][0], left_box, label=beat.get("image_label"), fit="contain", accent=accent)
@@ -1065,6 +1093,10 @@ def main() -> int:
             if b["layout"] == "step_clip":
                 base.encode_video_plate(plates[bid], CLIPS / "d7_board_done_20261227.mp4", (1010, 250, 1790, 900),
                                         b["duration"], out_clip, frames=nframes)
+            elif b["layout"] == "board_video_bottom":
+                base.encode_video_plate(plates[bid], b["video"], (920, 160, 1832, 672),
+                                        b["duration"], out_clip, frames=nframes,
+                                        start=float(b.get("video_start", 0.0)))
             else:
                 zoom = 0.00005 if b["layout"] in ("arch", "hook", "cta") else 0.00009
                 base.encode_plate(plates[bid], b["duration"], out_clip, fade_in=fade_in, fade_out=fade_out,
@@ -1148,9 +1180,9 @@ def main() -> int:
             "scenes": [beat_meta(i, b) for i, b in enumerate(BEATS)],
             "mimic_segments": mimic_segments,
             "limitations": [
-                "Film is the 30-micro-beat VXO-optimized showcase cut, still named `hybrid_draft` so review_packet.py stays pending=1 until real-board F5 dynamic footage is supplied.",
+                "Film is the 30-micro-beat VXO-optimized showcase cut, still named `hybrid_draft` so review_packet.py stays pending=1 until remaining real-board F5 dynamic footage is supplied.",
                 "Labeled MOTION MIMIC beats: patrol_loop (s05a/b/c on-device confirm), cook_teach task stack (s07b), voice (s09a/b/c/d dialogue/context); real board/console/phone stills and the real board completion clip (s07a) are used elsewhere; no fake board recordings.",
-                "Still missing real-board dynamic footage for 02.mp4 (same-frame three targets), 04a_danger_board.mp4 (danger screen/voice), 04b_phone_push.mp4 (real phone push), 05.mp4 (on-device confirmation), 06_usb_barge.mp4, 07c_suspend_resume.mp4, 08_a.mp4, and manual multi-photo patrol merge.",
+                "s03a-c now uses the real board patrol clip video/shots/02.mp4 (2026-12-29, processed with crop/deshake/denoise to 1920x1080, 15.5s); it shows [OK] on all three targets after the 20:47 refresh. Still missing real-board dynamic footage for 04a_danger_board.mp4 (danger screen/voice), 04b_phone_push.mp4 (real phone push), 05.mp4 (on-device confirmation), 06_usb_barge.mp4, 07c_suspend_resume.mp4, 08_a.mp4, and manual multi-photo patrol merge.",
                 "Built-in mic acoustic barge-in failed the 2026-12-27 retest; only near-end QA USB barge-in and sequential multi-turn are claimed.",
                 "Phone remote confirmation remains planned; /control page is remote viewing/control only. Manual patrol does not use fixed-camera temporal state; each photo is a separate point merged into one report.",
                 "Nutrition UI screenshot in s08a/b/c uses board-rendered sample data (not a real user's diet); estimates are rough ±30%, non-medical, and only confirmed meals are logged.",

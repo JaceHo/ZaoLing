@@ -1,5 +1,7 @@
 # VXO 审计 — 灶灵 ZaoLing 160.5s 竞赛投稿展示视频（2026-12-28）
 
+> **2026-12-29 更新**：成片已换入 s03a–c 真板巡检屏实拍 `video/shots/02.mp4`，主成片新 SHA-256 `164dbab0…`（33,224,483B）；本文 `L_VXO=0.0757` 等 VXO 读数为 2026-12-28 旧 hash `e27204ab…` 的审计结果，**新片待重跑 VXO 后更新**。
+
 > 范围：对竞赛投稿成片 `video/zaoling_showcase_hybrid_draft_20261228.mp4` 跑完 VXO 9 步流程（init → classify → ingest → blueprint → loss → optimize → 手动微切重渲 → re-ingest/loss 复测 → export）。
 > **状态：已完成重剪/重渲染，并在 2026-12-28 完成音频修复轮（Edge-TTS 神经旁白 + 原创分层 BGM + ducking + 响度校准）后重新 ingest/loss 复测。当前 VXO 引擎为 `vxo-loss/1.1`（新增 `idea_strength` 维度），实测 `L_VXO=0.0757`、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`；旧引擎 1.0 的 30 拍读数 `0.0586` 与当前口径不同，不可直接相减。自动 optimizer 的 67s 方案已拒绝。**
 

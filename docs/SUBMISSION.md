@@ -10,7 +10,7 @@
 
 | 材料 | 要求 | 现状（以仓库最新为准） |
 |---|---|---|
-| 演示视频 | ≤3min，真实场景完整闭环 | **160.5s / 30 拍 micro-beat / 3 技能** 成片候选：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（VXO v1.1 `L_VXO 0.0757`，`gate PASS/healthy`，`coverage 0.9955`；32,789,441B / SHA `e27204ab…`；旁白 Edge-TTS `zf_xiaoxiao` + 原创分层 BGM；8 拍 `MOTION MIMIC` 共 40.5s 画面内标注）。**F5 真板动态实拍仍 pending=1**；时间线/来源见 `docs/SHOWCASE-VIDEO-2026-12-28.md`，缺口与补拍见 `video/SHOTLIST.md`，镜头脚本见 `docs/DEMO-SCRIPT.md` |
+| 演示视频 | ≤3min，真实场景完整闭环 | **160.5s / 30 拍 micro-beat / 3 技能** 成片候选：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（33,224,483B / SHA `164dbab0…`；2026-12-29 重渲，s03a–c 已换入真板巡检屏实拍 `video/shots/02.mp4`，三项 [OK] 全无隐患；旁白 Edge-TTS `zf_xiaoxiao` + 原创分层 BGM；8 拍 `MOTION MIMIC` 共 40.5s 画面内标注；VXO 上一版 0.0757 为旧 hash 读数待复测）。**F5 真板动态实拍仍 pending=1（P0 只剩 04a/04b/05）**；时间线/来源见 `docs/SHOWCASE-VIDEO-2026-12-28.md`，缺口与补拍见 `video/SHOTLIST.md`，镜头脚本见 `docs/DEMO-SCRIPT.md` |
 | 项目说明 | 场景/用户/问题/闭环/创新点 | `docs/PROJECT.md`（3 技能厨房 Agent 口径）+ `docs/PITCH.md`；视频叙事见 `docs/CRO-SHOWCASE-VIDEO-2026-12-28.md` |
 | 开源仓库 | 提示词+Skill+配置+日志样本 | **已公开**：<https://github.com/JaceHo/ZaoLing>（main；MIT `LICENSE`）；提交前复核公开 HEAD 与匿名 raw/视频 HTTP 200 |
 | 事件日志 | 画面+判断+处置三件套 | `kitchen/events.py` 自动落盘（SHA-256 哈希链）；`scripts/golden_path_demo.py` chain ok(9)；2026-12-28 live 管理台记录页显示审计链 OK；远程控制本次真实写入 `remote_toggle/remote_mode/remote_blocked` 并有哈希（`docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`） |
@@ -21,7 +21,7 @@
 ## 初审三条 → 证据映射（一个 Agent，3 个技能）
 
 1. **硬件参与 · 模型贡献明确** → 松果 CAM 摄像头/触屏/麦克风/扬声器在真机主链路；板端部署真板验证；每次动作对应一条 V/o 判定或确定性状态机记录（巡检 + 烹饪 + 语音三技能共用一个 Agent，不是三个独立 App）。证据：`data/board_evidence.json`（`hostkind=board`）、`docs/METRICS.md`、`docs/MODEL-CONTRIBUTION.md`。
-2. **场景具体 · 结果可验证** → 灶台哨兵（离开厨房 + 灶热 + 无人 → 宽限 → danger 三端动作，unknown 不假报 safe）+ 灶台私厨（三源食材池 → 163 道本地菜谱推荐 → 分步/计时/任务挂起恢复）+ 语音自由问答；事件逐条对得上 `events.jsonl` 哈希链，视频/文档同口径。当前缺口：危险红屏/喊话、设备旁确认、语音动态等真板 P0 镜头仍靠标注示意。
+2. **场景具体 · 结果可验证** → 灶台哨兵（离开厨房 + 灶热 + 无人 → 宽限 → danger 三端动作，unknown 不假报 safe）+ 灶台私厨（三源食材池 → 163 道本地菜谱推荐 → 分步/计时/任务挂起恢复）+ 语音自由问答；事件逐条对得上 `events.jsonl` 哈希链，视频/文档同口径。当前缺口：02 号同帧三目标真板动态已补并接入 s03；仍缺危险红屏/喊话（04a）、真实手机推送（04b）、设备旁确认（05）等 P0 镜头。
 3. **过程可查 · 材料可复现** → 仓库含提示词/Skill/菜谱库/配置/单测 `tests/`；`scripts/claims_lint.py`、`metrics_report.py`、`coverage_report.py`、`review_packet.py` 一键复核；`docs/REVIEW-PACKET.md` 保留 F5 pending，不删项不造数。
 
 ## 提交前自检命令

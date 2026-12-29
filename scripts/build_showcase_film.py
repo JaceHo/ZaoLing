@@ -1354,7 +1354,7 @@ def encode_plate(plate: Path, dur: float, out: Path, *, fade_in: bool = False, f
 
 
 def encode_video_plate(plate: Path, clip: Path, box: tuple[int, int, int, int], dur: float, out: Path,
-                       *, frames: int | None = None) -> None:
+                       *, frames: int | None = None, start: float = 0.0) -> None:
     x0, y0, x1, y1 = box
     vw, vh = x1 - x0, y1 - y0
     frames = int(frames) if frames is not None else int(round(dur * FPS))
@@ -1363,15 +1363,16 @@ def encode_video_plate(plate: Path, clip: Path, box: tuple[int, int, int, int], 
         f"pad={vw}:{vh}:(ow-iw)/2:(oh-ih)/2:color=0x0a1416,setsar=1[fg];"
         f"[0:v][fg]overlay={x0}:{y0}:shortest=1,format=yuv420p[v]"
     )
-    subprocess.run([
-        "ffmpeg", "-y", "-loglevel", "error",
-        "-loop", "1", "-framerate", str(FPS), "-i", str(plate),
-        "-stream_loop", "-1", "-i", str(clip),
-        "-filter_complex", vf, "-map", "[v]", "-t", f"{dur:.3f}",
-        "-frames:v", str(frames), "-r", str(FPS),
-        "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
-        "-movflags", "+faststart", "-an", str(out),
-    ], check=True)
+    cmd = ["ffmpeg", "-y", "-loglevel", "error",
+           "-loop", "1", "-framerate", str(FPS), "-i", str(plate)]
+    if start > 0:
+        cmd += ["-ss", f"{start:.3f}"]
+    cmd += ["-stream_loop", "-1", "-i", str(clip),
+            "-filter_complex", vf, "-map", "[v]", "-t", f"{dur:.3f}",
+            "-frames:v", str(frames), "-r", str(FPS),
+            "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+            "-movflags", "+faststart", "-an", str(out)]
+    subprocess.run(cmd, check=True)
 
 
 def encode_existing_clip(clip: Path, dur: float, out: Path) -> None:

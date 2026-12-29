@@ -1,0 +1,79 @@
+{
+  "schema": "zaoling.shot02_processing.v1",
+  "date": "2026-12-29",
+  "source": {
+    "path": "/Users/jace/Desktop/Weixin Videos2026-12-29_204856_630.mp4",
+    "sha256": "5b5e0fda16102de3e8df7d1f94be2dd50ba9e61ff894202b41b1365035d47c4e",
+    "size_bytes": 1195420,
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "duration_s": 13.966667,
+    "note": "用户 2026-12-29 20:48 记录：真板巡检屏；20:46:18 → 自动巡检刷新 20:47:10/20:47:33；灶台/水槽/人在场均为 [OK] 未见厨房安全隐患，本轮无新事件"
+  },
+  "processing": {
+    "crop": "960:540:150:125",
+    "deshake": "rx=16:ry=16:edge=mirror:blocksize=16:contrast=125:search=exhaustive",
+    "scale": "1920:1080:flags=lanczos",
+    "video_denoise": "hqdn3d=1.1:1.1:2.2:2.2",
+    "sharpen": "unsharp=5:5:0.35:5:5:0.0",
+    "slowdown": "setpts=1.11*PTS (13.97s → 15.5s)",
+    "audio": "highpass=f=80, afftdn=nr=14:nf=-40:tn=1, atempo=0.9009, loudnorm=I=-20:TP=-2:LRA=11",
+    "note": "真实镜头不放宽：仅裁切放大/去抖/轻降噪/轻微慢放以达 15s 门槛；未改画面内 UI 或文字"
+  },
+  "output": {
+    "path": "video/shots/02.mp4",
+    "sha256": "93da6fa9b6cb22a3e565357e8e32099aa5ce99fcec1c946922736c4b336aaa66",
+    "size_bytes": 12801604,
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration_s": 15.5,
+    "codec": "h264/aac",
+    "faststart": true
+  },
+  "still": {
+    "path": "assets/demo/board_patrol_safe_20261229.jpg",
+    "sha256": "f9ffe33cc4ab8ec15839717fae8c7d7a66c5a02f0fd8237f98840465aa4d8dd7",
+    "source_time_s": 11.5
+  },
+  "observed_board": {
+    "page": "巡检/patrol",
+    "mode": "在家/home",
+    "risk": "safe",
+    "targets": [
+      {
+        "target": "灶台",
+        "status": "[OK] 未见厨房安全隐患"
+      },
+      {
+        "target": "水槽",
+        "status": "[OK] 未见厨房安全隐患"
+      },
+      {
+        "target": "人在场",
+        "status": "[OK] 未见厨房安全隐患"
+      }
+    ],
+    "summary": "安全 · 本轮无新事件",
+    "patrol_times": [
+      "20:46:18",
+      "20:47:10",
+      "20:47:33"
+    ]
+  },
+  "wired_into": {
+    "film": "video/zaoling_showcase_hybrid_draft_20261228.mp4",
+    "beats": [
+      "s03a (18.0-25.0s)",
+      "s03b (25.0-28.4s)",
+      "s03c (28.4-33.0s)"
+    ],
+    "layout": "board_video_bottom"
+  },
+  "caveats": [
+    "s03a-c 的画面均来自同一段真板巡检屏实拍；不再使用 live 管理台静态图冒充同帧三目标动态。",
+    "unknown 边界仍保留：当前帧三项 [OK] 不代表永远安全；看不清仍报 unknown，不假报 safe。",
+    "本素材仅补齐 P0 02；P0 04a/04b/05 仍缺，成片仍保留 hybrid_draft 与 F5 pending=1。"
+  ]
+}
