@@ -3,10 +3,33 @@
 > 生成时间：2026-12-28 12:44 CST；12:58 CST 增补「真板实测推进」一段；对象：`/Users/jace/code/zaoling` 最新工作树（HEAD 以 `git log -1` 为准）。
 > 旧版：`docs/SUBMISSION-READINESS-2026-12-27-R2.md`（2026-12-27 R2，仅作历史快照；其中 main=45b004f / 2198 passed / 2269 collected / 170s 草稿 / 66s 预剪均已过期）。
 > 规则不变：未做的写未做、示意的写示意、未上线的写规划中；`hybrid_draft` 与 F5 `pending=1` 不删不改名。
-> 最新状态（2026-12-29 21:45 更新）：见 §0.4 —— **s03a–c 已换真板巡检实拍 `02.mp4`（三项全 [OK]）；s05a–c 已换同源真拍 `04a_alert_board / 04b_phone_push / 05`（警告（中）水渍→真飞书推送→设备旁确认在场 90s 内有效，非 danger）；成片重渲为 SHA `fdc4a8e6…`，余 5 拍 MOTION MIMIC（s07b、s09a–d，25.5s）；F5 仍 `pending=1`（true danger 红屏/喊话仍缺）**。§0.3 为 21:05 快照，§0.2 为 12-28 23:13 快照，§0.1 为 17:45 历史快照；post-fix 24h soak 仍为 FAIL/作废重跑。
+> 最新状态（2026-12-29 22:00 更新）：见 §0.5 —— **s03a–c 已换真板巡检实拍 `02.mp4`（三项全 [OK]）；s05a–c 已换同源真拍 `04a_alert_board / 04b_phone_push / 05`（警告（中）水渍→真飞书推送→设备旁确认在场 90s 内有效，非 danger）；s05d 已换真板语音模式实拍 `03.mp4`（小灵唤醒 → 今天厨房怎么样 → 今天家里一切正常/灶台电线乱；最近话题 食材 16 样）；成片重渲为 167.9s / 31 拍 / SHA `1b709007…`，余 5 拍 MOTION MIMIC（s07b、s09a–d，25.5s）；F5 仍 `pending=1`（true danger 红屏/喊话仍缺）**。§0.4 为 21:35 快照，§0.3 为 21:05 快照，§0.2 为 12-28 23:13 快照，§0.1 为 17:45 历史快照；post-fix 24h soak 仍为 FAIL/作废重跑。
 
 
-## 0.4 2026-12-29 21:35 更新：真板警告→真飞书推送→板端确认（s05a–c）已接入
+## 0.5 2026-12-29 22:00 更新：真板语音模式（小灵唤醒 + 记忆汇报）已接入 s05d
+
+> 触发：用户提供 `/Users/jace/Desktop/Weixin Videos2026-12-29_213245_602.mp4`（24.93s / 720×1280 / 30fps），要求去抖、降噪并更新视频，展示「小灵唤醒 + 有记忆的厨房语音汇报」。逐帧核验：t≈1–6s 真板巡检安全页（20:47 刷新）；t≈8s 切语音模式「正在连接 AI，稍等几秒」；t≈15s 显示「你问：今天厨房怎么样」；t≈19.5s 起「灶灵回答：今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦。」；底部「最近话题：切到烹饪 · 食材 16 样」。
+> **结论：s05d 新增真板语音实拍 7.4s（非 mimic）；成片 31 拍 / 167.9s；余 5 拍 MOTION MIMIC（s07b、s09a–d，25.5s / 15.9%）。F5 仍 `pending=1`（保留 `hybrid_draft`；true danger 红屏/喊话 `04a_danger_board.mp4` 仍缺）。**
+
+| 审计项 | 2026-12-29 22:00 实测 | 判定 |
+|---|---|---|
+| 源片与镜头 | 源 24.933s / 720×1280 / 30fps / HEVC+AAC / 1,812,213B / SHA `b047e5eb…`；输出 `video/shots/03.mp4` 24.0s / 1920×1080 / 30fps / H.264+AAC / 17,167,785B / SHA `04f382fe…`：`crop=720:440:0:310,deshake,hqdn3d=1.5:1.5:3:3,unsharp=3:3:0.4:3:3:0.0,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080, fps=30`；音频 `highpass=f=80,afftdn=nr=14:nf=-40:tn=1,loudnorm=I=-20:TP=-2:LRA=11,aresample=48000` | ✅ 已入库 |
+| 内容口径 | 用户先问「小灵，今天厨房怎么样」→ 设备回答「今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦」；底部「最近话题：切到烹饪 · 食材 16 样」；**不是无条件主动播报**，不证明内置麦声学打断；不把答案简化成单一「一切正常」 | ✅ 诚实口径 |
+| 接入成片 | `scripts/build_showcase_film_microbeats.py` 新增 s05d（61.0–68.4s，7.4s，`board_video_bottom`，`video=03.mp4`，`video_start=16.5`，VO「小灵唤醒，问今天厨房怎么样；它答：家里一切正常，灶台电线有点乱。」，sidecards：小灵唤醒 / 问厨房怎么样 / 记忆·上下文「最近话题 · 食材 16 样」）；`N_BEATS=31` / `TOTAL_S=167.9`；接触表 6×6；SRT 31 条 | ✅ 已接入 |
+| 成片重渲 | `video/zaoling_showcase_hybrid_draft_20261228.mp4`：167.875s / 4029 帧 / 1920×1080 / 24fps / H.264+AAC 48k stereo / **35,951,106B** / SHA-256 `1b709007f6aecefab999f01028c403aec284480b1ed8fe70d39e977a1c6b31a9`；-14.0 LUFS / -1.3 dBTP；s05d 61.0–68.4s；mimic 仍 5 拍 25.5s | ✅ 候选已更新 |
+| 证据 | `data/shot_03_processing_20261229.json`（源/输出/静帧/成片 SHA、滤镜链、观察 UI 文本、not_claimed）；静帧 `assets/demo/board_voice_memory_20261229.jpg`（03.mp4 t=21.0）；`data/showcase_film_20261228.json`、`video/zaoling_showcase_20261228.zh.srt`、`video/storyboard_showcase_contact_sheet_20261228.png` 已刷新 | ✅ |
+| 预览 | `final/zaoling-showcase-vxo-audit-20261228/zaoling_showcase_30microbeats_web.mp4`（960×540，8.1M）与 `..._web360.mp4`（640×360，3.7M）已从新主成片重生成；`final.mp4` 仍为 12-28 旧 VXO 快照 | ℹ️ 注意区分 |
+| F5 / 待补 | true danger 红屏/喊话 `04a_danger_board.mp4` 仍缺；P1 `06_usb_barge / 07c_suspend_resume / 08_a`、手动多图合并真拍仍缺；`03.mp4` 已从 P1 缺口移除；W2 真实厨房 6 场景标签集、W6 post-fix 24h 长稳、新省电逻辑真板量化复测仍未完成；新片 VXO 待复测 | ❌ F5 pending=1；W2/W6/省电未闭环 |
+| 口径 | `03.mp4` 是用户先问再回答，不是无条件主动播报；回答含「灶台电线有点乱」；「最近话题 食材 16 样」是记忆/上下文证据；内置麦声学打断仍未通过；手机远程确认规划中；warn 不冒充 danger | ✅ |
+
+### 淘汰阶段判断（2026-12-29 22:00）
+
+- **F5 仍唯一初审硬闸**：P0 仅剩 true danger 红屏/喊话 `04a_danger_board.mp4`（warn 级 04a_alert_board/04b_phone_push/05 已接 s05a–c，02 已接 s03a–c，03 已接 s05d）；补齐后重渲正式终稿、去掉 `hybrid_draft`、跑 `review_packet.py --strict`。
+- **5 拍 MOTION MIMIC 仍在**：s07b、s09a–d（25.5s / 15.9%）；s05d 为真板实拍，不再算示意。
+- **非阻断项**：W2 6 场景帧集、W6 24h 重跑、P1 06/07c/08_a、手动多图合并、新省电长测；不因它们延后 P0 终稿；`final/final.mp4` 尚未同步为新主成片快照。
+
+
+## 0.4 2026-12-29 21:35 快照（已被 §0.5 覆盖）：真板警告→真飞书推送→板端确认（s05a–c）已接入
 
 > 触发：用户提供 `/Users/jace/Desktop/Weixin Videos2026-12-29_211826_097.mp4`（54.13s / 720×1280 / 30fps），要求去抖、降噪并更新视频。逐帧核验后确认这是同一段真板「警告（中）· 灶台电源表面有水渍 · 离开厨房 / 画面无人」→ 真手机飞书告警消息 → 设备旁点「确认在场」→「已确认在场（90s 内有效）」的闭环；**不是 danger 红屏/喊话，也不是语音「我在这里」**。
 > **结论：s05a–c 从 MOTION MIMIC 换为真拍；成片余 5 拍示意（s07b、s09a–d，25.5s / 15.9%）。F5 仍 `pending=1`（成片保留 `hybrid_draft`；true danger 红屏/喊话 `04a_danger_board.mp4` 仍缺）。**
@@ -115,7 +138,7 @@
 1. **修复低光休眠测试回归**：`kitchen/board_ui.py` 中后台巡检遇到的暗帧不再把全局 UI 置为 `low_light_sleep`；只写 `patrol_bg_low_light_skip` 并跳过本轮巡检；低光休眠只冻结巡检页预览/实时刷新，烹饪页/语音页保留实时台面与识别。已入库测试 `tests/test_voice_stuck_restart_fix.py::test_camera_recognize_rate_limited_when_scene_keeps_changing` 恢复通过，并新增 `tests/test_night_low_light_sleep.py::test_recipe_page_dark_frame_background_skip_keeps_live_recognition`。
 2. **同时修复板端重启/资源泄漏风险（真实故障链）**：`kitchen/board_ui.py` 增加 `KitchenUI.close()` 显式释放显示/触摸/画布；`scripts/board_run.py` 退出时调用；`scripts/board_watchdog.py` 优先 `switch_app('zaoling')` 拉起（不再每次重启 launcher），解析 `/proc/ax_proc/pool` 并在 AX_POOL 压力 ≥48 时停止拉起/进入冷却；`scripts/deploy_zaoling.sh` 写入 `/tmp/run_app.txt` 等 launcher_daemon 直拉新版（不调用外部 `switch_app`，仅异常兜底重启 launcher）；对应 `tests/test_board_soak_watchdog_dynamic.py` 与部署测试已同步。
 3. **补齐远程控制真板证据包**：新增可复算脚本 `scripts/collect_remote_control_evidence.py`，2026-12-28 12:30 CST 真板实采成功：开启远程 → 0.90s 内 `seq 4→6` 全量状态（约 0.45s/次）→ 同模式 `mode=patrol` 控制成功 → 远程点 `ack`（确认在场）被安全边界拦截 → 手动截屏 640×480 → 关闭远程 → 连续 5.0s 心跳（`minimal=true`）。4 条审计记录含完整 SHA-256，真板画面 `assets/demo/remote_control_board_20261228.jpg`（60,701B）。详见 `docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`。
-4. **同步投稿文档到 30 拍 3 技能口径**：重写/更新 `README.md`、`docs/SUBMISSION.md`、`docs/SUBMISSION-CHEATSHEET.md`、`docs/PROJECT.md`、`docs/DEMO-SCRIPT.md`、`docs/EVAL.md`、`docs/SHOWCASE-VIDEO-2026-12-28.md`、`docs/CRO-SHOWCASE-VIDEO-2026-12-28.md`、`video/SHOTLIST.md`；`scripts/metrics_report.py` 增加 2026-12-27 post-fix clean soak 与省电新逻辑注记。
+4. **同步投稿文档到 31 拍 3 技能口径**（2026-12-29 新增 s05d 真板语音模式实拍 `03.mp4`）：重写/更新 `README.md`、`docs/SUBMISSION.md`、`docs/SUBMISSION-CHEATSHEET.md`、`docs/PROJECT.md`、`docs/DEMO-SCRIPT.md`、`docs/EVAL.md`、`docs/SHOWCASE-VIDEO-2026-12-28.md`、`docs/CRO-SHOWCASE-VIDEO-2026-12-28.md`、`video/SHOTLIST.md`；`scripts/metrics_report.py` 增加 2026-12-27 post-fix clean soak 与省电新逻辑注记。
 5. **门禁与公开仓库**：本轮全量测试、`claims_lint.py`、`metrics_report.py`、`coverage_report.py`、`review_packet.py` 实跑并刷新真源；修复与材料提交推送到 `github/main`，推后匿名复核 raw/视频 200。
 6. **12:52–12:58 真板实测推进（仍未完成终态，但不再只有「未做」）**：
    - **新省电逻辑真板复测**：`scripts/board_power_bench.py` 补 `--sleep-fps` 与 `sleep_preview_fn=cam.set_power_sleep`，真板停/恢复 launcher 后短测 10.91s（2 轮 dim→sleep→触摸/语音唤醒，`timed_out=false`）；预览刷新 active 3.36→dim 1.19→sleep 0.25fps，CPU busy 26.78%→15.41%，唤醒首帧 552/616ms（较 12-22 旧基线 156/267ms 慢约 0.3–0.4s）；落盘 `data/board_power_retest_20261228.json` 并回填 `docs/POWER-SLEEP.md`/`docs/EVAL.md`/`docs/METRICS.md`。
@@ -128,33 +151,33 @@
 | 阶段 | 检查项 | 状态 | 最新证据 / 数字 | 淘汰风险 | 下一步 / 截止 |
 |---|---|---|---|---|---|
 | 形式审查 | 仓库公开、许可证 | ✅ PASS | `JaceHo/ZaoLing` public、MIT `LICENSE`；本轮修复+文档+远程证据已推 `main`；匿名 raw/视频复核 200 | 低 | 提交前再留一次匿名可访问截图 |
-| 形式审查 | 视频 ≤3 分钟 | ⚠️ 格式 PASS、终稿缺 | 本地 `video/zaoling_showcase_hybrid_draft_20261228.mp4`：**160.5s / 30 拍 / 1920×1080 / 24fps / 34,490,864B / SHA `fdc4a8e6…`**（2026-12-29 21:35 重渲：s03a–c 真板巡检 `02.mp4`；s05a–c 真板警告/真飞书推送/板端确认 `04a_alert_board / 04b_phone_push / 05`）；-14.0 LUFS / -1.3 dBTP；余 5 拍 `MOTION MIMIC`（s07b、s09a–d）25.5s（15.9%）；文件名保留 `hybrid_draft`；VXO 旧读数 0.0757 待复测 | **高：草稿误交会被杀** | 补 true danger 红屏与 P1 后重渲正式终稿；建议 2027-01-10 前提交（截止 2027-01-15） |
+| 形式审查 | 视频 ≤3 分钟 | ⚠️ 格式 PASS、终稿缺 | 本地 `video/zaoling_showcase_hybrid_draft_20261228.mp4`：**167.9s / 31 拍 / 1920×1080 / 24fps / 35,951,106B / SHA `1b709007…`**（2026-12-29 21:55 重渲：s03a–c 真板巡检 `02.mp4`；s05a–c 真板警告/真飞书推送/板端确认 `04a_alert_board / 04b_phone_push / 05`；s05d 真板语音模式 `03.mp4` 小灵唤醒 + 记忆汇报）；-14.0 LUFS / -1.3 dBTP；余 5 拍 `MOTION MIMIC`（s07b、s09a–d）25.5s（15.9%）；文件名保留 `hybrid_draft`；VXO 旧读数 0.0757 待复测 | **高：草稿误交会被杀** | 补 true danger 红屏与 P1 后重渲正式终稿；建议 2027-01-10 前提交（截止 2027-01-15） |
 | 形式审查 | 敏感信息 / 口径一致 | ✅ PASS | `claims_lint.py`：PASS（19 files，0 violations）；Desktop 原片与大截图不入仓；新截屏为 640×480 板端当前页；管理台 live 页保持 1558/5 条不一致透明；本 R3/远程证据/文档同步 | 低 | 每次改文案重跑 `claims_lint.py` |
-| 初审 | F1 动作←判定 | ✅ PASS | `VerifiedActionRunner` / `meta.verify` / 哈希链；黄金路径 chain ok(9)；30 拍 05/10 展示判定→动作→验证→留痕；远程证据也有 `remote_mode`/`remote_blocked` 真实哈希条目 | 低 | 答辩保留 verify/事件行 |
-| 初审 | F2 硬件真参与 | ✅ 材料 PASS；视频端改善 | 真板 640×480、管理台镜像、s03 真板巡检、s05 真板警告/真飞书推送/板端确认实拍、s07a 真板完成态、live 管理台/手机/真实食材照片；远程控制单次链路实测；余 5 拍标注示意 | 低—中 | 补 s07b/s09a–d 真拍与 true danger 红屏 |
+| 初审 | F1 动作←判定 | ✅ PASS | `VerifiedActionRunner` / `meta.verify` / 哈希链；黄金路径 chain ok(9)；31 拍 05/05d/10 展示判定→动作→验证→留痕；远程证据也有 `remote_mode`/`remote_blocked` 真实哈希条目 | 低 | 答辩保留 verify/事件行 |
+| 初审 | F2 硬件真参与 | ✅ 材料 PASS；视频端改善 | 真板 640×480、管理台镜像、s03 真板巡检、s05 真板警告/真飞书推送/板端确认实拍、s05d 真板语音模式实拍、s07a 真板完成态、live 管理台/手机/真实食材照片；远程控制单次链路实测；余 5 拍标注示意 | 低—中 | 补 s07b/s09a–d 真拍与 true danger 红屏 |
 | 初审 | F3 场景具体可验证 | ✅ PASS | 一个 Agent 3 技能：自动巡检 + 手机多图补拍/场景隔离；食材池→163 道本地菜谱→分步/计时/任务栈；家庭/营养/记忆；语音上下文+边界；手册多点合并真拍仍未录 | 低—中 | 补手动巡检真板合并录屏或保留测试+live 证据 |
 | 初审 | F4 过程可复现 | ✅ PASS（本轮修复后恢复） | 全量 `pytest -q tests` 见下方「本轮门禁实跑」；`claims_lint` 0 违规；`metrics_report` 163 / 82-82 / collected 见门禁；`coverage_report` ratio 1.0 / underused 0 / demo 20/20；公开仓库已推最新 | 低 | 补终稿后重跑四件套并 `--strict` |
-| 初审 | F5 流程规格 / 成片 | ⚠️ **PARTIAL 唯一硬缺口** | `review_packet.py` 默认 PASS 但 `pending=1`（成片仍 `hybrid_draft`）；`--strict` 预期 FAIL；30 拍中 5 拍 `MOTION MIMIC`（s07b、s09a–d，25.5s）；s03a–c 真板实拍 `02.mp4`；s05a–c 真板/真机实拍 `04a_alert_board / 04b_phone_push / 05`（warn 级，非 danger）；仍缺 true danger 红屏 `04a_danger_board` 与 P1 `06_usb_barge/07c/08_a`、手动多图合并 | **高：一票否决项** | 补 true danger 红屏与 P1 → 替换剩余 5 拍示意 → 重渲正式终稿 → 去 `hybrid_draft` → strict PASS |
-| 初审 | F6 真实性与合规 | ✅ PASS | 余 5 拍画面内标注 `MOTION MIMIC`/`示意补位`；s05 footer 明写「警告（中）· 非 danger 红屏」；营养示例数据 ±30% 非医疗；内置麦复测未通过保留；手机远程确认规划中；远程安全边界拦截写审计；管理台 5 条照片不一致标红 | 低—中 | 终稿保留边界；答辩主动说明 s05 为 warn 级 |
-| 终评 | W1 机制主张 | ✅ 强 | 3 技能共用一个 Agent / 同一相机与状态机；动作验证 + 哈希链；30 拍首屏「一个 Agent，3 个技能，帮你打理厨房」；CRO/SHOWCASE 口径统一 | 易被说成普通摄像头 | 口头强调「同一 Agent 复用 + 动作可验证闭环」 |
-| 终评 | W2 数字与失败路径 | 🟡 中强（真实厨房动态缺） | 板端 MAP p50 1.29s / max 1.62s；预筛 58.3–75.0%；12-28 刷新动态审计：1276 轮/160.1h（厨房/办公混合）unknown 20.38%、目标 14.14%、预筛 38.7%（56 会话，已见 60s cap）、帧差 902 对动态 24.9%；最近 24h 真板窗 233 轮：safe 105/warn 102/danger 1/unknown 25（10.73%），提示词锅/灶/水槽；30 拍片内有 163 道、15s（演示预设；默认 30s）、unknown、±30%、1558/5 条等小数字；**真实厨房 6 场景×≥10 帧标签化评测未做** | 高：缺标签集精度 | 4–8h 标签化评测，落盘可复算 JSON + 真实 unknown 率 |
-| 终评 | W3 模型相关性 | ✅ 强 | MiniCPM-V 4.7-1B + MiniCPM-o 5.5 Realtime + VoxCPM2 + SenseVoice + YOLO11 Pose；163 道本地菜谱确定性检索；架构一页图分层流程图在 30 拍 11；模型做看/听/问、确定性工程做菜谱兜底 | 菜谱检索被误读不用模型；内置麦未通过 | 视频/答辩继续说清分工与边界 |
-| 终评 | W4 传播价值 | 🟡→中强 | VXO v1.1 `L_VXO 0.0757` 为 12-28 旧版读数（新片待复测）；30 拍单拍 ≤8s；live 管理台/手机/板端/食材图 + 真板动态 s03/s05；余 25.5s（15.9%）为 MOTION MIMIC；无观众 5 秒测试（E1），无 45–60s 故事版 | 中 | 剪 45–60s 故事版 + 5–8 人 6 秒测试 + 补 s07b/s09 真拍 |
-| 终评 | W5 文档-代码-演示一致 | ✅ 强（本轮同步后） | `claims_lint` PASS（19 files / 0 violations）；`review_packet` 默认 PASS（tests=2298 / chain ok(9) / pending=1 / fail=0），`--strict` FAIL（仅 F5）；全量 pytest 2227 passed / 71 skipped；R3/SHOWCASE/CRO/README/SUBMISSION/SHOTLIST/PROJECT/DEMO 更新到 30 拍/34.49MB/SHA fdc4a8e6/s03 真拍 02/s05 真拍 04a_alert_board+04b_phone_push+05/5 拍示意（25.5s）；VXO 旧读数标注待复测 | 低—中 | 提交前最终门禁再跑一遍；公开 HEAD 与文档同步 |
+| 初审 | F5 流程规格 / 成片 | ⚠️ **PARTIAL 唯一硬缺口** | `review_packet.py` 默认 PASS 但 `pending=1`（成片仍 `hybrid_draft`）；`--strict` 预期 FAIL；31 拍中 5 拍 `MOTION MIMIC`（s07b、s09a–d，25.5s）；s03a–c 真板实拍 `02.mp4`；s05a–c 真板/真机实拍 `04a_alert_board / 04b_phone_push / 05`（warn 级，非 danger）；s05d 真板语音模式 `03.mp4`（小灵唤醒 + 回答 + 最近话题）；仍缺 true danger 红屏 `04a_danger_board` 与 P1 `06_usb_barge/07c/08_a`、手动多图合并 | **高：一票否决项** | 补 true danger 红屏与 P1 → 替换剩余 5 拍示意 → 重渲正式终稿 → 去 `hybrid_draft` → strict PASS |
+| 初审 | F6 真实性与合规 | ✅ PASS | 余 5 拍画面内标注 `MOTION MIMIC`/`示意补位`；s05 footer 明写「警告（中）· 非 danger 红屏」；s05d 写明是用户先问再回答、不是无条件主动播报；营养示例数据 ±30% 非医疗；内置麦复测未通过保留；手机远程确认规划中；远程安全边界拦截写审计；管理台 5 条照片不一致标红 | 低—中 | 终稿保留边界；答辩主动说明 s05 为 warn 级 |
+| 终评 | W1 机制主张 | ✅ 强 | 3 技能共用一个 Agent / 同一相机与状态机；动作验证 + 哈希链；31 拍首屏「一个 Agent，3 个技能，帮你打理厨房」；CRO/SHOWCASE 口径统一 | 易被说成普通摄像头 | 口头强调「同一 Agent 复用 + 动作可验证闭环」 |
+| 终评 | W2 数字与失败路径 | 🟡 中强（真实厨房动态缺） | 板端 MAP p50 1.29s / max 1.62s；预筛 58.3–75.0%；12-28 刷新动态审计：1276 轮/160.1h（厨房/办公混合）unknown 20.38%、目标 14.14%、预筛 38.7%（56 会话，已见 60s cap）、帧差 902 对动态 24.9%；最近 24h 真板窗 233 轮：safe 105/warn 102/danger 1/unknown 25（10.73%），提示词锅/灶/水槽；31 拍片内有 163 道、15s（演示预设；默认 30s）、unknown、±30%、1558/5 条等小数字；**真实厨房 6 场景×≥10 帧标签化评测未做** | 高：缺标签集精度 | 4–8h 标签化评测，落盘可复算 JSON + 真实 unknown 率 |
+| 终评 | W3 模型相关性 | ✅ 强 | MiniCPM-V 4.7-1B + MiniCPM-o 5.5 Realtime + VoxCPM2 + SenseVoice + YOLO11 Pose；163 道本地菜谱确定性检索；架构一页图分层流程图在 31 拍 s11a/b；模型做看/听/问、确定性工程做菜谱兜底 | 菜谱检索被误读不用模型；内置麦未通过 | 视频/答辩继续说清分工与边界 |
+| 终评 | W4 传播价值 | 🟡→中强 | VXO v1.1 `L_VXO 0.0757` 为 12-28 旧版读数（新片待复测）；31 拍单拍 ≤8s；live 管理台/手机/板端/食材图 + 真板动态 s03/s05/s05d；余 25.5s（15.9%）为 MOTION MIMIC；无观众 5 秒测试（E1），无 45–60s 故事版 | 中 | 剪 45–60s 故事版 + 5–8 人 6 秒测试 + 补 s07b/s09 真拍 |
+| 终评 | W5 文档-代码-演示一致 | ✅ 强（本轮同步后） | `claims_lint` PASS（19 files / 0 violations）；`review_packet` 默认 PASS（tests=2298 / chain ok(9) / pending=1 / fail=0），`--strict` FAIL（仅 F5）；全量 pytest 2227 passed / 71 skipped；R3/SHOWCASE/CRO/README/SUBMISSION/SHOTLIST/PROJECT/DEMO 更新到 31 拍/35.95MB/SHA 1b709007/s03 真拍 02/s05 真拍 04a_alert_board+04b_phone_push+05/s05d 真拍 03/5 拍示意（25.5s）；VXO 旧读数标注待复测 | 低—中 | 提交前最终门禁再跑一遍；公开 HEAD 与文档同步 |
 | 终评 | W6 完整度 / 成熟度 | 🔴 24h 长稳 FAIL / 作废重跑 | 看门狗 kill -9 恢复 3.523s（旧实测）；AX_POOL 防护 + 优先 switch_app + UI close 已在真板 3 轮正常重启 + 2 轮 SIGKILL 验证（常驻池 20/64，`docs/AX_POOL-LEAK-FIX-2026-12-28.md`）；post-fix clean soak 361.95s WARN 仅 `stale_audit_samples=3`；**12-28 12:53:44 启动的 24h post-fix soak 已于 23:13 聚合 verdict=FAIL（部署打断 + 采样器自匹配 bug + stale 阈值与新省电 cadence 不匹配），整轮作废，见 §0.2 与 `data/board_soak_24h_postfix_20261228_snapshot_2313_fail.json`**；新省电逻辑仅真板短测 10.91s（sleep 预览 0.25fps/CPU 15.41%/唤醒首帧 552–616ms，`data/board_power_retest_20261228.json`），仍非长稳 | 中—高 | 先修 `board_soak.py` 自身 PID 匹配与 stale 口径，再无部署窗口重跑 24h 并拉回 JSON；保留本次 FAIL 证据 |
-| 获奖 / 传播 | 故事化叙事 | 🟡 有上升空间 | 30 拍叙事 + 真实 live 页面 + 真板动态 s03/s05 + 远程证据 + 诚实边界；任务栈/语音动态仍 25.5s 示意 | 中 | 补 s07b/s09a–d 真拍 + 45–60s 故事版；答辩备「OOM→修复→复测」「AEC 失败不吹」 |
+| 获奖 / 传播 | 故事化叙事 | 🟡 有上升空间 | 31 拍叙事 + 真实 live 页面 + 真板动态 s03/s05/s05d + 远程证据 + 诚实边界；任务栈/语音动态仍 25.5s 示意 | 中 | 补 s07b/s09a–d 真拍 + 45–60s 故事版；答辩备「OOM→修复→复测」「AEC 失败不吹」 |
 | 提交 | 问卷 / 回执 | ⚠️ 未提交 | `docs/SUBMISSION.md` 入口 `https://modelbest.feishu.cn/share/base/form/shrcnmHMTNWMrPKwNVX6mgv4F2b`；截止 2027-01-15（还剩约 18 天）；无回执截图 | 截止风险 | 补完 P0 终稿 → 填问卷 → 回执存 `~/cowork/scratch/pinecam-spark/` |
 
 ### 本轮门禁实跑（以本次最终输出为准）
 
 | 门禁 | 结果 |
 |---|---|
-| 全量 `pytest -q tests` | **2227 passed / 71 skipped / 0 failed**（218.63s；2026-12-29 21:40 复核，collected 2298） |
+| 全量 `pytest -q tests` | **2227 passed / 71 skipped / 0 failed**（219.82s；2026-12-29 22:05 复核，collected 2298） |
 | `claims_lint.py` | PASS（19 files，0 violations） |
 | `metrics_report.py` | recipes=163 / coverage=82-82 / tests=2296（上次刷新 12-28；本轮未重跑） |
 | `coverage_report.py` | total=163 / pool=82 / covered=82 / ratio=1.0 / underused=0 / demo 20/20 |
 | `review_packet.py`（默认） | PASS · tests=2298 · chain ok(9) · pending=1（唯一 F5 真板实拍成片） · fail=0 |
-| `review_packet.py --strict` | FAIL · fail=1（F5）· pending=1；补完真板动态终稿后必须清零（2026-12-29 21:45 实跑） |
+| `review_packet.py --strict` | FAIL · fail=1（F5）· pending=1；补完真板动态终稿后必须清零（2026-12-29 22:06 实跑） |
 | 远程控制真板证据 | 12:30:09 CST 单次链路：开启 73.2ms；全量状态 seq 4→6 / 0.90s；`mode patrol` 231.6ms；`tap ack` blocked=true/152.4ms；JPEG 60,701B/640×480/HTTP 200；关闭后 5.0s 心跳、minimal=true、remote_enabled=false；4 条审计记录含 SHA-256 |
 | 远程控制动态采集（新增） | `capture_board_ui_clip.py --apply --tap patrol`：22 帧 / 11.08s / 640×480 / H.264 672KB；`tap patrol` 返回 ok（1061.9ms），巡检审计返回「画面无变化」；finally 远程关闭成功；已存 `assets/demo/board_patrol_ui_clip_20261228.mp4` |
 | 新省电逻辑真板复测 | 10.91s / 2 轮 / `timed_out=false` / `touch_woke=true` / `voice_woke=true`；预览刷新 active 3.36→dim 1.19→sleep 0.25fps；CPU 26.78%→15.41%；唤醒首帧 552/616ms；`data/board_power_retest_20261228.json` |
@@ -166,23 +189,23 @@
 | 方面 | 状态 | 待办 | 时间 / 成本 | 升级 / 获奖点 |
 |---|---|---|---|---|
 | 公开 GitHub 仓库 | ✅ 最新 `d8bb938` 已推 `github/main` 与 `origin/main`；`ls-remote` 两端一致（2026-12-29 21:48） | 提交前留一次可访问截图 | 已完成，0 现金 | F4 过程可复现；避免评委看到旧 159s 成片与旧 README |
-| 当前 30 拍成片（本地） | ✅ 160.5s / 30 拍 / 34,490,864B / SHA `fdc4a8e6…`；s03 真拍 02、s05 真拍 04a_alert_board/04b_phone_push/05；余 5 拍示意（25.5s）；SRT 30 条；接触表 5×6；`final.mp4` 是 12-28 旧快照（VXO 待新片复测） | 补 true danger 红屏与 P1，替换剩余 5 拍示意，导出正式终稿 | 重渲 0.5h，0 现金 | W4/W5 成片可复算；VXO 需重跑新片 |
-| 真素材 / live 素材库 | ✅ 2026-12-28 live 17 张 + 12-27 派生 14 项 + `assets/demo` 共 54 项（2026-12-29 实测，含新增 3 张真拍静帧与远程控制板端截屏）；live 素材 manifest 与 `docs/LIVE-MEDIA-INGEST-2026-12-28.md` 在库 | 补真板危险/确认/语音动态；补手动多图合并真拍 | 1–2h 拍摄，0 现金 | 替换示意拍；F2/F5/W4 真实感 |
+| 当前 31 拍成片（本地） | ✅ 167.9s / 31 拍 / 35,951,106B / SHA `1b709007…`；s03 真拍 02、s05 真拍 04a_alert_board/04b_phone_push/05、s05d 真拍 03；余 5 拍示意（25.5s）；SRT 31 条；接触表 6×6；`final.mp4` 是 12-28 旧快照（VXO 待新片复测） | 补 true danger 红屏与 P1，替换剩余 5 拍示意，导出正式终稿 | 重渲 0.5h，0 现金 | W4/W5 成片可复算；VXO 需重跑新片 |
+| 真素材 / live 素材库 | ✅ 2026-12-28 live 17 张 + 12-27 派生 14 项 + `assets/demo` 共 55 项（2026-12-29 实测，含 `02/04a/04b/05/03` 新增真拍静帧与远程控制板端截屏）；live 素材 manifest 与 `docs/LIVE-MEDIA-INGEST-2026-12-28.md` 在库 | 补真板 true danger 红屏/喊话；补 `06_usb_barge / 07c_suspend_resume / 08_a` 与手动多图合并真拍 | 1–2h 拍摄，0 现金 | 替换示意拍；F2/F5/W4 真实感 |
 | 远程控制证据 | ✅ `scripts/collect_remote_control_evidence.py` + `data/remote_control_evidence_20261228.json` + `assets/demo/remote_control_board_20261228.jpg` + `docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`；新增 `scripts/capture_board_ui_clip.py` + `assets/demo/board_patrol_ui_clip_20261228.mp4` + `data/board_patrol_ui_clip_20261228.json`（12:55 真板巡检页 22 帧/11.08s 动态截屏轮询，finally 关闭远程） | 30 分钟负载/长稳另跑 `docs/REMOTE-LOAD-BENCH.md`；手机远程确认仍规划中；UI 片段不是外部真拍 P0 镜头 | 单次 12.3s + 11.08s 截屏片段已做；长稳另计 | 真板查看/控制/截屏/留痕证据；后续 P0 屏幕动态采集工具就绪 |
-| 质量门禁 | ✅ 全量 pytest **2227 passed/71 skipped/0 failed**（218.63s，collected 2298）；claims PASS 19/0；review 默认 PASS（tests=2298 / pending=1 / fail=0）；strict FAIL（仅 F5）；metrics/coverage 上次刷新为 12-28（tests=2296 / ratio 1.0 / demo 20/20） | 成片后重跑四件套并 `--strict` 清零 | 每次 4–6min，0 现金 | F4/W5 可复算；`review_packet` 只统计 collected，全量 pytest 仍须独立看红绿 |
+| 质量门禁 | ✅ 全量 pytest **2227 passed/71 skipped/0 failed**（219.82s，2026-12-29 22:05，collected 2298）；claims PASS 19/0；review 默认 PASS（tests=2298 / pending=1 / fail=0）；strict FAIL（仅 F5）；metrics/coverage 上次刷新为 12-28（tests=2296 / ratio 1.0 / demo 20/20） | 成片后重跑四件套并 `--strict` 清零 | 每次 4–6min，0 现金 | F4/W5 可复算；`review_packet` 只统计 collected，全量 pytest 仍须独立看红绿 |
 | 低光/实时识别修复 | ✅ 后台巡检暗帧只跳过本轮，不冻结烹饪页实时台面/识别；`low_light_sleep` 仅冻结巡检页；新增回归测试通过 | 真板暗光复测（可选）：真板低光下烹饪页实时识别 | 0.5h，0 现金 | F4 质量稳定；修复此前确定性回归 |
 | 板端重启 / AX_POOL 防护 | ✅ 代码+单测：`KitchenUI.close()`、`board_run` 退出释放、看门狗优先 `switch_app`、`/proc/ax_proc/pool` ≥48 停止拉起/冷却、`deploy_zaoling.sh` 写 `run_app.txt` 由 launcher_daemon 直拉（不重启 launcher；异常兜底）；部署测试同步 | 下次真板部署后跑一次 kill -9 自恢复与 8h/24h soak，刷新证据 JSON | 0.5h + soak，0 现金 | W6 长稳/成熟度；避免真板 OOM/池耗尽死机 |
-| 任务挂起 / 恢复会话栈 | ✅ 内核+板端部署；30 拍 s07b 示意展示 | 真板真人语音录 `07c_suspend_resume.mp4` | 0.5–1h，0 现金 | 差异化：可中断/恢复/查询 |
+| 任务挂起 / 恢复会话栈 | ✅ 内核+板端部署；31 拍 s07b 示意展示 | 真板真人语音录 `07c_suspend_resume.mp4` | 0.5–1h，0 现金 | 差异化：可中断/恢复/查询 |
 | 动作验证链 | ✅ Root/verify 链+哈希；s10a 展示 | 补真拍 `08_a.mp4` 动作→验证→留痕镜头 | 0.5h 录屏，0 现金 | W1 + W5 留痕一致 |
 | 内置麦声学打断 | ✅ 已知未通过：`data/board_barge_builtin_retest_2026-12-27.json` 5 组失败 JSON；口径统一「近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）」 | 不宣传内置麦可随时打断；只拍 QA USB 近端打断 | 录镜头 0.5h；DSP 1–2d 可选 | 诚实边界 = F6 加分 |
-| 真板实拍成片（F5） | ⚠️ **PARTIAL 唯一硬缺口**；pending=1；**02 与 s05 三段真拍已接入**；余 s07b/s09a–d 示意 + true danger 红屏缺 | 补 true danger 红屏 → 替换剩余 5 拍示意 → 重渲终稿；P1 可延后 | 拍摄 0.5–1h；重渲 0.5h，0 现金 | 唯一直接过初审的硬门 |
+| 真板实拍成片（F5） | ⚠️ **PARTIAL 唯一硬缺口**；pending=1；**02、s05 三段、s05d 真板语音 03 已接入**；余 s07b/s09a–d 示意 + true danger 红屏缺 | 补 true danger 红屏 → 替换剩余 5 拍示意 → 重渲终稿；P1 可延后 | 拍摄 0.5–1h；重渲 0.5h，0 现金 | 唯一直接过初审的硬门 |
 | 真实厨房动态评测（W2） | 🟡 仍未完成标签集：12-28 刷新历史审计 1276 轮/160.1h（厨房/办公混合）unknown 20.38%、预筛 38.7%（56 会话，已见 60s cap）、帧差 902 对动态 24.9%；最近 24h 真板窗 233 轮 unknown 10.73%（safe 105/warn 102/danger 1/unknown 25，锅/灶/水槽提示词）；**不是 6 场景标签化评测**；已备入口脚手架 `scripts/w2_kitchen_eval.py` 与 `data/w2_kitchen_manifest_template.csv` | 6 场景×≥10 帧标签化：空灶/沸腾蒸汽/明火离人/人进出/弱光逆光/水槽线缆干扰；落盘 `manifest.csv` + 可复算 JSON（脚本无真实照片时返回 INCOMPLETE） | 4–8h，0 现金 | 终评最高性价比提分项 |
 | post-fix 24h 长稳（W6） | ❌ **FAIL / 作废重跑**：12-28 12:53:44 启动的 24h soak 于 23:13 聚合 verdict=FAIL（samples=3639 / duration=37184s；reasons=`app_restarts=1`、`stale_audit_samples=2885`、`console_failures=4`、`mem_avail_min_mb=5.1<50`），快照 `data/board_soak_24h_postfix_20261228_snapshot_2313_fail.json`；原因：22:20–22:26 部署打断 + `board_soak.py` 自身 PID 匹配 bug + stale 阈值 180s 与新省电 sleep cadence 300s 不匹配 | 先修 `board_soak.py`（跳过自身/soak 命令行；stale 考虑 sleep/低光休眠与 300s cadence），选无部署窗口重跑 24h 并拉回 JSON 复核 | 24h 挂机，0 现金 | 回答「会不会挂」；讲清 OOM→修复→复测；当前不宣称通过 |
 | 新省电逻辑（`beebf5a`） | ✅ 已做真板短测复测：`data/board_power_retest_20261228.json`（10.91s/2 轮/`timed_out=false`/`touch_woke=true`/`voice_woke=true`）；sleep 预览刷新 0.25fps、CPU 26.78→15.41%、唤醒首帧 552/616ms（比旧 156/267ms 慢 0.3–0.4s）；`scripts/board_power_bench.py` 已加 `--sleep-fps`；旧 12-22 基准保留 | 长稳/纯光照变化不误唤醒随 24h soak/单测覆盖；无功率计不写瓦数 | 短测已完成，0 现金 | 成熟度加分；诚实写出 1fps 重开唤醒变慢的代价 |
 | 手机远程确认 | ⚠️ 规划中（未上线）：`/control` 仅查看/控制；远程点 `ack` 被拦截并写审计 | 保持标注「规划中」，不投入本轮 | 0 | F6 合规，不虚报 |
 | 文档 / 口径同步（R3） | ✅ README / SUBMISSION / CHEATSHEET / PROJECT / DEMO / EVAL / SHOWCASE / CRO / SHOTLIST / METRICS / REVIEW-PACKET 已同步；R3 即本文件 | 终稿后更新数字与 README/视频哈希；重跑 claims_lint | 0.5h，0 现金 | W5 文档-代码-演示一致 |
 | 架构一页图 / 11 场 | ✅ 分层流程图（板端边缘→模型路由→MiniCPM 节点→确定性闭环），`assets/demo/architecture_one_pager.png` + 11 场 14s | 终稿保留 | 已完成，0 现金 | W3 模型相关性可视化 |
-| 获奖 / 传播故事 | 🟡 30 拍 + live 页面 + 真板动态 s03/s05 + 远程证据 + 诚实边界；25.5s 示意；无 45–60s 故事版 | 补 s07b/s09 真拍 + 剪 45–60s 故事版 + 答辩页 OOM/AEC | 1–2h，0 现金 | 从「能过初审」抬到「主奖/社区传播」 |
+| 获奖 / 传播故事 | 🟡 31 拍 + live 页面 + 真板动态 s03/s05/s05d + 远程证据 + 诚实边界；25.5s 示意；无 45–60s 故事版 | 补 s07b/s09 真拍 + 剪 45–60s 故事版 + 答辩页 OOM/AEC | 1–2h，0 现金 | 从「能过初审」抬到「主奖/社区传播」 |
 | 提交问卷 / 回执 | ⚠️ 未提交；`docs/SUBMISSION.md` 有入口与截止 2027-01-15；距截止约 18 天 | 补完 P0 → 出终稿 → 填飞书问卷 → 回执存 `~/cowork/scratch/pinecam-spark/` | 0.5h，0 现金 | 完成正式投稿闭环 |
 
 ## 表 3 · 材料 / 脚本 / 文档 / 代码库总览
@@ -191,12 +214,12 @@
 |---|---|---|
 | 最新复审总表 | `docs/SUBMISSION-READINESS-2026-12-28-R3.md`（本文件）；`docs/SUBMISSION-READINESS-2026-12-27-R2.md` 历史快照 | 当前唯一最新总表；R2/R1 只作历史 |
 | 提交入口与速查 | `docs/SUBMISSION.md`、`docs/SUBMISSION-CHEATSHEET.md`、`docs/PROJECT.md`、`docs/DEMO-SCRIPT.md` | 材料清单/问卷入口/初审映射/3 技能脚本/边界口径已更新 |
-| 当前成片与审计 | `video/zaoling_showcase_hybrid_draft_20261228.mp4`、`video/zaoling_showcase_20261228.zh.srt`、`video/storyboard_showcase_contact_sheet_20261228.png`、`data/showcase_film_20261228.json`、`data/shot_04_05_processing_20261229.json`、`docs/SHOWCASE-VIDEO-2026-12-28.md`、`docs/VXO-AUDIT-SHOWCASE-2026-12-28.md`、`docs/CRO-SHOWCASE-VIDEO-2026-12-28.md`、`final/zaoling-showcase-vxo-audit-20261228/` | 160.5s / 30 拍 / 34,490,864B / SHA `fdc4a8e6…`；s03 真拍 02、s05 真拍 04a_alert_board/04b_phone_push/05；-14.0 LUFS / -1.3 dBTP；5 拍示意 25.5s；`final/final.mp4` 为 12-28 旧 VXO 快照；web 预览已更新 |
+| 当前成片与审计 | `video/zaoling_showcase_hybrid_draft_20261228.mp4`、`video/zaoling_showcase_20261228.zh.srt`、`video/storyboard_showcase_contact_sheet_20261228.png`、`data/showcase_film_20261228.json`、`data/shot_04_05_processing_20261229.json`、`data/shot_03_processing_20261229.json`、`docs/SHOWCASE-VIDEO-2026-12-28.md`、`docs/VXO-AUDIT-SHOWCASE-2026-12-28.md`、`docs/CRO-SHOWCASE-VIDEO-2026-12-28.md`、`final/zaoling-showcase-vxo-audit-20261228/` | 167.9s / 31 拍 / 35,951,106B / SHA `1b709007…`；s03 真拍 02、s05 真拍 04a_alert_board/04b_phone_push/05、s05d 真拍 03；-14.0 LUFS / -1.3 dBTP；5 拍示意 25.5s；`final/final.mp4` 为 12-28 旧 VXO 快照；web 预览已更新（8.1M / 3.7M） |
 | 远程控制证据 | `scripts/collect_remote_control_evidence.py`、`data/remote_control_evidence_20261228.json`、`assets/demo/remote_control_board_20261228.jpg`、`docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md` | 2026-12-28 12:30 真板单次链路实测：开启/全量状态/控制/安全拦截/截屏/关闭 5s 心跳；4 条审计含 SHA-256 |
 | Live 素材与摄入 | `docs/LIVE-MEDIA-INGEST-2026-12-28.md`、`data/live_media_ingest_20261228.json`、`assets/demo/live_*_20261228.*`、`docs/DESKTOP-MEDIA-INGEST-2026-12-27.md` | 2026-12-28 live 17 张管理台/手机/板端/真实食材图；旧 Desktop 派生 12 项；原始 Desktop/live 原始截图不入仓 |
 | 真机评测与证据 | `docs/EVAL.md`、`docs/METRICS.md`、`data/metrics.json`、`docs/POWER-SLEEP.md`、`data/board_soak_postfix_20261227.json`、`data/board_soak.json`、`data/board_soak_24h_pre_console_fix.json`、`data/board_dynamic_eval.json`、`data/board_dynamic_eval_20261223.json`、`data/board_dynamic_eval_recent24h_20261228.json`、`data/board_power_retest_20261228.json`、`data/board_power_test.json`、`data/board_barge_builtin_retest_2026-12-27.json`、`data/board_watchdog_restart_test.json`、`docs/AX_POOL-LEAK-FIX-2026-12-28.md` | 12-28 新省电短测 10.91s；动态审计刷新 1276 轮/160.1h + 最近 24h 233 轮；24h post-fix soak 板端运行中（未终态）；post-fix 362s WARN；旧 24h FAIL 保留；内置麦未通过 JSON；看门狗 3.523s 历史；AX_POOL 池耗尽根治已验证 |
 | 质量门禁脚本 | `scripts/claims_lint.py`、`scripts/metrics_report.py`、`scripts/coverage_report.py`、`scripts/review_packet.py`、`scripts/golden_path_demo.py` | 本轮实跑；`metrics_report.py` 已纳入 post-fix clean soak 与省电新逻辑边界；review 默认 PASS pending=1 / strict FAIL F5 |
-| 视频与素材脚本 | `scripts/build_showcase_film_microbeats.py`、`scripts/build_showcase_film.py`、`scripts/prepare_showcase_20261228.py`、`scripts/make_architecture_onepager.py`、`scripts/ingest_desktop_media.py`、`scripts/build_real_footage_preview.py` | 可复算：raw→派生→30 拍成片→接触表/SRT/metadata；架构图自动生成 |
+| 视频与素材脚本 | `scripts/build_showcase_film_microbeats.py`、`scripts/build_showcase_film.py`、`scripts/prepare_showcase_20261228.py`、`scripts/make_architecture_onepager.py`、`scripts/ingest_desktop_media.py`、`scripts/build_real_footage_preview.py` | 可复算：raw→派生→31 拍成片→接触表/SRT/metadata；架构图自动生成 |
 | 真板/评测/部署脚本 | `scripts/board_run.py`、`scripts/board_watchdog.py`、`scripts/board_soak.py`、`scripts/board_dynamic_eval.py`、`scripts/board_barge_probe.py`、`scripts/board_power_bench.py`、`scripts/capture_board_ui_clip.py`、`scripts/collect_remote_control_evidence.py`、`scripts/w2_kitchen_eval.py`、`scripts/deploy_zaoling.sh` | 看门狗/deploy：优先 switch_app、AX_POOL 压力保护、KitchenUI.close 释放、run_app.txt 直拉；`board_power_bench.py` 新增 `--sleep-fps`/按状态聚合；`capture_board_ui_clip.py` 真板 UI 动态截屏采集；`w2_kitchen_eval.py` 6 场景标签集入口校验（无真实帧返回 INCOMPLETE） |
 | 代码库：本轮相关 | `kitchen/board_ui.py`（后台暗帧跳过 + `low_light_sleep` 仅巡检页阻塞 + `close()`）、`scripts/board_run.py`、`scripts/board_watchdog.py`、`scripts/deploy_zaoling.sh` | 低光回归已修；AX_POOL/重启链加固 |
 | 测试：本轮 | `tests/test_voice_stuck_restart_fix.py`（原失败已通过）、`tests/test_night_low_light_sleep.py`（新增 recipe 暗帧保持 live 识别测试）、`tests/test_board_soak_watchdog_dynamic.py`（AX_POOL 阈值/switch_app 测试）、`tests/test_p0_feedback_console_metrics.py`（部署测试同步 run_app/launcher_daemon 口径）、round4/5 hardware angles | 全量 2227 passed / 71 skipped / 0 failed（218.63s，collected 2298；2026-12-29 21:40 复核） |
@@ -207,7 +230,7 @@
 
 | 官方要求 | 当前提供物 | 状态 | 缺口 / 备注 |
 |---|---|---|---|
-| 演示视频 ≤3min | `video/zaoling_showcase_hybrid_draft_20261228.mp4`（160.5s，30 拍，SHA `fdc4a8e6…`，s03 真拍 02、s05 真拍 04a_alert_board/04b_phone_push/05；VXO 待新片复测）+ SHOWCASE/SHOTLIST | ⚠️ 候选，F5 pending | 5 拍示意 25.5s（s07b、s09a–d）；true danger 红屏/P1 仍缺；终稿前不删 `hybrid_draft` |
+| 演示视频 ≤3min | `video/zaoling_showcase_hybrid_draft_20261228.mp4`（167.9s，31 拍，SHA `1b709007…`，s03 真拍 02、s05 真拍 04a_alert_board/04b_phone_push/05、s05d 真拍 03；VXO 待新片复测）+ SHOWCASE/SHOTLIST | ⚠️ 候选，F5 pending | 5 拍示意 25.5s（s07b、s09a–d）；true danger 红屏与 06/07c/08_a、手动多图合并仍缺；终稿前不删 `hybrid_draft` |
 | 项目说明 | `docs/PROJECT.md`（v3.7 3 技能）+ `docs/PITCH.md` + `docs/SUBMISSION.md` | ✅ | 终稿后更新成片 SHA/链接 |
 | 开源仓库 | `https://github.com/JaceHo/ZaoLing`（public，MIT；本轮已推送） | ✅ | 提交前匿名复核 200 与公开 HEAD |
 | 事件日志样本 | `data/events.jsonl` 夹具/事件链；`scripts/golden_path_demo.py` chain ok(9)；live 管理台 1558 条/5 条不一致透明；远程 4 条审计哈希 | ✅ | 视频/文档口径一致；不藏失败项 |

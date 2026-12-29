@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build the 2026-12-29 ZaoLing showcase film — 30-micro-beat VXO-optimized cut.
+"""Build the 2026-12-29 ZaoLing showcase film — 31-micro-beat VXO-optimized cut.
 
-Keeps the 160.5s total length and the 12 original scene boundaries, but splits
+Keeps the 12 original scene boundaries, adds s05d (小灵唤醒 + 记忆汇报 真板实拍), and splits
 each scene into <=8s micro-beats with concise on-screen text (<=20 units),
 per-beat visual focus, and the same honest boundaries (s05 uses the real
 2026-12-29 warning/push/confirm clip; labeled MOTION MIMIC remains on beats
@@ -69,8 +69,12 @@ def V(name: str) -> Path:
     return ROOT / "video" / "shots" / name
 
 
+N_BEATS = 31
+TOTAL_S = 167.9
+
+
 # ---------------------------------------------------------------------------
-# Micro-beat specs: 30 beats, 160.5s total (same 12 parent scenes).
+# Micro-beat specs: 31 beats, 167.9s total (12 original scenes + s05d real-board voice/memory beat).
 # s01a 2.8s + s01b 3.2s keeps hook <=3s and gives the 3-skill line enough room.
 # ---------------------------------------------------------------------------
 BEATS = [
@@ -236,6 +240,20 @@ BEATS = [
         "footer": "真板实拍：设备旁点击「确认在场」90s 内降级；手机远程确认未上线",
         "mimic": False, "material": "real board on-device confirm clip (2026-12-29) + boundary cards",
         "takeaway": "设备旁确认 90s 内降级；手机远程确认未上线", "notes": "真板确认在场实拍 + 手机边界卡",
+    },
+    {
+        "id": "s05d", "parent": "s05_voice_report", "title": "语音 · 小灵唤醒 + 记忆汇报（真板实拍）", "duration": 7.4,
+        "role": "proof", "kicker": "语音 · 记忆", "accent": ACCENT, "layout": "board_video_bottom",
+        "headline": "小灵唤醒\n→ 厨房语音汇报", "vo": "小灵唤醒，问今天厨房怎么样；它答：家里一切正常，灶台电线有点乱。",
+        "on_screen_text": "小灵唤醒 → 今天厨房怎么样 → 家里一切正常，灶台电线有点乱",
+        "bg": A("board_voice_memory_20261229.jpg"), "images": [A("board_voice_memory_20261229.jpg")],
+        "video": V("03.mp4"), "video_start": 16.5,
+        "subline": "真板实拍：小灵唤醒 → 语音模式 → 灶灵回答（含最近话题）",
+        "sidecards": [("小灵唤醒", "语音模式 · 真板实拍", ACCENT), ("问厨房怎么样", "自由问答 · 带当前上下文", BLUE), ("记忆 / 上下文", "最近话题 · 食材 16 样", AMBER)],
+        "source_label": "真板语音模式实拍 · 2026-12-29",
+        "footer": "真板实拍：小灵唤醒 → 今天厨房怎么样 → 家里一切正常，不过灶台电线有点乱（最近话题：食材 16 样）",
+        "mimic": False, "material": "real board voice mode clip (2026-12-29, 小灵 wake word + question + answer + recent-topic memory) + status cards",
+        "takeaway": "小灵唤醒后语音汇报厨房状态，并带最近话题上下文", "notes": "真板语音模式实拍：问今天厨房怎么样→答家里一切正常、灶台电线有点乱；最近话题食材16样",
     },
     {
         "id": "s06a", "parent": "s06_cook_pool", "title": "烹饪 · 三源汇成食材池", "duration": 7.3,
@@ -463,7 +481,7 @@ def micro_header(canvas: Image.Image, idx: int, total: int, beat: dict) -> None:
     d = ImageDraw.Draw(canvas)
     accent = beat.get("accent", ACCENT)
     d.text((118, 24), "灶灵 ZaoLing", font=base.font(27, True), fill=FG)
-    d.text((120, 60), "30 micro-beats · 一个 Agent，3 个技能，帮你打理厨房", font=base.font(16), fill=DIM)
+    d.text((120, 60), f"{N_BEATS} micro-beats · 一个 Agent，3 个技能，帮你打理厨房", font=base.font(16), fill=DIM)
     right_text = f"{idx:02d}/{total:02d} · {beat['kicker']}"
     rf = base.font(18, True)
     rw = d.textlength(right_text, font=rf)
@@ -482,7 +500,7 @@ def micro_footer(canvas: Image.Image, progress: float, left_text: str) -> None:
             text = text[:-1]
         text = text.rstrip() + "…"
     d.text((64, 1012), text, font=f, fill=DIM)
-    right = "灶灵 ZaoLing · 30 micro-beats · 2026-12-29"
+    right = f"灶灵 ZaoLing · {N_BEATS} micro-beats · 2026-12-29"
     rw = d.textlength(right, font=base.font(15))
     d.text((W - 64 - rw, 1013), right, font=base.font(15), fill=DIM)
     x0, x1, y = 64, W - 64, 1050
@@ -861,7 +879,7 @@ def render_beat_plate(beat: dict, idx: int, total: int, out_png: Path) -> None:
     micro_header(canvas, idx, total, beat)
     draw_left_text(canvas, beat)
     render_visual(canvas, beat)
-    micro_footer(canvas, beat.get("start", 0.0) / 160.5, beat.get("footer", ""))
+    micro_footer(canvas, beat.get("start", 0.0) / TOTAL_S, beat.get("footer", ""))
     canvas.convert("RGB").save(out_png, optimize=True)
 
 
@@ -874,7 +892,7 @@ def _probe_duration(path: Path) -> float:
 
 
 def synthesize_tts_lines(beats: list[dict]) -> dict[str, dict]:
-    """Synthesize 30 VO lines with local Edge-TTS (via VXO TTS client).
+    """Synthesize 31 VO lines with local Edge-TTS (via VXO TTS client).
 
     Never falls back to macOS say/Tingting. Reuses the run folder only when
     the cached tts_manifest matches the exact current text/voice/speed.
@@ -1034,7 +1052,7 @@ def write_srt(beats: list[dict], vo_report: list[tuple], out: Path) -> None:
 
 
 def make_contact_sheet(video: Path, tmp: Path, total_dur: float, beats: list[dict]) -> None:
-    cols, rows = 5, 6
+    cols, rows = 6, 6
     tw, th, label_h, gap = 368, 207, 40, 12
     cw, ch = tw + gap, th + label_h + gap
     top = 104
@@ -1046,7 +1064,7 @@ def make_contact_sheet(video: Path, tmp: Path, total_dur: float, beats: list[dic
     if logo.exists():
         lg = Image.open(logo).convert("RGBA").resize((44, 44), Image.LANCZOS)
         sheet.paste(lg, (gap + 4, 24), lg)
-    d.text((gap + 60, 20), f"灶灵 ZaoLing · {total_dur:.1f}s · 30 micro-beats（手动微切版）", font=base.font(26, True), fill=FG)
+    d.text((gap + 60, 20), f"灶灵 ZaoLing · {total_dur:.1f}s · {N_BEATS} micro-beats（手动微切版）", font=base.font(26, True), fill=FG)
     d.text((gap + 62, 60), "2026-12-29 · 一个 Agent，3 个技能，帮你打理厨房 · 每拍 <=8s · 保留全部 live / MIMIC 边界", font=base.font(17), fill=MUTED)
     for i, b in enumerate(beats):
         t = b["start"] + b["duration"] / 2
@@ -1072,8 +1090,8 @@ def main() -> int:
         t += b["duration"]
         b["end"] = t
     total = t
-    assert abs(total - 160.5) < 0.01, total
-    assert len(BEATS) == 30, len(BEATS)
+    assert abs(total - TOTAL_S) < 0.01, total
+    assert len(BEATS) == N_BEATS, len(BEATS)
     assert all(b["duration"] <= 8.0 + 1e-6 for b in BEATS)
     print(f"timeline total = {total:.1f}s, beats = {len(BEATS)}")
 
@@ -1191,14 +1209,14 @@ def main() -> int:
             "scenes": [beat_meta(i, b) for i, b in enumerate(BEATS)],
             "mimic_segments": mimic_segments,
             "limitations": [
-                "Film is the 30-micro-beat showcase cut, still named `hybrid_draft` so review_packet.py stays pending=1 until remaining real-board/P1 footage is supplied and the final non-draft export is made.",
+                "Film is the 31-micro-beat showcase cut, still named `hybrid_draft` so review_packet.py stays pending=1 until remaining real-board/P1 footage is supplied and the final non-draft export is made.",
                 "Labeled MOTION MIMIC beats remain: cook_teach task stack (s07b), voice (s09a/b/c/d dialogue/context) = 5 beats / ~25.5s; real board/console/phone stills and the real board completion clip (s07a) are used elsewhere; no fake board recordings.",
-                "s03a-c uses the real board patrol clip video/shots/02.mp4 (2026-12-29, crop/deshake/denoise to 1920x1080, 15.5s; all three targets [OK] after 20:47 refresh). s05a-c now uses one real 2026-12-29 clip split into 04a_alert_board.mp4 (board warning: 警告（中）· 灶台电源表面有水渍 · 离开厨房 / 无人; NOT danger red-screen/voice), 04b_phone_push.mp4 (real phone Feishu push for the same warning), and 05.mp4 (on-device tap 确认在场 → 已确认在场 90s 内有效); phone remote confirmation remains planned. Still missing: 04a_danger_board.mp4 true danger screen/voice (if required), 06_usb_barge.mp4, 07c_suspend_resume.mp4, 08_a.mp4, and manual multi-photo patrol merge.",
+                "s03a-c uses the real board patrol clip video/shots/02.mp4 (2026-12-29, crop/deshake/denoise to 1920x1080, 15.5s; all three targets [OK] after 20:47 refresh). s05a-c now uses one real 2026-12-29 clip split into 04a_alert_board.mp4 (board warning: 警告（中）· 灶台电源表面有水渍 · 离开厨房 / 无人; NOT danger red-screen/voice), 04b_phone_push.mp4 (real phone Feishu push for the same warning), and 05.mp4 (on-device tap 确认在场 → 已确认在场 90s 内有效); phone remote confirmation remains planned. s05d uses video/shots/03.mp4 (2026-12-29 real board voice mode: 小灵 wake word → 你问 今天厨房怎么样 → 灶灵回答 今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦；最近话题 切到烹饪 · 食材 16 样; board is asked, not claimed proactive). Still missing: 04a_danger_board.mp4 true danger screen/voice (if required), 06_usb_barge.mp4, 07c_suspend_resume.mp4, 08_a.mp4, and manual multi-photo patrol merge.",
                 "Built-in mic acoustic barge-in failed the 2026-12-27 retest; only near-end QA USB barge-in and sequential multi-turn are claimed.",
                 "Phone remote confirmation remains planned; /control page is remote viewing/control only. Manual patrol does not use fixed-camera temporal state; each photo is a separate point merged into one report.",
                 "Nutrition UI screenshot in s08a/b/c uses board-rendered sample data (not a real user's diet); estimates are rough ±30%, non-medical, and only confirmed meals are logged.",
                 "Live admin records page (2026-12-28) shows 1558 audit rows with hash chain OK and 5 photo-hash mismatches actively flagged for manual review; it stays visible, not staged.",
-                "Timeline keeps 160.5s total; s01 split is 2.8s + 3.2s so the identity hook lands in <=3s and the 3-skill line fits neural narration without clipping.",
+                "Timeline is 167.9s total (<=180s); s01 split is 2.8s + 3.2s so the identity hook lands in <=3s; s05d adds 7.4s real board voice/memory clip (03.mp4) after s05c.",
             ],
         }
         META_JSON.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

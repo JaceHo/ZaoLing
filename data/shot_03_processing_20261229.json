@@ -1,0 +1,64 @@
+{
+  "schema": "zaoling.shot_processing.v1",
+  "date": "2026-12-29",
+  "shot": "03",
+  "source": {
+    "path": "/Users/jace/Desktop/Weixin Videos2026-12-29_213245_602.mp4",
+    "sha256": "b047e5ebaddf50edb8accf93ae79a322c1c87315b081efc85e666a71a5f7450b",
+    "duration_s": 24.933333,
+    "resolution": "720x1280",
+    "fps": 30,
+    "codec": "hevc/aac mono"
+  },
+  "output": {
+    "path": "video/shots/03.mp4",
+    "sha256": "04f382fe6c4a0c2df34e71f2d4d87b55af1a0550102ed0659344d52857cbda1f",
+    "duration_s": 24.0,
+    "resolution": "1920x1080",
+    "fps": 30,
+    "codec": "h264/aac",
+    "size_bytes": 17167785,
+    "trim": {
+      "start_s": 0.8,
+      "duration_s": 24.0
+    },
+    "video_filter": "crop=720:440:0:310,deshake,hqdn3d=1.5:1.5:3:3,unsharp=3:3:0.4:3:3:0.0,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0a1416,fps=30",
+    "audio_filter": "highpass=f=80,afftdn=nr=14:nf=-40:tn=1,loudnorm=I=-20:TP=-2:LRA=11,aresample=48000"
+  },
+  "observed": {
+    "source_ui": [
+      "巡检页 安全 · 本轮无新事件 20:47 刷新",
+      "约 t=8s 切到 语音模式（正在连接 AI，稍等几秒）",
+      "约 t=9s 你问：今天厨房怎么样",
+      "约 t=19.5s 灶灵回答：今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦。",
+      "底部 最近话题：切到烹饪 · 食材 16 样"
+    ],
+    "audio_whisper_zh": [
+      "[00:00:00.000 --> 00:00:06.400] 小零,今天出房怎么样（听写近似；按用户口径唤醒词为「小灵」，UI 问题为「今天厨房怎么样」）",
+      "[00:00:06.400 --> 00:00:22.280] 今天家里切整厂,不过造台天线有点乱,记得收拾一下哦（听写近似；UI 作答为「今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦。」）",
+      "[00:00:22.280 --> 00:00:23.800] 好的,谢谢你"
+    ]
+  },
+  "still": {
+    "path": "assets/demo/board_voice_memory_20261229.jpg",
+    "sha256": "eea9e84a242eb508ac3907c6e407fcaae7ea235d2521c4c741e22a5c66ea9b61",
+    "taken_at_s": 21.0,
+    "content": "真板语音页：你问 今天厨房怎么样；灶灵回答 今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦；最近话题 切到烹饪 · 食材 16 样"
+  },
+  "wired_into": {
+    "film": "video/zaoling_showcase_hybrid_draft_20261228.mp4",
+    "beat": "s05d",
+    "beat_window": "61.0–68.4s",
+    "duration_s": 7.4,
+    "video_start_in_03_s": 16.5,
+    "film_sha256": "1b709007f6aecefab999f01028c403aec284480b1ed8fe70d39e977a1c6b31a9",
+    "film_size_bytes": 35951106,
+    "film_duration_s": 167.875
+  },
+  "not_claimed": [
+    "不是设备无条件主动播报：视频中用户先问「小灵，今天厨房怎么样」，设备再回答",
+    "不是「今天厨房一切正常」单一结论：实拍回答为「今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦。」",
+    "不证明内置麦声学打断已通过；仅展示本次真板语音模式问答与最近话题上下文",
+    "不把巡检 safe/warn 边界改写为永远安全"
+  ]
+}
