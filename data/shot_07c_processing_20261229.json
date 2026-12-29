@@ -1,0 +1,83 @@
+{
+  "schema": "zaoling.shot_processing.v1",
+  "date": "2026-12-29",
+  "shot": "07c_suspend_resume",
+  "source": {
+    "path": "/Users/jace/Desktop/Weixin Videos2026-12-29_234535_195.mp4",
+    "sha256": "a7d10b002892979b9e2050d349b1ca643a37a699e5def6623d5cb8660144c039",
+    "duration_s": 159.766333,
+    "resolution": "544x960",
+    "fps": 30,
+    "codec": "h264/aac mono 48k",
+    "size_bytes": 33481283
+  },
+  "output": {
+    "path": "video/shots/07c_suspend_resume.mp4",
+    "sha256": "affa685c2b2744fca1b183c4eda721e12905caf80e33cda7c2a7b36d5f9c3fbf",
+    "duration_s": 16.0,
+    "frames": 480,
+    "resolution": "1920x1080",
+    "fps": 30,
+    "codec": "h264/aac mono 48k",
+    "size_bytes": 10622002,
+    "loudness": "-20.2 LUFS / -2.0 dBTP",
+    "segments_source_s": [
+      {"start_s": 68.0, "end_s": 71.8, "duration_s": 3.8, "content": "挂起前第 1/5 步 · 计时 9:50；真人说先停一下；画面切到挂起页"},
+      {"start_s": 80.0, "end_s": 84.2, "duration_s": 4.2, "content": "挂起页：已挂起提示 + 顶部 ⏸ 挂起 1 项 · 回来继续；板端说好，先挂起玉米炒虾仁第 1/5 步"},
+      {"start_s": 98.0, "end_s": 102.7, "duration_s": 4.7, "content": "挂起页；真人说回来继续；画面恢复为第 1/5 步 · 计时 10:00 + 已恢复挂起任务提示"},
+      {"start_s": 117.9, "end_s": 121.2, "duration_s": 3.3, "content": "恢复后第 1/5 步 · 计时 9:41 继续倒数；板端说本步计时按现在重新计 10 分钟，到点我叫你"}
+    ],
+    "video_filter_per_segment": "deshake=rx=16:ry=16,crop=512:288:16:282,hqdn3d=1.5:1.5:3:3,unsharp=3:3:0.4:3:3:0.0,scale=1920:1080:flags=lanczos,fps=30,setsar=1",
+    "audio_filter": "highpass=f=80,afftdn=nr=18:nf=-40:tn=1,loudnorm=I=-20:TP=-2:LRA=11,aresample=48000,afade=t=in:st=0:d=0.02,afade=t=out:st=15.93:d=0.07"
+  },
+  "observed": {
+    "source_ui": [
+      "约 t=68s：灶台/烹饪步骤页「玉米炒虾仁 · 第 1/5 步 · 计时 9:50」",
+      "约 t=71s：切到挂起页，顶部徽标「⏸ 挂起 1 项 · 回来继续」，青色提示条「已挂起 · 玉米炒虾仁 第 1/5 步 · 说『回来继续』」",
+      "约 t=101.3s：恢复为步骤页，青色提示条「已恢复挂起任务 · 玉米炒虾仁 第 1/5 步」，计时 10:00",
+      "约 t=117.9s 后：步骤页「第 1/5 步 · 计时 9:41」继续倒数"
+    ],
+    "audio_whisper_zh": [
+      "约 68.2–69.0s 真人：先停一下（听写近似『再停一下 / 暂停一下』）",
+      "约 72.6–78.4s 板端（未剪入 07c）：本步计时先暂停，还剩约 9 分 33 秒，回来说继续计时接着走",
+      "约 80.5–84.1s 板端（已剪入）：好，先挂起玉米炒虾仁第 1/5 步",
+      "约 84.4–88.4s 板端（未剪入）：去做别的，回来说，回来继续",
+      "约 98.1–99.2s 真人（已剪入）：回来继续",
+      "约 104.1–106.7s 板端（未剪入 07c）：好，接着做玉米炒虾仁第 1/5 步 …",
+      "约 117.9–121.2s 板端（已剪入）：本步计时按现在重新计十分钟，到点我叫你"
+    ]
+  },
+  "stills": [
+    {
+      "path": "assets/demo/board_suspend_20261229.jpg",
+      "sha256": "bf7053599be3b7bafaf133abe2346bec98a640a50968da2f85b78f4ed5bddb94",
+      "taken_at_in_07c_s": 5.8,
+      "content": "真板挂起页：顶部 ⏸ 挂起 1 项 · 回来继续；青色提示条 已挂起 · 玉米炒虾仁 第 1/5 步 · 说『回来继续』"
+    },
+    {
+      "path": "assets/demo/board_resumed_20261229.jpg",
+      "sha256": "02f9e4c28d7d66efd9c46fb4bbbb57e981d6b1c36f263fb0b3a85755169195ac",
+      "taken_at_in_07c_s": 12.8,
+      "content": "真板恢复页：已恢复挂起任务 · 玉米炒虾仁 第 1/5 步；第 1/5 步 · 计时 10:00"
+    }
+  ],
+  "wired_into": {
+    "film": "video/zaoling_showcase_hybrid_draft_20261228.mp4",
+    "beats": [
+      {"id": "s07b", "window": "91.4–99.4s", "duration_s": 8.0, "video_start_in_07c_s": 0.0},
+      {"id": "s07c", "window": "99.4–107.4s", "duration_s": 8.0, "video_start_in_07c_s": 8.0}
+    ],
+    "film_sha256": "07cb3b40f6fa8a979acbbc48b8e0425b969f007e61cc818c385e0da5dc07b910",
+    "film_size_bytes": 37126975,
+    "film_duration_s": 175.875,
+    "film_frames": 4221,
+    "beats_total": 32,
+    "mimic_remaining": "s09a–d 4 拍 / 17.5s"
+  },
+  "not_claimed": [
+    "不证明内置麦声学打断已通过；本段为真人近场语音指令演示",
+    "不把 07c 的 jump-cut 拼接当作单次连续无剪辑录像；拼接点均在静音/句间",
+    "不把源片未剪入的『本步计时先暂停』或『去做别的』句当作挂起/恢复主台词",
+    "不把恢复后的计时 9:41 改写为始终 10:00；10:00 是恢复后起始读数，9:41 证明计时在走"
+  ]
+}
