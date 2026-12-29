@@ -165,7 +165,7 @@
 
 | 方面 | 状态 | 待办 | 时间 / 成本 | 升级 / 获奖点 |
 |---|---|---|---|---|
-| 公开 GitHub 仓库 | ✅ 最新 `1de9d3c` 已推 `github/main`；`ls-remote` HEAD 一致，文件页 HTTP 200（17:45 复审） | 提交前留一次可访问截图 | 已完成，0 现金 | F4 过程可复现；避免评委看到旧 159s 成片与旧 README |
+| 公开 GitHub 仓库 | ✅ 最新 `d8bb938` 已推 `github/main` 与 `origin/main`；`ls-remote` 两端一致（2026-12-29 21:48） | 提交前留一次可访问截图 | 已完成，0 现金 | F4 过程可复现；避免评委看到旧 159s 成片与旧 README |
 | 当前 30 拍成片（本地） | ✅ 160.5s / 30 拍 / 34,490,864B / SHA `fdc4a8e6…`；s03 真拍 02、s05 真拍 04a_alert_board/04b_phone_push/05；余 5 拍示意（25.5s）；SRT 30 条；接触表 5×6；`final.mp4` 是 12-28 旧快照（VXO 待新片复测） | 补 true danger 红屏与 P1，替换剩余 5 拍示意，导出正式终稿 | 重渲 0.5h，0 现金 | W4/W5 成片可复算；VXO 需重跑新片 |
 | 真素材 / live 素材库 | ✅ 2026-12-28 live 17 张 + 12-27 派生 14 项 + `assets/demo` 共 39 项（新增远程控制板端截屏）；live 素材 manifest 与 `docs/LIVE-MEDIA-INGEST-2026-12-28.md` 在库 | 补真板危险/确认/语音动态；补手动多图合并真拍 | 1–2h 拍摄，0 现金 | 替换示意拍；F2/F5/W4 真实感 |
 | 远程控制证据 | ✅ `scripts/collect_remote_control_evidence.py` + `data/remote_control_evidence_20261228.json` + `assets/demo/remote_control_board_20261228.jpg` + `docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`；新增 `scripts/capture_board_ui_clip.py` + `assets/demo/board_patrol_ui_clip_20261228.mp4` + `data/board_patrol_ui_clip_20261228.json`（12:55 真板巡检页 22 帧/11.08s 动态截屏轮询，finally 关闭远程） | 30 分钟负载/长稳另跑 `docs/REMOTE-LOAD-BENCH.md`；手机远程确认仍规划中；UI 片段不是外部真拍 P0 镜头 | 单次 12.3s + 11.08s 截屏片段已做；长稳另计 | 真板查看/控制/截屏/留痕证据；后续 P0 屏幕动态采集工具就绪 |
