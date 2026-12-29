@@ -67,13 +67,14 @@ from .ingredient_pool import (SOURCE_LABELS, IngredientPool,
 from .patrol import KITCHEN_TARGETS, manual_photo_patrol, patrol
 from .power import IdlePowerPolicy
 from .state import KitchenState, acknowledge
-from .user_text import (TIMEOUT_ALERT, TIMEOUT_SUMMARY,
+from .user_text import (SERVICE_ALERT, SERVICE_DETAIL, SERVICE_STATUS,
+                        SERVICE_SUMMARY, TIMEOUT_ALERT, TIMEOUT_SUMMARY,
                         friendly_live_error, friendly_notice,
                         friendly_omni_status, friendly_patrol_alert,
                         friendly_patrol_detail, friendly_patrol_summary,
                         friendly_recipe_text, friendly_spoken_text,
-                        friendly_status, is_transient_patrol_error,
-                        looks_technical)
+                        friendly_status, is_service_unavailable_error,
+                        is_transient_patrol_error, looks_technical)
 from .voice_flow import (classify_intent, classify_mode_command,
                          classify_ui_command, classify_voice_mode_command,
                          classify_recipe_choice, format_substitute_reply,
@@ -190,6 +191,9 @@ class KitchenUI:
         # 夜间关灯/画面只剩噪点时进入低光休眠：不调 VLM/不告警/不复核
         self.low_light_sleep = False
         self.alert: str | None = None
+        # 上游视觉服务受限（如 402 余额不足）：只在巡检页显示服务降级，
+        # 不冒充「画面没看清」红条、不跨页遮挡烹饪页，也不要求点「确认在场」。
+        self.service_issue: str = ""
         self.acknowledged = False       # 刚点过「我在这里」：本轮异常横幅已确认
         self.frame_path: str | None = None
         self.last_ts = 0.0
@@ -2807,6 +2811,7 @@ def _qa_screen_snapshot(ui: "KitchenUI") -> dict:
         "cook_total": int(getattr(ui, "cook_total", 0) or 0),
         "alert": (friendly_patrol_alert(ui.alert)[:200]
                   if getattr(ui, "alert", "") else ""),
+        "service_issue": str(getattr(ui, "service_issue", "") or "")[:200],
         "notice": notice,
         "buttons": buttons,
     }
@@ -2831,6 +2836,29 @@ def patrol_report_transient_failure(report: dict | None) -> bool:
         if is_transient_patrol_error(raw):
             return True
     return False
+
+
+def patrol_report_service_failure(report: dict | None) -> bool:
+    """整轮未知是否来自上游视觉服务受限（如 HTTP 402 余额不足）。
+
+    服务侧失败不能冒充「摄像头画面看不清」，也不能一直挂全局红条；
+    返回真时 board 循环走服务降级状态（只在巡检页提示，不弹红条）。
+    """
+    if not isinstance(report, dict):
+        return False
+    details = [d for d in (report.get("detail") or []) if isinstance(d, dict)]
+    if not details:
+        return False
+    failed: list[str] = []
+    for d in details:
+        summary = str(d.get("summary") or "")
+        err = str(d.get("_error") or "")
+        unknown = (bool(err) or d.get("confidence") == "未知"
+                   or summary.startswith(("判定失败", "解析失败", "JSON 损坏")))
+        if unknown:
+            failed.append(f"{summary} {err}")
+    return bool(failed) and all(
+        is_service_unavailable_error(x) for x in failed)
 
 
 def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
@@ -8752,8 +8780,31 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             else:
                 report = job["result"] or {}
                 phone_manual = bool(job.get("phone_manual"))
+                _service_fail = patrol_report_service_failure(report)
+                _service_was = bool(getattr(ui, "service_issue", ""))
+                if _service_fail:
+                    # 402/余额不足等服务侧失败：改用服务降级文案，撤掉红条路径；
+                    # 原始 _error 仍保留在事件日志里供排障。
+                    report = dict(report)
+                    report["summary"] = SERVICE_SUMMARY
+                    report["detail"] = [
+                        ({**d, "summary": SERVICE_DETAIL}
+                         if isinstance(d, dict) else d)
+                        for d in (report.get("detail") or [])
+                    ]
+                    job["alerts"] = []
+                    if not _service_was:
+                        _append_ui_event(ui_log, "patrol_service_degraded",
+                                         reason="vision_service")
+                    ui.service_issue = SERVICE_ALERT
+                elif _service_was:
+                    ui.service_issue = ""
+                    _append_ui_event(ui_log, "patrol_service_recovered")
+                    if ui.page == "patrol":
+                        ui.set_notice("巡检服务已恢复", seconds=3.0)
                 _transient_fail = bool(
-                    not phone_manual and patrol_report_transient_failure(report))
+                    not phone_manual and not _service_fail
+                    and patrol_report_transient_failure(report))
                 if _transient_fail:
                     # 摄像头画面是清楚的；没结论的是上游 VLM 超时。覆盖原始
                     # 技术摘要，管理台/审计/屏显都展示「识别超时，自动重试」。
@@ -8780,7 +8831,10 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                     # 只把状态栏更新为「本轮无新事件」，避免静态画面刷屏刷日志。
                     # 但若旧红条是瞬态「没看清画面」且本轮画面/判定已明确 safe，
                     # 必须自动撤掉，不能永远挂在视频下方等用户点确认。
-                    if (not job["alerts"]
+                    if _service_fail:
+                        if ui.page == "patrol":
+                            ui.set_status(SERVICE_STATUS)
+                    elif (not job["alerts"]
                             and ui.clear_alert_if_resolved(report)):
                         _append_ui_event(ui_log, "alert_auto_cleared",
                                          reason="patrol_no_new",
@@ -8815,22 +8869,25 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                         if ui.page == "patrol":
                             ui.set_notice("画面清晰了，已撤下提醒", seconds=2.5)
                     if ui.page == "patrol":
-                        ui.set_status("待机")
-                        if phone_manual:
+                        ui.set_status(SERVICE_STATUS if _service_fail else "待机")
+                        if phone_manual and not _service_fail:
                             ui.set_notice(
                                 f"手动巡检完成 · 已合并 {int(report.get('points') or 0)} 张",
                                 seconds=4.0)
                     # 声光电屏反馈：只在风险等级跃变到 warn/danger/unknown 时触发，
                     # 避免持续 danger 每轮重复闪灯/响铃造成告警轰炸。
                     _risk_fb_meta = None
-                    if risk in ("warn", "danger", "unknown") and risk != _prev_reported_risk:
+                    if (not _service_fail
+                            and risk in ("warn", "danger", "unknown")
+                            and risk != _prev_reported_risk):
                         _cue = feedback_mod.cue_for_risk(risk)
                         _fb_voice = friendly_patrol_summary(
                             report.get("summary") or "")[:80]
                         ui.emit_feedback(_cue, source="patrol", voice=_fb_voice)
                         _risk_fb_meta = ui.feedback_meta(
                             _cue, source="patrol", voice=_fb_voice)
-                    risk_label = RISK_TEXT.get(risk, ("待判定",))[0]
+                    risk_label = ("服务受限" if _service_fail
+                                  else RISK_TEXT.get(risk, ("待判定",))[0])
                     details = []
                     for item in (report.get("detail") or [])[:6]:
                         if not isinstance(item, dict):

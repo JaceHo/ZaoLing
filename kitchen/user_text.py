@@ -29,11 +29,24 @@ TIMEOUT_SUMMARY = "巡检识别暂时超时，正在自动重试。"
 TIMEOUT_DETAIL = "识别暂时超时，稍后自动重试"
 TIMEOUT_ALERT = "这一轮识别暂时超时，正在自动重试，请留意现场。"
 TIMEOUT_SPOKEN = "巡检识别暂时超时，正在重试，请留意现场。"
+SERVICE_SUMMARY = "巡检服务暂时不可用，正在自动重试。"
+SERVICE_DETAIL = "识别服务暂时不可用，稍后自动重试"
+SERVICE_ALERT = "巡检服务暂时不可用（视觉接口受限），请检查余额或服务配置。"
+SERVICE_SPOKEN = "巡检服务暂时不可用，已暂停判断，请检查余额或服务配置。"
+SERVICE_STATUS = "巡检服务暂不可用 · 请检查视觉余额/配置"
 
 _TRANSIENT_PATROL_RE = re.compile(
     r"(?:timeouterror|timed?\s*out|\btimeout\b|urlerror|"
     r"connectionreseterror|connectionrefusederror|remotedisconnected|"
     r"badstatusline|incompleteread|http\s*5\d\d|5\d\d\s+(?:server|gateway))",
+    re.IGNORECASE,
+)
+# 上游服务不可用（余额不足/鉴权/限流）：不是「摄像头画面看不清」。
+# 402/insufficient_quota 是模型网关账户余额耗尽，401/403/429 同属服务侧受限。
+_SERVICE_PATROL_RE = re.compile(
+    r"(?:insufficient_quota|payment\s*required|quota\s*exceeded|"
+    r"余额不足|配额不足|欠费|"
+    r"http\s*(?:40[123]|429)\b|\b(?:401|402|403|429)\s+(?:payment|unauthorized|forbidden|too many))",
     re.IGNORECASE,
 )
 STATUS_FALLBACK = "刚才的操作没成功，请稍后再试。"
@@ -65,11 +78,18 @@ def is_transient_patrol_error(text) -> bool:
     return bool(_TRANSIENT_PATROL_RE.search(str(text or "")))
 
 
+def is_service_unavailable_error(text) -> bool:
+    """视觉/模型服务侧不可用（如 HTTP 402 余额不足），不是摄像头看不清。"""
+    return bool(_SERVICE_PATROL_RE.search(str(text or "")))
+
+
 def friendly_patrol_summary(text, *, fallback: str = SUMMARY_FALLBACK) -> str:
     """巡检报告摘要的用户态版本；正常文案原样保留。"""
     t = str(text or "").strip()
     if t and is_transient_patrol_error(t):
         return TIMEOUT_SUMMARY
+    if t and is_service_unavailable_error(t):
+        return SERVICE_SUMMARY
     return _friendly(t, fallback)
 
 
@@ -78,6 +98,8 @@ def friendly_patrol_detail(text, *, fallback: str = DETAIL_FALLBACK) -> str:
     t = str(text or "").strip()
     if t and is_transient_patrol_error(t):
         return TIMEOUT_DETAIL
+    if t and is_service_unavailable_error(t):
+        return SERVICE_DETAIL
     return _friendly(t, fallback)
 
 
@@ -88,6 +110,8 @@ def friendly_patrol_alert(text, *, fallback: str = ALERT_FALLBACK) -> str:
         return ""
     if is_transient_patrol_error(t):
         return TIMEOUT_ALERT
+    if is_service_unavailable_error(t):
+        return SERVICE_ALERT
     if looks_technical(t):
         return fallback
     return t
@@ -99,6 +123,8 @@ def friendly_spoken_alert(hazard, confidence: str = "") -> str:
     c = str(confidence or "").strip()
     if is_transient_patrol_error(h):
         return TIMEOUT_SPOKEN
+    if is_service_unavailable_error(h):
+        return SERVICE_SPOKEN
     if c in ("未知", "unknown") or not h or looks_technical(h):
         return "巡检异常：画面暂时看不清，请人工确认。"
     return f"巡检提醒：{h}。"

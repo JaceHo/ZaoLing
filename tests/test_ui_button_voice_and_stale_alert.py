@@ -331,3 +331,45 @@ def test_patrol_clear_frame_auto_clears_old_red_alert(tmp_path, monkeypatch,
     evs = _events(tmp_path)
     cleared = [e for e in evs if e["event"] == "alert_auto_cleared"]
     assert cleared and cleared[0].get("reason") == reason, evs
+
+
+def test_service_quota_failure_degrades_without_red_alert_on_recipe(tmp_path, monkeypatch):
+    """真实复现：视觉接口 402 时不能显示「暂时没看清画面」红条，也不能挡住烹饪页。"""
+    ui, _touch = _make_ui()
+    ui.page = "patrol"
+    raw_report = {
+        "ts": time.time(), "risk": "unknown", "points": 1,
+        "summary": "巡检发现 1 处需要留意：判定存疑（无具体条目，见事件链）。",
+        "detail": [{
+            "target_label": "灶台", "target_id": "stove", "normal": False,
+            "confidence": "未知", "summary": "判定失败（HTTPError）",
+            "hazards": [], "_error": "HTTPError: HTTP Error 402: Payment Required",
+        }],
+        "abnormal": ["灶台"], "new_events": 1, "no_new_events": False,
+    }
+    monkeypatch.setattr(board_ui, "patrol", lambda *a, **kw: dict(raw_report))
+    board_ui.run_ui_loop(
+        ui, lambda t: "", lambda p: {"normal": True},
+        need_exit=lambda: (
+            bool(ui.service_issue)
+            and any(e["event"] == "patrol_service_degraded"
+                    for e in _events(tmp_path))),
+        **_base_kwargs(tmp_path, sinks={"log_only": lambda m: None}),
+    )
+    assert ui.alert is None
+    assert ui.service_issue == board_ui.SERVICE_ALERT
+    assert ui.summary == board_ui.SERVICE_SUMMARY
+    assert ui.detail and ui.detail[0]["summary"] == board_ui.SERVICE_DETAIL
+    # 巡检页只显示服务降级状态，不弹「没看清画面」红条
+    assert ui.status == board_ui.SERVICE_STATUS
+    ui.render()
+    patrol_text = "\n".join(t[2] for t in ui._disp.last.texts)
+    assert "暂时没看清画面" not in patrol_text, patrol_text
+    # 切回烹饪页后不能被巡检服务状态红条遮挡
+    ui.page = "recipe"
+    ui.render()
+    recipe_text = "\n".join(t[2] for t in ui._disp.last.texts)
+    assert "巡检服务暂时不可用" not in recipe_text, recipe_text
+    assert "暂时没看清画面" not in recipe_text, recipe_text
+    evs = _events(tmp_path)
+    assert not any(e["event"].startswith("patrol_failed") for e in evs), evs

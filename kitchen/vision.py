@@ -187,7 +187,8 @@ def analyze_image(
         # 不把 FileNotFoundError/UnidentifiedImageError 穿透给直接调用方。
         print(f"[kitchen] 视觉请求失败：{type(e).__name__}: {e}", file=sys.stderr)
         return {"scene": "", "hazards": [], "normal": False,
-                "summary": f"判定失败（{type(e).__name__}）", "confidence": "未知"}
+                "summary": f"判定失败（{type(e).__name__}）", "confidence": "未知",
+                "_error": f"{type(e).__name__}: {e}"[:240]}
     body = {
         "model": model,
         "messages": [{
@@ -234,8 +235,11 @@ def analyze_image(
     e = last_err or RuntimeError("unknown")
     print(f"[kitchen] 视觉请求失败（{attempts} 次尝试内）：{type(e).__name__}: {e}",
           file=sys.stderr)
+    # `_error` 保留原始异常给上层分类（如 HTTP 402 余额不足 ≠ 画面看不清），
+    # 用户可见文案仍由 user_text 统一脱敏，不直接上屏。
     return {"scene": "", "hazards": [], "normal": False,
-            "summary": f"判定失败（{type(e).__name__}）", "confidence": "未知"}
+            "summary": f"判定失败（{type(e).__name__}）", "confidence": "未知",
+            "_error": f"{type(e).__name__}: {e}"[:240]}
 
 
 def _normalize_verdict(d: dict) -> dict:

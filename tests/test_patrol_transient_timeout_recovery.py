@@ -65,3 +65,15 @@ def test_prefilter_never_reuses_transient_timeout_for_120s(tmp_path):
     now[0] = 1090.0
     reused = gate.lookup("stove", str(img))
     assert reused and reused["_prefilter"]["reused_unknown"] is True
+
+def test_service_quota_error_is_not_camera_unclear_copy():
+    raw = "判定失败（HTTPError） HTTPError: HTTP Error 402: Payment Required"
+    assert user_text.is_service_unavailable_error(raw) is True
+    assert user_text.friendly_patrol_summary(raw) == user_text.SERVICE_SUMMARY
+    assert user_text.friendly_patrol_detail(raw) == user_text.SERVICE_DETAIL
+    assert user_text.friendly_patrol_alert(raw) == user_text.SERVICE_ALERT
+    assert "看不清" not in user_text.friendly_patrol_alert(raw)
+    assert user_text.friendly_spoken_alert(raw, "未知") == user_text.SERVICE_SPOKEN
+    # 普通代码异常/坏图仍不是「服务余额受限」，保持原有脱敏口径
+    assert user_text.is_service_unavailable_error("判定失败（RuntimeError）") is False
+    assert user_text.is_service_unavailable_error("判定失败（FileNotFoundError）") is False
