@@ -2,6 +2,7 @@
 """松果CAM 触屏 UI 测试（fake maix：布局/按钮命中/告警条/交互循环）。"""
 from __future__ import annotations
 
+import json
 import sys
 import time
 from pathlib import Path
@@ -389,11 +390,13 @@ def test_recipe_page_dishes_and_cooking_mode(tmp_path):
     ui.cook_next()                       # 开始教学 → 第 1 步（做菜模式）
     rects = ui.button_rects()
     assert set(rects) == {"exit", "tab_patrol", "tab_recipe", "voice_btn",
-                          "recipe_step", "recipe_repeat", "recipe_next_dish"}
+                          "recipe_step", "recipe_prev", "recipe_repeat",
+                          "recipe_next_dish"}
     ui.render()
     texts = [t[2] for t in ui._disp.last.texts]
     assert "第 1 / 3 步" in texts and any("西红柿切块" in t for t in texts)
-    assert "下一步" in texts and "重做" in texts and "换一道" in texts
+    assert ("下一步" in texts and "上一步" in texts and "重做" in texts
+            and "换一道" in texts)
     # 做菜模式隐藏预览，把空间让给步骤大字
     assert not ui._disp.last.images
 
@@ -411,6 +414,43 @@ def test_recipe_page_dishes_and_cooking_mode(tmp_path):
     assert any("鸡蛋汤" in t for t in texts)
     assert any("推荐 2/2" in t for t in texts)
     assert "开始教学" in texts
+
+
+def test_cook_prev_button_goes_back_and_repeats_step(tmp_path):
+    ui, fake = _make_ui(tmp_path)
+    ui.page = "recipe"
+    ui.set_recipe(["西红柿", "鸡蛋"], [{
+        "name": "西红柿炒鸡蛋", "mins": 10,
+        "needs": ["西红柿", "鸡蛋"], "missing": [],
+        "steps": ["西红柿切块", "鸡蛋打散炒熟盛出", "合炒调味出锅"],
+    }], "")
+    spoken = []
+    ui.voice_out = spoken.append
+    ui.cook_next()                       # 开始教学：单条语音里直接念第 1 步
+    assert len(spoken) == 1
+    assert "来做西红柿炒鸡蛋" in spoken[0] and "第1步" in spoken[0]
+    assert "西红柿切块" in spoken[0]
+    ui.cook_next()                       # 到第 2 步
+    assert ui.cook_idx == 2
+
+    def press(rect):
+        x, y = rect[0] + 2, rect[1] + 2
+        return [(x, y, True), (x, y, False)]
+
+    fake.touch.events = press(ui.button_rects()["recipe_prev"])
+    board_ui.run_ui_loop(
+        ui, lambda t: "", lambda p: {"normal": True},
+        targets=[{"id": "stove", "label": "灶台"}],
+        log_path=str(tmp_path / "events.jsonl"),
+        state=KitchenState(mode="home"), mode="home", interval=999, rounds=0,
+        need_exit=lambda: not fake.touch.events,
+        sinks={"log_only": lambda m: None},
+    )
+    assert ui.cook_idx == 1
+    assert ui.cook_step == "西红柿切块"
+    assert any("第1步" in x and "西红柿切块" in x for x in spoken), spoken
+    ev = [json.loads(x) for x in (tmp_path / "ui_events.jsonl").read_text().splitlines() if x.strip()]
+    assert any(e.get("event") == "recipe_prev" and e.get("idx") == 1 for e in ev), ev
 
 
 def test_recipe_done_then_restart_works(tmp_path):

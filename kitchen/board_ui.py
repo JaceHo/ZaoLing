@@ -16,7 +16,8 @@
   · 食材池确认页点食材可点掉/恢复，主按钮「确认看推荐」——用户确认前不出推荐；
   · 推荐后主按钮「开始教学」，辅以「换一道」「改食材」；
   · 做菜模式放大步骤字（远距可扫读）+ 进度条，右侧保留「实时台面」小窗边做边看锅，
-    主按钮「下一步」，辅以「重做」「换一道」；所有底部热区高度 ≥74px（≥44px 规范）。
+    提供「上一步 / 下一步 / 重做 / 换一道」；开始教学即在一条语音里播报第 1 步；
+    所有底部热区高度 ≥74px（≥44px 规范）。
 - 记录页（复盘回看，绑定 audit.jsonl 后显示）：左侧 368×276 证据照片主图 +
   右侧 4 行带缩略图时间线（巡检/食材池/选菜/做菜，最新在前）+ 底部
   「更早 / 筛选 / 较新」；无照片/链断如实显示，不能伪造证据；
@@ -1065,8 +1066,10 @@ class KitchenUI:
         if self.cook is None or self.cook.done:
             cook_sinks = {"voice": self.voice_out} if callable(self.voice_out) else {}
             self.cook = CookSession(dish, cook_sinks)
-            self.cook.start()
-        res = self.cook.next()
+            # SOTA：开始教学立刻念出第 1 步，开场白简短前置并和步骤合并为一条语音
+            res = self.cook.start_first()
+        else:
+            res = self.cook.next()
         if res.get("done"):
             self.cook_step = f"{dish.get('name', '')} 做好了，趁热吃。"
             self.cook_idx = self.cook_total = len(self.cook.steps)
@@ -1083,6 +1086,30 @@ class KitchenUI:
             return
         self.cook.repeat()
         self.cook_step = self.cook.steps[self.cook.idx - 1] if self.cook.idx >= 1 else self.cook_step
+
+    def cook_prev(self) -> None:
+        """「上一步」：回退到上一步并从该步重新播报（到第1步则给出口头提示）。"""
+        if self.cook is None:
+            return
+        res = self.cook.undo()
+        if res.get("done"):
+            self.cook_step = f"{self.dishes[self.dish_idx].get('name', '')} 做好了，趁热吃。"
+            self.cook_idx = self.cook_total = len(self.cook.steps)
+            self.recipe_status = "完成 · 开饭啦"
+            return
+        self.cook_total = len(self.cook.steps)
+        self.cook_idx = self.cook.idx
+        if self.cook.idx >= 1:
+            self.cook_step = self.cook.steps[self.cook.idx - 1]
+            dish = self.dishes[self.dish_idx] if self.dishes else {}
+            self.recipe_status = (f"{dish.get('name', '')} · "
+                                  f"第{self.cook_idx}/{self.cook_total}步")
+            if res.get("step"):
+                self.set_notice(f"已回到第 {self.cook_idx} 步 · 再听一遍", seconds=2.5)
+        else:
+            msg = str(res.get("screen") or res.get("voice") or "").strip()
+            if msg:
+                self.recipe_status = msg[:44]
 
     # ------------------------------------------------------------ 复盘回看数据
     def set_audit_store(self, path: str | Path | None) -> None:
@@ -1291,11 +1318,20 @@ class KitchenUI:
                 })
         else:
             if self.cook is not None and self.cook_step:
-                # 做菜模式：下一步主导（332px），重做 + 换一道辅按钮
+                # 做菜模式：下一步主导仍在最左（与「确认看推荐/开始教学」同位），
+                # 右侧依次 上一步 / 重做 / 换一道，4 热区同排
+                _gap = 8
+                _prev_w, _repeat_w, _dish_w = 132, 116, 136
+                _step_w = max(120, w - 32 - 3 * _gap
+                              - _prev_w - _repeat_w - _dish_w)
+                _x = 16
                 rects.update({
-                    "recipe_step": (16, y, 332, 74),
-                    "recipe_repeat": (16 + 332 + 12, y, 126, 74),
-                    "recipe_next_dish": (16 + 332 + 12 + 126 + 12, y, 126, 74),
+                    "recipe_step": (_x, y, _step_w, 74),
+                    "recipe_prev": (_x + _step_w + _gap, y, _prev_w, 74),
+                    "recipe_repeat": (_x + _step_w + _gap + _prev_w + _gap,
+                                      y, _repeat_w, 74),
+                    "recipe_next_dish": (_x + _step_w + _gap + _prev_w + _gap
+                                         + _repeat_w + _gap, y, _dish_w, 74),
                 })
             elif self.dishes:
                 # 推荐完成：开始教学主导，换一道 + 改食材辅助
@@ -2207,10 +2243,12 @@ class KitchenUI:
             primary = "再做一遍" if done else "下一步"
             self._draw_button(c, image, "recipe_step", rects["recipe_step"],
                               primary, ACCENT, BG, scale=0.95)
+            self._draw_button(c, image, "recipe_prev", rects["recipe_prev"],
+                              "上一步", GREY, FG, scale=0.76)
             self._draw_button(c, image, "recipe_repeat", rects["recipe_repeat"],
-                              "重做", GREY, FG, scale=0.8)
+                              "重做", GREY, FG, scale=0.78)
             self._draw_button(c, image, "recipe_next_dish", rects["recipe_next_dish"],
-                              "换一道", GREY, FG, scale=0.8)
+                              "换一道", GREY, FG, scale=0.76)
         elif self.dishes:
             self._draw_button(c, image, "recipe_step", rects["recipe_step"],
                               "开始教学", ACCENT, BG)
@@ -7879,6 +7917,8 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
             return f"返回{'巡检' if ret == 'patrol' else '烹饪'}"
         if key == "toggle_mode":
             return "切到离开厨房" if getattr(ui, "mode", "home") != "away" else "切到在家"
+        if key == "recipe_prev":
+            return "上一步"
         if key == "recipe_step":
             cook = getattr(ui, "cook", None)
             if cook is not None and getattr(ui, "cook_step", ""):
@@ -9546,6 +9586,28 @@ def run_ui_loop(ui: KitchenUI, capture_fn, analyze_fn, *,
                                        else "button")),
                         dish=dname, step_idx=ui.cook_idx,
                         step_total=ui.cook_total, step_text=ui.cook_step,
+                        frame=(getattr(ui, "live_frame", None)
+                               or getattr(ui, "frame_path", None)))
+                ui.render()
+                if snapshot_path:
+                    ui.snapshot(snapshot_path)
+            elif act == "recipe_prev":
+                ui.cook_prev()
+                dname = (str(ui.dishes[ui.dish_idx].get("name", ""))
+                         if ui.dishes and isinstance(ui.dishes[ui.dish_idx], dict)
+                         else "这道菜")
+                _append_ui_event(ui_log, "recipe_prev", idx=ui.cook_idx,
+                                 total=ui.cook_total, step=ui.cook_step)
+                _record_audit("cook", "prev", title=f"回到上一步 · {dname}",
+                              summary=ui.cook_step,
+                              meta={"dish": dname, "idx": ui.cook_idx,
+                                    "total": ui.cook_total, "via": "button"},
+                              recipe_photo=True)
+                if ui.cook is not None and ui.cook.idx >= 1:
+                    _harness_cycle(
+                        "step_change", trigger="button_prev", dish=dname,
+                        step_idx=ui.cook_idx, step_total=ui.cook_total,
+                        step_text=ui.cook_step,
                         frame=(getattr(ui, "live_frame", None)
                                or getattr(ui, "frame_path", None)))
                 ui.render()

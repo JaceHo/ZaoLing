@@ -139,6 +139,20 @@ def test_recipes_snapshot_wellformed():
         assert isinstance(r.get("mins", 0), int), r["name"]
 
 
+def test_start_first_speaks_first_step_in_one_utterance():
+    dish = {"name": "测试菜", "needs": [], "mins": 5,
+            "steps": ["切菜", "下锅"], "timers": [{"at": 1, "sec": 120}]}
+    said, shown = [], []
+    s = CookSession(dish, {"voice": said.append, "screen": shown.append})
+    r = s.start_first(now=1000.0)
+    assert s.idx == 1
+    assert len(said) == 1
+    assert "来做测试菜" in said[0] and "第1步" in said[0] and "切菜" in said[0]
+    assert "计时2分钟" in said[0]
+    assert r["step"] == "切菜" and not r["done"]
+    assert r["voice"] == said[0]
+
+
 def test_session_flow():
     dish = {"name": "测试菜", "needs": ["a", "b"], "mins": 5,
             "steps": ["切菜", "下锅", "出锅"], "timers": [{"at": 2, "sec": 10}]}

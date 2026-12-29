@@ -1084,7 +1084,7 @@ class CookSession:
             return 0.0
 
     @_locked
-    def start(self, now: float | None = None) -> dict:
+    def start(self, now: float | None = None, *, announce: bool = True) -> dict:
         mins = self.dish.get("mins", 15) if isinstance(self.dish, dict) else 15
         voice = (f"来做{dish_name(self.dish)}，{self.servings}人份，"
                  f"一共{len(self.steps)}步，"
@@ -1108,9 +1108,23 @@ class CookSession:
         parsed_now = _clean_clock(now)
         self._t0 = parsed_now if parsed_now is not None else _t.time()   # 可注入时钟：dev 演练/探针
         self._t0_synthetic = parsed_now is not None
-        self._emit(voice, f"{dish_name(self.dish)} · 准备开始")
-        return {"voice": voice, "screen": f"{dish_name(self.dish)} · 准备开始",
+        screen = f"{dish_name(self.dish)} · 准备开始"
+        if announce:
+            self._emit(voice, screen)
+        return {"voice": voice, "screen": screen,
                 "done": False, "step": None}
+
+    @_locked
+    def start_first(self, now: float | None = None) -> dict:
+        """开始教学并直接播报第 1 步：开场白与步骤合并成一条语音。
+
+        SOTA 语音引导做法：先说清是哪道菜/几步，紧接着给出当前可执行步骤，
+        不把第一步压在长开场白或第二条排队播报里（避免用户误以为“没念”）。
+        """
+        self.start(now=now, announce=False)
+        lead = (f"来做{dish_name(self.dish)}，{self.servings}人份，"
+                f"一共{len(self.steps)}步。")
+        return self.next(now=now, lead_voice=lead)
 
     @_locked
     def previous_step(self) -> dict:
@@ -1175,7 +1189,7 @@ class CookSession:
         return out
 
     @_locked
-    def next(self, now: float | None = None) -> dict:
+    def next(self, now: float | None = None, *, lead_voice: str = "") -> dict:
         # 第八轮：离开暂停中的本步 = 本步计时作废，不补响旧闹钟；之后重做/切回
         # 该步时由 switch/next 按此刻重新计满（避免暂停很久后一进下一步反而补响）。
         old_idx = self.idx
@@ -1191,6 +1205,8 @@ class CookSession:
         if self.idx >= len(self.steps):
             self.done = True
             msg = social.completion_voice(dish_name(self.dish))
+            if lead_voice:
+                msg = f"{lead_voice}{msg}"
             self._emit(msg, "完成")
             return {"voice": msg, "screen": "完成", "done": True, "step": None}
         step = self.steps[self.idx]
@@ -1227,6 +1243,8 @@ class CookSession:
         screen = f"{self.idx + 1}/{len(self.steps)} {step}"
         if timer:
             voice += f"。计时{fmt_duration(self._timer_sec(timer))}，到点我叫你。"
+        if lead_voice:
+            voice = f"{lead_voice}{voice}"
         self.idx += 1
         self._emit(voice, screen)
         return {"voice": voice, "screen": screen, "done": False, "step": step,

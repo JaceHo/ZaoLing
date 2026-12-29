@@ -174,7 +174,7 @@ App 入口：`/maixapp/apps/zaoling/main.py` 由 launcher 启动后常驻巡检�
 - **确认门控**：食材池非空但未确认时**不推荐**；确认后调
   `cooking.recommend_or_tell(active_names, top_k=4)` 本地 163 道检索；确认后若再修改食材池
   （手机补图/口述/改食材）会回到确认页重新确认。推荐页底部「开始教学」「换一道 1/N」「改食材」。
-- **开始教学 / 下一步**：`CookSession.start()/next()` 分步卡片（第 N/M 步 + 步骤文本）；
+- **开始教学 / 下一步 / 上一步**：`CookSession.start_first()/next()/undo()` 分步卡片（第 N/M 步 + 步骤文本）；开始教学在一条语音里播报菜名+第1步；「上一步」回退并重播上一步；
   **换一道**：在推荐列表循环切换并重置教学。
 - 真机实测（停 launcher 截图）：SenseVoice 真实录音（TTS「还有西红柿和鸡蛋」）转写
   「有西红柿和鸡蛋。」；`西红柿+鸡蛋` 推荐 `西红柿炒鸡蛋 / 葱花摊鸡蛋 / 紫菜蛋花汤 / 韭菜炒鸡蛋`。
@@ -184,7 +184,7 @@ App 入口：`/maixapp/apps/zaoling/main.py` 由 launcher 启动后常驻巡检�
 见 `docs/CRO-AUDIT-2026-12-20.md`。要点：顶栏分段 Tab「巡检 / 烹饪」+ 退出二次确认（3s 内再点）；
 所有触摸热区 ≥44px；烹饪页主 CTA 随状态切换（确认页「确认看推荐」→ 推荐页「开始教学」→
 做菜时「下一步」）；空状态/确认页的次按钮「手机补图」「随口说」保持等宽大字可点；
-做菜模式保留**右侧实时台面小窗**（边做边看锅）+ 左侧大字步骤卡 + 进度条 + 「重做 / 换一道」；
+做菜模式保留**右侧实时台面小窗**（边做边看锅）+ 左侧大字步骤卡 + 进度条 + 「下一步 / 上一步 / 重做 / 换一道」；
 按钮按下 80ms 高亮；交互事件写 `data/ui_events.jsonl`（`page_view/pool_confirmed/
 pool_item_toggle/recipe_start/recipe_next/upload_requested/upload_merged/voice_added/...`）。
 
