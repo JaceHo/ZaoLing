@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """分级处置骨架。
 
-设计：高置信度 = 立即语音 + 推送；中 = 屏幕 + 人工确认；低 = 仅日志。
-demo 里「分级」本身是亮点（对比无脑全量误报）。
+设计：高置信度 = 立即语音 + 推送；中 = 屏幕 + 人工确认 + 推送（带截图）；低 = 仅日志。
+告警分级仍保留「是否出声/是否人工确认」的差异，但手机端推送不再漏掉中置信度
+危险预警（干烧风险按 SOTA 口径单帧置信度最高为中，必须能推到飞书）。
 板上集成点：把 console/voice/push/linkage 换成 CPM Harness 工具调用
 （扬声器、屏幕、外设 IO、网络），接口签名保持不变。
 """
@@ -41,7 +42,7 @@ def tier_of(score) -> str:
 
 ACTIONS = {
     "high": ["screen_alert", "voice_callout", "push"],
-    "mid": ["screen_alert", "manual_confirm"],
+    "mid": ["screen_alert", "manual_confirm", "push"],
     # 未知不是低分可忽略：模型失败/结构损坏时必须上屏并进人工确认，
     # 与 mid 同处置，但单独列键避免污染分数分级表。
     "unknown": ["screen_alert", "manual_confirm"],
@@ -85,8 +86,33 @@ def push_alert_text(event) -> str:
     lines = [f"位置：{pos}", f"隐患：{hazard}"]
     if conf:
         lines.append(f"置信度：{conf}")
-    lines.append("请留意现场。" if conf == "中" else "请及时查看。")
+    verdict = getattr(event, "verdict", None)
+    if isinstance(verdict, dict):
+        if verdict.get("person_present") is False:
+            lines.append("现场：画面中未见人")
+        action = _verdict_hazard_action(verdict, hazard)
+        if action:
+            lines.append(f"建议：{action}")
+    lines.append("请及时查看。")
     return "\n".join(lines)
+
+
+def _verdict_hazard_action(verdict: dict, hazard: str) -> str:
+    """从判定结构里取与当前隐患对应的可执行建议（不暴露内部诊断）。"""
+    target = str(hazard or "").strip()
+    rows = verdict.get("hazards")
+    if not isinstance(rows, list):
+        return ""
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        item = str(row.get("item") or "").strip()
+        if target and item and item != target:
+            continue
+        action = " ".join(str(row.get("action") or "").split())
+        if action and not looks_technical(action):
+            return action[:160]
+    return ""
 
 
 def run(event, sinks: dict[str, Callable[[str], None]]) -> list[str]:

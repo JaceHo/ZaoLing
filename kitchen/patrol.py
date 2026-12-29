@@ -376,6 +376,7 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
     ids: set[str] = set()
     verdict_cache: dict = {}
     frame_owner: dict = {}
+    target_frames: dict[str, str] = {}
     seen_verdict_refs: list[dict] = []
     local_cache: dict = {}
     # 三个目标共用同一帧时 VLM 结论相同：同轮同一隐患只告警/播报一次。
@@ -456,6 +457,8 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
             v = {"scene": "", "hazards": [], "normal": False,
                  "summary": f"采集/判定失败（{type(e).__name__}），转人工确认",
                  "_error": str(e)[:200]}
+        if frame is not None:
+            target_frames[tid or label] = str(frame)
         # 本地 YOLO/Pose 旁证：只对「人在场」目标跑一次；失败安全降级。
         # 预筛复用旧判定时不再重跑本地探针（省 NPU，旧判定已带 local_cv）。
         if (prefilter_reuse is None and tid == "person"
@@ -742,6 +745,8 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
         if (computed_risk in ("warn", "danger")
                 and computed_risk != prev_risk):
             where = "离开厨房期间" if new_state.mode == "away" else "厨房内"
+            alert_evidence = (target_frames.get("stove")
+                              or next((p for p in target_frames.values() if p), ""))
             ev = Event(ts=now, source="patrol", position="kitchen",
                        scene=new_state.mode,
                        hazard=(f"风险{computed_risk}：{where}无人看管，"
@@ -749,19 +754,25 @@ def patrol(capture_fn, analyze_fn, sinks, log_path=None, targets=None,
                        confidence="高" if computed_risk == "danger" else "中",
                        score=0.9 if computed_risk == "danger" else 0.5,
                        verdict={"risk": computed_risk},
-                       evidence=json.dumps(report["fused"], ensure_ascii=False))
+                       evidence=alert_evidence,
+                       note=json.dumps({"fused": report["fused"]},
+                                       ensure_ascii=False))
             ev.actions = run(ev, sinks)
             _append_quiet(log_path, ev)
             new_events += 1
         # 闭环对称性（探针 J5）：只升不降的告警链没有交代——回落 safe 也要上链，
         # 否则用户永远不知道「那件事处理完了没」。
         elif report["risk"] == "safe" and prev_risk != "safe":
+            alert_evidence = (target_frames.get("stove")
+                              or next((p for p in target_frames.values() if p), ""))
             ev = Event(ts=now, source="patrol", position="kitchen",
                        scene=new_state.mode,
                        hazard=f"风险解除（原{prev_risk}）",
                        confidence="中", score=0.3,
                        verdict={"from": prev_risk, "to": "safe"},
-                       evidence=json.dumps(report["fused"], ensure_ascii=False))
+                       evidence=alert_evidence,
+                       note=json.dumps({"fused": report["fused"]},
+                                       ensure_ascii=False))
             ev.actions = run(ev, sinks)
             _append_quiet(log_path, ev)
             new_events += 1

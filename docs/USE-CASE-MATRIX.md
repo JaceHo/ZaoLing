@@ -19,16 +19,16 @@
 ## A · 场景真值表（10 例）
 
 输入 = `mode(home/away) × person(在/离) × stove_hot(热/凉) × 时长(宽限内/外) × ack(确认窗内/外)`
-输出 = `risk(safe/warn/danger)` 且必须映射到对应动作集（high=屏幕+喊话+推送 / mid=屏幕+人工确认 / low=仅日志）。
+输出 = `risk(safe/warn/danger)` 且必须映射到对应动作集（high=屏幕+喊话+推送 / mid=屏幕+人工确认+推送（带截图）/ unknown=屏幕+人工确认 / low=仅日志）。
 
 | 场景 | 期望 risk | 期望动作 |
 |------|----------|---------|
 | home·人在灶台边·热 | safe | log_only |
 | home·人在·凉 | safe | log_only |
 | away·折返站灶台边·热（标签仍 away） | safe | log_only |
-| home·离开 <60s·热 | warn | screen_alert + manual_confirm |
+| home·离开 <60s·热 | warn | screen_alert + manual_confirm + push |
 | home·离开 >60s·热 | danger | screen_alert + voice_callout + push |
-| away·离开 <30s·热 | warn | screen_alert + manual_confirm |
+| away·离开 <30s·热 | warn | screen_alert + manual_confirm + push |
 | away·离开 >30s·热 | danger | screen_alert + voice_callout + push |
 | away·离开很久·凉（衰减到阈值下） | safe | log_only |
 | away·危险中·ack 窗内 | safe | log_only |

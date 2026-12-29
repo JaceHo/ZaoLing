@@ -92,7 +92,9 @@ def test_u1_home_warn_all_normal_summary_mentions_warn(tmp_path):
                  log_path=str(log), state=state, mode="home")
     assert rep["risk"] == "warn" and rep["abnormal"] == []
     assert "一切正常" not in rep["summary"] and "warn" in rep["summary"]
-    assert calls["screen_alert"] and calls["manual_confirm"] and not calls["push"]
+    # warn 也是危险预警：屏幕+人工确认+手机推送（不再静默只留在板上）
+    assert calls["screen_alert"] and calls["manual_confirm"] and calls["push"]
+    assert "风险warn" in calls["push"][0]
 
 
 def test_u1_safe_normal_summary_stays_concise(tmp_path):

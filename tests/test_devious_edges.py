@@ -83,15 +83,16 @@ def test_v2_undecodable_frame_counted_failed(fake_jpg, tmp_path):
 @pytest.mark.parametrize("score,conf,want", [
     (0.95, "高", {"screen_alert", "voice_callout", "push"}),
     (0.75, "中", {"screen_alert", "voice_callout", "push"}),
-    (0.74, "高", {"screen_alert", "manual_confirm"}),
-    (0.40, "低", {"screen_alert", "manual_confirm"}),
+    (0.74, "高", {"screen_alert", "manual_confirm", "push"}),
+    (0.40, "低", {"screen_alert", "manual_confirm", "push"}),
     (0.39, "高", {"log_only"}),
     (0.00, "高", {"log_only"}),
 ])
 def test_v3_escalation_truth_table(score, conf, want):
     ev = Event(ts=0.0, source="p", position="k", scene="s", hazard="h",
                confidence=conf, score=score)
-    assert set(arun(ev, _ok_sinks())) == want           # confidence 只进文案，分级看 score
+    # confidence 只进文案，分级看 score；mid 危险预警也推手机（带截图）
+    assert set(arun(ev, _ok_sinks())) == want
 
 
 # ---------- V4 库存合并语义 ----------

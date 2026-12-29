@@ -355,3 +355,91 @@ def test_notify_cook_reminders_passes_live_image_to_sink(tmp_path):
         image_path=str(img)) is True
     assert got and got[0][0] == "image" and got[0][2] == str(img)
     assert "第1步的计时到了" in got[0][1]
+
+def test_mid_dry_burn_warning_pushes_feishu_text_and_screenshot(tmp_path):
+    img = tmp_path / "live_b.jpg"
+    img.write_bytes(b"jpg")
+    ev = Event(
+        ts=1.0, source="patrol", position="kitchen", scene="灶台",
+        hazard="锅具干烧风险", confidence="中", score=0.6,
+        evidence=str(img),
+        verdict={
+            "person_present": False,
+            "hazards": [{
+                "item": "锅具干烧风险", "confidence": "中", "score": 0.6,
+                "action": "立即检查锅内情况，若为空锅请关闭燃气灶并移走锅具",
+            }],
+        },
+    )
+    got = []
+
+    def push_img(msg, image_path=None):
+        got.append((msg, image_path))
+        return True
+
+    push = lambda msg: True
+    push.send_with_image = push_img
+    done = actions.run(ev, {
+        "screen_alert": lambda m: True,
+        "manual_confirm": lambda m: True,
+        "push": push,
+    })
+    assert "push" in done and "manual_confirm" in done
+    assert len(got) == 1
+    body, image_path = got[0]
+    assert image_path == str(img)
+    assert "隐患：锅具干烧风险" in body
+    assert "现场：画面中未见人" in body
+    assert "建议：立即检查锅内情况" in body
+    assert "请及时查看" in body
+
+
+def test_state_machine_warn_event_pushes_with_real_frame_not_fused_json(tmp_path):
+    from kitchen.patrol import KITCHEN_TARGETS, patrol
+    from kitchen.state import KitchenState
+
+    cooked = {"normal": True, "hazards": [], "scene": "灶台",
+              "appliances": [{"name": "燃气灶", "state": "running",
+                              "evidence": "蓝色火焰", "confidence": "高"}]}
+    person = {"normal": True, "hazards": [], "scene": "厨房",
+              "person_present": False}
+    paths = {}
+    for target in KITCHEN_TARGETS:
+        fp = tmp_path / f"{target['id']}.jpg"
+        fp.write_bytes(b"jpg")
+        paths[target["id"]] = str(fp)
+
+    def analyze(frame):
+        if Path(frame).name.startswith("stove"):
+            return cooked
+        if Path(frame).name.startswith("person"):
+            return person
+        return {"normal": True, "hazards": [], "scene": "水槽"}
+
+    got = []
+
+    def push_img(msg, image_path=None):
+        got.append((msg, image_path))
+        return True
+
+    push = lambda msg: True
+    push.send_with_image = push_img
+    sinks = {"screen_alert": lambda m: True, "manual_confirm": lambda m: True,
+             "push": push, "voice_callout": lambda m: True}
+    now = time.time()
+    state = KitchenState(mode="away", stove_hot=0.9, person_present=False,
+                         away_since=now - 5, updated_ts=now, last_risk="safe")
+    log = tmp_path / "events.jsonl"
+    patrol(lambda t: paths[t["id"]], analyze, sinks,
+           log_path=str(log), state=state, targets=KITCHEN_TARGETS)
+
+    rows = [json.loads(x) for x in log.read_text().splitlines()]
+    warn = [r for r in rows if "风险warn" in r.get("hazard", "")]
+    assert warn, rows
+    assert warn[0]["evidence"] == paths["stove"]
+    assert not warn[0]["evidence"].lstrip().startswith("{")
+    assert "fused" in json.loads(warn[0]["note"])
+    assert "push" in warn[0]["actions"]
+    pushed_warn = [x for x in got if "风险warn" in x[0]]
+    assert pushed_warn and pushed_warn[0][1] == paths["stove"]
+

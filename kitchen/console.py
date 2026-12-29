@@ -533,7 +533,9 @@ class Simulator:
     def _actions_for(self, risk: str) -> list[str]:
         if risk == "danger":
             return ["screen_alert", "voice_callout", "push"]
-        if risk in ("warn", "unknown"):
+        if risk == "warn":
+            return ["screen_alert", "manual_confirm", "push"]
+        if risk == "unknown":
             return ["screen_alert", "manual_confirm"]
         return ["log_only"]
 
