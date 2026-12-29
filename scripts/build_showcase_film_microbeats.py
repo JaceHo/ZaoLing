@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Build the 2026-12-28 ZaoLing showcase film — 30-micro-beat VXO-optimized cut.
+"""Build the 2026-12-29 ZaoLing showcase film — 30-micro-beat VXO-optimized cut.
 
 Keeps the 160.5s total length and the 12 original scene boundaries, but splits
 each scene into <=8s micro-beats with concise on-screen text (<=20 units),
-per-beat visual focus, and the same honest boundaries (labeled MOTION MIMIC
-beats 05/07b/09, 5 photo-hash mismatches visible, built-in mic barge-in not
+per-beat visual focus, and the same honest boundaries (s05 uses the real
+2026-12-29 warning/push/confirm clip; labeled MOTION MIMIC remains on beats
+s07b/s09a-d; 5 photo-hash mismatches visible, built-in mic barge-in not
 passed, phone remote confirmation not shipped, nutrition sample data ±30%).
 
 Outputs (same paths as the 12-scene builder):
@@ -196,43 +197,45 @@ BEATS = [
         "takeaway": "巡检补拍与补充食材严格隔离，不混事件", "notes": "两行场景隔离卡 + 真实页面缩略图",
     },
     {
-        "id": "s05a", "parent": "s05_patrol_loop", "title": "巡检闭环 · away + 灶热 + 无人", "duration": 3.1,
-        "role": "proof", "kicker": "巡检 · 闭环", "accent": AMBER, "layout": "board_sidecards",
-        "headline": "away + 灶热 +\n无人", "vo": "离开厨房、灶有余温且无人，",
-        "on_screen_text": "away + 灶热 + 无人",
+        "id": "s05a", "parent": "s05_patrol_loop", "title": "巡检闭环 · 离开厨房 + 真板告警", "duration": 3.1,
+        "role": "proof", "kicker": "巡检 · 闭环", "accent": AMBER, "layout": "board_video_bottom",
+        "headline": "离开厨房 + 无人\n→ 警告（中）", "vo": "离开厨房且无人，先发警告；",
+        "on_screen_text": "离开厨房 + 画面无人",
         "bg": A("live_board_screen_20261228.jpg"), "images": [A("live_board_screen_20261228.jpg")],
-        "image_label": "真实板端屏幕 · 2026-12-28",
-        "sidecards": [("离开厨房", "away 模式", AMBER), ("灶有余温", "危险条件 1", RED), ("画面无人", "危险条件 2", RED)],
-        "source_label": "真实板端屏 + 标注判定条件",
-        "footer": "MOTION MIMIC · 判定/确认交互示意；板端屏为真实 live",
-        "mimic": True, "material": "real live board screen + labeled condition cards",
-        "takeaway": "away + 灶有余温 + 无人是升级条件", "notes": "真实板端屏 + 3 条件卡",
+        "video": V("04a_alert_board.mp4"), "video_start": 2.0,
+        "subline": "真板实拍：警告（中）· 灶台电源表面有水渍",
+        "sidecards": [("离开厨房", "真实板端模式", AMBER), ("警告（中）", "电源表面有水渍", AMBER), ("画面无人", "本轮巡检未见人", RED)],
+        "source_label": "真板巡检屏实拍 · 2026-12-29",
+        "footer": "真板实拍：警告（中）· 离开厨房 / 画面无人；本次非 danger 红屏，不冒充",
+        "mimic": False, "material": "real board warning clip (2026-12-29, warn-level water stain) + status cards",
+        "takeaway": "离开厨房且画面无人时，巡检发出真实警告", "notes": "真板警告实拍（中）· 非 danger 红屏",
     },
     {
-        "id": "s05b", "parent": "s05_patrol_loop", "title": "巡检闭环 · 15s 升级 danger", "duration": 5.6,
-        "role": "proof", "kicker": "巡检 · 闭环", "accent": RED, "layout": "board_sidecards",
-        "headline": "15s → danger：\n红条/喊话/推送", "vo": "十五秒后升级 danger：红条、喊话、推送；",
-        "on_screen_text": "15s → danger：红条/喊话/推送",
+        "id": "s05b", "parent": "s05_patrol_loop", "title": "巡检闭环 · 告警同步真飞书推送", "duration": 5.6,
+        "role": "proof", "kicker": "巡检 · 闭环", "accent": RED, "layout": "phone_video_sidecards",
+        "headline": "板端告警\n→ 真飞书推送", "vo": "板端告警同步推到手机：位置、隐患和现场截图；",
+        "on_screen_text": "板端告警 → 真飞书推送",
         "bg": A("live_board_screen_20261228.jpg"), "images": [A("live_board_screen_20261228.jpg")],
-        "image_label": "真实板端屏幕 · live",
-        "sidecards": [("15s 宽限", "持续无人 → 升级", AMBER), ("danger", "屏幕红条 + 语音喊话 + 手机推送", RED), ("三端同时动作", "发出动作并留痕", RED)],
-        "source_label": "真实板端屏 + 三端动作示意",
-        "footer": "MOTION MIMIC · 动作展开示意；板端屏为真实 live",
-        "mimic": True, "material": "real live board screen + labeled three-end action flow",
-        "takeaway": "15s 宽限后升级 danger，三端动作并留痕", "notes": "15s 宽限 → danger 三端动作",
+        "video": V("04b_phone_push.mp4"), "video_start": 1.2,
+        "sidecards": [("真实飞书推送", "位置 / 隐患 / 现场图", ACCENT), ("单向通知", "不含手机远程确认入口", AMBER)],
+        "source_label": "真实手机飞书消息实拍 · 2026-12-29",
+        "footer": "真板实拍：警告（中）同步推送到手机；只拍单向通知，不出现手机远程确认",
+        "mimic": False, "material": "real phone Feishu push clip (2026-12-29, warn-level water stain)",
+        "takeaway": "板端告警同步推送手机：位置、隐患、置信度、现场截图", "notes": "真机飞书推送实拍，单向通知",
     },
     {
         "id": "s05c", "parent": "s05_patrol_loop", "title": "巡检闭环 · 设备旁确认，手机远程确认未上线", "duration": 6.3,
-        "role": "proof", "kicker": "巡检 · 闭环", "accent": ACCENT, "layout": "board_sidecards",
-        "headline": "设备旁确认；\n手机远程确认未上线", "vo": "误报在设备旁说「我在这里」降级，手机远程确认未上线。",
-        "on_screen_text": "设备旁确认；手机远程确认未上线",
+        "role": "proof", "kicker": "巡检 · 闭环", "accent": ACCENT, "layout": "board_video_bottom",
+        "headline": "设备旁「确认在场」\n90 秒内降级", "vo": "设备旁点「确认在场」，90 秒内降级；手机远程确认未上线。",
+        "on_screen_text": "设备旁确认 · 手机远程确认未上线",
         "bg": A("live_board_screen_20261228.jpg"), "images": [A("live_board_screen_20261228.jpg")],
-        "image_label": "真实板端屏幕 · live",
-        "sidecards": [("设备旁说「我在这里」", "确认窗口内降级 safe", ACCENT), ("手机远程确认", "规划中 · 未上线", AMBER), ("手机 /control", "仅远程查看与控制", BLUE)],
-        "source_label": "真实板端屏 + 确认边界说明",
-        "footer": "MOTION MIMIC · 确认交互示意；手机远程确认未上线",
-        "mimic": True, "material": "real live board screen + labeled confirmation boundaries",
-        "takeaway": "误报需在设备旁确认；手机远程确认未上线", "notes": "设备旁确认 + 手机边界卡",
+        "video": V("05.mp4"), "video_start": 1.5,
+        "subline": "真板实拍：点击「确认在场」→ 已确认在场（90s 内有效）",
+        "sidecards": [("板端确认在场", "点击后 90s 内降级", ACCENT), ("手机远程确认", "规划中 · 未上线", AMBER), ("手机 /control", "仅远程查看与控制", BLUE)],
+        "source_label": "真板巡检屏实拍 · 2026-12-29",
+        "footer": "真板实拍：设备旁点击「确认在场」90s 内降级；手机远程确认未上线",
+        "mimic": False, "material": "real board on-device confirm clip (2026-12-29) + boundary cards",
+        "takeaway": "设备旁确认 90s 内降级；手机远程确认未上线", "notes": "真板确认在场实拍 + 手机边界卡",
     },
     {
         "id": "s06a", "parent": "s06_cook_pool", "title": "烹饪 · 三源汇成食材池", "duration": 7.3,
@@ -479,7 +482,7 @@ def micro_footer(canvas: Image.Image, progress: float, left_text: str) -> None:
             text = text[:-1]
         text = text.rstrip() + "…"
     d.text((64, 1012), text, font=f, fill=DIM)
-    right = "灶灵 ZaoLing · 30 micro-beats · 2026-12-28"
+    right = "灶灵 ZaoLing · 30 micro-beats · 2026-12-29"
     rw = d.textlength(right, font=base.font(15))
     d.text((W - 64 - rw, 1013), right, font=base.font(15), fill=DIM)
     x0, x1, y = 64, W - 64, 1050
@@ -655,6 +658,10 @@ def render_visual(canvas: Image.Image, beat: dict) -> None:
         # Right box is reserved for the real board clip overlay (920,160,1832,672).
         base.card(canvas, (900, 140, 1852, 694), fill=(8, 15, 17), outline=accent, radius=22, width=2)
         draw_bottom_cards(canvas, (900, 712, 1848, 942), beat.get("sidecards", []), gap=14)
+    elif layout == "phone_video_sidecards":
+        # Left cards + right portrait box reserved for the phone clip overlay (1210,150,1772,932).
+        base.card(canvas, (900, 140, 1852, 952), fill=(8, 15, 17), outline=accent, radius=22, width=2)
+        draw_sidecards(canvas, (910, 150, 1196, 930), beat.get("sidecards", []), gap=16, title_size=24, desc_size=17)
     elif layout == "image_sidecards":
         left_box = (904, 146, 1320, 952)
         image_card(canvas, beat["images"][0], left_box, label=beat.get("image_label"), fit="contain", accent=accent)
@@ -1040,7 +1047,7 @@ def make_contact_sheet(video: Path, tmp: Path, total_dur: float, beats: list[dic
         lg = Image.open(logo).convert("RGBA").resize((44, 44), Image.LANCZOS)
         sheet.paste(lg, (gap + 4, 24), lg)
     d.text((gap + 60, 20), f"灶灵 ZaoLing · {total_dur:.1f}s · 30 micro-beats（手动微切版）", font=base.font(26, True), fill=FG)
-    d.text((gap + 62, 60), "2026-12-28 · 一个 Agent，3 个技能，帮你打理厨房 · 每拍 <=8s · 保留全部 live / MIMIC 边界", font=base.font(17), fill=MUTED)
+    d.text((gap + 62, 60), "2026-12-29 · 一个 Agent，3 个技能，帮你打理厨房 · 每拍 <=8s · 保留全部 live / MIMIC 边界", font=base.font(17), fill=MUTED)
     for i, b in enumerate(beats):
         t = b["start"] + b["duration"] / 2
         fp = tmp / f"mid_{i:02d}.jpg"
@@ -1097,6 +1104,10 @@ def main() -> int:
                 base.encode_video_plate(plates[bid], b["video"], (920, 160, 1832, 672),
                                         b["duration"], out_clip, frames=nframes,
                                         start=float(b.get("video_start", 0.0)))
+            elif b["layout"] == "phone_video_sidecards":
+                base.encode_video_plate(plates[bid], b["video"], (1210, 150, 1772, 932),
+                                        b["duration"], out_clip, frames=nframes,
+                                        start=float(b.get("video_start", 0.0)))
             else:
                 zoom = 0.00005 if b["layout"] in ("arch", "hook", "cta") else 0.00009
                 base.encode_plate(plates[bid], b["duration"], out_clip, fade_in=fade_in, fade_out=fade_out,
@@ -1148,7 +1159,7 @@ def main() -> int:
         ]
         meta = {
             "schema": "zaoling.showcase_film.microbeats.v1",
-            "date": "2026-12-28",
+            "date": "2026-12-29",
             "repo": "JaceHo/ZaoLing",
             "output": str(OUT_MP4.relative_to(ROOT)),
             "duration_s": round(final_dur, 3),
@@ -1180,9 +1191,9 @@ def main() -> int:
             "scenes": [beat_meta(i, b) for i, b in enumerate(BEATS)],
             "mimic_segments": mimic_segments,
             "limitations": [
-                "Film is the 30-micro-beat VXO-optimized showcase cut, still named `hybrid_draft` so review_packet.py stays pending=1 until remaining real-board F5 dynamic footage is supplied.",
-                "Labeled MOTION MIMIC beats: patrol_loop (s05a/b/c on-device confirm), cook_teach task stack (s07b), voice (s09a/b/c/d dialogue/context); real board/console/phone stills and the real board completion clip (s07a) are used elsewhere; no fake board recordings.",
-                "s03a-c now uses the real board patrol clip video/shots/02.mp4 (2026-12-29, processed with crop/deshake/denoise to 1920x1080, 15.5s); it shows [OK] on all three targets after the 20:47 refresh. Still missing real-board dynamic footage for 04a_danger_board.mp4 (danger screen/voice), 04b_phone_push.mp4 (real phone push), 05.mp4 (on-device confirmation), 06_usb_barge.mp4, 07c_suspend_resume.mp4, 08_a.mp4, and manual multi-photo patrol merge.",
+                "Film is the 30-micro-beat showcase cut, still named `hybrid_draft` so review_packet.py stays pending=1 until remaining real-board/P1 footage is supplied and the final non-draft export is made.",
+                "Labeled MOTION MIMIC beats remain: cook_teach task stack (s07b), voice (s09a/b/c/d dialogue/context) = 5 beats / ~25.5s; real board/console/phone stills and the real board completion clip (s07a) are used elsewhere; no fake board recordings.",
+                "s03a-c uses the real board patrol clip video/shots/02.mp4 (2026-12-29, crop/deshake/denoise to 1920x1080, 15.5s; all three targets [OK] after 20:47 refresh). s05a-c now uses one real 2026-12-29 clip split into 04a_alert_board.mp4 (board warning: 警告（中）· 灶台电源表面有水渍 · 离开厨房 / 无人; NOT danger red-screen/voice), 04b_phone_push.mp4 (real phone Feishu push for the same warning), and 05.mp4 (on-device tap 确认在场 → 已确认在场 90s 内有效); phone remote confirmation remains planned. Still missing: 04a_danger_board.mp4 true danger screen/voice (if required), 06_usb_barge.mp4, 07c_suspend_resume.mp4, 08_a.mp4, and manual multi-photo patrol merge.",
                 "Built-in mic acoustic barge-in failed the 2026-12-27 retest; only near-end QA USB barge-in and sequential multi-turn are claimed.",
                 "Phone remote confirmation remains planned; /control page is remote viewing/control only. Manual patrol does not use fixed-camera temporal state; each photo is a separate point merged into one report.",
                 "Nutrition UI screenshot in s08a/b/c uses board-rendered sample data (not a real user's diet); estimates are rough ±30%, non-medical, and only confirmed meals are logged.",

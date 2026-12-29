@@ -3,7 +3,7 @@
 > 范围：把 `~/Desktop` 上 2026-12-27 晚新产出的真板/手机原片与截图，用确定性脚本改写成可入投稿/答辩的真实素材镜头与派生图。
 > 结论：**已接入 3 段真实素材镜头（`video/shots/01.mp4`、`07.mp4`、`09.mp4`）+ 7 张真实派生图 + 1 段 66.2s 原声真实素材预剪（DRAFT）**；公开仓只存裁剪后的派生件，不复制 Desktop 原片。
 > 权威清单（含 sha256 / 裁剪框 / 限制）：`data/desktop_media_ingest_20261227.json`；脚本：`scripts/ingest_desktop_media.py`、`scripts/build_real_footage_preview.py`。
-> 口径：两份视频都仍带 `DRAFT`，**不是 F5 终稿**；F5 待补 P0 镜头（02 / 04a / 04b / 05）。
+> 口径：两份视频都仍带 `DRAFT`，**不是 F5 终稿**（本文为 12-27 快照）。2026-12-29 后续：`02.mp4` 已接入 s03，`04a_alert_board / 04b_phone_push / 05` 已作为 warn 级真拍接入 s05；true danger 红屏仍缺，详见 `docs/SUBMISSION-READINESS-2026-12-28-R3.md` §0.4。
 
 ## 1. 原始输入与取舍
 

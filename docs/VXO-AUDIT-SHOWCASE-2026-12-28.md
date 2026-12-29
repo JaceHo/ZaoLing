@@ -1,6 +1,6 @@
 # VXO 审计 — 灶灵 ZaoLing 160.5s 竞赛投稿展示视频（2026-12-28）
 
-> **2026-12-29 更新**：成片已换入 s03a–c 真板巡检屏实拍 `video/shots/02.mp4`，主成片新 SHA-256 `164dbab0…`（33,224,483B）；本文 `L_VXO=0.0757` 等 VXO 读数为 2026-12-28 旧 hash `e27204ab…` 的审计结果，**新片待重跑 VXO 后更新**。
+> **2026-12-29 更新**：成片已换入 s03a–c 真板巡检屏实拍 `video/shots/02.mp4` 与 s05a–c 真板警告/真飞书推送/板端确认实拍 `04a_alert_board / 04b_phone_push / 05`，主成片新 SHA-256 `fdc4a8e6…`（34,490,864B）；本文 `L_VXO=0.0757` 等 VXO 读数为 2026-12-28 旧 hash `e27204ab…` 的审计结果，**新片待重跑 VXO 后更新**。
 
 > 范围：对竞赛投稿成片 `video/zaoling_showcase_hybrid_draft_20261228.mp4` 跑完 VXO 9 步流程（init → classify → ingest → blueprint → loss → optimize → 手动微切重渲 → re-ingest/loss 复测 → export）。
 > **状态：已完成重剪/重渲染，并在 2026-12-28 完成音频修复轮（Edge-TTS 神经旁白 + 原创分层 BGM + ducking + 响度校准）后重新 ingest/loss 复测。当前 VXO 引擎为 `vxo-loss/1.1`（新增 `idea_strength` 维度），实测 `L_VXO=0.0757`、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`；旧引擎 1.0 的 30 拍读数 `0.0586` 与当前口径不同，不可直接相减。自动 optimizer 的 67s 方案已拒绝。**
@@ -24,7 +24,7 @@
 
 | 项 | 实测值 |
 |---|---|
-| 时长 / 分辨率 / 帧率 | 160.5s / 3852 帧 / 1920×1080 / 24fps |
+| 时长 / 分辨率 / 帧率 | 160.5s / 3851 帧 / 1920×1080 / 24fps |
 | 编码 | h264 + aac |
 | 文件大小 / SHA-256 | 32,789,441 bytes / `e27204ab8d37de5b7671d1a6df72ef9827939410d942d402a6d0a88686a46643` |
 | Loudness / True Peak | -14.12 LUFS / -1.27 dBTP |
@@ -33,7 +33,7 @@
 | av_offset_ms | 未提供（未知） |
 | 场景检测 | 自动场景检测仍仅识别 2 大段；按 `data/showcase_film_20261228.json` 重建 30 拍 manifest，并抽取 30 张 beat 中点帧人工评审（`.vxo/ingest/beat_frames/`） |
 
-30 拍由 12 场原始边界微切而来：s01 2.8+3.2、s02 4.4+7.6、s03 7.0+3.4+4.6、s04 4.1+4.8+4.1、s05 3.1+5.6+6.3、s06 7.3+7.7、s07 8.0+8.0、s08 5.2+7.3+3.5、s09 6.7+2.5+4.5+3.8、s10 7.5+4.5、s11 6.9+7.1、s12 3.6+5.4，合计 160.5s。MOTION MIMIC 8 条：s05a/b/c、s07b、s09a/b/c/d；s07a 使用真实板端完成态 clip `CLIPS/d7_board_done_20261227.mp4`。
+30 拍由 12 场原始边界微切而来：s01 2.8+3.2、s02 4.4+7.6、s03 7.0+3.4+4.6、s04 4.1+4.8+4.1、s05 3.1+5.6+6.3、s06 7.3+7.7、s07 8.0+8.0、s08 5.2+7.3+3.5、s09 6.7+2.5+4.5+3.8、s10 7.5+4.5、s11 6.9+7.1、s12 3.6+5.4，合计 160.5s。MOTION MIMIC 5 条：s07b、s09a/b/c/d（s05a/b/c 已换真板/真机实拍）；s07a 使用真实板端完成态 clip `CLIPS/d7_board_done_20261227.mp4`。
 
 ## 3. 优化前蓝图审计（Baseline 12 场）
 
@@ -65,7 +65,7 @@
 | 蓝图模块 | 优化前（12 场） | 优化后（30 拍成片） | 变化 / 状态 |
 |---|---|---|---|
 | 视频类型 | product_demo / mixed / 1–5 分钟 | 同左 | 保持一致 |
-| Timeline | 12 scenes · 160.50s | 30 scenes · 160.50s / 3852 帧 | scenes 12→30（+18）· 时长不变 |
+| Timeline | 12 scenes · 160.50s | 30 scenes · 160.50s / 3851 帧 | scenes 12→30（+18）· 时长不变 |
 | Audio | voice+music · ducking 12/12 · -14.9 LUFS | edge-tts-local `zf_xiaoxiao` 30/30（overflow=0）+ 原创分层 BGM ducking 30/30 · -14.12 LUFS · TP -1.27 dBTP | 旁白换神经 TTS；BGM 从极弱 pad 换可闻的分层配乐并 sidechain ducking；消除 robotic_tts_provider |
 | Scripts | VO 12 / 屏幕字 12 / 字幕 12 | VO 30 / 屏幕字 30 / 字幕 30 | 全部按 micro-beat 重排 |
 | Scenes text+prompt | 12/12 | 30/30 | 每拍一条视觉改写 prompt |
@@ -126,7 +126,7 @@
 
 ## 7. 产物位置
 
-- 成片：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（160.5s / 3852 帧 / 32,789,441 bytes / SHA-256 `e27204ab8d37de5b7671d1a6df72ef9827939410d942d402a6d0a88686a46643`）
+- 成片：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（160.5s / 3851 帧 / 32,789,441 bytes / SHA-256 `e27204ab8d37de5b7671d1a6df72ef9827939410d942d402a6d0a88686a46643`）
 - 字幕：`video/zaoling_showcase_20261228.zh.srt`（30 条）
 - 接触表：`video/storyboard_showcase_contact_sheet_20261228.png`（5×6 / 30 拍）
 - Metadata：`data/showcase_film_20261228.json`

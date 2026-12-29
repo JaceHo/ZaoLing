@@ -10,7 +10,7 @@
 
 | 材料 | 要求 | 现状（以仓库最新为准） |
 |---|---|---|
-| 演示视频 | ≤3min，真实场景完整闭环 | **160.5s / 30 拍 micro-beat / 3 技能** 成片候选：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（33,224,483B / SHA `164dbab0…`；2026-12-29 重渲，s03a–c 已换入真板巡检屏实拍 `video/shots/02.mp4`，三项 [OK] 全无隐患；旁白 Edge-TTS `zf_xiaoxiao` + 原创分层 BGM；8 拍 `MOTION MIMIC` 共 40.5s 画面内标注；VXO 上一版 0.0757 为旧 hash 读数待复测）。**F5 真板动态实拍仍 pending=1（P0 只剩 04a/04b/05）**；时间线/来源见 `docs/SHOWCASE-VIDEO-2026-12-28.md`，缺口与补拍见 `video/SHOTLIST.md`，镜头脚本见 `docs/DEMO-SCRIPT.md` |
+| 演示视频 | ≤3min，真实场景完整闭环 | **160.5s / 30 拍 micro-beat / 3 技能** 成片候选：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（34,490,864B / SHA `fdc4a8e6…`；2026-12-29 重渲，s03a–c 已换入真板巡检屏实拍 `video/shots/02.mp4`，三项 [OK] 全无隐患；旁白 Edge-TTS `zf_xiaoxiao` + 原创分层 BGM；5 拍 `MOTION MIMIC` 共 25.5s（s07b、s09a–d）画面内标注；VXO 上一版 0.0757 为旧 hash 读数待复测）。2026-12-29 新增真板实拍 `04a_alert_board.mp4` / `04b_phone_push.mp4` / `05.mp4` 接入 s05a–c（警告（中）水渍 → 真飞书推送 → 设备旁确认在场 90s 内有效；非 danger）。**F5 真板动态终稿仍 pending=1（真 danger 红屏/喊话 `04a_danger_board.mp4` 仍缺；04b/05 已补 warn 级真拍）**；时间线/来源见 `docs/SHOWCASE-VIDEO-2026-12-28.md`，缺口与补拍见 `video/SHOTLIST.md`，镜头脚本见 `docs/DEMO-SCRIPT.md` |
 | 项目说明 | 场景/用户/问题/闭环/创新点 | `docs/PROJECT.md`（3 技能厨房 Agent 口径）+ `docs/PITCH.md`；视频叙事见 `docs/CRO-SHOWCASE-VIDEO-2026-12-28.md` |
 | 开源仓库 | 提示词+Skill+配置+日志样本 | **已公开**：<https://github.com/JaceHo/ZaoLing>（main；MIT `LICENSE`）；提交前复核公开 HEAD 与匿名 raw/视频 HTTP 200 |
 | 事件日志 | 画面+判断+处置三件套 | `kitchen/events.py` 自动落盘（SHA-256 哈希链）；`scripts/golden_path_demo.py` chain ok(9)；2026-12-28 live 管理台记录页显示审计链 OK；远程控制本次真实写入 `remote_toggle/remote_mode/remote_blocked` 并有哈希（`docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`） |

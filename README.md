@@ -38,7 +38,7 @@
 | 终评 · 成熟度与质量 | 板端 MAP p50 1.29s / max 1.62s；预筛省 58.3–75.0%（历史 94.3%）；看门狗 3.523s 自恢复；OOM 修复；post-fix 362s clean soak（0 重启/0 console 失败，WARN 仅熄屏审计静默）；断网 → unknown | `docs/EVAL.md`、`data/board_watchdog_restart_test.json`、`data/board_soak_postfix_20261227.json` |
 | 终评 · 传播与创新 | 一句钩子「一块板，三种模式」；机制「离画框 ≠ 离开厨房」；「先盘点后推荐」；「unknown 不猜」；哈希链证据 | `docs/PITCH.md`、`docs/DEMO-SCRIPT.md`、`video/` |
 
-> 演示素材现状：2026-12-28 已出 **160.5s / 30 拍 micro-beat / 3 技能** 成片候选 `video/zaoling_showcase_hybrid_draft_20261228.mp4`（33,224,483B / SHA `164dbab0…`；2026-12-29 重渲，s03a–c 已换入真板巡检屏实拍 `video/shots/02.mp4`；旁白 Edge-TTS `zf_xiaoxiao` + 原创分层 BGM，-14.1 LUFS / -1.3 dBTP；8 个 `MOTION MIMIC` 示意拍共 40.5s，画面内明确标注；VXO 上一版 0.0757 为 12-28 旧 hash 读数，新片待复测）。文件名保留 `hybrid_draft`，**F5 真板动态实拍仍 pending=1（P0 只剩 04a/04b/05）**；素材/脚本见 [`docs/SHOWCASE-VIDEO-2026-12-28.md`](docs/SHOWCASE-VIDEO-2026-12-28.md)，缺口见 `video/SHOTLIST.md`，当前总表见 [`docs/SUBMISSION-READINESS-2026-12-28-R3.md`](docs/SUBMISSION-READINESS-2026-12-28-R3.md)。
+> 演示素材现状：2026-12-28 已出 **160.5s / 30 拍 micro-beat / 3 技能** 成片候选 `video/zaoling_showcase_hybrid_draft_20261228.mp4`（34,490,864B / SHA `fdc4a8e6…`；2026-12-29 重渲，s03a–c 已换入真板巡检屏实拍 `video/shots/02.mp4`；旁白 Edge-TTS `zf_xiaoxiao` + 原创分层 BGM，-14.0 LUFS / -1.3 dBTP；5 拍 `MOTION MIMIC` 示意共 25.5s（s07b、s09a–d），画面内明确标注；VXO 上一版 0.0757 为 12-28 旧 hash 读数，新片待复测）。2026-12-29 又把同一段真板实拍拆成 `04a_alert_board.mp4` / `04b_phone_push.mp4` / `05.mp4` 接入 s05a–c（真实「警告（中）· 电源表面有水渍 → 飞书推送 → 设备旁点确认在场 90s 内有效」；不是 danger 红屏/喊话）。文件名保留 `hybrid_draft`，**F5 真板动态终稿仍 pending=1（真危险红屏 `04a_danger_board.mp4` 仍缺；04b/05 已补 warn 级真拍）**；素材/脚本见 [`docs/SHOWCASE-VIDEO-2026-12-28.md`](docs/SHOWCASE-VIDEO-2026-12-28.md)，缺口见 `video/SHOTLIST.md`，当前总表见 [`docs/SUBMISSION-READINESS-2026-12-28-R3.md`](docs/SUBMISSION-READINESS-2026-12-28-R3.md)。
 
 ## 它能做什么（效果）
 
@@ -202,7 +202,7 @@ ssh camai 'cd /maixapp/zaoling && KITCHEN_ENV=qa \
 | `kitchen/recipes.json` | 本地菜谱库（163 道：44 道 HowToCook Unlicense + 119 道 ZaoLing clean-room 原创；无 UGC URL；来源见 `docs/RECIPE-LICENSES.md`） |
 | `scripts/` | `scripts/fetch_recipes.py`、`board_run.py`、`board_preflight.py`、`board_dynamic_eval.py`、`board_watchdog.py`、`board_soak.py`、`collect_remote_control_evidence.py`、`build_showcase_film_microbeats.py`、`metrics_report.py`、`coverage_report.py`、`claims_lint.py`、`review_packet.py`、`relation_eval.py`、`deploy_zaoling.sh` |
 | `assets/demo/` · `data/board_nutrition_ui.png` | 真板/管理台/手机页面截图（含 2026-12-28 live 素材、远程控制截屏与 12-27 真素材派生图）；`data/*.json` 为真板证据（audit 原图不进公开仓） |
-| `video/zaoling_showcase_hybrid_draft_20261228.mp4` | 2026-12-28 30 拍 3 技能成片候选（160.5s，VXO 实测；8 拍标注示意）；**非终稿**，真板动态镜头补齐后重渲；镜头表见 `video/SHOTLIST.md` |
+| `video/zaoling_showcase_hybrid_draft_20261228.mp4` | 2026-12-29 30 拍 3 技能成片候选（160.5s；s03 与 s05 均为真板实拍，余 5 拍标注示意）；**非终稿**，补真危险红屏与 P1 后重渲正式终稿；镜头表见 `video/SHOTLIST.md` |
 
 ## 已知限制（诚实清单）
 

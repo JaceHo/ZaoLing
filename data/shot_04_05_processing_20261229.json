@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-29",
+  "source": {
+    "path": "/Users/jace/Desktop/Weixin Videos2026-12-29_211826_097.mp4",
+    "sha256": "15ea91e0f991767471667609cb21d60ad1e48657ce204fdfb2c6519104a87735",
+    "duration_s": 54.133333,
+    "resolution": "720x1280",
+    "fps": 30,
+    "size_bytes": 7553109,
+    "note": "One real 2026-12-29 phone recording; split into three clips. The board event shown is warn-level (警告（中）· 灶台电源表面有水渍 · 离开厨房 / 画面无人), NOT a danger red-screen/voice event."
+  },
+  "clips": [
+    {
+      "file": "video/shots/04a_alert_board.mp4",
+      "source_ss_s": 10.0,
+      "source_duration_s": 15.3,
+      "duration_s": 15.301,
+      "resolution": "1920x1080",
+      "fps": 30,
+      "size_bytes": 15387508,
+      "sha256": "ec7f5768e17b2bfb5e4abff7044a73c52d6df63dab870e956eacefc7855b63fa",
+      "video_filters": "crop=680:460:20:420,deshake=rx=16:ry=16:edge=mirror:blocksize=16:contrast=125:search=exhaustive,scale=1920:1080:flags=lanczos:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0a1416,hqdn3d=1.1:1.1:2.2:2.2,unsharp=5:5:0.35:5:5:0.0,fps=30",
+      "audio_filters": "highpass=f=80,afftdn=nr=14:nf=-40:tn=1,loudnorm=I=-20:TP=-2:LRA=11",
+      "content": "Real board screen: starts safe (green) then switches to 警告 (warn) with 巡检发现 1 处需要留意：灶台电源表面有水渍; bottom red/pink row [!] 灶台：电源表面有水渍（中）, [OK] 水槽, [OK] 人在场; mode 离开厨房; button 确认在场 visible. Replaces the old s05a/s05b mimic narrative only as warn-level proof; does not claim danger red-screen/voice.",
+      "still": "assets/demo/board_warn_water_20261229.jpg"
+    },
+    {
+      "file": "video/shots/04b_phone_push.mp4",
+      "source_ss_s": 26.3,
+      "source_duration_s": 8.6,
+      "duration_s": 8.6,
+      "resolution": "1080x1512",
+      "fps": 30,
+      "size_bytes": 9192692,
+      "sha256": "85257504ca7a4d00ea326a1433f2934ab8d0ab6acbaeffc8ee641e237d1b9b7",
+      "video_filters": "crop=600:840:60:270,deshake=rx=16:ry=16:edge=mirror:blocksize=16:contrast=125:search=exhaustive,scale=1080:1512:flags=lanczos,hqdn3d=1.1:1.1:2.2:2.2,unsharp=5:5:0.35:5:5:0.0,fps=30",
+      "audio_filters": "highpass=f=80,afftdn=nr=14:nf=-40:tn=1,loudnorm=I=-20:TP=-2:LRA=11",
+      "content": "Real iPhone displaying Feishu message 灶灵·巡检告警: 位置：厨房 / 隐患：电源表面有水渍 / 置信度：中 / 现场：画面中未见人 / 建议：及时擦干，防止水渗入内部造成短路或漏电 / 请及时查看 + two scene stills. One-way push only; no phone-side confirmation shown; no phone number/avatar/token exposed.",
+      "still": "assets/demo/phone_push_warn_20261229.jpg"
+    },
+    {
+      "file": "video/shots/05.mp4",
+      "source_ss_s": 36.0,
+      "source_duration_s": 16.3,
+      "duration_s": 16.302,
+      "resolution": "1920x1080",
+      "fps": 30,
+      "size_bytes": 13921860,
+      "sha256": "1ff211d85c18ed4de6482fc44b629170e18d38a9ab93c3431cdf6a9a141660a4",
+      "video_filters": "crop=680:460:20:430,deshake=rx=16:ry=16:edge=mirror:blocksize=16:contrast=125:search=exhaustive,scale=1920:1080:flags=lanczos:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0a1416,hqdn3d=1.1:1.1:2.2:2.2,unsharp=5:5:0.35:5:5:0.0,fps=30",
+      "audio_filters": "highpass=f=80,afftdn=nr=14:nf=-40:tn=1,loudnorm=I=-20:TP=-2:LRA=11",
+      "content": "Real board on-device tap on 确认在场 (about 3-5s in) -> status bar 已确认在场（90s 内有效）· 上次巡检 21:13:15 visible around 6-8s; title remains 警告 and mode 离开厨房. Not voice 我在这里; phone remote confirmation remains planned.",
+      "still": "assets/demo/board_confirm_20261229.jpg"
+    }
+  ],
+  "not_claimed": [
+    "No danger (危险) red-screen/voice clip in this source; the original P0 04a_danger_board.mp4 remains missing.",
+    "No voice 我在这里; on-device touch 确认在场 only.",
+    "No phone remote confirmation (remains planned)."
+  ]
+}
