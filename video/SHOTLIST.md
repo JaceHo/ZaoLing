@@ -1,21 +1,22 @@
-# 《灶灵 ZaoLing》演示视频镜头表（2026-12-29 · 31 拍 3 技能版）
+# 《灶灵 ZaoLing》演示视频镜头表（2026-12-29 · 32 拍 3 技能版）
 
-> 当前产物：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（**167.9s / 31 拍 / 1920×1080 / 24fps / 35,951,106B / SHA-256 `1b709007…`**，2026-12-29 21:55 重渲：s03a–c 真板巡检 `video/shots/02.mp4`；s05a–c 真板警告/真飞书推送/板端确认 `04a_alert_board.mp4 / 04b_phone_push.mp4 / 05.mp4`；s05d 真板语音模式 `03.mp4`（小灵唤醒 + 记忆汇报）；VXO 上一版 0.0757 为 12-28 旧 hash 读数，待复测）；字幕 31 条；接触表 `video/storyboard_showcase_contact_sheet_20261228.png`（6×6）。
-> **文件名保留 `hybrid_draft`，不是终稿**：2026-12-29 已补齐 P0 `02.mp4`（真板巡检屏，三项 [OK] 全无隐患）、`04a_alert_board / 04b_phone_push / 05`（同源 54s 真拍：警告（中）水渍 → 真飞书推送 → 设备旁点确认在场 90s 内有效；**非 danger 红屏/喊话**）与 P1 `03.mp4`（真板语音模式：小灵唤醒 → 今天厨房怎么样 → 今天家里一切正常，不过灶台电线有点乱；最近话题 食材 16 样）。31 拍中余 **5 拍 `MOTION MIMIC` 示意共 25.5s（15.9%，s07b、s09a–d）**，画面内标注；真 danger 红屏/喊话 `04a_danger_board.mp4` 仍缺；`scripts/review_packet.py` F5 保持 `pending=1`。
-> 历史产物（只作存档）：170s 分镜草稿 `video/zaoling_demo_animatic_draft.mp4`、66s 原声预剪 `video/zaoling_real_footage_preview_draft_20261227.mp4`、`video/shots/01/07/09.mp4`。这三段真实素材仍被 `scripts/ingest_desktop_media.py` 自动检测并接入历史动画草稿 v3；31 拍成片另用 `video/clips/d7_*_20261227.mp4` 与 live 静帧，下表保留自动检测登记。
+> 当前产物：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（**175.9s / 32 拍 / 1920×1080 / 24fps / 37,126,975B / SHA-256 `07cb3b40…`**，2026-12-29 23:59 重渲：s03a–c 真板巡检 `video/shots/02.mp4`；s05a–c 真板警告/真飞书推送/板端确认 `04a_alert_board.mp4 / 04b_phone_push.mp4 / 05.mp4`；s05d 真板语音模式 `03.mp4`（小灵唤醒 + 记忆汇报）；s07b/s07c 真板任务挂起/恢复 `07c_suspend_resume.mp4`（16.0s 拆 2×8.0s）；VXO 上一版 0.0757 为 12-28 旧 hash 读数，待复测）；字幕 32 条；接触表 `video/storyboard_showcase_contact_sheet_20261228.png`（6×6）。
+> **文件名保留 `hybrid_draft`，不是终稿**：2026-12-29 已补齐 P0 `02.mp4`（真板巡检屏，三项 [OK] 全无隐患）、`04a_alert_board / 04b_phone_push / 05`（同源 54s 真拍：警告（中）水渍 → 真飞书推送 → 设备旁点确认在场 90s 内有效；**非 danger 红屏/喊话**）、P1 `03.mp4`（真板语音模式：小灵唤醒 → 今天厨房怎么样 → 今天家里一切正常，不过灶台电线有点乱；最近话题 食材 16 样）与 P1 `07c_suspend_resume.mp4`（真板任务挂起/恢复：真人「先停一下」→ 挂起徽标/原步骤保留 → 真人「回来继续」→ 第 1/5 步 · 计时 10:00 → 9:41）。32 拍中余 **4 拍 `MOTION MIMIC` 示意共 17.5s（9.9%，s09a–d）**，画面内标注；真 danger 红屏/喊话 `04a_danger_board.mp4` 仍缺；`scripts/review_packet.py` F5 保持 `pending=1`。
+> 历史产物（只作存档）：170s 分镜草稿 `video/zaoling_demo_animatic_draft.mp4`、66s 原声预剪 `video/zaoling_real_footage_preview_draft_20261227.mp4`、`video/shots/01/07/09.mp4`。这三段真实素材仍被 `scripts/ingest_desktop_media.py` 自动检测并接入历史动画草稿 v3；32 拍成片另用 `video/clips/d7_*_20261227.mp4` 与 live 静帧，下表保留自动检测登记。
 
 | 镜号 | 真实素材文件 | 取代 | 状态 |
 |---|---|---|---|
 | 01 | `video/shots/01.mp4`（真厨房全景 + 真板硬件） | 01 厨房全景 / 真板硬件 | 真实素材已接入（历史动画草稿 v3） |
-| 02 | `video/shots/02.mp4`（真板巡检屏实拍 · 2026-12-29） | s03a–c 同帧三目标 / 模型→状态机 / unknown | ✅ 已接入 31 拍成片；裁切 960×540 → 去抖/轻降噪 → 1080p 15.5s；巡检三项全 [OK] |
+| 02 | `video/shots/02.mp4`（真板巡检屏实拍 · 2026-12-29） | s03a–c 同帧三目标 / 模型→状态机 / unknown | ✅ 已接入 32 拍成片；裁切 960×540 → 去抖/轻降噪 → 1080p 15.5s；巡检三项全 [OK] |
 | 03 | `video/shots/03.mp4`（真板语音模式：小灵唤醒 + 记忆汇报 · 2026-12-29） | s05d 真板语音问答与最近话题 | ✅ 已接入 s05d；24.0s / 1920×1080；裁切 720×440 → 去抖/视频降噪/轻锐化/音频降噪；UI 显示你问「今天厨房怎么样」→ 灶灵回答「今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦」；最近话题 食材 16 样 |
 | 04a | `video/shots/04a_alert_board.mp4`（真板警告（中）水渍 · 2026-12-29） | s05a 真板警告画面 | ✅ 已接入 s05a；裁切/去抖/视频+音频降噪 → 1080p 15.3s；**warn 级，不是 danger 红屏** |
 | 04b | `video/shots/04b_phone_push.mp4`（真手机飞书告警 · 2026-12-29） | s05b 真实单向推送 | ✅ 已接入 s05b；竖屏 1080×1512 / 8.6s；可读位置/隐患/置信度/现场图；无手机号/头像/token；不出现手机确认 |
 | 05 | `video/shots/05.mp4`（设备旁点「确认在场」· 2026-12-29） | s05c 板端确认实拍 | ✅ 已接入 s05c；16.3s；点击后显示「已确认在场（90s 内有效）」；非语音「我在这里」 |
+| 07c | `video/shots/07c_suspend_resume.mp4`（真板任务挂起/恢复 · 2026-12-29） | s07b/s07c 任务挂起与恢复 | ✅ 已接入 s07b/s07c；16.0s / 1920×1080 / 30fps；整帧 deshake + 裁切 512×288 + 视频降噪/轻锐化 + 音频降噪；真人「先停一下」→ 顶部 `⏸ 挂起 1 项 · 回来继续` / `已挂起 · 玉米炒虾仁 第 1/5 步` → 真人「回来继续」→ `已恢复挂起任务 · 玉米炒虾仁 第 1/5 步` · 计时 10:00 → 9:41；拆 2×8.0s |
 | 07 | `video/shots/07.mp4`（真板 + 完成态） | 07 真板完成态 | 真实素材已接入（历史动画草稿 v3） |
 | 09 | `video/shots/09.mp4`（真实灶台 B-roll + 片尾） | 09 片尾 | 真实素材已接入（历史动画草稿 v3） |
 
-## 当前 31 拍与素材状态
+## 当前 32 拍与素材状态
 
 | 拍 | 时间 | 场景 | 素材状态 | 口径要点 |
 |---|---|---|---|---|
@@ -26,12 +27,12 @@
 | s05a–c | 0:46–1:01 | 巡检闭环 · 真板警告→真飞书推送→设备旁确认 | ✅ **真板/真机实拍**（3 拍 15.0s）：`04a_alert_board` + `04b_phone_push` + `05` | 离开厨房+无人→警告（中）水渍；真实飞书单向推送；设备旁点确认在场 90s 内有效；**非 danger 红屏**；手机远程确认未上线 |
 | s05d | 1:01.0–1:08.4 | 语音 · 小灵唤醒 + 记忆汇报（真板实拍） | ✅ **真板语音模式实拍** `03.mp4`（7.4s，取 03 的 16.5–23.9s）+ 3 状态卡 | 小灵唤醒 → 你问「今天厨房怎么样」→ 灶灵回答「今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦」；最近话题 食材 16 样；不是无条件主动播报 |
 | s06a–b | 1:08.4–1:23.4 | 烹饪 · 三源食材池 / 先核对→163 道菜谱推荐 | ✅ 真实管理台 + 2×2 真实冰箱/冻柜照片 | 真实照片/管理台来自 21:44/21:59 与 live 收件箱，不伪造成同一次 |
-| s07a–b | 1:23.4–1:39.4 | 烹饪 · 分步教学+提醒+unknown / 任务挂起恢复 | ✅ 真板完成态实拍（s07a）+ ⚠️ **MOTION MIMIC**（s07b 8.0s，1:31.4–1:39.4） | P1 补 `07c_suspend_resume.mp4` 真人语音挂起/恢复 |
-| s08a–c | 1:39.4–1:55.4 | 烹饪 · 家庭档案 / 只记确认餐次±30% / 可改可删 | ✅ 真板营养条（示例数据）+ 能力卡 | 非医疗、只记确认餐次、可改可删 |
-| s09a–d | 1:55.4–2:12.9 | 语音 · 自由问答 / 上下文 / 近端已验证 / 内置麦未通过 | ⚠️ 真板静帧 + **MOTION MIMIC**（4 拍 17.5s，1:55.4–2:12.9） | P1 补 `06_usb_barge.mp4`；**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）** |
-| s10a–b | 2:12.9–2:24.9 | 证据链 · 动作→验证→带图事件→SHA-256 / 低光+省电 | ✅ live 管理台记录与报告（采集时 1558 条 / 链 OK / 5 条不一致标红）+ 哈希链示意 | P1 补 `08_a.mp4` 真板/审计动态；不藏未通过项 |
-| s11a–b | 2:24.9–2:38.9 | 架构 · 不是 API 套壳 / 确定性工程闭环 | ✅ `assets/demo/architecture_one_pager.png` 分层流程图（脚本自动生成） | 板端听看 + MiniCPM 判定问答 + 确定性工程 |
-| s12a–b | 2:38.9–2:47.9 | 片尾 · 3 技能记忆点 / 唯一 CTA 开源仓库 | ✅ 品牌片尾 + 真实厨房静帧 | 唯一 CTA：GitHub `JaceHo/ZaoLing` |
+| s07a–c | 1:23.4–1:47.4 | 烹饪 · 分步教学+提醒+unknown / 真板任务挂起 / 真板回来继续 | ✅ 真板完成态实拍（s07a）+ **真板实拍** `07c_suspend_resume.mp4`（s07b 1:31.4–1:39.4；s07c 1:39.4–1:47.4，各 8.0s） | 真人口令「先停一下 / 回来继续」+ 顶部 `⏸ 挂起 1 项 · 回来继续` + `已挂起/已恢复挂起任务 · 玉米炒虾仁 第 1/5 步` + 计时 10:00 → 9:41；句间 jump-cut，非单次连续无剪辑录像 |
+| s08a–c | 1:47.4–2:03.4 | 烹饪 · 家庭档案 / 只记确认餐次±30% / 可改可删 | ✅ 真板营养条（示例数据）+ 能力卡 | 非医疗、只记确认餐次、可改可删 |
+| s09a–d | 2:03.4–2:20.9 | 语音 · 自由问答 / 上下文 / 近端已验证 / 内置麦未通过 | ⚠️ 真板静帧 + **MOTION MIMIC**（4 拍 17.5s，1:55.4–2:12.9） | P1 补 `06_usb_barge.mp4`；**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）** |
+| s10a–b | 2:20.9–2:32.9 | 证据链 · 动作→验证→带图事件→SHA-256 / 低光+省电 | ✅ live 管理台记录与报告（采集时 1558 条 / 链 OK / 5 条不一致标红）+ 哈希链示意 | P1 补 `08_a.mp4` 真板/审计动态；不藏未通过项 |
+| s11a–b | 2:32.9–2:46.9 | 架构 · 不是 API 套壳 / 确定性工程闭环 | ✅ `assets/demo/architecture_one_pager.png` 分层流程图（脚本自动生成） | 板端听看 + MiniCPM 判定问答 + 确定性工程 |
+| s12a–b | 2:46.9–2:55.9 | 片尾 · 3 技能记忆点 / 唯一 CTA 开源仓库 | ✅ 品牌片尾 + 真实厨房静帧 | 唯一 CTA：GitHub `JaceHo/ZaoLing` |
 
 ## 仍缺真板实拍镜头（验收口径）
 
@@ -39,18 +40,17 @@
 |---|---|---|---|
 | **P0** | `video/shots/04a_danger_board.mp4` | away + 灶热 + 无人 → **真板 danger 红屏/喊话**（受控演示或用关火余温，不制造无人看管明火） | 若有则替换 s05a 的 warn 级画面或在 s05 后补一拍；不把现有 warn 素材标成 danger |
 | P1 | `video/shots/06_usb_barge.mp4` | QA USB 近端打断真实录屏（不可用内置麦冒充） | 替换 s09c/d 的示意 |
-| P1 | `video/shots/07c_suspend_resume.mp4` | 真人语音「先等等 / 回来继续 / 刚才做到第几步」+ 板端任务栈徽标 | 替换 s07b 示意 |
 | P1 | `video/shots/08_a.mp4` | 动作验证 + 哈希链留痕动态特写 | 替换 s10a 哈希链示意 |
 | P1 | 手动巡检真板多图合并录屏 | 手机多图上传 → 板端合并报告（巡检场景，不是补充食材） | 替换 s04b 流程示意 |
 
-> 2026-12-29 已补 `02.mp4` 并接入 s03a–c（处理记录 `data/shot_02_processing_20261229.json`）；同一 54s 源片拆出 `04a_alert_board.mp4` / `04b_phone_push.mp4` / `05.mp4` 并接入 s05a–c（处理记录 `data/shot_04_05_processing_20261229.json`）；`03.mp4`（21:32 源片，裁切/去抖/视频+音频降噪）已接入 s05d（处理记录 `data/shot_03_processing_20261229.json`），静帧 `assets/demo/board_voice_memory_20261229.jpg`；对应 s05 静帧 `assets/demo/board_warn_water_20261229.jpg`、`phone_push_warn_20261229.jpg`、`board_confirm_20261229.jpg`。剩余 P0 仅 **true danger 红屏/喊话**；补齐 P1 与真危险镜头后重渲正式终稿、去掉 `hybrid_draft`、跑 `scripts/review_packet.py --strict`。
+> 2026-12-29 已补 `02.mp4` 并接入 s03a–c（处理记录 `data/shot_02_processing_20261229.json`）；同一 54s 源片拆出 `04a_alert_board.mp4` / `04b_phone_push.mp4` / `05.mp4` 并接入 s05a–c（处理记录 `data/shot_04_05_processing_20261229.json`）；`03.mp4`（21:32 源片，裁切/去抖/视频+音频降噪）已接入 s05d（处理记录 `data/shot_03_processing_20261229.json`），静帧 `assets/demo/board_voice_memory_20261229.jpg`；`07c_suspend_resume.mp4`（23:45 源片，去抖/裁切/视频+音频降噪/句间 jump-cut）已接入 s07b/s07c（处理记录 `data/shot_07c_processing_20261229.json`），静帧 `assets/demo/board_suspend_20261229.jpg`、`board_resumed_20261229.jpg`；对应 s05 静帧 `assets/demo/board_warn_water_20261229.jpg`、`phone_push_warn_20261229.jpg`、`board_confirm_20261229.jpg`。剩余 P0 仅 **true danger 红屏/喊话**；补齐 P1 与真危险镜头后重渲正式终稿、去掉 `hybrid_draft`、跑 `scripts/review_packet.py --strict`。
 >
 > 口径：手机远程确认仍是规划中；`/control` 只做远程查看/控制/截屏/日志。2026-12-28 远程控制证据：`assets/demo/remote_control_board_20261228.jpg`（真板 640×480 截屏）、`data/remote_control_evidence_20261228.json`、`docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`；它证明远程查看/控制/安全边界/截屏链路，不替代上述真拍镜头。
 
 ## 重渲命令
 
 ```bash
-# 31 拍成片（当前主流程；TTS 服务 ~/code/ttsserv/ttsserv.sh status 先确认）
+# 32 拍成片（当前主流程；TTS 服务 ~/code/ttsserv/ttsserv.sh status 先确认）
 /opt/homebrew/bin/python3 scripts/build_showcase_film_microbeats.py
 
 # 旧 170s 动画草稿重渲（历史存档）

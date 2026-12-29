@@ -197,7 +197,7 @@ def _pending_items(root: Path) -> list[str]:
             if draft == preferred:
                 pending.append(
                     "演示视频（真板实拍成片，≤3 分钟，必须含板端实拍画面与判定的动作落地；"
-                    f"已有 31 拍成片候选 `{draft.relative_to(root)}`（167.9s；5 拍 MOTION MIMIC 共 25.5s，画面内标注；s03 真板巡检、s05 真板告警/推送/确认、s05d 小灵唤醒/记忆汇报均为真板实拍），"
+                    f"已有 32 拍成片候选 `{draft.relative_to(root)}`（175.9s；4 拍 MOTION MIMIC 共 17.5s，画面内标注；s03 真板巡检、s05 真板告警/推送/确认、s05d 小灵唤醒/记忆汇报、s07b/s07c 任务挂起/恢复均为真板实拍），"
                     "需补 P0 真板动态并导出非 draft 终稿）")
             else:
                 pending.append(

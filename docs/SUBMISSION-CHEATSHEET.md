@@ -1,6 +1,6 @@
 # 提交速查一页纸（R9 · 申请问卷可直接粘贴）
 
-> 2026-12-28 版（3 技能 31 拍口径；硬数字统一见 `docs/METRICS.md`，由 `scripts/metrics_report.py` 现场复算生成），`scripts/coverage_report.py` 可复算菜谱覆盖。
+> 2026-12-29 版（3 技能 32 拍口径；硬数字统一见 `docs/METRICS.md`，由 `scripts/metrics_report.py` 现场复算生成），`scripts/coverage_report.py` 可复算菜谱覆盖。
 
 ## 项目名称
 **灶灵 ZaoLing —— 一个 Agent，3 个技能，帮你打理厨房：巡检看安全，烹饪管一餐，语音随时问**
@@ -24,7 +24,7 @@
 ## 三组硬证据
 - 全量测试以 `docs/METRICS.md` 现场复算为准（`pytest --collect-only -q` 解析）；**163 道真实菜谱**（UGC 结构化+策展，非模型随机生成），常见食材池 82/82 覆盖（ratio 1.0）、高频 20 样全 ≥2 道（`scripts/coverage_report.py`）；带计时菜谱 17 道、0 越界；
 - **视觉/语音延迟**：本机 VLM 4.7-1B 冷启首图 3.47s、热态夹具 0.44–0.62s（2026-12-23 冒烟）；板上 MAP 实测 p50 1.29s / max 1.62s（3/3）；真实厨房静态机位预筛省 58.3–75.0%；断网 MAP → risk=unknown 不假报 safe（`EVAL.md`）。
-- **成片与证据**：2026-12-29 重渲 31 拍 3 技能成片候选 `video/zaoling_showcase_hybrid_draft_20261228.mp4`（167.9s；35,951,106B / SHA `1b709007…`；s03a–c 已换入真板巡检屏实拍 `video/shots/02.mp4`，三项 [OK] 全无隐患；Edge-TTS `zf_xiaoxiao` + 原创分层 BGM；5 拍标注示意（s07b、s09a–d）；2026-12-29 新增真板实拍 `04a_alert_board / 04b_phone_push / 05` 接入 s05a–c（警告（中）水渍→真飞书推送→设备旁确认在场 90s 内有效，非 danger）；2026-12-29 新增真板语音模式 `03.mp4` 接入 s05d（小灵唤醒 → 今天厨房怎么样 → 今天家里一切正常，不过灶台电线有点乱；最近话题 食材 16 样；用户先问再回答，不是无条件主动播报）；F5 真板动态终稿仍 pending（真 danger 红屏 `04a_danger_board.mp4` 仍缺，P1 剩 `06_usb_barge / 07c_suspend_resume / 08_a` 与手动多图合并）；VXO 上一版 0.0757 为旧 hash 读数待复测）；远程控制单次证据 `docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`（真板截屏 640×480、远程切换/安全拦截审计哈希）；12-28 新省电短测 `data/board_power_retest_20261228.json`（sleep 预览 0.25fps/CPU 15.41%/唤醒首帧 552–616ms）；动态审计刷新 1276 轮/160.1h + 最近 24h 233 轮 unknown 10.73%；post-fix 24h（12-28 12:53 启动）因 22:10–22:26 新感知部署打断且 23:13 verdict=FAIL（stale_audit_samples=2885 / console_failures=4 / mem_avail_min_mb=5.1 + 采样器自匹配缺陷），本轮作废重跑，不宣称通过；真实厨房 6 场景标签化动态评测仍缺。
+- **成片与证据**：2026-12-29 重渲 32 拍 3 技能成片候选 `video/zaoling_showcase_hybrid_draft_20261228.mp4`（175.9s；37,126,975B / SHA `07cb3b40…`；s03a–c 已换入真板巡检屏实拍 `video/shots/02.mp4`，三项 [OK] 全无隐患；Edge-TTS `zf_xiaoxiao` + 原创分层 BGM；4 拍标注示意（s09a–d）；2026-12-29 新增真板实拍 `04a_alert_board / 04b_phone_push / 05` 接入 s05a–c（警告（中）水渍→真飞书推送→设备旁确认在场 90s 内有效，非 danger）；2026-12-29 新增真板语音模式 `03.mp4` 接入 s05d（小灵唤醒 → 今天厨房怎么样 → 今天家里一切正常，不过灶台电线有点乱；最近话题 食材 16 样；用户先问再回答，不是无条件主动播报）与真板任务挂起/恢复 `07c_suspend_resume.mp4`（16.0s 拆 2×8.0s，句间 jump-cut）接入 s07b/s07c（先停一下 → 挂起徽标/第 1/5 步 → 回来继续 → 计时 10:00→9:41）；F5 真板动态终稿仍 pending（真 danger 红屏 `04a_danger_board.mp4` 仍缺，P1 剩 `06_usb_barge / 08_a` 与手动多图合并）；VXO 上一版 0.0757 为旧 hash 读数待复测）；远程控制单次证据 `docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`（真板截屏 640×480、远程切换/安全拦截审计哈希）；12-28 新省电短测 `data/board_power_retest_20261228.json`（sleep 预览 0.25fps/CPU 15.41%/唤醒首帧 552–616ms）；动态审计刷新 1276 轮/160.1h + 最近 24h 233 轮 unknown 10.73%；post-fix 24h（12-28 12:53 启动）因 22:10–22:26 新感知部署打断且 23:13 verdict=FAIL（stale_audit_samples=2885 / console_failures=4 / mem_avail_min_mb=5.1 + 采样器自匹配缺陷），本轮作废重跑，不宣称通过；真实厨房 6 场景标签化动态评测仍缺。
 
 ## 撞车结论（2026-12-18 终扫）
 「厨房/灶台监控」在 B站/小红书/GitHub/公开网页 **0 命中**；Discord `#showcase` 为盲区待人工复核（`COLLISION-SCAN-2026-12-18.md`）。与最强竞品差异见 `COMPETITION.md`。
