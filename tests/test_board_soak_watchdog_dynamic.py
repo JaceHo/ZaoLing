@@ -413,3 +413,46 @@ def test_verify_photos_cache_and_start_line(tmp_path, monkeypatch):
                  "photo_sha256": "x"}
     res = al.verify_photos(audit, [entry_bad], start_line=12)
     assert res["ok"] is False and res["issues"][0]["line"] == 12
+
+
+def test_soak_find_pids_skips_self_and_wrapper_cmdlines(tmp_path):
+    proc = _fake_proc(tmp_path)
+    # 模拟 soak 自身/外层 shell：命令行带 --app-pattern 与 board_soak.py
+    for pid, cmd in (
+        (9990, b"python3\x00scripts/board_soak.py\x00--app-pattern\x00zaoling/main.py\x00"),
+        (9991, b"sh\x00-c\x00python3 board_soak.py --app-pattern zaoling/main.py\x00"),
+    ):
+        d = proc / str(pid)
+        d.mkdir()
+        (d / "cmdline").write_bytes(cmd)
+        (d / "status").write_text("Name:\tpython3\nVmRSS:\t 100 kB\n", encoding="utf-8")
+    # 不应把 soak/wrapper 当 App；仍能匹配真实 App 4242
+    assert bs.find_pids(proc, "zaoling/main.py") == [4242]
+
+
+def test_soak_ignores_stale_while_low_light_sleep(tmp_path):
+    proc = _fake_proc(tmp_path)
+    audit = tmp_path / "audit.jsonl"
+    audit.write_text(json.dumps(
+        {"ts": 1000.0, "kind": "patrol", "meta": {"risk": "safe"}}) + "\n",
+        encoding="utf-8")
+    events = tmp_path / "events.jsonl"
+    events.write_text(json.dumps(
+        {"ts": 3000.0, "event": "patrol_low_light_enter", "reason": "sensor_noise"},
+        ensure_ascii=False) + "\n", encoding="utf-8")
+    s = bs.sample_once(proc_root=proc, audit_path=audit,
+                       events_path=events, console_url="", now=3600.0)
+    assert s["audit"]["low_light_sleep"] is True
+    assert s["audit"]["age_sec"] == 2600.0
+    summary = bs.summarize([s], stale_sec=420.0)
+    assert summary["audit"]["stale_samples"] == 0
+    assert summary["audit"]["stale_ignored_low_light"] == 1
+    assert bs.DEFAULT_STALE_SEC >= 420.0  # 覆盖 sleep 300s cadence + 抖动余量
+    # 唤醒事件后恢复 stale 判定
+    events.write_text(json.dumps(
+        {"ts": 3600.0, "event": "patrol_low_light_wake"}, ensure_ascii=False) + "\n",
+        encoding="utf-8")
+    s2 = bs.sample_once(proc_root=proc, audit_path=audit,
+                        events_path=events, console_url="", now=3600.0)
+    assert s2["audit"]["low_light_sleep"] is False
+    assert bs.summarize([s2], stale_sec=420.0)["audit"]["stale_samples"] == 1

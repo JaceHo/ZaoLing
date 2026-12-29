@@ -1,7 +1,7 @@
 # 评委复现一页纸（JUDGE QUICKSTART）
 
 > 一条主线：**一个 Agent，3 个技能，帮你打理厨房**——同一块松果 CAM 上巡检（自动/手动多图）、烹饪（食材池→163 道本地菜谱→分步/任务栈/家庭营养记忆）与语音（上下文自由问答）共用相机与状态机；机制 = 双模式时序状态机 + 决策时序（先盘点后推荐）+ 动作验证/证据链 + 本地 MiniCPM/预筛降本。所有数字可现场复跑，未测项在 `docs/EVAL.md` 明示。
-> 成片状态：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（175.9s / 32 拍 / SHA `07cb3b40…`；s03a–c 已换入 2026-12-29 真板巡检屏实拍 `02.mp4`，三项 [OK] 全无隐患；Edge-TTS `zf_xiaoxiao` + 原创分层 BGM；VXO 上一版 0.0757 为 12-28 旧 hash 读数待复测）；4 拍 `MOTION MIMIC` 画面内标注（s09a–d）；2026-12-29 新接入 s05a–c 真板实拍 `04a_alert_board / 04b_phone_push / 05`（警告（中）水渍→真飞书推送→设备旁确认在场 90s 内有效，非 danger）、s05d 真板语音模式 `03.mp4`（小灵唤醒 + 记忆汇报）与 s07b/s07c 真板任务挂起/恢复 `07c_suspend_resume.mp4`（先停一下/回来继续；16.0s 拆 2×8.0s），**F5 真板动态终稿仍 pending=1（真危险红屏 `04a_danger_board.mp4` 仍缺）**；总表见 `docs/SUBMISSION-READINESS-2026-12-28-R3.md`。
+> 成片状态：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（175.9s / 32 拍 / SHA `07cb3b40…`；s03a–c 已换入 2026-12-29 真板巡检屏实拍 `02.mp4`，三项 [OK] 全无隐患；Edge-TTS `zf_xiaoxiao` + 原创分层 BGM；2026-12-30 对 32 拍 / 175.9s 新主成片（SHA `07cb3b40…`，37,126,975B）重跑 VXO `ingest + loss`（`vxo-loss/1.2`）：`L_VXO=0.0782`、`L_top=0.0540`、`L_bottom=0.1024`、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`；旧 30 拍 / 160.5s 读数 `0.0757` 对应旧 hash `e27204ab…`（`vxo-loss/1.1`），仅作历史记录；评审包 `final/zaoling-showcase-vxo-audit-20261228/final.mp4` 已同步为 175.9s 新主成片（SHA `07cb3b40…`））；4 拍 `MOTION MIMIC` 画面内标注（s09a–d）；2026-12-29 新接入 s05a–c 真板实拍 `04a_alert_board / 04b_phone_push / 05`（警告（中）水渍→真飞书推送→设备旁确认在场 90s 内有效，非 danger）、s05d 真板语音模式 `03.mp4`（小灵唤醒 + 记忆汇报）与 s07b/s07c 真板任务挂起/恢复 `07c_suspend_resume.mp4`（先停一下/回来继续；16.0s 拆 2×8.0s），**F5 真板动态终稿仍 pending=1（真危险红屏 `04a_danger_board.mp4` 仍缺）**；总表见 `docs/SUBMISSION-READINESS-2026-12-28-R3.md`。
 
 ## 1. 硬件/模型分工（先看这一张）
 

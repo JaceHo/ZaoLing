@@ -4,9 +4,9 @@
   "plan_only": false,
   "source_video": "video/zaoling_showcase_hybrid_draft_20261228.mp4",
   "rendered_video": "video/zaoling_showcase_hybrid_draft_20261228.mp4",
-  "sha256": "e27204ab8d37de5b7671d1a6df72ef9827939410d942d402a6d0a88686a46643",
-  "size_bytes": 32789441,
-  "duration_s": 160.5,
+  "sha256": "07cb3b40f6fa8a979acbbc48b8e0425b969f007e61cc818c385e0da5dc07b910",
+  "size_bytes": 37126975,
+  "duration_s": 175.875,
   "before": {
     "L_VXO": 0.1254,
     "duration_s": 160.5,
@@ -14,17 +14,18 @@
     "gate": "PASS"
   },
   "after": {
-    "L_VXO": 0.0757,
-    "L_top": 0.0545,
-    "L_bottom": 0.0968,
-    "duration_s": 160.5,
-    "scenes": 30,
-    "frames": 3852,
+    "L_VXO": 0.0782,
+    "L_top": 0.054,
+    "L_bottom": 0.1024,
+    "duration_s": 175.875,
+    "scenes": 32,
+    "frames": 4221,
     "gate": "PASS",
+    "grade": "healthy",
     "coverage": 0.9955,
     "evidence_grade": "E1-measured",
-    "note": "rendered + re-ingested + VXO loss 1.1 measured; not plan-only; v1.1 adds idea_strength so not directly comparable to v1.0 reading 0.0586",
-    "loss_engine": "vxo-loss/1.1"
+    "loss_engine": "vxo-loss/1.2",
+    "note": "32-micro-beat 175.875s cut re-ingested + VXO loss measured 2026-12-30; s03/s05/s07b-c real-board clips, 4 labeled mimic beats; old 30-beat 0.0757 (e27204ab / vxo-loss/1.1) is historical only"
   },
   "auto_optimizer_rejected": {
     "manifest": ".vxo/optimize/optimized_manifest.auto_rejected.json",

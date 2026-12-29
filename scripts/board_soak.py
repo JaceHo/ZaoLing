@@ -74,8 +74,18 @@ def parse_pid_status(text: str) -> dict:
     }
 
 
-def find_pids(proc_root: Path, pattern: str) -> list[int]:
+def find_pids(proc_root: Path, pattern: str,
+              exclude_pids: set[int] | None = None) -> list[int]:
+    """按命令行匹配板端 App；必须排除 soak 自身/包装 shell/同类采样器。
+
+    历史缺陷：`python3 board_soak.py --app-pattern zaoling/main.py` 的
+    命令行本身包含 pattern，find_pids 会把 soak PID 当成 App（甚至比新
+    App PID 更小被取为 first），导致 app.rss/restarts 全部失真。
+    """
     pids: list[int] = []
+    exclude = {os.getpid(), os.getppid()}
+    if exclude_pids:
+        exclude.update(exclude_pids)
     try:
         entries = list(proc_root.iterdir())
     except Exception:  # noqa: BLE001
@@ -83,13 +93,21 @@ def find_pids(proc_root: Path, pattern: str) -> list[int]:
     for ent in entries:
         if not ent.name.isdigit():
             continue
+        pid = int(ent.name)
+        if pid in exclude:
+            continue
         try:
             cmd = (ent / "cmdline").read_bytes().replace(b"\x00", b" ").decode(
                 "utf-8", "replace").strip()
         except Exception:  # noqa: BLE001
             continue
+        if not cmd:
+            continue
+        # soak 自身/外层 shell/wrapper 的命令行会带上 --app-pattern <pattern>
+        if "board_soak.py" in cmd or "--app-pattern" in cmd:
+            continue
         if pattern in cmd:
-            pids.append(int(ent.name))
+            pids.append(pid)
     return sorted(pids)
 
 
@@ -138,6 +156,23 @@ def _tail_json_lines(path: Path, max_bytes: int = 65536) -> list[dict]:
         return out
     except Exception:  # noqa: BLE001
         return []
+
+
+def latest_low_light_state(events_path: Path) -> dict:
+    """从 events.jsonl 最近事件判断是否处于有意的低光休眠（不巡检、不写 audit）。"""
+    rows = _tail_json_lines(events_path)
+    low_light = False
+    last_event = None
+    for r in rows:
+        ev = str(r.get("event") or r.get("kind") or "")
+        if not ev:
+            continue
+        last_event = ev
+        if ev == "patrol_low_light_enter":
+            low_light = True
+        elif ev == "patrol_low_light_wake":
+            low_light = False
+    return {"low_light_sleep": low_light, "last_event": last_event}
 
 
 def latest_audit(audit_path: Path) -> dict:
@@ -200,6 +235,7 @@ def sample_once(*, proc_root: Path = Path("/proc"),
         app.update(parse_pid_status(_read(proc_root / str(pid) / "status")))
     audit_meta = latest_audit(audit_path)
     events_path = events_path or audit_path.with_name("events.jsonl")
+    low_light = latest_low_light_state(events_path)
     try:
         audit_bytes = audit_path.stat().st_size
     except Exception:  # noqa: BLE001
@@ -220,7 +256,8 @@ def sample_once(*, proc_root: Path = Path("/proc"),
         "disk_free_mb": disk_free_mb(ROOT if (ROOT / "data").exists() else "/"),
         "app": app,
         "audit": {**audit_meta, "age_sec": audit_age,
-                  "bytes": audit_bytes, "events_bytes": events_bytes},
+                  "bytes": audit_bytes, "events_bytes": events_bytes,
+                  **low_light},
         "console": http_probe(console_url) if console_url else {"ok": None},
     }
 
@@ -238,8 +275,13 @@ def _pctl(xs: list[float], q: float) -> float | None:
     return round(ys[lo] * (1 - f) + ys[hi] * f, 2)
 
 
+# 新省电逻辑：sleep 下巡检 cadence 可退避到 300s（VLM 窗口 180s），
+# 默认 stale 阈值须留出巡检/采样抖动余量，不能再沿用 180s。
+DEFAULT_STALE_SEC = 420.0
+
+
 def summarize(samples: list[dict], *, hostkind: str = "unknown",
-              host: str | None = None, stale_sec: float = 180.0,
+              host: str | None = None, stale_sec: float = DEFAULT_STALE_SEC,
               mem_floor_mb: float = 50.0) -> dict:
     samples = [s for s in samples if isinstance(s, dict)]
     if not samples:
@@ -260,6 +302,7 @@ def summarize(samples: list[dict], *, hostkind: str = "unknown",
     pids: list[int] = []
     restarts = 0
     stale_samples = 0
+    stale_ignored_low_light = 0
     console_failures = 0
     for s in samples:
         pid = (s.get("app") or {}).get("pid")
@@ -268,9 +311,13 @@ def summarize(samples: list[dict], *, hostkind: str = "unknown",
                 restarts += 1
             if not pids or pid != pids[-1]:
                 pids.append(pid)
-        age = (s.get("audit") or {}).get("age_sec")
+        audit = s.get("audit") or {}
+        age = audit.get("age_sec")
         if age is not None and age > stale_sec:
-            stale_samples += 1
+            if audit.get("low_light_sleep"):
+                stale_ignored_low_light += 1
+            else:
+                stale_samples += 1
         con = s.get("console") or {}
         if con.get("ok") is False:
             console_failures += 1
@@ -336,6 +383,7 @@ def summarize(samples: list[dict], *, hostkind: str = "unknown",
         },
         "audit": {
             "stale_samples": stale_samples,
+            "stale_ignored_low_light": stale_ignored_low_light,
             "stale_sec": stale_sec,
             "audit_bytes_growth_kb": audit_growth,
             "events_bytes_growth_kb": events_growth,
@@ -355,7 +403,7 @@ def _write_json(path: Path, obj: dict) -> None:
 
 def run_soak(*, duration: float, interval: float, out_path: Path, jsonl_path: Path,
              app_pattern: str, audit_path: Path, console_url: str,
-             stale_sec: float = 180.0, max_samples: int = 0,
+             stale_sec: float = DEFAULT_STALE_SEC, max_samples: int = 0,
              mem_floor_mb: float = 50.0,
              proc_root: Path = Path("/proc"),
              thermal_root: Path = Path("/sys/class/thermal"),
@@ -419,7 +467,8 @@ def main(argv=None) -> int:
     ap.add_argument("--mem-floor-mb", type=float, default=50.0,
                     help="可用内存告警下限（447MB 板带相机常驻基线约 80MB）")
     ap.add_argument("--no-http", action="store_true")
-    ap.add_argument("--stale-sec", type=float, default=180.0)
+    ap.add_argument("--stale-sec", type=float, default=DEFAULT_STALE_SEC,
+                    help="审计过期阈值秒（默认 420：覆盖 sleep 300s cadence；低光休眠有意不巡检时不计 stale）")
     ap.add_argument("--max-samples", type=int, default=0)
     args = ap.parse_args(argv)
     res = run_soak(duration=args.duration, interval=args.interval,

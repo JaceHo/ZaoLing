@@ -1,11 +1,11 @@
 {
-  "engine": "vxo-loss/1.1",
+  "engine": "vxo-loss/1.2",
   "project_id": "zaoling-showcase-20261228",
-  "title": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）",
+  "title": "灶灵 ZaoLing 175.9s 竞赛投稿展示视频（32 拍微切版）",
   "platform": "competition",
   "project_type": "product_demo",
   "classification": {
-    "taxonomy_version": "vxo-types/1.1",
+    "taxonomy_version": "vxo-types/1.2",
     "category": "product_demo",
     "category_label": "产品演示 / 教程",
     "category_source": "manifest",
@@ -15,8 +15,8 @@
     "duration_band_label": "1–5 分钟：教程 / 测评 / 深度口播",
     "declared_duration_band": null,
     "duration_band_mismatch": false,
-    "target_duration_s": 160.5,
-    "video_topic": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）",
+    "target_duration_s": 175.9,
+    "video_topic": "灶灵 ZaoLing 175.9s 竞赛投稿展示视频（32 拍微切版）",
     "video_idea": "一个 Agent，帮你打理厨房。",
     "topic_source": "derived:title",
     "idea_source": "derived:video:s01a.script.vo",
@@ -31,7 +31,7 @@
       "status": "derived",
       "process_certainty": "medium",
       "requires_confirmation": true,
-      "topic": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）",
+      "topic": "灶灵 ZaoLing 175.9s 竞赛投稿展示视频（32 拍微切版）",
       "topic_source": "derived:title",
       "idea": "一个 Agent，帮你打理厨房。",
       "idea_source": "derived:video:s01a.script.vo",
@@ -39,18 +39,18 @@
       "audience": {
         "who": "AI/硬件/产品竞赛评审",
         "pain": "多数厨房 AI 项目只有概念或单一演示，缺少真实闭环、边界与可复核证据",
-        "desired_outcome": "在 160 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
+        "desired_outcome": "在 175.9 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
       },
       "objective": "建立信任",
       "key_message": "一个 Agent，帮你打理厨房。",
       "must_include": [
         "一个 Agent，3 个技能，帮你打理厨房",
-        "3 技能总览 + 管理台 / 手机 capture / control / 真实食材 4 个 live 缩略图",
-        "live 管理台远程控制 Tab + 同帧三目标卡",
-        "手机 /capture 多图补拍 + 巡检补拍/补充食材隔离 + 真实食材缩略图 + /control",
-        "食材池 + 2×2 真实冰箱/冻柜照片 + 163 道菜谱推荐",
-        "带上下文自由问答 + 边界说明",
-        "live 管理台记录与报告 + SHA-256 链 + 5 条不一致复核",
+        "3 技能总览 + 管理台 / 手机 capture / control / 真实食材",
+        "真板巡检屏实拍：同帧三目标全部 [OK]",
+        "真板警告（中）水渍 → 真飞书推送 → 板端确认在场 90s",
+        "食材池 + 真实冰箱/冻柜照片 + 163 道菜谱推荐 + 真板挂起/恢复",
+        "真板实拍先停一下挂起 / 回来继续恢复，计时 10:00→9:41",
+        "语音模式真板记忆汇报 + 带上下文问答 + 边界说明",
         "唯一 CTA：开源仓库 github.com/JaceHo/ZaoLing"
       ],
       "proof_points": [
@@ -63,6 +63,26 @@
           "claim": "手机 /capture 支持一次选多张，巡检补拍/补充食材场景隔离",
           "evidence": "live 手机 /capture 与已收记录截图 2026-12-28",
           "source": "screen_recording: assets/demo/live_capture_mobile_20261228.png"
+        },
+        {
+          "claim": "自动巡检真板三项 [OK]（灶台/水槽/人在场）",
+          "evidence": "真板巡检屏实拍 2026-12-29 15.5s",
+          "source": "actual_footage: video/shots/02.mp4"
+        },
+        {
+          "claim": "警告（中）水渍 → 真飞书推送 → 板端确认在场 90s 内有效",
+          "evidence": "真板/手机实拍 2026-12-29",
+          "source": "actual_footage: video/shots/04a_alert_board.mp4 + 04b_phone_push.mp4 + 05.mp4"
+        },
+        {
+          "claim": "真板语音模式小灵唤醒 + 厨房状态记忆汇报 + 最近话题 食材 16 样",
+          "evidence": "真板语音屏实拍 2026-12-29 24s",
+          "source": "actual_footage: video/shots/03.mp4"
+        },
+        {
+          "claim": "真板任务挂起/恢复：先停一下保留第 1/5 步，回来继续恢复并重计 10 分钟",
+          "evidence": "真板实拍 16s（4 段 jump-cut）",
+          "source": "actual_footage: video/shots/07c_suspend_resume.mp4"
         },
         {
           "claim": "7 张真实冰箱/冻柜食材照片入食材池，16 样现有食材推荐玉米炒虾仁（缺 1 样虾仁明说）",
@@ -83,7 +103,7 @@
       "success_criteria": [
         "hook 在前 3s 内抓住注意力",
         "单镜不超过 6s",
-        "总时长控制在 160.5s 左右",
+        "总时长控制在 175.9s 左右",
         "proof 场景使用真实录屏/实拍，禁止 AI 冒充真实功能",
         "结尾只有一个 CTA（建立信任 / 成交）"
       ],
@@ -94,7 +114,7 @@
       "cta": "GitHub 搜索 JaceHo/ZaoLing 看开源仓库",
       "proposal": {
         "proposal_version": "main-blueprint-proposal/1",
-        "topic": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）",
+        "topic": "灶灵 ZaoLing 175.9s 竞赛投稿展示视频（32 拍微切版）",
         "idea": "一个 Agent，帮你打理厨房。",
         "topic_source": "derived:title",
         "idea_source": "derived:video:s01a.script.vo",
@@ -102,18 +122,18 @@
         "audience": {
           "who": "AI/硬件/产品竞赛评审",
           "pain": "多数厨房 AI 项目只有概念或单一演示，缺少真实闭环、边界与可复核证据",
-          "desired_outcome": "在 160 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
+          "desired_outcome": "在 175.9 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
         },
         "objective": "建立信任",
         "key_message": "一个 Agent，帮你打理厨房。",
         "must_include": [
           "一个 Agent，3 个技能，帮你打理厨房",
-          "3 技能总览 + 管理台 / 手机 capture / control / 真实食材 4 个 live 缩略图",
-          "live 管理台远程控制 Tab + 同帧三目标卡",
-          "手机 /capture 多图补拍 + 巡检补拍/补充食材隔离 + 真实食材缩略图 + /control",
-          "食材池 + 2×2 真实冰箱/冻柜照片 + 163 道菜谱推荐",
-          "带上下文自由问答 + 边界说明",
-          "live 管理台记录与报告 + SHA-256 链 + 5 条不一致复核",
+          "3 技能总览 + 管理台 / 手机 capture / control / 真实食材",
+          "真板巡检屏实拍：同帧三目标全部 [OK]",
+          "真板警告（中）水渍 → 真飞书推送 → 板端确认在场 90s",
+          "食材池 + 真实冰箱/冻柜照片 + 163 道菜谱推荐 + 真板挂起/恢复",
+          "真板实拍先停一下挂起 / 回来继续恢复，计时 10:00→9:41",
+          "语音模式真板记忆汇报 + 带上下文问答 + 边界说明",
           "唯一 CTA：开源仓库 github.com/JaceHo/ZaoLing"
         ],
         "proof_points": [
@@ -126,6 +146,26 @@
             "claim": "手机 /capture 支持一次选多张，巡检补拍/补充食材场景隔离",
             "evidence": "live 手机 /capture 与已收记录截图 2026-12-28",
             "source": "screen_recording: assets/demo/live_capture_mobile_20261228.png"
+          },
+          {
+            "claim": "自动巡检真板三项 [OK]（灶台/水槽/人在场）",
+            "evidence": "真板巡检屏实拍 2026-12-29 15.5s",
+            "source": "actual_footage: video/shots/02.mp4"
+          },
+          {
+            "claim": "警告（中）水渍 → 真飞书推送 → 板端确认在场 90s 内有效",
+            "evidence": "真板/手机实拍 2026-12-29",
+            "source": "actual_footage: video/shots/04a_alert_board.mp4 + 04b_phone_push.mp4 + 05.mp4"
+          },
+          {
+            "claim": "真板语音模式小灵唤醒 + 厨房状态记忆汇报 + 最近话题 食材 16 样",
+            "evidence": "真板语音屏实拍 2026-12-29 24s",
+            "source": "actual_footage: video/shots/03.mp4"
+          },
+          {
+            "claim": "真板任务挂起/恢复：先停一下保留第 1/5 步，回来继续恢复并重计 10 分钟",
+            "evidence": "真板实拍 16s（4 段 jump-cut）",
+            "source": "actual_footage: video/shots/07c_suspend_resume.mp4"
           },
           {
             "claim": "7 张真实冰箱/冻柜食材照片入食材池，16 样现有食材推荐玉米炒虾仁（缺 1 样虾仁明说）",
@@ -146,7 +186,7 @@
         "success_criteria": [
           "hook 在前 3s 内抓住注意力",
           "单镜不超过 6s",
-          "总时长控制在 160.5s 左右",
+          "总时长控制在 175.9s 左右",
           "proof 场景使用真实录屏/实拍，禁止 AI 冒充真实功能",
           "结尾只有一个 CTA（建立信任 / 成交）"
         ],
@@ -172,7 +212,7 @@
           "has_script": true,
           "has_resources": true,
           "has_scene_prompts": true,
-          "n_sources": 347,
+          "n_sources": 379,
           "sources": [
             {
               "source": "video:s01a.script.vo",
@@ -258,7 +298,7 @@
         "has_script": true,
         "has_resources": true,
         "has_scene_prompts": true,
-        "n_sources": 347,
+        "n_sources": 379,
         "sources": [
           {
             "source": "video:s01a.script.vo",
@@ -336,7 +376,7 @@
     },
     "main_blueprint_proposal": {
       "proposal_version": "main-blueprint-proposal/1",
-      "topic": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）",
+      "topic": "灶灵 ZaoLing 175.9s 竞赛投稿展示视频（32 拍微切版）",
       "idea": "一个 Agent，帮你打理厨房。",
       "topic_source": "derived:title",
       "idea_source": "derived:video:s01a.script.vo",
@@ -344,18 +384,18 @@
       "audience": {
         "who": "AI/硬件/产品竞赛评审",
         "pain": "多数厨房 AI 项目只有概念或单一演示，缺少真实闭环、边界与可复核证据",
-        "desired_outcome": "在 160 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
+        "desired_outcome": "在 175.9 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
       },
       "objective": "建立信任",
       "key_message": "一个 Agent，帮你打理厨房。",
       "must_include": [
         "一个 Agent，3 个技能，帮你打理厨房",
-        "3 技能总览 + 管理台 / 手机 capture / control / 真实食材 4 个 live 缩略图",
-        "live 管理台远程控制 Tab + 同帧三目标卡",
-        "手机 /capture 多图补拍 + 巡检补拍/补充食材隔离 + 真实食材缩略图 + /control",
-        "食材池 + 2×2 真实冰箱/冻柜照片 + 163 道菜谱推荐",
-        "带上下文自由问答 + 边界说明",
-        "live 管理台记录与报告 + SHA-256 链 + 5 条不一致复核",
+        "3 技能总览 + 管理台 / 手机 capture / control / 真实食材",
+        "真板巡检屏实拍：同帧三目标全部 [OK]",
+        "真板警告（中）水渍 → 真飞书推送 → 板端确认在场 90s",
+        "食材池 + 真实冰箱/冻柜照片 + 163 道菜谱推荐 + 真板挂起/恢复",
+        "真板实拍先停一下挂起 / 回来继续恢复，计时 10:00→9:41",
+        "语音模式真板记忆汇报 + 带上下文问答 + 边界说明",
         "唯一 CTA：开源仓库 github.com/JaceHo/ZaoLing"
       ],
       "proof_points": [
@@ -368,6 +408,26 @@
           "claim": "手机 /capture 支持一次选多张，巡检补拍/补充食材场景隔离",
           "evidence": "live 手机 /capture 与已收记录截图 2026-12-28",
           "source": "screen_recording: assets/demo/live_capture_mobile_20261228.png"
+        },
+        {
+          "claim": "自动巡检真板三项 [OK]（灶台/水槽/人在场）",
+          "evidence": "真板巡检屏实拍 2026-12-29 15.5s",
+          "source": "actual_footage: video/shots/02.mp4"
+        },
+        {
+          "claim": "警告（中）水渍 → 真飞书推送 → 板端确认在场 90s 内有效",
+          "evidence": "真板/手机实拍 2026-12-29",
+          "source": "actual_footage: video/shots/04a_alert_board.mp4 + 04b_phone_push.mp4 + 05.mp4"
+        },
+        {
+          "claim": "真板语音模式小灵唤醒 + 厨房状态记忆汇报 + 最近话题 食材 16 样",
+          "evidence": "真板语音屏实拍 2026-12-29 24s",
+          "source": "actual_footage: video/shots/03.mp4"
+        },
+        {
+          "claim": "真板任务挂起/恢复：先停一下保留第 1/5 步，回来继续恢复并重计 10 分钟",
+          "evidence": "真板实拍 16s（4 段 jump-cut）",
+          "source": "actual_footage: video/shots/07c_suspend_resume.mp4"
         },
         {
           "claim": "7 张真实冰箱/冻柜食材照片入食材池，16 样现有食材推荐玉米炒虾仁（缺 1 样虾仁明说）",
@@ -388,7 +448,7 @@
       "success_criteria": [
         "hook 在前 3s 内抓住注意力",
         "单镜不超过 6s",
-        "总时长控制在 160.5s 左右",
+        "总时长控制在 175.9s 左右",
         "proof 场景使用真实录屏/实拍，禁止 AI 冒充真实功能",
         "结尾只有一个 CTA（建立信任 / 成交）"
       ],
@@ -414,7 +474,7 @@
         "has_script": true,
         "has_resources": true,
         "has_scene_prompts": true,
-        "n_sources": 347,
+        "n_sources": 379,
         "sources": [
           {
             "source": "video:s01a.script.vo",
@@ -502,7 +562,7 @@
       "has_script": true,
       "has_resources": true,
       "has_scene_prompts": true,
-      "n_sources": 347,
+      "n_sources": 379,
       "sources": [
         {
           "source": "video:s01a.script.vo",
@@ -592,6 +652,7 @@
       "真实功能、真实界面、真实录屏为主；AI 只做片头/转场/包装/配音，不冒充真实功能。",
       "先给结果，再回放 2–4 个关键步骤；一屏只演示一个动作。",
       "录屏放大关键区域/光标高亮，配屏幕文字写清动作与结果。",
+      "产品蓝图/案例讲解：PPT 蓝图页只讲结构与机制（简化示意），必须切真实设备/用户场景和真实结果 proof；蓝图页不能替代真实界面证明。",
       "标清环境与版本（真机/模拟器、系统、版本号），每个数字给可核实证据。"
     ],
     "format_guidance": [
@@ -610,11 +671,20 @@
     ],
     "format_max_scene_s": 6.0,
     "format_hook_max_s": 3.0,
+    "shot_defaults": {},
+    "shot_rotation": [
+      "closeup",
+      "medium",
+      "wide",
+      "screen"
+    ],
+    "blueprint_format": false,
     "band_hook_max_s": 3.5,
     "band_default_target_s": 120.0,
     "band_max_scenes": 18,
     "allowed_formats": [
       "screen_tutorial",
+      "product_blueprint",
       "talking_head",
       "carousel",
       "montage"
@@ -624,7 +694,7 @@
   },
   "blueprint": {
     "classification": {
-      "taxonomy_version": "vxo-types/1.1",
+      "taxonomy_version": "vxo-types/1.2",
       "category": "product_demo",
       "category_label": "产品演示 / 教程",
       "category_source": "manifest",
@@ -634,8 +704,8 @@
       "duration_band_label": "1–5 分钟：教程 / 测评 / 深度口播",
       "declared_duration_band": null,
       "duration_band_mismatch": false,
-      "target_duration_s": 160.5,
-      "video_topic": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）",
+      "target_duration_s": 175.9,
+      "video_topic": "灶灵 ZaoLing 175.9s 竞赛投稿展示视频（32 拍微切版）",
       "video_idea": "一个 Agent，帮你打理厨房。",
       "topic_source": "derived:title",
       "idea_source": "derived:video:s01a.script.vo",
@@ -650,7 +720,7 @@
         "status": "derived",
         "process_certainty": "medium",
         "requires_confirmation": true,
-        "topic": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）",
+        "topic": "灶灵 ZaoLing 175.9s 竞赛投稿展示视频（32 拍微切版）",
         "topic_source": "derived:title",
         "idea": "一个 Agent，帮你打理厨房。",
         "idea_source": "derived:video:s01a.script.vo",
@@ -658,18 +728,18 @@
         "audience": {
           "who": "AI/硬件/产品竞赛评审",
           "pain": "多数厨房 AI 项目只有概念或单一演示，缺少真实闭环、边界与可复核证据",
-          "desired_outcome": "在 160 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
+          "desired_outcome": "在 175.9 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
         },
         "objective": "建立信任",
         "key_message": "一个 Agent，帮你打理厨房。",
         "must_include": [
           "一个 Agent，3 个技能，帮你打理厨房",
-          "3 技能总览 + 管理台 / 手机 capture / control / 真实食材 4 个 live 缩略图",
-          "live 管理台远程控制 Tab + 同帧三目标卡",
-          "手机 /capture 多图补拍 + 巡检补拍/补充食材隔离 + 真实食材缩略图 + /control",
-          "食材池 + 2×2 真实冰箱/冻柜照片 + 163 道菜谱推荐",
-          "带上下文自由问答 + 边界说明",
-          "live 管理台记录与报告 + SHA-256 链 + 5 条不一致复核",
+          "3 技能总览 + 管理台 / 手机 capture / control / 真实食材",
+          "真板巡检屏实拍：同帧三目标全部 [OK]",
+          "真板警告（中）水渍 → 真飞书推送 → 板端确认在场 90s",
+          "食材池 + 真实冰箱/冻柜照片 + 163 道菜谱推荐 + 真板挂起/恢复",
+          "真板实拍先停一下挂起 / 回来继续恢复，计时 10:00→9:41",
+          "语音模式真板记忆汇报 + 带上下文问答 + 边界说明",
           "唯一 CTA：开源仓库 github.com/JaceHo/ZaoLing"
         ],
         "proof_points": [
@@ -682,6 +752,26 @@
             "claim": "手机 /capture 支持一次选多张，巡检补拍/补充食材场景隔离",
             "evidence": "live 手机 /capture 与已收记录截图 2026-12-28",
             "source": "screen_recording: assets/demo/live_capture_mobile_20261228.png"
+          },
+          {
+            "claim": "自动巡检真板三项 [OK]（灶台/水槽/人在场）",
+            "evidence": "真板巡检屏实拍 2026-12-29 15.5s",
+            "source": "actual_footage: video/shots/02.mp4"
+          },
+          {
+            "claim": "警告（中）水渍 → 真飞书推送 → 板端确认在场 90s 内有效",
+            "evidence": "真板/手机实拍 2026-12-29",
+            "source": "actual_footage: video/shots/04a_alert_board.mp4 + 04b_phone_push.mp4 + 05.mp4"
+          },
+          {
+            "claim": "真板语音模式小灵唤醒 + 厨房状态记忆汇报 + 最近话题 食材 16 样",
+            "evidence": "真板语音屏实拍 2026-12-29 24s",
+            "source": "actual_footage: video/shots/03.mp4"
+          },
+          {
+            "claim": "真板任务挂起/恢复：先停一下保留第 1/5 步，回来继续恢复并重计 10 分钟",
+            "evidence": "真板实拍 16s（4 段 jump-cut）",
+            "source": "actual_footage: video/shots/07c_suspend_resume.mp4"
           },
           {
             "claim": "7 张真实冰箱/冻柜食材照片入食材池，16 样现有食材推荐玉米炒虾仁（缺 1 样虾仁明说）",
@@ -702,7 +792,7 @@
         "success_criteria": [
           "hook 在前 3s 内抓住注意力",
           "单镜不超过 6s",
-          "总时长控制在 160.5s 左右",
+          "总时长控制在 175.9s 左右",
           "proof 场景使用真实录屏/实拍，禁止 AI 冒充真实功能",
           "结尾只有一个 CTA（建立信任 / 成交）"
         ],
@@ -713,7 +803,7 @@
         "cta": "GitHub 搜索 JaceHo/ZaoLing 看开源仓库",
         "proposal": {
           "proposal_version": "main-blueprint-proposal/1",
-          "topic": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）",
+          "topic": "灶灵 ZaoLing 175.9s 竞赛投稿展示视频（32 拍微切版）",
           "idea": "一个 Agent，帮你打理厨房。",
           "topic_source": "derived:title",
           "idea_source": "derived:video:s01a.script.vo",
@@ -721,18 +811,18 @@
           "audience": {
             "who": "AI/硬件/产品竞赛评审",
             "pain": "多数厨房 AI 项目只有概念或单一演示，缺少真实闭环、边界与可复核证据",
-            "desired_outcome": "在 160 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
+            "desired_outcome": "在 175.9 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
           },
           "objective": "建立信任",
           "key_message": "一个 Agent，帮你打理厨房。",
           "must_include": [
             "一个 Agent，3 个技能，帮你打理厨房",
-            "3 技能总览 + 管理台 / 手机 capture / control / 真实食材 4 个 live 缩略图",
-            "live 管理台远程控制 Tab + 同帧三目标卡",
-            "手机 /capture 多图补拍 + 巡检补拍/补充食材隔离 + 真实食材缩略图 + /control",
-            "食材池 + 2×2 真实冰箱/冻柜照片 + 163 道菜谱推荐",
-            "带上下文自由问答 + 边界说明",
-            "live 管理台记录与报告 + SHA-256 链 + 5 条不一致复核",
+            "3 技能总览 + 管理台 / 手机 capture / control / 真实食材",
+            "真板巡检屏实拍：同帧三目标全部 [OK]",
+            "真板警告（中）水渍 → 真飞书推送 → 板端确认在场 90s",
+            "食材池 + 真实冰箱/冻柜照片 + 163 道菜谱推荐 + 真板挂起/恢复",
+            "真板实拍先停一下挂起 / 回来继续恢复，计时 10:00→9:41",
+            "语音模式真板记忆汇报 + 带上下文问答 + 边界说明",
             "唯一 CTA：开源仓库 github.com/JaceHo/ZaoLing"
           ],
           "proof_points": [
@@ -745,6 +835,26 @@
               "claim": "手机 /capture 支持一次选多张，巡检补拍/补充食材场景隔离",
               "evidence": "live 手机 /capture 与已收记录截图 2026-12-28",
               "source": "screen_recording: assets/demo/live_capture_mobile_20261228.png"
+            },
+            {
+              "claim": "自动巡检真板三项 [OK]（灶台/水槽/人在场）",
+              "evidence": "真板巡检屏实拍 2026-12-29 15.5s",
+              "source": "actual_footage: video/shots/02.mp4"
+            },
+            {
+              "claim": "警告（中）水渍 → 真飞书推送 → 板端确认在场 90s 内有效",
+              "evidence": "真板/手机实拍 2026-12-29",
+              "source": "actual_footage: video/shots/04a_alert_board.mp4 + 04b_phone_push.mp4 + 05.mp4"
+            },
+            {
+              "claim": "真板语音模式小灵唤醒 + 厨房状态记忆汇报 + 最近话题 食材 16 样",
+              "evidence": "真板语音屏实拍 2026-12-29 24s",
+              "source": "actual_footage: video/shots/03.mp4"
+            },
+            {
+              "claim": "真板任务挂起/恢复：先停一下保留第 1/5 步，回来继续恢复并重计 10 分钟",
+              "evidence": "真板实拍 16s（4 段 jump-cut）",
+              "source": "actual_footage: video/shots/07c_suspend_resume.mp4"
             },
             {
               "claim": "7 张真实冰箱/冻柜食材照片入食材池，16 样现有食材推荐玉米炒虾仁（缺 1 样虾仁明说）",
@@ -765,7 +875,7 @@
           "success_criteria": [
             "hook 在前 3s 内抓住注意力",
             "单镜不超过 6s",
-            "总时长控制在 160.5s 左右",
+            "总时长控制在 175.9s 左右",
             "proof 场景使用真实录屏/实拍，禁止 AI 冒充真实功能",
             "结尾只有一个 CTA（建立信任 / 成交）"
           ],
@@ -791,7 +901,7 @@
             "has_script": true,
             "has_resources": true,
             "has_scene_prompts": true,
-            "n_sources": 347,
+            "n_sources": 379,
             "sources": [
               {
                 "source": "video:s01a.script.vo",
@@ -877,7 +987,7 @@
           "has_script": true,
           "has_resources": true,
           "has_scene_prompts": true,
-          "n_sources": 347,
+          "n_sources": 379,
           "sources": [
             {
               "source": "video:s01a.script.vo",
@@ -955,7 +1065,7 @@
       },
       "main_blueprint_proposal": {
         "proposal_version": "main-blueprint-proposal/1",
-        "topic": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）",
+        "topic": "灶灵 ZaoLing 175.9s 竞赛投稿展示视频（32 拍微切版）",
         "idea": "一个 Agent，帮你打理厨房。",
         "topic_source": "derived:title",
         "idea_source": "derived:video:s01a.script.vo",
@@ -963,18 +1073,18 @@
         "audience": {
           "who": "AI/硬件/产品竞赛评审",
           "pain": "多数厨房 AI 项目只有概念或单一演示，缺少真实闭环、边界与可复核证据",
-          "desired_outcome": "在 160 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
+          "desired_outcome": "在 175.9 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
         },
         "objective": "建立信任",
         "key_message": "一个 Agent，帮你打理厨房。",
         "must_include": [
           "一个 Agent，3 个技能，帮你打理厨房",
-          "3 技能总览 + 管理台 / 手机 capture / control / 真实食材 4 个 live 缩略图",
-          "live 管理台远程控制 Tab + 同帧三目标卡",
-          "手机 /capture 多图补拍 + 巡检补拍/补充食材隔离 + 真实食材缩略图 + /control",
-          "食材池 + 2×2 真实冰箱/冻柜照片 + 163 道菜谱推荐",
-          "带上下文自由问答 + 边界说明",
-          "live 管理台记录与报告 + SHA-256 链 + 5 条不一致复核",
+          "3 技能总览 + 管理台 / 手机 capture / control / 真实食材",
+          "真板巡检屏实拍：同帧三目标全部 [OK]",
+          "真板警告（中）水渍 → 真飞书推送 → 板端确认在场 90s",
+          "食材池 + 真实冰箱/冻柜照片 + 163 道菜谱推荐 + 真板挂起/恢复",
+          "真板实拍先停一下挂起 / 回来继续恢复，计时 10:00→9:41",
+          "语音模式真板记忆汇报 + 带上下文问答 + 边界说明",
           "唯一 CTA：开源仓库 github.com/JaceHo/ZaoLing"
         ],
         "proof_points": [
@@ -987,6 +1097,26 @@
             "claim": "手机 /capture 支持一次选多张，巡检补拍/补充食材场景隔离",
             "evidence": "live 手机 /capture 与已收记录截图 2026-12-28",
             "source": "screen_recording: assets/demo/live_capture_mobile_20261228.png"
+          },
+          {
+            "claim": "自动巡检真板三项 [OK]（灶台/水槽/人在场）",
+            "evidence": "真板巡检屏实拍 2026-12-29 15.5s",
+            "source": "actual_footage: video/shots/02.mp4"
+          },
+          {
+            "claim": "警告（中）水渍 → 真飞书推送 → 板端确认在场 90s 内有效",
+            "evidence": "真板/手机实拍 2026-12-29",
+            "source": "actual_footage: video/shots/04a_alert_board.mp4 + 04b_phone_push.mp4 + 05.mp4"
+          },
+          {
+            "claim": "真板语音模式小灵唤醒 + 厨房状态记忆汇报 + 最近话题 食材 16 样",
+            "evidence": "真板语音屏实拍 2026-12-29 24s",
+            "source": "actual_footage: video/shots/03.mp4"
+          },
+          {
+            "claim": "真板任务挂起/恢复：先停一下保留第 1/5 步，回来继续恢复并重计 10 分钟",
+            "evidence": "真板实拍 16s（4 段 jump-cut）",
+            "source": "actual_footage: video/shots/07c_suspend_resume.mp4"
           },
           {
             "claim": "7 张真实冰箱/冻柜食材照片入食材池，16 样现有食材推荐玉米炒虾仁（缺 1 样虾仁明说）",
@@ -1007,7 +1137,7 @@
         "success_criteria": [
           "hook 在前 3s 内抓住注意力",
           "单镜不超过 6s",
-          "总时长控制在 160.5s 左右",
+          "总时长控制在 175.9s 左右",
           "proof 场景使用真实录屏/实拍，禁止 AI 冒充真实功能",
           "结尾只有一个 CTA（建立信任 / 成交）"
         ],
@@ -1033,7 +1163,7 @@
           "has_script": true,
           "has_resources": true,
           "has_scene_prompts": true,
-          "n_sources": 347,
+          "n_sources": 379,
           "sources": [
             {
               "source": "video:s01a.script.vo",
@@ -1121,7 +1251,7 @@
         "has_script": true,
         "has_resources": true,
         "has_scene_prompts": true,
-        "n_sources": 347,
+        "n_sources": 379,
         "sources": [
           {
             "source": "video:s01a.script.vo",
@@ -1211,6 +1341,7 @@
         "真实功能、真实界面、真实录屏为主；AI 只做片头/转场/包装/配音，不冒充真实功能。",
         "先给结果，再回放 2–4 个关键步骤；一屏只演示一个动作。",
         "录屏放大关键区域/光标高亮，配屏幕文字写清动作与结果。",
+        "产品蓝图/案例讲解：PPT 蓝图页只讲结构与机制（简化示意），必须切真实设备/用户场景和真实结果 proof；蓝图页不能替代真实界面证明。",
         "标清环境与版本（真机/模拟器、系统、版本号），每个数字给可核实证据。"
       ],
       "format_guidance": [
@@ -1229,11 +1360,20 @@
       ],
       "format_max_scene_s": 6.0,
       "format_hook_max_s": 3.0,
+      "shot_defaults": {},
+      "shot_rotation": [
+        "closeup",
+        "medium",
+        "wide",
+        "screen"
+      ],
+      "blueprint_format": false,
       "band_hook_max_s": 3.5,
       "band_default_target_s": 120.0,
       "band_max_scenes": 18,
       "allowed_formats": [
         "screen_tutorial",
+        "product_blueprint",
         "talking_head",
         "carousel",
         "montage"
@@ -1248,7 +1388,7 @@
       "status": "derived",
       "process_certainty": "medium",
       "requires_confirmation": true,
-      "topic": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）",
+      "topic": "灶灵 ZaoLing 175.9s 竞赛投稿展示视频（32 拍微切版）",
       "topic_source": "derived:title",
       "idea": "一个 Agent，帮你打理厨房。",
       "idea_source": "derived:video:s01a.script.vo",
@@ -1256,18 +1396,18 @@
       "audience": {
         "who": "AI/硬件/产品竞赛评审",
         "pain": "多数厨房 AI 项目只有概念或单一演示，缺少真实闭环、边界与可复核证据",
-        "desired_outcome": "在 160 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
+        "desired_outcome": "在 175.9 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
       },
       "objective": "建立信任",
       "key_message": "一个 Agent，帮你打理厨房。",
       "must_include": [
         "一个 Agent，3 个技能，帮你打理厨房",
-        "3 技能总览 + 管理台 / 手机 capture / control / 真实食材 4 个 live 缩略图",
-        "live 管理台远程控制 Tab + 同帧三目标卡",
-        "手机 /capture 多图补拍 + 巡检补拍/补充食材隔离 + 真实食材缩略图 + /control",
-        "食材池 + 2×2 真实冰箱/冻柜照片 + 163 道菜谱推荐",
-        "带上下文自由问答 + 边界说明",
-        "live 管理台记录与报告 + SHA-256 链 + 5 条不一致复核",
+        "3 技能总览 + 管理台 / 手机 capture / control / 真实食材",
+        "真板巡检屏实拍：同帧三目标全部 [OK]",
+        "真板警告（中）水渍 → 真飞书推送 → 板端确认在场 90s",
+        "食材池 + 真实冰箱/冻柜照片 + 163 道菜谱推荐 + 真板挂起/恢复",
+        "真板实拍先停一下挂起 / 回来继续恢复，计时 10:00→9:41",
+        "语音模式真板记忆汇报 + 带上下文问答 + 边界说明",
         "唯一 CTA：开源仓库 github.com/JaceHo/ZaoLing"
       ],
       "proof_points": [
@@ -1280,6 +1420,26 @@
           "claim": "手机 /capture 支持一次选多张，巡检补拍/补充食材场景隔离",
           "evidence": "live 手机 /capture 与已收记录截图 2026-12-28",
           "source": "screen_recording: assets/demo/live_capture_mobile_20261228.png"
+        },
+        {
+          "claim": "自动巡检真板三项 [OK]（灶台/水槽/人在场）",
+          "evidence": "真板巡检屏实拍 2026-12-29 15.5s",
+          "source": "actual_footage: video/shots/02.mp4"
+        },
+        {
+          "claim": "警告（中）水渍 → 真飞书推送 → 板端确认在场 90s 内有效",
+          "evidence": "真板/手机实拍 2026-12-29",
+          "source": "actual_footage: video/shots/04a_alert_board.mp4 + 04b_phone_push.mp4 + 05.mp4"
+        },
+        {
+          "claim": "真板语音模式小灵唤醒 + 厨房状态记忆汇报 + 最近话题 食材 16 样",
+          "evidence": "真板语音屏实拍 2026-12-29 24s",
+          "source": "actual_footage: video/shots/03.mp4"
+        },
+        {
+          "claim": "真板任务挂起/恢复：先停一下保留第 1/5 步，回来继续恢复并重计 10 分钟",
+          "evidence": "真板实拍 16s（4 段 jump-cut）",
+          "source": "actual_footage: video/shots/07c_suspend_resume.mp4"
         },
         {
           "claim": "7 张真实冰箱/冻柜食材照片入食材池，16 样现有食材推荐玉米炒虾仁（缺 1 样虾仁明说）",
@@ -1300,7 +1460,7 @@
       "success_criteria": [
         "hook 在前 3s 内抓住注意力",
         "单镜不超过 6s",
-        "总时长控制在 160.5s 左右",
+        "总时长控制在 175.9s 左右",
         "proof 场景使用真实录屏/实拍，禁止 AI 冒充真实功能",
         "结尾只有一个 CTA（建立信任 / 成交）"
       ],
@@ -1311,7 +1471,7 @@
       "cta": "GitHub 搜索 JaceHo/ZaoLing 看开源仓库",
       "proposal": {
         "proposal_version": "main-blueprint-proposal/1",
-        "topic": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）",
+        "topic": "灶灵 ZaoLing 175.9s 竞赛投稿展示视频（32 拍微切版）",
         "idea": "一个 Agent，帮你打理厨房。",
         "topic_source": "derived:title",
         "idea_source": "derived:video:s01a.script.vo",
@@ -1319,18 +1479,18 @@
         "audience": {
           "who": "AI/硬件/产品竞赛评审",
           "pain": "多数厨房 AI 项目只有概念或单一演示，缺少真实闭环、边界与可复核证据",
-          "desired_outcome": "在 160 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
+          "desired_outcome": "在 175.9 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
         },
         "objective": "建立信任",
         "key_message": "一个 Agent，帮你打理厨房。",
         "must_include": [
           "一个 Agent，3 个技能，帮你打理厨房",
-          "3 技能总览 + 管理台 / 手机 capture / control / 真实食材 4 个 live 缩略图",
-          "live 管理台远程控制 Tab + 同帧三目标卡",
-          "手机 /capture 多图补拍 + 巡检补拍/补充食材隔离 + 真实食材缩略图 + /control",
-          "食材池 + 2×2 真实冰箱/冻柜照片 + 163 道菜谱推荐",
-          "带上下文自由问答 + 边界说明",
-          "live 管理台记录与报告 + SHA-256 链 + 5 条不一致复核",
+          "3 技能总览 + 管理台 / 手机 capture / control / 真实食材",
+          "真板巡检屏实拍：同帧三目标全部 [OK]",
+          "真板警告（中）水渍 → 真飞书推送 → 板端确认在场 90s",
+          "食材池 + 真实冰箱/冻柜照片 + 163 道菜谱推荐 + 真板挂起/恢复",
+          "真板实拍先停一下挂起 / 回来继续恢复，计时 10:00→9:41",
+          "语音模式真板记忆汇报 + 带上下文问答 + 边界说明",
           "唯一 CTA：开源仓库 github.com/JaceHo/ZaoLing"
         ],
         "proof_points": [
@@ -1343,6 +1503,26 @@
             "claim": "手机 /capture 支持一次选多张，巡检补拍/补充食材场景隔离",
             "evidence": "live 手机 /capture 与已收记录截图 2026-12-28",
             "source": "screen_recording: assets/demo/live_capture_mobile_20261228.png"
+          },
+          {
+            "claim": "自动巡检真板三项 [OK]（灶台/水槽/人在场）",
+            "evidence": "真板巡检屏实拍 2026-12-29 15.5s",
+            "source": "actual_footage: video/shots/02.mp4"
+          },
+          {
+            "claim": "警告（中）水渍 → 真飞书推送 → 板端确认在场 90s 内有效",
+            "evidence": "真板/手机实拍 2026-12-29",
+            "source": "actual_footage: video/shots/04a_alert_board.mp4 + 04b_phone_push.mp4 + 05.mp4"
+          },
+          {
+            "claim": "真板语音模式小灵唤醒 + 厨房状态记忆汇报 + 最近话题 食材 16 样",
+            "evidence": "真板语音屏实拍 2026-12-29 24s",
+            "source": "actual_footage: video/shots/03.mp4"
+          },
+          {
+            "claim": "真板任务挂起/恢复：先停一下保留第 1/5 步，回来继续恢复并重计 10 分钟",
+            "evidence": "真板实拍 16s（4 段 jump-cut）",
+            "source": "actual_footage: video/shots/07c_suspend_resume.mp4"
           },
           {
             "claim": "7 张真实冰箱/冻柜食材照片入食材池，16 样现有食材推荐玉米炒虾仁（缺 1 样虾仁明说）",
@@ -1363,7 +1543,7 @@
         "success_criteria": [
           "hook 在前 3s 内抓住注意力",
           "单镜不超过 6s",
-          "总时长控制在 160.5s 左右",
+          "总时长控制在 175.9s 左右",
           "proof 场景使用真实录屏/实拍，禁止 AI 冒充真实功能",
           "结尾只有一个 CTA（建立信任 / 成交）"
         ],
@@ -1389,7 +1569,7 @@
           "has_script": true,
           "has_resources": true,
           "has_scene_prompts": true,
-          "n_sources": 347,
+          "n_sources": 379,
           "sources": [
             {
               "source": "video:s01a.script.vo",
@@ -1475,7 +1655,7 @@
         "has_script": true,
         "has_resources": true,
         "has_scene_prompts": true,
-        "n_sources": 347,
+        "n_sources": 379,
         "sources": [
           {
             "source": "video:s01a.script.vo",
@@ -1554,7 +1734,7 @@
     "main_blueprint_requested": false,
     "main_blueprint_proposal": {
       "proposal_version": "main-blueprint-proposal/1",
-      "topic": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）",
+      "topic": "灶灵 ZaoLing 175.9s 竞赛投稿展示视频（32 拍微切版）",
       "idea": "一个 Agent，帮你打理厨房。",
       "topic_source": "derived:title",
       "idea_source": "derived:video:s01a.script.vo",
@@ -1562,18 +1742,18 @@
       "audience": {
         "who": "AI/硬件/产品竞赛评审",
         "pain": "多数厨房 AI 项目只有概念或单一演示，缺少真实闭环、边界与可复核证据",
-        "desired_outcome": "在 160 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
+        "desired_outcome": "在 175.9 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
       },
       "objective": "建立信任",
       "key_message": "一个 Agent，帮你打理厨房。",
       "must_include": [
         "一个 Agent，3 个技能，帮你打理厨房",
-        "3 技能总览 + 管理台 / 手机 capture / control / 真实食材 4 个 live 缩略图",
-        "live 管理台远程控制 Tab + 同帧三目标卡",
-        "手机 /capture 多图补拍 + 巡检补拍/补充食材隔离 + 真实食材缩略图 + /control",
-        "食材池 + 2×2 真实冰箱/冻柜照片 + 163 道菜谱推荐",
-        "带上下文自由问答 + 边界说明",
-        "live 管理台记录与报告 + SHA-256 链 + 5 条不一致复核",
+        "3 技能总览 + 管理台 / 手机 capture / control / 真实食材",
+        "真板巡检屏实拍：同帧三目标全部 [OK]",
+        "真板警告（中）水渍 → 真飞书推送 → 板端确认在场 90s",
+        "食材池 + 真实冰箱/冻柜照片 + 163 道菜谱推荐 + 真板挂起/恢复",
+        "真板实拍先停一下挂起 / 回来继续恢复，计时 10:00→9:41",
+        "语音模式真板记忆汇报 + 带上下文问答 + 边界说明",
         "唯一 CTA：开源仓库 github.com/JaceHo/ZaoLing"
       ],
       "proof_points": [
@@ -1586,6 +1766,26 @@
           "claim": "手机 /capture 支持一次选多张，巡检补拍/补充食材场景隔离",
           "evidence": "live 手机 /capture 与已收记录截图 2026-12-28",
           "source": "screen_recording: assets/demo/live_capture_mobile_20261228.png"
+        },
+        {
+          "claim": "自动巡检真板三项 [OK]（灶台/水槽/人在场）",
+          "evidence": "真板巡检屏实拍 2026-12-29 15.5s",
+          "source": "actual_footage: video/shots/02.mp4"
+        },
+        {
+          "claim": "警告（中）水渍 → 真飞书推送 → 板端确认在场 90s 内有效",
+          "evidence": "真板/手机实拍 2026-12-29",
+          "source": "actual_footage: video/shots/04a_alert_board.mp4 + 04b_phone_push.mp4 + 05.mp4"
+        },
+        {
+          "claim": "真板语音模式小灵唤醒 + 厨房状态记忆汇报 + 最近话题 食材 16 样",
+          "evidence": "真板语音屏实拍 2026-12-29 24s",
+          "source": "actual_footage: video/shots/03.mp4"
+        },
+        {
+          "claim": "真板任务挂起/恢复：先停一下保留第 1/5 步，回来继续恢复并重计 10 分钟",
+          "evidence": "真板实拍 16s（4 段 jump-cut）",
+          "source": "actual_footage: video/shots/07c_suspend_resume.mp4"
         },
         {
           "claim": "7 张真实冰箱/冻柜食材照片入食材池，16 样现有食材推荐玉米炒虾仁（缺 1 样虾仁明说）",
@@ -1606,7 +1806,7 @@
       "success_criteria": [
         "hook 在前 3s 内抓住注意力",
         "单镜不超过 6s",
-        "总时长控制在 160.5s 左右",
+        "总时长控制在 175.9s 左右",
         "proof 场景使用真实录屏/实拍，禁止 AI 冒充真实功能",
         "结尾只有一个 CTA（建立信任 / 成交）"
       ],
@@ -1632,7 +1832,7 @@
         "has_script": true,
         "has_resources": true,
         "has_scene_prompts": true,
-        "n_sources": 347,
+        "n_sources": 379,
         "sources": [
           {
             "source": "video:s01a.script.vo",
@@ -1719,7 +1919,7 @@
       "has_script": true,
       "has_resources": true,
       "has_scene_prompts": true,
-      "n_sources": 347,
+      "n_sources": 379,
       "sources": [
         {
           "source": "video:s01a.script.vo",
@@ -1801,7 +2001,7 @@
       "requires_confirmation": true,
       "proposed_main_blueprint": {
         "proposal_version": "main-blueprint-proposal/1",
-        "topic": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）",
+        "topic": "灶灵 ZaoLing 175.9s 竞赛投稿展示视频（32 拍微切版）",
         "idea": "一个 Agent，帮你打理厨房。",
         "topic_source": "derived:title",
         "idea_source": "derived:video:s01a.script.vo",
@@ -1809,18 +2009,18 @@
         "audience": {
           "who": "AI/硬件/产品竞赛评审",
           "pain": "多数厨房 AI 项目只有概念或单一演示，缺少真实闭环、边界与可复核证据",
-          "desired_outcome": "在 160 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
+          "desired_outcome": "在 175.9 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
         },
         "objective": "建立信任",
         "key_message": "一个 Agent，帮你打理厨房。",
         "must_include": [
           "一个 Agent，3 个技能，帮你打理厨房",
-          "3 技能总览 + 管理台 / 手机 capture / control / 真实食材 4 个 live 缩略图",
-          "live 管理台远程控制 Tab + 同帧三目标卡",
-          "手机 /capture 多图补拍 + 巡检补拍/补充食材隔离 + 真实食材缩略图 + /control",
-          "食材池 + 2×2 真实冰箱/冻柜照片 + 163 道菜谱推荐",
-          "带上下文自由问答 + 边界说明",
-          "live 管理台记录与报告 + SHA-256 链 + 5 条不一致复核",
+          "3 技能总览 + 管理台 / 手机 capture / control / 真实食材",
+          "真板巡检屏实拍：同帧三目标全部 [OK]",
+          "真板警告（中）水渍 → 真飞书推送 → 板端确认在场 90s",
+          "食材池 + 真实冰箱/冻柜照片 + 163 道菜谱推荐 + 真板挂起/恢复",
+          "真板实拍先停一下挂起 / 回来继续恢复，计时 10:00→9:41",
+          "语音模式真板记忆汇报 + 带上下文问答 + 边界说明",
           "唯一 CTA：开源仓库 github.com/JaceHo/ZaoLing"
         ],
         "proof_points": [
@@ -1833,6 +2033,26 @@
             "claim": "手机 /capture 支持一次选多张，巡检补拍/补充食材场景隔离",
             "evidence": "live 手机 /capture 与已收记录截图 2026-12-28",
             "source": "screen_recording: assets/demo/live_capture_mobile_20261228.png"
+          },
+          {
+            "claim": "自动巡检真板三项 [OK]（灶台/水槽/人在场）",
+            "evidence": "真板巡检屏实拍 2026-12-29 15.5s",
+            "source": "actual_footage: video/shots/02.mp4"
+          },
+          {
+            "claim": "警告（中）水渍 → 真飞书推送 → 板端确认在场 90s 内有效",
+            "evidence": "真板/手机实拍 2026-12-29",
+            "source": "actual_footage: video/shots/04a_alert_board.mp4 + 04b_phone_push.mp4 + 05.mp4"
+          },
+          {
+            "claim": "真板语音模式小灵唤醒 + 厨房状态记忆汇报 + 最近话题 食材 16 样",
+            "evidence": "真板语音屏实拍 2026-12-29 24s",
+            "source": "actual_footage: video/shots/03.mp4"
+          },
+          {
+            "claim": "真板任务挂起/恢复：先停一下保留第 1/5 步，回来继续恢复并重计 10 分钟",
+            "evidence": "真板实拍 16s（4 段 jump-cut）",
+            "source": "actual_footage: video/shots/07c_suspend_resume.mp4"
           },
           {
             "claim": "7 张真实冰箱/冻柜食材照片入食材池，16 样现有食材推荐玉米炒虾仁（缺 1 样虾仁明说）",
@@ -1853,7 +2073,7 @@
         "success_criteria": [
           "hook 在前 3s 内抓住注意力",
           "单镜不超过 6s",
-          "总时长控制在 160.5s 左右",
+          "总时长控制在 175.9s 左右",
           "proof 场景使用真实录屏/实拍，禁止 AI 冒充真实功能",
           "结尾只有一个 CTA（建立信任 / 成交）"
         ],
@@ -1879,7 +2099,7 @@
           "has_script": true,
           "has_resources": true,
           "has_scene_prompts": true,
-          "n_sources": 347,
+          "n_sources": 379,
           "sources": [
             {
               "source": "video:s01a.script.vo",
@@ -1965,7 +2185,7 @@
         "has_script": true,
         "has_resources": true,
         "has_scene_prompts": true,
-        "n_sources": 347,
+        "n_sources": 379,
         "sources": [
           {
             "source": "video:s01a.script.vo",
@@ -2040,7 +2260,7 @@
         ],
         "summary": "video:s01a.script.vo；video:s01a.script.on_screen_text；video:s01a.script.captions；video:s01a.visual.description；video:s01a.visual.prompt；video:s01b.script.vo；video:s01b.script.on_screen_text；video:s01b.script.captions"
       },
-      "topic": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）",
+      "topic": "灶灵 ZaoLing 175.9s 竞赛投稿展示视频（32 拍微切版）",
       "idea": "一个 Agent，帮你打理厨房。",
       "topic_source": "derived:title",
       "idea_source": "derived:video:s01a.script.vo",
@@ -2049,17 +2269,17 @@
       "audience": {
         "who": "AI/硬件/产品竞赛评审",
         "pain": "多数厨房 AI 项目只有概念或单一演示，缺少真实闭环、边界与可复核证据",
-        "desired_outcome": "在 160 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
+        "desired_outcome": "在 175.9 秒内看清一个 Agent 的 3 技能闭环、真实运行证据与可复跑开源实现，愿意认可并复跑"
       },
       "objective": "建立信任",
       "must_include": [
         "一个 Agent，3 个技能，帮你打理厨房",
-        "3 技能总览 + 管理台 / 手机 capture / control / 真实食材 4 个 live 缩略图",
-        "live 管理台远程控制 Tab + 同帧三目标卡",
-        "手机 /capture 多图补拍 + 巡检补拍/补充食材隔离 + 真实食材缩略图 + /control",
-        "食材池 + 2×2 真实冰箱/冻柜照片 + 163 道菜谱推荐",
-        "带上下文自由问答 + 边界说明",
-        "live 管理台记录与报告 + SHA-256 链 + 5 条不一致复核",
+        "3 技能总览 + 管理台 / 手机 capture / control / 真实食材",
+        "真板巡检屏实拍：同帧三目标全部 [OK]",
+        "真板警告（中）水渍 → 真飞书推送 → 板端确认在场 90s",
+        "食材池 + 真实冰箱/冻柜照片 + 163 道菜谱推荐 + 真板挂起/恢复",
+        "真板实拍先停一下挂起 / 回来继续恢复，计时 10:00→9:41",
+        "语音模式真板记忆汇报 + 带上下文问答 + 边界说明",
         "唯一 CTA：开源仓库 github.com/JaceHo/ZaoLing"
       ],
       "proof_plan": [
@@ -2072,35 +2292,39 @@
           "evidence": "live 手机 /capture 与已收记录截图 2026-12-28"
         },
         {
-          "claim": "7 张真实冰箱/冻柜食材照片入食材池，16 样现有食材推荐玉米炒虾仁（缺 1 样虾仁明说）",
-          "evidence": "live 食材照片 + 管理台 21:44/21:59 截图"
+          "claim": "自动巡检真板三项 [OK]（灶台/水槽/人在场）",
+          "evidence": "真板巡检屏实拍 2026-12-29 15.5s"
         },
         {
-          "claim": "审计记录 1558 条、哈希链 OK、5 条照片不一致主动标红复核",
-          "evidence": "live 管理台记录与报告 2026-12-28"
+          "claim": "警告（中）水渍 → 真飞书推送 → 板端确认在场 90s 内有效",
+          "evidence": "真板/手机实拍 2026-12-29"
         },
         {
-          "claim": "板端本地小模型 + 本地/云端可选 MiniCPM 路由 + 确定性闭环",
-          "evidence": "架构一页图（docs-derived）"
+          "claim": "真板语音模式小灵唤醒 + 厨房状态记忆汇报 + 最近话题 食材 16 样",
+          "evidence": "真板语音屏实拍 2026-12-29 24s"
+        },
+        {
+          "claim": "真板任务挂起/恢复：先停一下保留第 1/5 步，回来继续恢复并重计 10 分钟",
+          "evidence": "真板实拍 16s（4 段 jump-cut）"
         },
         {
           "claim": "一个 Agent 包含巡检、烹饪、语音 3 个技能",
-          "evidence": "全片 12 场结构 + 真板/管理台 live 页面",
+          "evidence": "全片 32 拍结构 + 真板/管理台 live 页面",
           "supported": true
         },
         {
-          "claim": "自动巡检只看当前视野，同帧看灶台/水槽/人在不在",
-          "evidence": "03 场 live 管理台远程控制 Tab + 同帧三目标卡；真板动态待补",
+          "claim": "自动巡检只看当前视野，同帧看灶台/水槽/人在不在；真板巡检屏三项 [OK]",
+          "evidence": "s03a-c 真板巡检实拍 video/shots/02.mp4 + data/shot_02_processing_20261229.json",
           "supported": true
         },
         {
           "claim": "看不清报 unknown，不假报 safe",
-          "evidence": "03/10 场说明 + 现有测试/文档",
+          "evidence": "s03c/s10b 说明 + 现有测试/文档",
           "supported": true
         },
         {
           "claim": "手动巡检手机多图合并成一份报告，巡检补拍/补充食材严格隔离",
-          "evidence": "04 场 live /capture + 已收记录场景标签",
+          "evidence": "s04a-c live /capture + 已收记录场景标签",
           "supported": true
         }
       ],
@@ -2121,7 +2345,9 @@
         "proof",
         "proof",
         "proof",
+        "proof",
         "complication",
+        "payoff",
         "proof",
         "proof",
         "proof",
@@ -2158,8 +2384,8 @@
       ]
     },
     "timeline": {
-      "n_scenes": 30,
-      "duration_s": 160.5,
+      "n_scenes": 32,
+      "duration_s": 175.9,
       "fps": 24.0,
       "resolution": "1920x1080",
       "scenes": [
@@ -2268,138 +2494,154 @@
           "has_time": true
         },
         {
-          "id": "s06a",
+          "id": "s05d",
           "role": "proof",
           "start_s": 61.0,
-          "end_s": 68.3,
+          "end_s": 68.4,
+          "duration_s": 7.4,
+          "has_time": true
+        },
+        {
+          "id": "s06a",
+          "role": "proof",
+          "start_s": 68.4,
+          "end_s": 75.7,
           "duration_s": 7.3,
           "has_time": true
         },
         {
           "id": "s06b",
           "role": "proof",
-          "start_s": 68.3,
-          "end_s": 76.0,
+          "start_s": 75.7,
+          "end_s": 83.4,
           "duration_s": 7.7,
           "has_time": true
         },
         {
           "id": "s07a",
           "role": "proof",
-          "start_s": 76.0,
-          "end_s": 84.0,
+          "start_s": 83.4,
+          "end_s": 91.4,
           "duration_s": 8.0,
           "has_time": true
         },
         {
           "id": "s07b",
           "role": "complication",
-          "start_s": 84.0,
-          "end_s": 92.0,
+          "start_s": 91.4,
+          "end_s": 99.4,
+          "duration_s": 8.0,
+          "has_time": true
+        },
+        {
+          "id": "s07c",
+          "role": "payoff",
+          "start_s": 99.4,
+          "end_s": 107.4,
           "duration_s": 8.0,
           "has_time": true
         },
         {
           "id": "s08a",
           "role": "proof",
-          "start_s": 92.0,
-          "end_s": 97.2,
+          "start_s": 107.4,
+          "end_s": 112.6,
           "duration_s": 5.2,
           "has_time": true
         },
         {
           "id": "s08b",
           "role": "proof",
-          "start_s": 97.2,
-          "end_s": 104.5,
+          "start_s": 112.6,
+          "end_s": 119.9,
           "duration_s": 7.3,
           "has_time": true
         },
         {
           "id": "s08c",
           "role": "proof",
-          "start_s": 104.5,
-          "end_s": 108.0,
+          "start_s": 119.9,
+          "end_s": 123.4,
           "duration_s": 3.5,
           "has_time": true
         },
         {
           "id": "s09a",
           "role": "proof",
-          "start_s": 108.0,
-          "end_s": 114.7,
+          "start_s": 123.4,
+          "end_s": 130.1,
           "duration_s": 6.7,
           "has_time": true
         },
         {
           "id": "s09b",
           "role": "proof",
-          "start_s": 114.7,
-          "end_s": 117.2,
+          "start_s": 130.1,
+          "end_s": 132.6,
           "duration_s": 2.5,
           "has_time": true
         },
         {
           "id": "s09c",
           "role": "proof",
-          "start_s": 117.2,
-          "end_s": 121.7,
+          "start_s": 132.6,
+          "end_s": 137.1,
           "duration_s": 4.5,
           "has_time": true
         },
         {
           "id": "s09d",
           "role": "proof",
-          "start_s": 121.7,
-          "end_s": 125.5,
+          "start_s": 137.1,
+          "end_s": 140.9,
           "duration_s": 3.8,
           "has_time": true
         },
         {
           "id": "s10a",
           "role": "payoff",
-          "start_s": 125.5,
-          "end_s": 133.0,
+          "start_s": 140.9,
+          "end_s": 148.4,
           "duration_s": 7.5,
           "has_time": true
         },
         {
           "id": "s10b",
           "role": "payoff",
-          "start_s": 133.0,
-          "end_s": 137.5,
+          "start_s": 148.4,
+          "end_s": 152.9,
           "duration_s": 4.5,
           "has_time": true
         },
         {
           "id": "s11a",
           "role": "proof",
-          "start_s": 137.5,
-          "end_s": 144.4,
+          "start_s": 152.9,
+          "end_s": 159.8,
           "duration_s": 6.9,
           "has_time": true
         },
         {
           "id": "s11b",
           "role": "proof",
-          "start_s": 144.4,
-          "end_s": 151.5,
+          "start_s": 159.8,
+          "end_s": 166.9,
           "duration_s": 7.1,
           "has_time": true
         },
         {
           "id": "s12a",
           "role": "payoff",
-          "start_s": 151.5,
-          "end_s": 155.1,
+          "start_s": 166.9,
+          "end_s": 170.5,
           "duration_s": 3.6,
           "has_time": true
         },
         {
           "id": "s12b",
           "role": "cta",
-          "start_s": 155.1,
-          "end_s": 160.5,
+          "start_s": 170.5,
+          "end_s": 175.9,
           "duration_s": 5.4,
           "has_time": true
         }
@@ -2495,7 +2737,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 2.88,
+          "vo_duration_s": 2.93,
           "av_offset_ms": 0.0
         },
         {
@@ -2503,7 +2745,7 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.37,
+          "vo_duration_s": 4.97,
           "av_offset_ms": 0.0
         },
         {
@@ -2511,7 +2753,15 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 4.97,
+          "vo_duration_s": 5.69,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s05d",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 6.86,
           "av_offset_ms": 0.0
         },
         {
@@ -2543,7 +2793,15 @@
           "mode": "voice+music",
           "bgm": true,
           "music_ducking": true,
-          "vo_duration_s": 7.1,
+          "vo_duration_s": 6.1,
+          "av_offset_ms": 0.0
+        },
+        {
+          "id": "s07c",
+          "mode": "voice+music",
+          "bgm": true,
+          "music_ducking": true,
+          "vo_duration_s": 7.37,
           "av_offset_ms": 0.0
         },
         {
@@ -2682,10 +2940,12 @@
         true,
         true,
         true,
+        true,
+        true,
         true
       ],
-      "loudness_lufs": -14.12,
-      "true_peak_db": -1.27,
+      "loudness_lufs": -14.11,
+      "true_peak_db": -1.31,
       "audio_streams": 1.0
     },
     "scripts": {
@@ -2717,7 +2977,7 @@
         {
           "id": "s03a",
           "vo": "自动巡检只看当前视野：同一帧看灶台、水槽、人在不在。",
-          "on_screen_text": "自动巡检：只看当前视野",
+          "on_screen_text": "自动巡检：同帧三目标 · 全部未见隐患",
           "captions": "自动巡检只看当前视野：同一帧看灶台、水槽、人在不在。"
         },
         {
@@ -2752,21 +3012,27 @@
         },
         {
           "id": "s05a",
-          "vo": "离开厨房、灶有余温且无人，",
-          "on_screen_text": "away + 灶热 + 无人",
-          "captions": "离开厨房、灶有余温且无人，"
+          "vo": "离开厨房且无人，先发警告；",
+          "on_screen_text": "离开厨房 + 画面无人",
+          "captions": "离开厨房且无人，先发警告；"
         },
         {
           "id": "s05b",
-          "vo": "十五秒后升级 danger：红条、喊话、推送；",
-          "on_screen_text": "15s → danger：红条/喊话/推送",
-          "captions": "十五秒后升级 danger：红条、喊话、推送；"
+          "vo": "板端告警同步推到手机：位置、隐患和现场截图；",
+          "on_screen_text": "板端告警 → 真飞书推送",
+          "captions": "板端告警同步推到手机：位置、隐患和现场截图；"
         },
         {
           "id": "s05c",
-          "vo": "误报在设备旁说「我在这里」降级，手机远程确认未上线。",
-          "on_screen_text": "设备旁确认；手机远程确认未上线",
-          "captions": "误报在设备旁说「我在这里」降级，手机远程确认未上线。"
+          "vo": "设备旁点「确认在场」，90 秒内降级；手机远程确认未上线。",
+          "on_screen_text": "设备旁确认 · 手机远程确认未上线",
+          "captions": "设备旁点「确认在场」，90 秒内降级；手机远程确认未上线。"
+        },
+        {
+          "id": "s05d",
+          "vo": "小灵唤醒，问今天厨房怎么样；它答：家里一切正常，灶台电线有点乱。",
+          "on_screen_text": "小灵唤醒 → 今天厨房怎么样 → 家里一切正常，灶台电线有点乱",
+          "captions": "小灵唤醒，问今天厨房怎么样；它答：家里一切正常，灶台电线有点乱。"
         },
         {
           "id": "s06a",
@@ -2788,9 +3054,15 @@
         },
         {
           "id": "s07b",
-          "vo": "做到一半被叫走，说先等等，任务挂起；回来说回来继续，接着原步骤和计时走。",
-          "on_screen_text": "先等等 → 挂起；回来继续 → 接着走",
-          "captions": "做到一半被叫走，说先等等，任务挂起；回来说回来继续，接着原步骤和计时走。"
+          "vo": "做到一半说先停一下，真板立即挂起，保留玉米炒虾仁第 1/5 步。",
+          "on_screen_text": "先停一下 → 挂起；保留玉米炒虾仁第 1/5 步",
+          "captions": "做到一半说先停一下，真板立即挂起，保留玉米炒虾仁第 1/5 步。"
+        },
+        {
+          "id": "s07c",
+          "vo": "回来说回来继续，回到玉米炒虾仁第 1/5 步；本步计时按现在重新计十分钟。",
+          "on_screen_text": "回来继续 → 第 1/5 步 · 计时 10:00",
+          "captions": "回来说回来继续，回到玉米炒虾仁第 1/5 步；本步计时按现在重新计十分钟。"
         },
         {
           "id": "s08a",
@@ -2872,9 +3144,9 @@
         }
       ],
       "full_text": "",
-      "vo_count": 30,
-      "ost_count": 30,
-      "captions_count": 30
+      "vo_count": 32,
+      "ost_count": 32,
+      "captions_count": 32
     },
     "scenes": {
       "rows": [
@@ -2928,34 +3200,34 @@
         {
           "id": "s03a",
           "role": "proof",
-          "text": "自动巡检：只看当前视野",
-          "prompt": "左侧 live 管理台远程控制 Tab 放大到板端画面；右侧同帧三目标卡（灶台/水槽/人在）依次点亮。",
-          "description": "live 管理台 + 同帧三目标卡依次点亮",
+          "text": "自动巡检：同帧三目标 · 全部未见隐患",
+          "prompt": "底部嵌入真板巡检屏实拍（02.mp4 0s 起），右侧三目标卡（灶台/水槽/人在）依次点亮；不伪造 UI。",
+          "description": "真板巡检屏实拍（02.mp4）：安全 · 本轮无新事件 + 同帧三目标 [OK] 卡",
           "shot": "screen",
           "resource_ids": [
-            "r_admin_remote"
+            "r_shot_02_patrol"
           ]
         },
         {
           "id": "s03b",
           "role": "proof",
           "text": "模型判断 → 状态机决策",
-          "prompt": "镜头推到右侧流程条：MiniCPM 结构化判断 → 确定性状态机；不换假界面。",
-          "description": "流程框 + 箭头",
+          "prompt": "底部真板巡检实拍续播；右侧流程条「MiniCPM 结构化判断 → 确定性状态机」；不换假界面。",
+          "description": "真板巡检屏实拍（02.mp4）+ 模型判断→确定性状态机流程卡",
           "shot": "screen",
           "resource_ids": [
-            "r_admin_remote_targets"
+            "r_shot_02_patrol"
           ]
         },
         {
           "id": "s03c",
           "role": "proof",
           "text": "看不清 → unknown，不假报 safe",
-          "prompt": "底部弹出 unknown 边界提示 + 低光休眠说明；保持 live 截图，不伪造结果。",
-          "description": "unknown 边界提示 + 低光休眠说明",
+          "prompt": "底部真板巡检实拍续播；右侧 unknown 边界卡：当前帧 [OK] ≠ 永远安全，看不清报 unknown。",
+          "description": "真板巡检屏实拍（02.mp4）+ unknown 边界提示",
           "shot": "screen",
           "resource_ids": [
-            "r_admin_remote_unknown"
+            "r_shot_02_patrol"
           ]
         },
         {
@@ -2996,34 +3268,45 @@
         {
           "id": "s05a",
           "role": "proof",
-          "text": "away + 灶热 + 无人",
-          "prompt": "左侧 live 板端 640×480 屏幕；右侧三条件逐个亮起。",
-          "description": "真实板端屏 + 3 条件卡",
+          "text": "离开厨房 + 画面无人",
+          "prompt": "嵌入真板警告（中）屏实拍（04a_alert_board.mp4）；标注 warn 级，不冒充 danger。",
+          "description": "真板警告（中）· 灶台电源表面有水渍（04a_alert_board.mp4）",
           "shot": "closeup",
           "resource_ids": [
-            "r_board_screen"
+            "r_shot_04a_alert"
           ]
         },
         {
           "id": "s05b",
           "role": "proof",
-          "text": "15s → danger：红条/喊话/推送",
-          "prompt": "倒计时 15s → 屏幕红条、语音喊话、手机推送三端依次点亮；保留 live 板端告警屏，标注示意补位。",
-          "description": "15s 宽限 → danger 三端动作",
+          "text": "板端告警 → 真飞书推送",
+          "prompt": "嵌入真手机飞书告警推送实拍（04b_phone_push.mp4）；标注单向推送、手机远程确认未上线。",
+          "description": "真 iPhone 飞书「灶灵·巡检告警」单向推送（04b_phone_push.mp4）",
           "shot": "closeup",
           "resource_ids": [
-            "r_board_screen_alert"
+            "r_shot_04b_push"
           ]
         },
         {
           "id": "s05c",
           "role": "proof",
-          "text": "设备旁确认；手机远程确认未上线",
-          "prompt": "镜头推到板端确认按钮「我在这里」；底部明确标注 MOTION MIMIC 与手机远程确认未上线。",
-          "description": "设备旁确认 + 手机边界卡",
+          "text": "设备旁确认 · 手机远程确认未上线",
+          "prompt": "嵌入真板确认在场实拍（05.mp4）；标注设备旁确认 90s 内有效，不冒充远程确认。",
+          "description": "真板点「确认在场」→ 已确认在场 90 秒内有效（05.mp4）",
           "shot": "closeup",
           "resource_ids": [
-            "r_board_screen_confirm"
+            "r_shot_05_confirm"
+          ]
+        },
+        {
+          "id": "s05d",
+          "role": "proof",
+          "text": "小灵唤醒 → 今天厨房怎么样 → 家里一切正常，灶台电线有点乱",
+          "prompt": "嵌入真板语音模式实拍（03.mp4 16.5s 起）；标注用户先问再回答，不写成无条件主动播报。",
+          "description": "真板语音模式实拍（03.mp4）：小灵唤醒→今天厨房怎么样→回答+最近话题 食材 16 样",
+          "shot": "closeup",
+          "resource_ids": [
+            "r_shot_03_voice"
           ]
         },
         {
@@ -3066,12 +3349,23 @@
         {
           "id": "s07b",
           "role": "complication",
-          "text": "先等等 → 挂起；回来继续 → 接着走",
-          "prompt": "任务栈示意卡切换：说「先等等」→ 保存步骤/计时/上下文；说「回来继续」→ 恢复原步骤；明确标注 MOTION MIMIC。",
-          "description": "任务暂停/恢复双卡示意",
+          "text": "先停一下 → 挂起；保留玉米炒虾仁第 1/5 步",
+          "prompt": "嵌入真板任务挂起实拍（07c_suspend_resume.mp4 0-8s）；标注 4 段句间 jump-cut。",
+          "description": "真板挂起实拍（07c 前 8.0s）：先停一下 → 挂起徽标 + 保留第 1/5 步",
           "shot": "closeup",
           "resource_ids": [
-            "r_board_done_stack"
+            "r_shot_07c_suspend"
+          ]
+        },
+        {
+          "id": "s07c",
+          "role": "payoff",
+          "text": "回来继续 → 第 1/5 步 · 计时 10:00",
+          "prompt": "嵌入真板任务恢复实拍（07c_suspend_resume.mp4 8-16s）；展示计时重新走而非静态假画面。",
+          "description": "真板恢复实拍（07c 后 8.0s）：回来继续 → 第 1/5 步 + 计时 10:00 → 9:41",
+          "shot": "closeup",
+          "resource_ids": [
+            "r_shot_07c_suspend"
           ]
         },
         {
@@ -3270,7 +3564,7 @@
           "shot": "screen",
           "transition": "cut",
           "resources": [
-            "r_admin_remote"
+            "r_shot_02_patrol"
           ],
           "keypoint": ""
         },
@@ -3280,7 +3574,7 @@
           "shot": "screen",
           "transition": "cut",
           "resources": [
-            "r_admin_remote_targets"
+            "r_shot_02_patrol"
           ],
           "keypoint": ""
         },
@@ -3290,7 +3584,7 @@
           "shot": "screen",
           "transition": "cut",
           "resources": [
-            "r_admin_remote_unknown"
+            "r_shot_02_patrol"
           ],
           "keypoint": ""
         },
@@ -3332,7 +3626,7 @@
           "shot": "closeup",
           "transition": "cut",
           "resources": [
-            "r_board_screen"
+            "r_shot_04a_alert"
           ],
           "keypoint": ""
         },
@@ -3342,7 +3636,7 @@
           "shot": "closeup",
           "transition": "cut",
           "resources": [
-            "r_board_screen_alert"
+            "r_shot_04b_push"
           ],
           "keypoint": ""
         },
@@ -3352,7 +3646,17 @@
           "shot": "closeup",
           "transition": "cut",
           "resources": [
-            "r_board_screen_confirm"
+            "r_shot_05_confirm"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s05d",
+          "role": "proof",
+          "shot": "closeup",
+          "transition": "cut",
+          "resources": [
+            "r_shot_03_voice"
           ],
           "keypoint": ""
         },
@@ -3396,7 +3700,17 @@
           "shot": "closeup",
           "transition": "cut",
           "resources": [
-            "r_board_done_stack"
+            "r_shot_07c_suspend"
+          ],
+          "keypoint": ""
+        },
+        {
+          "id": "s07c",
+          "role": "payoff",
+          "shot": "closeup",
+          "transition": "cut",
+          "resources": [
+            "r_shot_07c_suspend"
           ],
           "keypoint": ""
         },
@@ -3544,47 +3858,47 @@
       {
         "time_s": 6.0,
         "scene_id": "s02_overview",
-        "label": "3 技能总览 + 管理台 / 手机 capture / control / 真实食材 4 个 live 缩略图",
+        "label": "3 技能总览 + 管理台 / 手机 capture / control / 真实食材",
         "why": "把 3 技能与真实链路资产一次对齐",
         "source": "explicit"
       },
       {
         "time_s": 18.0,
         "scene_id": "s03_patrol_auto",
-        "label": "live 管理台远程控制 Tab + 同帧三目标卡",
-        "why": "巡检技能 proof 1：当前视野边界 + unknown 口径",
+        "label": "真板巡检屏实拍：同帧三目标全部 [OK]",
+        "why": "巡检技能 proof 1：当前视野边界 + unknown 口径 + 真板动态",
         "source": "explicit"
       },
       {
-        "time_s": 33.0,
-        "scene_id": "s04_patrol_manual",
-        "label": "手机 /capture 多图补拍 + 巡检补拍/补充食材隔离 + 真实食材缩略图 + /control",
-        "why": "巡检技能 proof 2：复杂多位置场景与场景隔离",
+        "time_s": 46.0,
+        "scene_id": "s05_patrol_loop",
+        "label": "真板警告（中）水渍 → 真飞书推送 → 板端确认在场 90s",
+        "why": "巡检技能 proof 2：warn 级真实闭环（不冒充 danger）",
         "source": "explicit"
       },
       {
-        "time_s": 61.0,
+        "time_s": 68.4,
         "scene_id": "s06_cook_pool",
-        "label": "食材池 + 2×2 真实冰箱/冻柜照片 + 163 道菜谱推荐",
-        "why": "烹饪技能核心 proof：真实食材到推荐",
+        "label": "食材池 + 真实冰箱/冻柜照片 + 163 道菜谱推荐 + 真板挂起/恢复",
+        "why": "烹饪技能核心 proof：真实食材到推荐、任务栈与计时",
         "source": "explicit"
       },
       {
-        "time_s": 108.0,
+        "time_s": 91.4,
+        "scene_id": "s07_cook_teach",
+        "label": "真板实拍先停一下挂起 / 回来继续恢复，计时 10:00→9:41",
+        "why": "烹饪技能复杂场景：任务栈保留与计时续走",
+        "source": "explicit"
+      },
+      {
+        "time_s": 123.4,
         "scene_id": "s09_voice",
-        "label": "带上下文自由问答 + 边界说明",
-        "why": "语音技能 proof：三类上下文问答与诚实边界",
+        "label": "语音模式真板记忆汇报 + 带上下文问答 + 边界说明",
+        "why": "语音技能 proof：小灵唤醒、记忆上下文与诚实边界",
         "source": "explicit"
       },
       {
-        "time_s": 125.5,
-        "scene_id": "s10_evidence",
-        "label": "live 管理台记录与报告 + SHA-256 链 + 5 条不一致复核",
-        "why": "可信证据与可复核性",
-        "source": "explicit"
-      },
-      {
-        "time_s": 151.5,
+        "time_s": 170.5,
         "scene_id": "s12_outro",
         "label": "唯一 CTA：开源仓库 github.com/JaceHo/ZaoLing",
         "why": "片尾只留一个动作",
@@ -3604,49 +3918,49 @@
         "module": "main_blueprint",
         "label": "Main Blueprint（主蓝图：Topic + Idea）",
         "status": "partial",
-        "evidence": "source=derived · status=derived · certainty=medium · topic=灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版） · idea=一个 Agent，帮你打理厨房。 · proposal=yes · promise=灶灵用一个 Agent、3 个技能帮你打理厨房，真实 live 页面与… · must_include=8",
+        "evidence": "source=derived · status=derived · certainty=medium · topic=灶灵 ZaoLing 175.9s 竞赛投稿展示视频（32 拍微切版） · idea=一个 Agent，帮你打理厨房。 · proposal=yes · promise=灶灵用一个 Agent、3 个技能帮你打理厨房，真实 live 页面与… · must_include=8",
         "gaps": "未提供显式 main_blueprint；已审计项目上下文（derived:title / derived:video:s01a.script.vo）推导 Topic/Idea，并生成 main_blueprint_proposal 草案；请确认或写回显式 main_blueprint（显式=更确定流程）"
       },
       {
         "module": "timeline",
         "label": "Timeline 时间线",
         "status": "ready",
-        "evidence": "30 scenes · 160.50s · hook → context → context → proof → proof → proof → proof → proof → proof → proof → proof → proof → proof → proof → proof → proof → complication → proof → proof → proof → proof → proof → proof → proof → payoff → payoff → proof → proof → payoff → cta · 1920x1080@24fps",
+        "evidence": "32 scenes · 175.90s · hook → context → context → proof → proof → proof → proof → proof → proof → proof → proof → proof → proof → proof → proof → proof → proof → complication → payoff → proof → proof → proof → proof → proof → proof → proof → payoff → payoff → proof → proof → payoff → cta · 1920x1080@24fps",
         "gaps": "—"
       },
       {
         "module": "audio",
         "label": "Audio 声音",
         "status": "ready",
-        "evidence": "modes=voice+music · BGM · ducking 30/30 · -14.1 LUFS · TP -1.3 dBTP",
+        "evidence": "modes=voice+music · BGM · ducking 32/32 · -14.1 LUFS · TP -1.3 dBTP",
         "gaps": "—"
       },
       {
         "module": "scripts",
         "label": "Scripts 脚本",
         "status": "ready",
-        "evidence": "VO 30/30 · 屏幕文字 30/30 · 字幕 30/30",
+        "evidence": "VO 32/32 · 屏幕文字 32/32 · 字幕 32/32",
         "gaps": "—"
       },
       {
         "module": "scenes",
         "label": "Scenes 文本 + Prompt",
         "status": "ready",
-        "evidence": "text 30/30 · prompt 30/30",
+        "evidence": "text 32/32 · prompt 32/32",
         "gaps": "—"
       },
       {
         "module": "storyboard",
         "label": "Storyboard 分镜",
         "status": "ready",
-        "evidence": "镜头 30/30 · 转场 30/30 · s01a:closeup → s01b:closeup → s02a:screen → s02b:screen → s03a:screen → s03b:screen → s03c:screen → s04a:screen → s04b:screen → s04c:screen → s05a:closeup → s05b:closeup → s05c:closeup → s06a:screen → s06b:screen → s07a:closeup → s07b:closeup → s08a:screen → s08b:screen → s08c:screen → s09a:closeup → s09b:closeup → s09c:closeup → s09d:closeup → s10a:screen → s10b:screen → s11a:closeup → s11b:closeup → s12a:closeup → s12b:closeup",
+        "evidence": "镜头 32/32 · 转场 32/32 · s01a:closeup → s01b:closeup → s02a:screen → s02b:screen → s03a:screen → s03b:screen → s03c:screen → s04a:screen → s04b:screen → s04c:screen → s05a:closeup → s05b:closeup → s05c:closeup → s05d:closeup → s06a:screen → s06b:screen → s07a:closeup → s07b:closeup → s07c:closeup → s08a:screen → s08b:screen → s08c:screen → s09a:closeup → s09b:closeup → s09c:closeup → s09d:closeup → s10a:screen → s10b:screen → s11a:closeup → s11b:closeup → s12a:closeup → s12b:closeup",
         "gaps": "—"
       },
       {
         "module": "showcase_keypoints",
         "label": "Showcase 关键点",
         "status": "ready",
-        "evidence": "8 个（显式）· s01_hook @0s 一个 Agent，3 个技能，帮你打理厨房；s02_overview @6s 3 技能总览 + 管理台 / 手机 capture / control / 真实食材 4 个 live 缩略图；s03_patrol_auto @18s live 管理台远程控制 Tab + 同帧三目标卡；s04_patrol_manual @33s 手机 /capture 多图补拍 + 巡检补拍/补充食材隔离 + 真实食材缩略图 + /control；s06_cook_pool @61s 食材池 + 2×2 真实冰箱/冻柜照片 + 163 道菜谱推荐",
+        "evidence": "8 个（显式）· s01_hook @0s 一个 Agent，3 个技能，帮你打理厨房；s02_overview @6s 3 技能总览 + 管理台 / 手机 capture / control / 真实食材；s03_patrol_auto @18s 真板巡检屏实拍：同帧三目标全部 [OK]；s05_patrol_loop @46s 真板警告（中）水渍 → 真飞书推送 → 板端确认在场 90s；s06_cook_pool @68.4s 食材池 + 真实冰箱/冻柜照片 + 163 道菜谱推荐 + 真板挂起/恢复",
         "gaps": "—"
       }
     ],
@@ -3654,8 +3968,8 @@
   },
   "lambda": 0.5,
   "beta": 0.15,
-  "L_VXO": 0.0757,
-  "L_raw": 0.0757,
+  "L_VXO": 0.0782,
+  "L_raw": 0.0782,
   "grade": "healthy",
   "gate": {
     "pass": true,
@@ -3673,7 +3987,7 @@
   "low_coverage": false,
   "plan_only": false,
   "L_top": {
-    "loss": 0.0545,
+    "loss": 0.054,
     "coverage": 1.0,
     "confidence": "high",
     "components": {
@@ -3687,7 +4001,7 @@
         "available": true,
         "source": "structural+manifest",
         "details": {
-          "topic": "灶灵 ZaoLing 160.5s 竞赛投稿展示视频（30 拍微切版）",
+          "topic": "灶灵 ZaoLing 175.9s 竞赛投稿展示视频（32 拍微切版）",
           "topic_source": "derived:title",
           "topic_score": 0.72,
           "idea": "一个 Agent，帮你打理厨房。",
@@ -3785,7 +4099,9 @@
             "proof",
             "proof",
             "proof",
+            "proof",
             "complication",
+            "payoff",
             "proof",
             "proof",
             "proof",
@@ -3815,47 +4131,47 @@
       },
       "pacing_retention": {
         "name": "pacing_retention",
-        "score": 0.9555,
-        "loss": 0.0445,
+        "score": 0.9578,
+        "loss": 0.0422,
         "weight": 0.1226,
         "normalized_weight": 0.1226,
-        "contribution": 0.0055,
+        "contribution": 0.0052,
         "available": true,
         "source": "scene-attention-proxy",
         "details": {
-          "actual_duration_s": 160.5,
-          "target_duration_s": 160.5,
+          "actual_duration_s": 175.9,
+          "target_duration_s": 175.9,
           "duration_fit": 1.0,
           "first5_score": 1.0,
           "long_scene_ratio": 0.0,
           "rhythm_score": 1.0,
-          "retention_proxy": 0.837,
+          "retention_proxy": 0.845,
           "retention_source": "scene-attention-proxy",
           "early_retention": 0.9,
           "ecr5": 0.9,
           "peak_end_score": 0.904,
           "peak_retention": 0.92,
           "end_retention": 0.88,
-          "avg_scene_duration_s": 5.35,
+          "avg_scene_duration_s": 5.5,
           "timing_estimated_count": 0
         },
         "evidence": []
       },
       "proof_truth": {
         "name": "proof_truth",
-        "score": 0.9891,
-        "loss": 0.0109,
+        "score": 0.9896,
+        "loss": 0.0104,
         "weight": 0.1348,
         "normalized_weight": 0.1348,
-        "contribution": 0.0015,
+        "contribution": 0.0014,
         "available": true,
         "source": "structural",
         "details": {
           "claims_score": 1.0,
           "proof_points_score": 1.0,
-          "demo_integrity_score": 0.964,
-          "n_claims": 9,
-          "n_proof_points": 5,
+          "demo_integrity_score": 0.965,
+          "n_claims": 11,
+          "n_proof_points": 9,
           "project_is_demo": true,
           "ai_expected": false
         },
@@ -3902,24 +4218,24 @@
           "caption_coverage_ratio": 1.0,
           "captions_burned": false,
           "safe_zone": true,
-          "duration_s": 160.5
+          "duration_s": 175.9
         },
         "evidence": []
       },
       "audio_design": {
         "name": "audio_design",
-        "score": 0.9725,
-        "loss": 0.0275,
+        "score": 0.9766,
+        "loss": 0.0234,
         "weight": 0.0377,
         "normalized_weight": 0.0377,
-        "contribution": 0.001,
+        "contribution": 0.0009,
         "available": true,
         "source": "technical+structural",
         "details": {
-          "loudness_lufs": -14.12,
-          "true_peak_db": -1.27,
-          "bgm_beats": 30,
-          "speech_fit_beats": 30,
+          "loudness_lufs": -14.11,
+          "true_peak_db": -1.31,
+          "bgm_beats": 32,
+          "speech_fit_beats": 32,
           "tts": {
             "provider": "edge-tts-local",
             "service": "http://127.0.0.1:8882",
@@ -3937,60 +4253,60 @@
     }
   },
   "L_bottom": {
-    "loss": 0.0968,
+    "loss": 0.1024,
     "coverage": 0.991,
     "confidence": "high",
     "beta": 0.15,
-    "scene_loss": 0.1139,
+    "scene_loss": 0.1204,
     "scene_coverage": 1.0,
-    "scene_weights_sum": 148.725,
+    "scene_weights_sum": 162.425,
     "scene_components": {
       "clarity": {
-        "loss": 0.0096,
+        "loss": 0.0088,
         "normalized_weight": 0.1638,
-        "contribution": 0.0016,
+        "contribution": 0.0014,
         "available": true
       },
       "appeal": {
-        "loss": 0.0395,
+        "loss": 0.0371,
         "normalized_weight": 0.1425,
-        "contribution": 0.0056,
+        "contribution": 0.0053,
         "available": true
       },
       "resource_fit": {
-        "loss": 0.0007,
+        "loss": 0.0118,
         "normalized_weight": 0.1638,
-        "contribution": 0.0001,
+        "contribution": 0.0019,
         "available": true
       },
       "audio_sync": {
-        "loss": 0.0052,
+        "loss": 0.0045,
         "normalized_weight": 0.1247,
         "contribution": 0.0006,
         "available": true
       },
       "continuity": {
-        "loss": 0.0005,
+        "loss": 0.002,
         "normalized_weight": 0.089,
-        "contribution": 0.0,
+        "contribution": 0.0002,
         "available": true
       },
       "retention_risk": {
-        "loss": 0.0315,
+        "loss": 0.0293,
         "normalized_weight": 0.1247,
-        "contribution": 0.0039,
+        "contribution": 0.0036,
         "available": true
       },
       "credibility": {
-        "loss": 0.0083,
+        "loss": 0.0065,
         "normalized_weight": 0.1024,
-        "contribution": 0.0008,
+        "contribution": 0.0007,
         "available": true
       },
       "script_visual_alignment": {
-        "loss": 0.0187,
+        "loss": 0.0206,
         "normalized_weight": 0.089,
-        "contribution": 0.0017,
+        "contribution": 0.0018,
         "available": true
       }
     },
@@ -4283,7 +4599,7 @@
           }
         },
         "weight": 2.8,
-        "weight_share": 0.0188
+        "weight_share": 0.0172
       },
       {
         "beat_id": "s01b",
@@ -4444,7 +4760,7 @@
           }
         },
         "weight": 3.2,
-        "weight_share": 0.0215
+        "weight_share": 0.0197
       },
       {
         "beat_id": "s02a",
@@ -4605,7 +4921,7 @@
           }
         },
         "weight": 4.4,
-        "weight_share": 0.0296
+        "weight_share": 0.0271
       },
       {
         "beat_id": "s02b",
@@ -4793,7 +5109,7 @@
           }
         },
         "weight": 7.6,
-        "weight_share": 0.0511
+        "weight_share": 0.0468
       },
       {
         "beat_id": "s03a",
@@ -4803,38 +5119,38 @@
         "duration_s": 7.0,
         "estimated_duration": false,
         "importance": 1.0,
-        "loss": 0.1243,
+        "loss": 0.1437,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.94,
-            "loss": 0.06,
+            "score": 0.97,
+            "loss": 0.03,
             "weight": 0.1638,
             "normalized_weight": 0.1638,
-            "contribution": 0.0098,
+            "contribution": 0.0049,
             "available": true,
             "source": "features+structural",
             "details": {
               "vo_units": 22.0,
-              "ost_units": 10.0,
+              "ost_units": 15.0,
               "vo_per_s": 3.14
             },
             "evidence": []
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.7333,
-            "loss": 0.2667,
+            "score": 0.76,
+            "loss": 0.24,
             "weight": 0.1425,
             "normalized_weight": 0.1425,
-            "contribution": 0.038,
+            "contribution": 0.0342,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.78,
-                "emotion": 0.56,
+                "appeal": 0.84,
+                "emotion": 0.58,
                 "attention": 0.86
               },
               "structural_proxy": 0.35
@@ -4843,48 +5159,54 @@
           },
           "resource_fit": {
             "name": "resource_fit",
-            "score": 1.0,
-            "loss": 0.0,
+            "score": 0.8,
+            "loss": 0.2,
             "weight": 0.1638,
             "normalized_weight": 0.1638,
-            "contribution": 0.0,
+            "contribution": 0.0328,
             "available": true,
             "source": "structural",
             "details": {
               "resources": [
                 {
-                  "id": "r_admin_remote",
-                  "score": 1.0,
-                  "kind": "image",
-                  "evidence_type": "screen_recording",
-                  "notes": []
+                  "id": "r_shot_02_patrol",
+                  "score": 0.8,
+                  "kind": "video",
+                  "evidence_type": "actual_footage",
+                  "notes": [
+                    "no tag overlap between beat and resource"
+                  ]
                 }
               ],
-              "notes": []
+              "notes": [
+                "r_shot_02_patrol: no tag overlap between beat and resource"
+              ]
             },
             "evidence": []
           },
           "script_visual_alignment": {
             "name": "script_visual_alignment",
-            "score": 0.6744,
-            "loss": 0.3256,
+            "score": 0.6363,
+            "loss": 0.3637,
             "weight": 0.089,
             "normalized_weight": 0.089,
-            "contribution": 0.029,
+            "contribution": 0.0324,
             "available": true,
             "source": "structural-proxy",
             "details": {
               "has_visual_brief": true,
               "has_script": true,
-              "keyword_overlap": 0.333,
-              "f1_overlap": 0.231,
+              "keyword_overlap": 0.296,
+              "f1_overlap": 0.219,
               "matched_terms": [
+                "三目",
                 "人在",
-                "动巡",
+                "同帧",
                 "巡检",
+                "帧三",
                 "水槽",
                 "灶台",
-                "自动"
+                "目标"
               ]
             },
             "evidence": []
@@ -4922,39 +5244,39 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.76,
-            "loss": 0.24,
+            "score": 0.8,
+            "loss": 0.2,
             "weight": 0.1247,
             "normalized_weight": 0.1247,
-            "contribution": 0.0299,
+            "contribution": 0.0249,
             "available": true,
             "source": "features",
             "details": {
               "attention": 0.86,
-              "retention_risk_feature": 0.24,
+              "retention_risk_feature": 0.2,
               "duration_s": 7.0
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.95,
-            "loss": 0.05,
+            "score": 0.98,
+            "loss": 0.02,
             "weight": 0.1024,
             "normalized_weight": 0.1024,
-            "contribution": 0.0051,
+            "contribution": 0.002,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.9
+              "credibility_feature": 0.96
             },
             "evidence": []
           }
         },
         "weight": 7.0,
-        "weight_share": 0.0471
+        "weight_share": 0.0431
       },
       {
         "beat_id": "s03b",
@@ -4964,16 +5286,16 @@
         "duration_s": 3.4,
         "estimated_duration": false,
         "importance": 1.0,
-        "loss": 0.1329,
+        "loss": 0.157,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.964,
-            "loss": 0.036,
+            "score": 0.97,
+            "loss": 0.03,
             "weight": 0.1638,
             "normalized_weight": 0.1638,
-            "contribution": 0.0059,
+            "contribution": 0.0049,
             "available": true,
             "source": "features+structural",
             "details": {
@@ -4985,18 +5307,18 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.62,
-            "loss": 0.38,
+            "score": 0.6733,
+            "loss": 0.3267,
             "weight": 0.1425,
             "normalized_weight": 0.1425,
-            "contribution": 0.0541,
+            "contribution": 0.0465,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.66,
-                "emotion": 0.44,
-                "attention": 0.76
+                "appeal": 0.74,
+                "emotion": 0.48,
+                "attention": 0.8
               },
               "structural_proxy": 0.35
             },
@@ -5004,41 +5326,45 @@
           },
           "resource_fit": {
             "name": "resource_fit",
-            "score": 1.0,
-            "loss": 0.0,
+            "score": 0.8,
+            "loss": 0.2,
             "weight": 0.1638,
             "normalized_weight": 0.1638,
-            "contribution": 0.0,
+            "contribution": 0.0328,
             "available": true,
             "source": "structural",
             "details": {
               "resources": [
                 {
-                  "id": "r_admin_remote_targets",
-                  "score": 1.0,
-                  "kind": "image",
-                  "evidence_type": "screen_recording",
-                  "notes": []
+                  "id": "r_shot_02_patrol",
+                  "score": 0.8,
+                  "kind": "video",
+                  "evidence_type": "actual_footage",
+                  "notes": [
+                    "no tag overlap between beat and resource"
+                  ]
                 }
               ],
-              "notes": []
+              "notes": [
+                "r_shot_02_patrol: no tag overlap between beat and resource"
+              ]
             },
             "evidence": []
           },
           "script_visual_alignment": {
             "name": "script_visual_alignment",
-            "score": 0.7502,
-            "loss": 0.2498,
+            "score": 0.7397,
+            "loss": 0.2603,
             "weight": 0.089,
             "normalized_weight": 0.089,
-            "contribution": 0.0222,
+            "contribution": 0.0232,
             "available": true,
             "source": "structural-proxy",
             "details": {
               "has_visual_brief": true,
               "has_script": true,
               "keyword_overlap": 0.417,
-              "f1_overlap": 0.217,
+              "f1_overlap": 0.175,
               "matched_terms": [
                 "判断",
                 "型判",
@@ -5068,53 +5394,59 @@
           },
           "continuity": {
             "name": "continuity",
-            "score": 1.0,
-            "loss": 0.0,
+            "score": 0.8075,
+            "loss": 0.1925,
             "weight": 0.089,
             "normalized_weight": 0.089,
-            "contribution": 0.0,
+            "contribution": 0.0171,
             "available": true,
             "source": "structural",
             "details": {
               "transition": "cut"
             },
-            "evidence": []
+            "evidence": [
+              {
+                "code": "same_asset_adjacent",
+                "message": "beat s03b reuses visual asset from previous beat",
+                "severity": "warn"
+              }
+            ]
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.66,
-            "loss": 0.34,
+            "score": 0.76,
+            "loss": 0.24,
             "weight": 0.1247,
             "normalized_weight": 0.1247,
-            "contribution": 0.0424,
+            "contribution": 0.0299,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.76,
-              "retention_risk_feature": 0.34,
+              "attention": 0.8,
+              "retention_risk_feature": 0.24,
               "duration_s": 3.4
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.92,
-            "loss": 0.08,
+            "score": 0.975,
+            "loss": 0.025,
             "weight": 0.1024,
             "normalized_weight": 0.1024,
-            "contribution": 0.0082,
+            "contribution": 0.0026,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.84
+              "credibility_feature": 0.95
             },
             "evidence": []
           }
         },
         "weight": 3.4,
-        "weight_share": 0.0229
+        "weight_share": 0.0209
       },
       {
         "beat_id": "s03c",
@@ -5124,16 +5456,16 @@
         "duration_s": 4.6,
         "estimated_duration": false,
         "importance": 1.0,
-        "loss": 0.1212,
+        "loss": 0.1692,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.952,
-            "loss": 0.048,
+            "score": 0.964,
+            "loss": 0.036,
             "weight": 0.1638,
             "normalized_weight": 0.1638,
-            "contribution": 0.0079,
+            "contribution": 0.0059,
             "available": true,
             "source": "features+structural",
             "details": {
@@ -5145,16 +5477,16 @@
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.6867,
-            "loss": 0.3133,
+            "score": 0.7,
+            "loss": 0.3,
             "weight": 0.1425,
             "normalized_weight": 0.1425,
-            "contribution": 0.0446,
+            "contribution": 0.0427,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.72,
+                "appeal": 0.76,
                 "emotion": 0.52,
                 "attention": 0.82
               },
@@ -5164,43 +5496,46 @@
           },
           "resource_fit": {
             "name": "resource_fit",
-            "score": 1.0,
-            "loss": 0.0,
+            "score": 0.8,
+            "loss": 0.2,
             "weight": 0.1638,
             "normalized_weight": 0.1638,
-            "contribution": 0.0,
+            "contribution": 0.0328,
             "available": true,
             "source": "structural",
             "details": {
               "resources": [
                 {
-                  "id": "r_admin_remote_unknown",
-                  "score": 1.0,
-                  "kind": "image",
-                  "evidence_type": "screen_recording",
-                  "notes": []
+                  "id": "r_shot_02_patrol",
+                  "score": 0.8,
+                  "kind": "video",
+                  "evidence_type": "actual_footage",
+                  "notes": [
+                    "no tag overlap between beat and resource"
+                  ]
                 }
               ],
-              "notes": []
+              "notes": [
+                "r_shot_02_patrol: no tag overlap between beat and resource"
+              ]
             },
             "evidence": []
           },
           "script_visual_alignment": {
             "name": "script_visual_alignment",
-            "score": 0.8291,
-            "loss": 0.1709,
+            "score": 0.6896,
+            "loss": 0.3104,
             "weight": 0.089,
             "normalized_weight": 0.089,
-            "contribution": 0.0152,
+            "contribution": 0.0276,
             "available": true,
             "source": "structural-proxy",
             "details": {
               "has_visual_brief": true,
               "has_script": true,
-              "keyword_overlap": 0.5,
-              "f1_overlap": 0.216,
+              "keyword_overlap": 0.375,
+              "f1_overlap": 0.133,
               "matched_terms": [
-                "safe",
                 "unknown",
                 "不清",
                 "看不"
@@ -5227,53 +5562,59 @@
           },
           "continuity": {
             "name": "continuity",
-            "score": 1.0,
-            "loss": 0.0,
+            "score": 0.8075,
+            "loss": 0.1925,
             "weight": 0.089,
             "normalized_weight": 0.089,
-            "contribution": 0.0,
+            "contribution": 0.0171,
             "available": true,
             "source": "structural",
             "details": {
               "transition": "cut"
             },
-            "evidence": []
+            "evidence": [
+              {
+                "code": "same_asset_adjacent",
+                "message": "beat s03c reuses visual asset from previous beat",
+                "severity": "warn"
+              }
+            ]
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.72,
-            "loss": 0.28,
+            "score": 0.78,
+            "loss": 0.22,
             "weight": 0.1247,
             "normalized_weight": 0.1247,
-            "contribution": 0.0349,
+            "contribution": 0.0274,
             "available": true,
             "source": "features",
             "details": {
               "attention": 0.82,
-              "retention_risk_feature": 0.28,
+              "retention_risk_feature": 0.22,
               "duration_s": 4.6
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.94,
-            "loss": 0.06,
+            "score": 0.97,
+            "loss": 0.03,
             "weight": 0.1024,
             "normalized_weight": 0.1024,
-            "contribution": 0.0061,
+            "contribution": 0.0031,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.88
+              "credibility_feature": 0.94
             },
             "evidence": []
           }
         },
         "weight": 4.6,
-        "weight_share": 0.0309
+        "weight_share": 0.0283
       },
       {
         "beat_id": "s04a",
@@ -5436,7 +5777,7 @@
           }
         },
         "weight": 4.1,
-        "weight_share": 0.0276
+        "weight_share": 0.0252
       },
       {
         "beat_id": "s04b",
@@ -5606,7 +5947,7 @@
           }
         },
         "weight": 4.8,
-        "weight_share": 0.0323
+        "weight_share": 0.0296
       },
       {
         "beat_id": "s04c",
@@ -5783,7 +6124,7 @@
           }
         },
         "weight": 4.1,
-        "weight_share": 0.0276
+        "weight_share": 0.0252
       },
       {
         "beat_id": "s05a",
@@ -5793,39 +6134,39 @@
         "duration_s": 3.1,
         "estimated_duration": false,
         "importance": 0.85,
-        "loss": 0.1499,
+        "loss": 0.1478,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.94,
-            "loss": 0.06,
+            "score": 0.964,
+            "loss": 0.036,
             "weight": 0.1638,
             "normalized_weight": 0.1638,
-            "contribution": 0.0098,
+            "contribution": 0.0059,
             "available": true,
             "source": "features+structural",
             "details": {
               "vo_units": 11.0,
-              "ost_units": 5.7,
+              "ost_units": 8.0,
               "vo_per_s": 3.55
             },
             "evidence": []
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.7467,
-            "loss": 0.2533,
+            "score": 0.8,
+            "loss": 0.2,
             "weight": 0.1425,
             "normalized_weight": 0.1425,
-            "contribution": 0.0361,
+            "contribution": 0.0285,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.78,
-                "emotion": 0.62,
-                "attention": 0.84
+                "appeal": 0.84,
+                "emotion": 0.68,
+                "attention": 0.88
               },
               "structural_proxy": 0.35
             },
@@ -5833,50 +6174,50 @@
           },
           "resource_fit": {
             "name": "resource_fit",
-            "score": 1.0,
-            "loss": 0.0,
+            "score": 0.8,
+            "loss": 0.2,
             "weight": 0.1638,
             "normalized_weight": 0.1638,
-            "contribution": 0.0,
+            "contribution": 0.0328,
             "available": true,
             "source": "structural",
             "details": {
               "resources": [
                 {
-                  "id": "r_board_screen",
-                  "score": 1.0,
-                  "kind": "image",
+                  "id": "r_shot_04a_alert",
+                  "score": 0.8,
+                  "kind": "video",
                   "evidence_type": "actual_footage",
-                  "notes": []
+                  "notes": [
+                    "no tag overlap between beat and resource"
+                  ]
                 }
               ],
-              "notes": []
+              "notes": [
+                "r_shot_04a_alert: no tag overlap between beat and resource"
+              ]
             },
             "evidence": []
           },
           "script_visual_alignment": {
             "name": "script_visual_alignment",
-            "score": 0.3,
-            "loss": 0.7,
+            "score": 0.3975,
+            "loss": 0.6025,
             "weight": 0.089,
             "normalized_weight": 0.089,
-            "contribution": 0.0623,
+            "contribution": 0.0537,
             "available": true,
             "source": "structural-proxy",
             "details": {
               "has_visual_brief": true,
               "has_script": true,
-              "keyword_overlap": 0.0,
-              "f1_overlap": 0.0,
-              "matched_terms": []
+              "keyword_overlap": 0.091,
+              "f1_overlap": 0.044,
+              "matched_terms": [
+                "警告"
+              ]
             },
-            "evidence": [
-              {
-                "code": "script_visual_mismatch",
-                "message": "beat s05a visual/prompt has low overlap with script/on-screen text",
-                "severity": "warn"
-              }
-            ]
+            "evidence": []
           },
           "audio_sync": {
             "name": "audio_sync",
@@ -5889,7 +6230,7 @@
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 2.88,
+              "vo_duration_s": 2.93,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -5911,39 +6252,39 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.74,
-            "loss": 0.26,
+            "score": 0.8,
+            "loss": 0.2,
             "weight": 0.1247,
             "normalized_weight": 0.1247,
-            "contribution": 0.0324,
+            "contribution": 0.0249,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.84,
-              "retention_risk_feature": 0.26,
+              "attention": 0.88,
+              "retention_risk_feature": 0.2,
               "duration_s": 3.1
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.91,
-            "loss": 0.09,
+            "score": 0.98,
+            "loss": 0.02,
             "weight": 0.1024,
             "normalized_weight": 0.1024,
-            "contribution": 0.0092,
+            "contribution": 0.002,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.82
+              "credibility_feature": 0.96
             },
             "evidence": []
           }
         },
         "weight": 2.635,
-        "weight_share": 0.0177
+        "weight_share": 0.0162
       },
       {
         "beat_id": "s05b",
@@ -5953,39 +6294,39 @@
         "duration_s": 5.6,
         "estimated_duration": false,
         "importance": 0.85,
-        "loss": 0.108,
+        "loss": 0.1303,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.94,
-            "loss": 0.06,
+            "score": 0.97,
+            "loss": 0.03,
             "weight": 0.1638,
             "normalized_weight": 0.1638,
-            "contribution": 0.0098,
+            "contribution": 0.0049,
             "available": true,
             "source": "features+structural",
             "details": {
-              "vo_units": 13.7,
-              "ost_units": 9.3,
-              "vo_per_s": 2.44
+              "vo_units": 19.0,
+              "ost_units": 9.0,
+              "vo_per_s": 3.39
             },
             "evidence": []
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.78,
-            "loss": 0.22,
+            "score": 0.82,
+            "loss": 0.18,
             "weight": 0.1425,
             "normalized_weight": 0.1425,
-            "contribution": 0.0313,
+            "contribution": 0.0256,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.8,
-                "emotion": 0.68,
-                "attention": 0.86
+                "appeal": 0.86,
+                "emotion": 0.7,
+                "attention": 0.9
               },
               "structural_proxy": 0.35
             },
@@ -5993,225 +6334,61 @@
           },
           "resource_fit": {
             "name": "resource_fit",
-            "score": 1.0,
-            "loss": 0.0,
+            "score": 0.8,
+            "loss": 0.2,
             "weight": 0.1638,
             "normalized_weight": 0.1638,
-            "contribution": 0.0,
+            "contribution": 0.0328,
             "available": true,
             "source": "structural",
             "details": {
               "resources": [
                 {
-                  "id": "r_board_screen_alert",
-                  "score": 1.0,
-                  "kind": "image",
+                  "id": "r_shot_04b_push",
+                  "score": 0.8,
+                  "kind": "video",
                   "evidence_type": "actual_footage",
-                  "notes": []
+                  "notes": [
+                    "no tag overlap between beat and resource"
+                  ]
                 }
               ],
-              "notes": []
-            },
-            "evidence": []
-          },
-          "script_visual_alignment": {
-            "name": "script_visual_alignment",
-            "score": 0.8293,
-            "loss": 0.1707,
-            "weight": 0.089,
-            "normalized_weight": 0.089,
-            "contribution": 0.0152,
-            "available": true,
-            "source": "structural-proxy",
-            "details": {
-              "has_visual_brief": true,
-              "has_script": true,
-              "keyword_overlap": 0.5,
-              "f1_overlap": 0.217,
-              "matched_terms": [
-                "15",
-                "danger",
-                "喊话",
-                "推送",
-                "红条"
+              "notes": [
+                "r_shot_04b_push: no tag overlap between beat and resource"
               ]
             },
             "evidence": []
           },
-          "audio_sync": {
-            "name": "audio_sync",
-            "score": 0.9,
-            "loss": 0.1,
-            "weight": 0.1247,
-            "normalized_weight": 0.1247,
-            "contribution": 0.0125,
-            "available": true,
-            "source": "structural",
-            "details": {
-              "audio_mode": "voice+music",
-              "vo_duration_s": 4.37,
-              "has_bgm": true,
-              "av_offset_ms": 0.0
-            },
-            "evidence": []
-          },
-          "continuity": {
-            "name": "continuity",
-            "score": 1.0,
-            "loss": 0.0,
-            "weight": 0.089,
-            "normalized_weight": 0.089,
-            "contribution": 0.0,
-            "available": true,
-            "source": "structural",
-            "details": {
-              "transition": "cut"
-            },
-            "evidence": []
-          },
-          "retention_risk": {
-            "name": "retention_risk",
-            "score": 0.76,
-            "loss": 0.24,
-            "weight": 0.1247,
-            "normalized_weight": 0.1247,
-            "contribution": 0.0299,
-            "available": true,
-            "source": "features",
-            "details": {
-              "attention": 0.86,
-              "retention_risk_feature": 0.24,
-              "duration_s": 5.6
-            },
-            "evidence": []
-          },
-          "credibility": {
-            "name": "credibility",
-            "score": 0.91,
-            "loss": 0.09,
-            "weight": 0.1024,
-            "normalized_weight": 0.1024,
-            "contribution": 0.0092,
-            "available": true,
-            "source": "features+evidence",
-            "details": {
-              "claims": 0,
-              "evidence_sources": 1,
-              "credibility_feature": 0.82
-            },
-            "evidence": []
-          }
-        },
-        "weight": 4.76,
-        "weight_share": 0.032
-      },
-      {
-        "beat_id": "s05c",
-        "role": "proof",
-        "start_s": 54.7,
-        "end_s": 61.0,
-        "duration_s": 6.3,
-        "estimated_duration": false,
-        "importance": 0.85,
-        "loss": 0.1092,
-        "coverage": 1.0,
-        "components": {
-          "clarity": {
-            "name": "clarity",
-            "score": 0.94,
-            "loss": 0.06,
-            "weight": 0.1638,
-            "normalized_weight": 0.1638,
-            "contribution": 0.0098,
-            "available": true,
-            "source": "features+structural",
-            "details": {
-              "vo_units": 22.0,
-              "ost_units": 14.0,
-              "vo_per_s": 3.49
-            },
-            "evidence": []
-          },
-          "appeal": {
-            "name": "appeal",
-            "score": 0.7067,
-            "loss": 0.2933,
-            "weight": 0.1425,
-            "normalized_weight": 0.1425,
-            "contribution": 0.0418,
-            "available": true,
-            "source": "features",
-            "details": {
-              "features": {
-                "appeal": 0.74,
-                "emotion": 0.56,
-                "attention": 0.82
-              },
-              "structural_proxy": 0.35
-            },
-            "evidence": []
-          },
-          "resource_fit": {
-            "name": "resource_fit",
-            "score": 1.0,
-            "loss": 0.0,
-            "weight": 0.1638,
-            "normalized_weight": 0.1638,
-            "contribution": 0.0,
-            "available": true,
-            "source": "structural",
-            "details": {
-              "resources": [
-                {
-                  "id": "r_board_screen_confirm",
-                  "score": 1.0,
-                  "kind": "image",
-                  "evidence_type": "actual_footage",
-                  "notes": []
-                }
-              ],
-              "notes": []
-            },
-            "evidence": []
-          },
           "script_visual_alignment": {
             "name": "script_visual_alignment",
-            "score": 1.0,
-            "loss": 0.0,
+            "score": 0.5233,
+            "loss": 0.4767,
             "weight": 0.089,
             "normalized_weight": 0.089,
-            "contribution": 0.0,
+            "contribution": 0.0424,
             "available": true,
             "source": "structural-proxy",
             "details": {
               "has_visual_brief": true,
               "has_script": true,
-              "keyword_overlap": 0.737,
-              "f1_overlap": 0.5,
+              "keyword_overlap": 0.2,
+              "f1_overlap": 0.133,
               "matched_terms": [
-                "上线",
-                "在这",
-                "备旁",
-                "我在",
+                "告警",
                 "手机",
-                "旁确",
-                "未上",
-                "机远",
-                "确认",
-                "程确",
-                "认未",
-                "设备"
+                "推送",
+                "飞书"
               ]
             },
             "evidence": []
           },
           "audio_sync": {
             "name": "audio_sync",
-            "score": 0.9,
-            "loss": 0.1,
+            "score": 1.0,
+            "loss": 0.0,
             "weight": 0.1247,
             "normalized_weight": 0.1247,
-            "contribution": 0.0125,
+            "contribution": 0.0,
             "available": true,
             "source": "structural",
             "details": {
@@ -6238,45 +6415,388 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.72,
-            "loss": 0.28,
+            "score": 0.82,
+            "loss": 0.18,
             "weight": 0.1247,
             "normalized_weight": 0.1247,
-            "contribution": 0.0349,
+            "contribution": 0.0224,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.82,
-              "retention_risk_feature": 0.28,
+              "attention": 0.9,
+              "retention_risk_feature": 0.18,
+              "duration_s": 5.6
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.98,
+            "loss": 0.02,
+            "weight": 0.1024,
+            "normalized_weight": 0.1024,
+            "contribution": 0.002,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.96
+            },
+            "evidence": []
+          }
+        },
+        "weight": 4.76,
+        "weight_share": 0.0293
+      },
+      {
+        "beat_id": "s05c",
+        "role": "proof",
+        "start_s": 54.7,
+        "end_s": 61.0,
+        "duration_s": 6.3,
+        "estimated_duration": false,
+        "importance": 0.85,
+        "loss": 0.112,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.958,
+            "loss": 0.042,
+            "weight": 0.1638,
+            "normalized_weight": 0.1638,
+            "contribution": 0.0069,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 22.6,
+              "ost_units": 14.0,
+              "vo_per_s": 3.6
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.7533,
+            "loss": 0.2467,
+            "weight": 0.1425,
+            "normalized_weight": 0.1425,
+            "contribution": 0.0351,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.78,
+                "emotion": 0.64,
+                "attention": 0.84
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 0.8,
+            "loss": 0.2,
+            "weight": 0.1638,
+            "normalized_weight": 0.1638,
+            "contribution": 0.0328,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_shot_05_confirm",
+                  "score": 0.8,
+                  "kind": "video",
+                  "evidence_type": "actual_footage",
+                  "notes": [
+                    "no tag overlap between beat and resource"
+                  ]
+                }
+              ],
+              "notes": [
+                "r_shot_05_confirm: no tag overlap between beat and resource"
+              ]
+            },
+            "evidence": []
+          },
+          "script_visual_alignment": {
+            "name": "script_visual_alignment",
+            "score": 0.9187,
+            "loss": 0.0813,
+            "weight": 0.089,
+            "normalized_weight": 0.089,
+            "contribution": 0.0072,
+            "available": true,
+            "source": "structural-proxy",
+            "details": {
+              "has_visual_brief": true,
+              "has_script": true,
+              "keyword_overlap": 0.556,
+              "f1_overlap": 0.364,
+              "matched_terms": [
+                "90",
+                "在场",
+                "备旁",
+                "旁确",
+                "确认",
+                "秒内",
+                "程确",
+                "认在",
+                "设备",
+                "远程"
+              ]
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1247,
+            "normalized_weight": 0.1247,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 5.69,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.089,
+            "normalized_weight": 0.089,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.78,
+            "loss": 0.22,
+            "weight": 0.1247,
+            "normalized_weight": 0.1247,
+            "contribution": 0.0274,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.84,
+              "retention_risk_feature": 0.22,
               "duration_s": 6.3
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.9,
-            "loss": 0.1,
+            "score": 0.975,
+            "loss": 0.025,
             "weight": 0.1024,
             "normalized_weight": 0.1024,
-            "contribution": 0.0102,
+            "contribution": 0.0026,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.8
+              "credibility_feature": 0.95
             },
             "evidence": []
           }
         },
         "weight": 5.355,
-        "weight_share": 0.036
+        "weight_share": 0.033
+      },
+      {
+        "beat_id": "s05d",
+        "role": "proof",
+        "start_s": 61.0,
+        "end_s": 68.4,
+        "duration_s": 7.4,
+        "estimated_duration": false,
+        "importance": 0.9,
+        "loss": 0.1229,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.923,
+            "loss": 0.077,
+            "weight": 0.1638,
+            "normalized_weight": 0.1638,
+            "contribution": 0.0126,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 27.0,
+              "ost_units": 24.0,
+              "vo_per_s": 3.65
+            },
+            "evidence": [
+              {
+                "code": "overlay_too_long",
+                "message": "beat s05d on-screen text is long (24 units)",
+                "severity": "warn"
+              }
+            ]
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.8067,
+            "loss": 0.1933,
+            "weight": 0.1425,
+            "normalized_weight": 0.1425,
+            "contribution": 0.0275,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.84,
+                "emotion": 0.72,
+                "attention": 0.86
+              },
+              "structural_proxy": 0.35
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 0.8,
+            "loss": 0.2,
+            "weight": 0.1638,
+            "normalized_weight": 0.1638,
+            "contribution": 0.0328,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_shot_03_voice",
+                  "score": 0.8,
+                  "kind": "video",
+                  "evidence_type": "actual_footage",
+                  "notes": [
+                    "no tag overlap between beat and resource"
+                  ]
+                }
+              ],
+              "notes": [
+                "r_shot_03_voice: no tag overlap between beat and resource"
+              ]
+            },
+            "evidence": []
+          },
+          "script_visual_alignment": {
+            "name": "script_visual_alignment",
+            "score": 0.7471,
+            "loss": 0.2529,
+            "weight": 0.089,
+            "normalized_weight": 0.089,
+            "contribution": 0.0225,
+            "available": true,
+            "source": "structural-proxy",
+            "details": {
+              "has_visual_brief": true,
+              "has_script": true,
+              "keyword_overlap": 0.409,
+              "f1_overlap": 0.234,
+              "matched_terms": [
+                "么样",
+                "今天",
+                "厨房",
+                "唤醒",
+                "天厨",
+                "小灵",
+                "怎么",
+                "房怎",
+                "灵唤"
+              ]
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1247,
+            "normalized_weight": 0.1247,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 6.86,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.089,
+            "normalized_weight": 0.089,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": []
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.8,
+            "loss": 0.2,
+            "weight": 0.1247,
+            "normalized_weight": 0.1247,
+            "contribution": 0.0249,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.86,
+              "retention_risk_feature": 0.2,
+              "duration_s": 7.4
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.975,
+            "loss": 0.025,
+            "weight": 0.1024,
+            "normalized_weight": 0.1024,
+            "contribution": 0.0026,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.95
+            },
+            "evidence": []
+          }
+        },
+        "weight": 6.66,
+        "weight_share": 0.041
       },
       {
         "beat_id": "s06a",
         "role": "proof",
-        "start_s": 61.0,
-        "end_s": 68.3,
+        "start_s": 68.4,
+        "end_s": 75.7,
         "duration_s": 7.3,
         "estimated_duration": false,
         "importance": 1.0,
@@ -6436,13 +6956,13 @@
           }
         },
         "weight": 7.3,
-        "weight_share": 0.0491
+        "weight_share": 0.0449
       },
       {
         "beat_id": "s06b",
         "role": "proof",
-        "start_s": 68.3,
-        "end_s": 76.0,
+        "start_s": 75.7,
+        "end_s": 83.4,
         "duration_s": 7.7,
         "estimated_duration": false,
         "importance": 1.0,
@@ -6624,13 +7144,13 @@
           }
         },
         "weight": 7.7,
-        "weight_share": 0.0518
+        "weight_share": 0.0474
       },
       {
         "beat_id": "s07a",
         "role": "proof",
-        "start_s": 76.0,
-        "end_s": 84.0,
+        "start_s": 83.4,
+        "end_s": 91.4,
         "duration_s": 8.0,
         "estimated_duration": false,
         "importance": 0.85,
@@ -6786,49 +7306,49 @@
           }
         },
         "weight": 6.8,
-        "weight_share": 0.0457
+        "weight_share": 0.0419
       },
       {
         "beat_id": "s07b",
         "role": "complication",
-        "start_s": 84.0,
-        "end_s": 92.0,
+        "start_s": 91.4,
+        "end_s": 99.4,
         "duration_s": 8.0,
         "estimated_duration": false,
         "importance": 0.85,
-        "loss": 0.1114,
+        "loss": 0.144,
         "coverage": 1.0,
         "components": {
           "clarity": {
             "name": "clarity",
-            "score": 0.94,
-            "loss": 0.06,
+            "score": 0.964,
+            "loss": 0.036,
             "weight": 0.1638,
             "normalized_weight": 0.1638,
-            "contribution": 0.0098,
+            "contribution": 0.0059,
             "available": true,
             "source": "features+structural",
             "details": {
-              "vo_units": 31.0,
-              "ost_units": 12.0,
-              "vo_per_s": 3.88
+              "vo_units": 27.3,
+              "ost_units": 18.3,
+              "vo_per_s": 3.41
             },
             "evidence": []
           },
           "appeal": {
             "name": "appeal",
-            "score": 0.7533,
-            "loss": 0.2467,
+            "score": 0.8133,
+            "loss": 0.1867,
             "weight": 0.1425,
             "normalized_weight": 0.1425,
-            "contribution": 0.0351,
+            "contribution": 0.0266,
             "available": true,
             "source": "features",
             "details": {
               "features": {
-                "appeal": 0.78,
-                "emotion": 0.66,
-                "attention": 0.82
+                "appeal": 0.84,
+                "emotion": 0.72,
+                "attention": 0.88
               },
               "structural_proxy": 0.55
             },
@@ -6836,68 +7356,71 @@
           },
           "resource_fit": {
             "name": "resource_fit",
-            "score": 1.0,
-            "loss": 0.0,
+            "score": 0.7,
+            "loss": 0.3,
             "weight": 0.1638,
             "normalized_weight": 0.1638,
-            "contribution": 0.0,
+            "contribution": 0.0492,
             "available": true,
             "source": "structural",
             "details": {
               "resources": [
                 {
-                  "id": "r_board_done_stack",
-                  "score": 1.0,
-                  "kind": "image",
+                  "id": "r_shot_07c_suspend",
+                  "score": 0.7,
+                  "kind": "video",
                   "evidence_type": "actual_footage",
-                  "notes": []
+                  "notes": [
+                    "no tag overlap between beat and resource"
+                  ]
                 }
               ],
-              "notes": []
+              "notes": [
+                "r_shot_07c_suspend: no tag overlap between beat and resource"
+              ]
             },
             "evidence": []
           },
           "script_visual_alignment": {
             "name": "script_visual_alignment",
-            "score": 0.7447,
-            "loss": 0.2553,
+            "score": 0.7432,
+            "loss": 0.2568,
             "weight": 0.089,
             "normalized_weight": 0.089,
-            "contribution": 0.0227,
+            "contribution": 0.0229,
             "available": true,
             "source": "structural-proxy",
             "details": {
               "has_visual_brief": true,
               "has_script": true,
-              "keyword_overlap": 0.385,
-              "f1_overlap": 0.317,
+              "keyword_overlap": 0.391,
+              "f1_overlap": 0.286,
               "matched_terms": [
-                "任务",
-                "先等",
-                "原步",
-                "回来",
+                "1",
+                "5",
+                "一下",
+                "保留",
+                "停一",
+                "先停",
                 "挂起",
-                "来继",
-                "步骤",
-                "等等",
-                "继续",
-                "计时"
+                "步",
+                "真板"
               ]
             },
             "evidence": []
           },
           "audio_sync": {
             "name": "audio_sync",
-            "score": 1.0,
-            "loss": 0.0,
+            "score": 0.9,
+            "loss": 0.1,
             "weight": 0.1247,
             "normalized_weight": 0.1247,
-            "contribution": 0.0,
+            "contribution": 0.0125,
             "available": true,
             "source": "structural",
             "details": {
               "audio_mode": "voice+music",
-              "vo_duration_s": 7.1,
+              "vo_duration_s": 6.1,
               "has_bgm": true,
               "av_offset_ms": 0.0
             },
@@ -6919,45 +7442,221 @@
           },
           "retention_risk": {
             "name": "retention_risk",
-            "score": 0.74,
-            "loss": 0.26,
+            "score": 0.8,
+            "loss": 0.2,
             "weight": 0.1247,
             "normalized_weight": 0.1247,
-            "contribution": 0.0324,
+            "contribution": 0.0249,
             "available": true,
             "source": "features",
             "details": {
-              "attention": 0.82,
-              "retention_risk_feature": 0.26,
+              "attention": 0.88,
+              "retention_risk_feature": 0.2,
               "duration_s": 8.0
             },
             "evidence": []
           },
           "credibility": {
             "name": "credibility",
-            "score": 0.89,
-            "loss": 0.11,
+            "score": 0.98,
+            "loss": 0.02,
             "weight": 0.1024,
             "normalized_weight": 0.1024,
-            "contribution": 0.0113,
+            "contribution": 0.002,
             "available": true,
             "source": "features+evidence",
             "details": {
               "claims": 0,
               "evidence_sources": 1,
-              "credibility_feature": 0.78
+              "credibility_feature": 0.96
             },
             "evidence": []
           }
         },
         "weight": 6.8,
-        "weight_share": 0.0457
+        "weight_share": 0.0419
+      },
+      {
+        "beat_id": "s07c",
+        "role": "payoff",
+        "start_s": 99.4,
+        "end_s": 107.4,
+        "duration_s": 8.0,
+        "estimated_duration": false,
+        "importance": 0.88,
+        "loss": 0.1456,
+        "coverage": 1.0,
+        "components": {
+          "clarity": {
+            "name": "clarity",
+            "score": 0.964,
+            "loss": 0.036,
+            "weight": 0.1638,
+            "normalized_weight": 0.1638,
+            "contribution": 0.0059,
+            "available": true,
+            "source": "features+structural",
+            "details": {
+              "vo_units": 32.3,
+              "ost_units": 14.6,
+              "vo_per_s": 4.04
+            },
+            "evidence": []
+          },
+          "appeal": {
+            "name": "appeal",
+            "score": 0.8333,
+            "loss": 0.1667,
+            "weight": 0.1425,
+            "normalized_weight": 0.1425,
+            "contribution": 0.0237,
+            "available": true,
+            "source": "features",
+            "details": {
+              "features": {
+                "appeal": 0.86,
+                "emotion": 0.76,
+                "attention": 0.88
+              },
+              "structural_proxy": 0.55
+            },
+            "evidence": []
+          },
+          "resource_fit": {
+            "name": "resource_fit",
+            "score": 0.7,
+            "loss": 0.3,
+            "weight": 0.1638,
+            "normalized_weight": 0.1638,
+            "contribution": 0.0492,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "resources": [
+                {
+                  "id": "r_shot_07c_suspend",
+                  "score": 0.7,
+                  "kind": "video",
+                  "evidence_type": "actual_footage",
+                  "notes": [
+                    "no tag overlap between beat and resource"
+                  ]
+                }
+              ],
+              "notes": [
+                "r_shot_07c_suspend: no tag overlap between beat and resource"
+              ]
+            },
+            "evidence": []
+          },
+          "script_visual_alignment": {
+            "name": "script_visual_alignment",
+            "score": 0.7171,
+            "loss": 0.2829,
+            "weight": 0.089,
+            "normalized_weight": 0.089,
+            "contribution": 0.0252,
+            "available": true,
+            "source": "structural-proxy",
+            "details": {
+              "has_visual_brief": true,
+              "has_script": true,
+              "keyword_overlap": 0.367,
+              "f1_overlap": 0.275,
+              "matched_terms": [
+                "00",
+                "1",
+                "10",
+                "5",
+                "回来",
+                "来继",
+                "步",
+                "第",
+                "继续",
+                "计时",
+                "重新"
+              ]
+            },
+            "evidence": []
+          },
+          "audio_sync": {
+            "name": "audio_sync",
+            "score": 1.0,
+            "loss": 0.0,
+            "weight": 0.1247,
+            "normalized_weight": 0.1247,
+            "contribution": 0.0,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "audio_mode": "voice+music",
+              "vo_duration_s": 7.37,
+              "has_bgm": true,
+              "av_offset_ms": 0.0
+            },
+            "evidence": []
+          },
+          "continuity": {
+            "name": "continuity",
+            "score": 0.8075,
+            "loss": 0.1925,
+            "weight": 0.089,
+            "normalized_weight": 0.089,
+            "contribution": 0.0171,
+            "available": true,
+            "source": "structural",
+            "details": {
+              "transition": "cut"
+            },
+            "evidence": [
+              {
+                "code": "same_asset_adjacent",
+                "message": "beat s07c reuses visual asset from previous beat",
+                "severity": "warn"
+              }
+            ]
+          },
+          "retention_risk": {
+            "name": "retention_risk",
+            "score": 0.82,
+            "loss": 0.18,
+            "weight": 0.1247,
+            "normalized_weight": 0.1247,
+            "contribution": 0.0224,
+            "available": true,
+            "source": "features",
+            "details": {
+              "attention": 0.88,
+              "retention_risk_feature": 0.18,
+              "duration_s": 8.0
+            },
+            "evidence": []
+          },
+          "credibility": {
+            "name": "credibility",
+            "score": 0.98,
+            "loss": 0.02,
+            "weight": 0.1024,
+            "normalized_weight": 0.1024,
+            "contribution": 0.002,
+            "available": true,
+            "source": "features+evidence",
+            "details": {
+              "claims": 0,
+              "evidence_sources": 1,
+              "credibility_feature": 0.96
+            },
+            "evidence": []
+          }
+        },
+        "weight": 7.04,
+        "weight_share": 0.0433
       },
       {
         "beat_id": "s08a",
         "role": "proof",
-        "start_s": 92.0,
-        "end_s": 97.2,
+        "start_s": 107.4,
+        "end_s": 112.6,
         "duration_s": 5.2,
         "estimated_duration": false,
         "importance": 0.85,
@@ -7111,13 +7810,13 @@
           }
         },
         "weight": 4.42,
-        "weight_share": 0.0297
+        "weight_share": 0.0272
       },
       {
         "beat_id": "s08b",
         "role": "proof",
-        "start_s": 97.2,
-        "end_s": 104.5,
+        "start_s": 112.6,
+        "end_s": 119.9,
         "duration_s": 7.3,
         "estimated_duration": false,
         "importance": 0.85,
@@ -7278,13 +7977,13 @@
           }
         },
         "weight": 6.205,
-        "weight_share": 0.0417
+        "weight_share": 0.0382
       },
       {
         "beat_id": "s08c",
         "role": "proof",
-        "start_s": 104.5,
-        "end_s": 108.0,
+        "start_s": 119.9,
+        "end_s": 123.4,
         "duration_s": 3.5,
         "estimated_duration": false,
         "importance": 0.85,
@@ -7435,13 +8134,13 @@
           }
         },
         "weight": 2.975,
-        "weight_share": 0.02
+        "weight_share": 0.0183
       },
       {
         "beat_id": "s09a",
         "role": "proof",
-        "start_s": 108.0,
-        "end_s": 114.7,
+        "start_s": 123.4,
+        "end_s": 130.1,
         "duration_s": 6.7,
         "estimated_duration": false,
         "importance": 0.85,
@@ -7602,13 +8301,13 @@
           }
         },
         "weight": 5.695,
-        "weight_share": 0.0383
+        "weight_share": 0.0351
       },
       {
         "beat_id": "s09b",
         "role": "proof",
-        "start_s": 114.7,
-        "end_s": 117.2,
+        "start_s": 130.1,
+        "end_s": 132.6,
         "duration_s": 2.5,
         "estimated_duration": false,
         "importance": 0.85,
@@ -7761,13 +8460,13 @@
           }
         },
         "weight": 2.125,
-        "weight_share": 0.0143
+        "weight_share": 0.0131
       },
       {
         "beat_id": "s09c",
         "role": "proof",
-        "start_s": 117.2,
-        "end_s": 121.7,
+        "start_s": 132.6,
+        "end_s": 137.1,
         "duration_s": 4.5,
         "estimated_duration": false,
         "importance": 0.85,
@@ -7926,13 +8625,13 @@
           }
         },
         "weight": 3.825,
-        "weight_share": 0.0257
+        "weight_share": 0.0235
       },
       {
         "beat_id": "s09d",
         "role": "proof",
-        "start_s": 121.7,
-        "end_s": 125.5,
+        "start_s": 137.1,
+        "end_s": 140.9,
         "duration_s": 3.8,
         "estimated_duration": false,
         "importance": 0.85,
@@ -8089,13 +8788,13 @@
           }
         },
         "weight": 3.23,
-        "weight_share": 0.0217
+        "weight_share": 0.0199
       },
       {
         "beat_id": "s10a",
         "role": "payoff",
-        "start_s": 125.5,
-        "end_s": 133.0,
+        "start_s": 140.9,
+        "end_s": 148.4,
         "duration_s": 7.5,
         "estimated_duration": false,
         "importance": 1.0,
@@ -8248,13 +8947,13 @@
           }
         },
         "weight": 7.5,
-        "weight_share": 0.0504
+        "weight_share": 0.0462
       },
       {
         "beat_id": "s10b",
         "role": "payoff",
-        "start_s": 133.0,
-        "end_s": 137.5,
+        "start_s": 148.4,
+        "end_s": 152.9,
         "duration_s": 4.5,
         "estimated_duration": false,
         "importance": 1.0,
@@ -8415,13 +9114,13 @@
           }
         },
         "weight": 4.5,
-        "weight_share": 0.0303
+        "weight_share": 0.0277
       },
       {
         "beat_id": "s11a",
         "role": "proof",
-        "start_s": 137.5,
-        "end_s": 144.4,
+        "start_s": 152.9,
+        "end_s": 159.8,
         "duration_s": 6.9,
         "estimated_duration": false,
         "importance": 0.85,
@@ -8573,13 +9272,13 @@
           }
         },
         "weight": 5.865,
-        "weight_share": 0.0394
+        "weight_share": 0.0361
       },
       {
         "beat_id": "s11b",
         "role": "proof",
-        "start_s": 144.4,
-        "end_s": 151.5,
+        "start_s": 159.8,
+        "end_s": 166.9,
         "duration_s": 7.1,
         "estimated_duration": false,
         "importance": 0.85,
@@ -8740,13 +9439,13 @@
           }
         },
         "weight": 6.035,
-        "weight_share": 0.0406
+        "weight_share": 0.0372
       },
       {
         "beat_id": "s12a",
         "role": "payoff",
-        "start_s": 151.5,
-        "end_s": 155.1,
+        "start_s": 166.9,
+        "end_s": 170.5,
         "duration_s": 3.6,
         "estimated_duration": false,
         "importance": 1.0,
@@ -8906,13 +9605,13 @@
           }
         },
         "weight": 3.6,
-        "weight_share": 0.0242
+        "weight_share": 0.0222
       },
       {
         "beat_id": "s12b",
         "role": "cta",
-        "start_s": 155.1,
-        "end_s": 160.5,
+        "start_s": 170.5,
+        "end_s": 175.9,
         "duration_s": 5.4,
         "estimated_duration": false,
         "importance": 1.0,
@@ -9068,17 +9767,17 @@
           }
         },
         "weight": 5.4,
-        "weight_share": 0.0363
+        "weight_share": 0.0332
       }
     ]
   },
   "diagnostics": {
     "material_selection": {
-      "n_scenes": 30,
-      "resource_count": 44,
-      "used_resource_count": 38,
-      "repeated_resource_uses": 1,
-      "repetition_rate": 0.0333,
+      "n_scenes": 32,
+      "resource_count": 50,
+      "used_resource_count": 37,
+      "repeated_resource_uses": 4,
+      "repetition_rate": 0.125,
       "no_asset_scenes": [],
       "unusable_used": [],
       "undefined_used": [],
@@ -9086,16 +9785,23 @@
         "r001",
         "r_admin_home",
         "r_admin_records",
+        "r_admin_remote",
+        "r_admin_remote_targets",
+        "r_admin_remote_unknown",
         "r_board_done",
+        "r_board_done_stack",
         "r_board_hardware",
-        "r_board_nutrition"
+        "r_board_nutrition",
+        "r_board_screen",
+        "r_board_screen_alert",
+        "r_board_screen_confirm"
       ],
       "duration_deviation": 0.0
     }
   },
   "timeline": {
-    "duration_s": 160.5,
-    "n_scenes": 30,
+    "duration_s": 175.9,
+    "n_scenes": 32,
     "beats": [
       {
         "id": "s01a",
@@ -9189,122 +9895,136 @@
         "duration_s": 6.3
       },
       {
-        "id": "s06a",
+        "id": "s05d",
         "role": "proof",
         "start_s": 61.0,
-        "end_s": 68.3,
+        "end_s": 68.4,
+        "duration_s": 7.4
+      },
+      {
+        "id": "s06a",
+        "role": "proof",
+        "start_s": 68.4,
+        "end_s": 75.7,
         "duration_s": 7.3
       },
       {
         "id": "s06b",
         "role": "proof",
-        "start_s": 68.3,
-        "end_s": 76.0,
+        "start_s": 75.7,
+        "end_s": 83.4,
         "duration_s": 7.7
       },
       {
         "id": "s07a",
         "role": "proof",
-        "start_s": 76.0,
-        "end_s": 84.0,
+        "start_s": 83.4,
+        "end_s": 91.4,
         "duration_s": 8.0
       },
       {
         "id": "s07b",
         "role": "complication",
-        "start_s": 84.0,
-        "end_s": 92.0,
+        "start_s": 91.4,
+        "end_s": 99.4,
+        "duration_s": 8.0
+      },
+      {
+        "id": "s07c",
+        "role": "payoff",
+        "start_s": 99.4,
+        "end_s": 107.4,
         "duration_s": 8.0
       },
       {
         "id": "s08a",
         "role": "proof",
-        "start_s": 92.0,
-        "end_s": 97.2,
+        "start_s": 107.4,
+        "end_s": 112.6,
         "duration_s": 5.2
       },
       {
         "id": "s08b",
         "role": "proof",
-        "start_s": 97.2,
-        "end_s": 104.5,
+        "start_s": 112.6,
+        "end_s": 119.9,
         "duration_s": 7.3
       },
       {
         "id": "s08c",
         "role": "proof",
-        "start_s": 104.5,
-        "end_s": 108.0,
+        "start_s": 119.9,
+        "end_s": 123.4,
         "duration_s": 3.5
       },
       {
         "id": "s09a",
         "role": "proof",
-        "start_s": 108.0,
-        "end_s": 114.7,
+        "start_s": 123.4,
+        "end_s": 130.1,
         "duration_s": 6.7
       },
       {
         "id": "s09b",
         "role": "proof",
-        "start_s": 114.7,
-        "end_s": 117.2,
+        "start_s": 130.1,
+        "end_s": 132.6,
         "duration_s": 2.5
       },
       {
         "id": "s09c",
         "role": "proof",
-        "start_s": 117.2,
-        "end_s": 121.7,
+        "start_s": 132.6,
+        "end_s": 137.1,
         "duration_s": 4.5
       },
       {
         "id": "s09d",
         "role": "proof",
-        "start_s": 121.7,
-        "end_s": 125.5,
+        "start_s": 137.1,
+        "end_s": 140.9,
         "duration_s": 3.8
       },
       {
         "id": "s10a",
         "role": "payoff",
-        "start_s": 125.5,
-        "end_s": 133.0,
+        "start_s": 140.9,
+        "end_s": 148.4,
         "duration_s": 7.5
       },
       {
         "id": "s10b",
         "role": "payoff",
-        "start_s": 133.0,
-        "end_s": 137.5,
+        "start_s": 148.4,
+        "end_s": 152.9,
         "duration_s": 4.5
       },
       {
         "id": "s11a",
         "role": "proof",
-        "start_s": 137.5,
-        "end_s": 144.4,
+        "start_s": 152.9,
+        "end_s": 159.8,
         "duration_s": 6.9
       },
       {
         "id": "s11b",
         "role": "proof",
-        "start_s": 144.4,
-        "end_s": 151.5,
+        "start_s": 159.8,
+        "end_s": 166.9,
         "duration_s": 7.1
       },
       {
         "id": "s12a",
         "role": "payoff",
-        "start_s": 151.5,
-        "end_s": 155.1,
+        "start_s": 166.9,
+        "end_s": 170.5,
         "duration_s": 3.6
       },
       {
         "id": "s12b",
         "role": "cta",
-        "start_s": 155.1,
-        "end_s": 160.5,
+        "start_s": 170.5,
+        "end_s": 175.9,
         "duration_s": 5.4
       }
     ],
