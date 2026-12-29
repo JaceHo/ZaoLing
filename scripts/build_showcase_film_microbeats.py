@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Build the 2026-12-29 ZaoLing showcase film — 31-micro-beat VXO-optimized cut.
+"""Build the 2026-12-29 ZaoLing showcase film — 32-micro-beat VXO-optimized cut.
 
-Keeps the 12 original scene boundaries, adds s05d (小灵唤醒 + 记忆汇报 真板实拍), and splits
-each scene into <=8s micro-beats with concise on-screen text (<=20 units),
+Keeps the 12 original scene boundaries, adds s05d (小灵唤醒 + 记忆汇报 真板实拍),
+and splits each scene into <=8s micro-beats with concise on-screen text (<=20 units),
 per-beat visual focus, and the same honest boundaries (s05 uses the real
-2026-12-29 warning/push/confirm clip; labeled MOTION MIMIC remains on beats
-s07b/s09a-d; 5 photo-hash mismatches visible, built-in mic barge-in not
+2026-12-29 warning/push/confirm clip; s07b/s07c use the real 2026-12-29
+task-suspend/resume clip 07c_suspend_resume.mp4; labeled MOTION MIMIC remains on
+beats s09a-d; 5 photo-hash mismatches visible, built-in mic barge-in not
 passed, phone remote confirmation not shipped, nutrition sample data ±30%).
 
 Outputs (same paths as the 12-scene builder):
@@ -69,12 +70,12 @@ def V(name: str) -> Path:
     return ROOT / "video" / "shots" / name
 
 
-N_BEATS = 31
-TOTAL_S = 167.9
+N_BEATS = 32
+TOTAL_S = 175.9
 
 
 # ---------------------------------------------------------------------------
-# Micro-beat specs: 31 beats, 167.9s total (12 original scenes + s05d real-board voice/memory beat).
+# Micro-beat specs: 32 beats, 175.9s total (12 scenes + s05d real-board voice/memory + s07b/s07c real task stack).
 # s01a 2.8s + s01b 3.2s keeps hook <=3s and gives the 3-skill line enough room.
 # ---------------------------------------------------------------------------
 BEATS = [
@@ -292,15 +293,32 @@ BEATS = [
         "takeaway": "分步教学 + 计时提醒 + unknown 失败路径", "notes": "真实板端片段 + 步骤卡标注",
     },
     {
-        "id": "s07b", "parent": "s07_cook_teach", "title": "烹饪 · 先等等挂起，回来继续接着走", "duration": 8.0,
-        "role": "complication", "kicker": "烹饪 · 任务栈", "accent": AMBER, "layout": "stack",
-        "headline": "先等等 → 挂起；\n回来继续 → 接着走", "vo": "做到一半被叫走，说先等等，任务挂起；回来说回来继续，接着原步骤和计时走。",
-        "on_screen_text": "先等等 → 挂起；回来继续 → 接着走",
-        "bg": A("board_done_hero_20261227.png"), "images": [A("board_done_hero_20261227.png")],
-        "source_label": "真实板端静帧 + 任务栈示意",
-        "footer": "MOTION MIMIC · 任务挂起/恢复为示意补位，真拍待补",
-        "mimic": True, "material": "real board still + labeled task-stack schematic",
-        "takeaway": "可挂起任务，回来继续原步骤和计时", "notes": "任务暂停/恢复双卡示意",
+        "id": "s07b", "parent": "s07_cook_teach", "title": "烹饪 · 先停一下，真板立即挂起原步骤", "duration": 8.0,
+        "role": "complication", "kicker": "烹饪 · 任务栈", "accent": AMBER, "layout": "board_video_bottom",
+        "headline": "先停一下 →\n真板挂起原步骤", "vo": "做到一半说先停一下，真板立即挂起，保留玉米炒虾仁第 1/5 步。",
+        "on_screen_text": "先停一下 → 挂起；保留玉米炒虾仁第 1/5 步",
+        "bg": A("board_suspend_20261229.jpg"), "images": [A("board_suspend_20261229.jpg")],
+        "video": V("07c_suspend_resume.mp4"), "video_start": 0.0,
+        "subline": "真板实拍：真人说先停一下 → 顶部 ⏸ 挂起 1 项 · 回来继续",
+        "sidecards": [("先停一下", "真人语音 → 立即挂起", AMBER), ("⏸ 挂起 1 项", "玉米炒虾仁 · 第 1/5 步", AMBER), ("回来继续", "任务栈保留原步骤", ACCENT)],
+        "source_label": "真板实拍 · 任务挂起 · 2026-12-29",
+        "footer": "真板实拍 2026-12-29：真人说先停一下 → 顶部 ⏸ 挂起 1 项 · 回来继续；保留玉米炒虾仁第 1/5 步",
+        "mimic": False, "material": "real board task-suspend clip (2026-12-29, human voice 先停一下 + suspended badge/step retained)",
+        "takeaway": "真板实拍任务挂起：保留原步骤与任务栈", "notes": "07c_suspend_resume.mp4 前 8.0s：挂起前第 1/5 步 + 真人口令 + 挂起徽标",
+    },
+    {
+        "id": "s07c", "parent": "s07_cook_teach", "title": "烹饪 · 回来继续，原步骤和计时接着走", "duration": 8.0,
+        "role": "payoff", "kicker": "烹饪 · 任务栈", "accent": ACCENT, "layout": "board_video_bottom",
+        "headline": "回来继续 →\n原步骤和计时接着走", "vo": "回来说回来继续，回到玉米炒虾仁第 1/5 步；本步计时按现在重新计十分钟。",
+        "on_screen_text": "回来继续 → 第 1/5 步 · 计时 10:00",
+        "bg": A("board_resumed_20261229.jpg"), "images": [A("board_resumed_20261229.jpg")],
+        "video": V("07c_suspend_resume.mp4"), "video_start": 8.0,
+        "subline": "真板实拍：已恢复挂起任务 · 玉米炒虾仁 第 1/5 步 · 计时重新 10:00",
+        "sidecards": [("回来继续", "真人语音 → 立即恢复", ACCENT), ("第 1/5 步", "玉米炒虾仁 · 不丢进度", COOK), ("计时 10:00", "重计 10 分钟 → 9:41 继续走", AMBER)],
+        "source_label": "真板实拍 · 任务恢复 · 2026-12-29",
+        "footer": "真板实拍 2026-12-29：说回来继续 → 自动恢复第 1/5 步；计时按现在重计 10 分钟（随后 9:41 继续倒数）",
+        "mimic": False, "material": "real board task-resume clip (2026-12-29, human voice 回来继续 + restored step 1/5 and restarted timer 10:00 → 9:41)",
+        "takeaway": "真板实拍任务恢复：回到原步骤，计时重新走", "notes": "07c_suspend_resume.mp4 后 8.0s：真人口令 + 已恢复挂起任务/第 1/5 步/计时 10:00 → 9:41",
     },
     {
         "id": "s08a", "parent": "s08_cook_home", "title": "烹饪 · 家庭档案 / 忌口 / 份量", "duration": 5.2,
@@ -1209,14 +1227,14 @@ def main() -> int:
             "scenes": [beat_meta(i, b) for i, b in enumerate(BEATS)],
             "mimic_segments": mimic_segments,
             "limitations": [
-                "Film is the 31-micro-beat showcase cut, still named `hybrid_draft` so review_packet.py stays pending=1 until remaining real-board/P1 footage is supplied and the final non-draft export is made.",
-                "Labeled MOTION MIMIC beats remain: cook_teach task stack (s07b), voice (s09a/b/c/d dialogue/context) = 5 beats / ~25.5s; real board/console/phone stills and the real board completion clip (s07a) are used elsewhere; no fake board recordings.",
-                "s03a-c uses the real board patrol clip video/shots/02.mp4 (2026-12-29, crop/deshake/denoise to 1920x1080, 15.5s; all three targets [OK] after 20:47 refresh). s05a-c now uses one real 2026-12-29 clip split into 04a_alert_board.mp4 (board warning: 警告（中）· 灶台电源表面有水渍 · 离开厨房 / 无人; NOT danger red-screen/voice), 04b_phone_push.mp4 (real phone Feishu push for the same warning), and 05.mp4 (on-device tap 确认在场 → 已确认在场 90s 内有效); phone remote confirmation remains planned. s05d uses video/shots/03.mp4 (2026-12-29 real board voice mode: 小灵 wake word → 你问 今天厨房怎么样 → 灶灵回答 今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦；最近话题 切到烹饪 · 食材 16 样; board is asked, not claimed proactive). Still missing: 04a_danger_board.mp4 true danger screen/voice (if required), 06_usb_barge.mp4, 07c_suspend_resume.mp4, 08_a.mp4, and manual multi-photo patrol merge.",
+                "Film is the 32-micro-beat showcase cut, still named `hybrid_draft` so review_packet.py stays pending=1 until remaining real-board/P1 footage is supplied and the final non-draft export is made.",
+                "Labeled MOTION MIMIC beats remain: voice (s09a/b/c/d dialogue/context) = 4 beats / 17.5s; cook_teach task suspend/resume (s07b/s07c) now uses real board clip video/shots/07c_suspend_resume.mp4 (2026-12-29, 16.0s, 2 x 8.0s split; crop/deshake/denoise; human voice 先停一下 → 回来继续, step 1/5 + timer 10:00 → 9:41); real board/console/phone stills and s07a completion clip are used elsewhere; no fake board recordings.",
+                "s03a-c uses the real board patrol clip video/shots/02.mp4 (2026-12-29, crop/deshake/denoise to 1920x1080, 15.5s; all three targets [OK] after 20:47 refresh). s05a-c now uses one real 2026-12-29 clip split into 04a_alert_board.mp4 (board warning: 警告（中）· 灶台电源表面有水渍 · 离开厨房 / 无人; NOT danger red-screen/voice), 04b_phone_push.mp4 (real phone Feishu push for the same warning), and 05.mp4 (on-device tap 确认在场 → 已确认在场 90s 内有效); phone remote confirmation remains planned. s05d uses video/shots/03.mp4 (2026-12-29 real board voice mode: 小灵 wake word → 你问 今天厨房怎么样 → 灶灵回答 今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦；最近话题 切到烹饪 · 食材 16 样; board is asked, not claimed proactive). s07b/s07c use video/shots/07c_suspend_resume.mp4 (real board task suspend/resume 2026-12-29; 16.0s split into 2 x 8.0s micro-beats). Still missing: 04a_danger_board.mp4 true danger screen/voice (if required), 06_usb_barge.mp4, 08_a.mp4, and manual multi-photo patrol merge.",
                 "Built-in mic acoustic barge-in failed the 2026-12-27 retest; only near-end QA USB barge-in and sequential multi-turn are claimed.",
                 "Phone remote confirmation remains planned; /control page is remote viewing/control only. Manual patrol does not use fixed-camera temporal state; each photo is a separate point merged into one report.",
                 "Nutrition UI screenshot in s08a/b/c uses board-rendered sample data (not a real user's diet); estimates are rough ±30%, non-medical, and only confirmed meals are logged.",
                 "Live admin records page (2026-12-28) shows 1558 audit rows with hash chain OK and 5 photo-hash mismatches actively flagged for manual review; it stays visible, not staged.",
-                "Timeline is 167.9s total (<=180s); s01 split is 2.8s + 3.2s so the identity hook lands in <=3s; s05d adds 7.4s real board voice/memory clip (03.mp4) after s05c.",
+                "Timeline is 175.9s total (<=180s); s01 split is 2.8s + 3.2s so the identity hook lands in <=3s; s05d adds 7.4s real board voice/memory clip (03.mp4) after s05c; s07b/s07c add 8.0s over the prior 8.0s mimic beat by replacing it with 2 x 8.0s real board task-suspend/resume micro-beats (07c_suspend_resume.mp4).",
             ],
         }
         META_JSON.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
