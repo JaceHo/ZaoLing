@@ -139,7 +139,7 @@ pytest tests/test_power_sleep.py -q
 
 ### 新省电逻辑真板量化复测（2026-12-28 12:52:34，maixcam2-943c）
 
-`scripts/board_power_bench.py` 已补 `--sleep-fps`（默认 1）与 `sleep_preview_fn=cam.set_power_sleep`，按 active/dim/sleep 状态聚合 UI 预览 FPS 与进程 CPU jiffies；在真板停 `launcher.service` 后短跑 2 轮 dim→sleep→触摸/语音唤醒并恢复 `launcher.service`。原始数据：`data/board_power_retest_20261228.json`（旧 2026-12-22 基准保留在 `data/board_power_test.json`）。
+`scripts/board_power_bench.py` 已补 `--sleep-fps`（默认 1）与 `sleep_preview_fn=cam.set_power_sleep`，按 active/dim/sleep 状态聚合 UI 预览 FPS 与进程 CPU jiffies；在真板停 `launcher.service` 后短跑 2 轮 dim→sleep→触摸/语音唤醒并恢复 `launcher.service`。2026-12-30 又补了一次**默认参数 30/90s** 真板长测（`data/board_power_retest_default30_90_20261230.json`）：212.87s / 2 轮 / `timed_out=false` / 触摸+语音均唤醒，预览 3.75→1.93→0.27fps、CPU 34.83→27.45→17.58%、首帧唤醒 563/621ms；仍非 24h、无瓦数。原始数据：`data/board_power_retest_20261228.json`（旧 2026-12-22 基准保留在 `data/board_power_test.json`）。
 
 | 指标 | 复测值 | 说明 |
 |---|---|---|

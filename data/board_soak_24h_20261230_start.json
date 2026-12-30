@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "status": "RUNNING",
+  "unit": "zaoling-soak24h-20261230.service",
+  "host": "maixcam2-943c",
+  "started_at": "2026-12-30T23:07:00+08:00",
+  "duration_sec_target": 86400,
+  "expected_end_at": "2026-12-31T23:07:00+08:00",
+  "interval_sec": 10,
+  "app_pid": 177319,
+  "sampler_md5": "3b41fccdfb8c2ef85d5554b613e34cd5",
+  "first_sample": {
+    "ts": 1798643220.975,
+    "iso": "2026-12-30T23:07:00+08:00",
+    "uptime_sec": 55550.7,
+    "mem": {
+      "mem_total_mb": 447.0,
+      "mem_free_mb": 19.5,
+      "mem_avail_mb": 100.9
+    },
+    "load": [
+      4.21,
+      4.44,
+      4.57
+    ],
+    "thermal_c": 45.35,
+    "disk_free_mb": 48370.5,
+    "app": {
+      "pid": 177319,
+      "rss_mb": 92.2,
+      "hwm_mb": 126.9,
+      "threads": 21
+    },
+    "audit": {
+      "last_audit_ts": 1798643194.051,
+      "last_audit_risk": "safe",
+      "last_audit_kind": "patrol",
+      "age_sec": 26.9,
+      "bytes": 1173168,
+      "events_bytes": 772666,
+      "low_light_sleep": false,
+      "last_event": null
+    },
+    "console": {
+      "ok": true,
+      "status": 200,
+      "latency_ms": 89.5,
+      "patrol_rounds": 27,
+      "chain_ok": true
+    }
+  },
+  "note": "24h soak 运行中，非 PASS；采样器为 2026-12-30 修复版（skip self/wrapper、stale 420s、低光休眠豁免）。结束前不得部署/重启 App。"
+}

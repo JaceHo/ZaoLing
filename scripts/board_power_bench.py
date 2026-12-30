@@ -72,6 +72,8 @@ def main(argv=None) -> int:
                     help="每次进入休眠后停留多久再触发唤醒")
     ap.add_argument("--sleep-fps", type=int, default=1,
                     help="熄屏时相机低帧待机 fps（0=保持原 fps；默认 1 对齐 board_run）")
+    ap.add_argument("--timeout-sec", type=float, default=25.0,
+                    help="整轮超时秒；默认参数 30/90 长测时需调大（如 360）")
     args = ap.parse_args(argv)
 
     tmp_dir = Path("/tmp/kitchen_power_bench")
@@ -221,7 +223,7 @@ def main(argv=None) -> int:
             dwell_since_wake = now - phase.get("wake_ts", now)
             if dwell_since_wake >= 0.4:
                 return True
-        if now - phase["t0"] > 25.0:
+        if now - phase["t0"] > args.timeout_sec:
             phase["timed_out"] = True
             return True
         return False
@@ -340,6 +342,7 @@ def main(argv=None) -> int:
         },
         "loop_elapsed_s": round(time.time() - ui_started, 2),
         "timed_out": phase["timed_out"],
+        "timeout_sec": args.timeout_sec,
         "cycles": phase["cycle"],
         "touch_woke": phase["touch_woke"],
         "voice_woke": phase["voice_woke"],
