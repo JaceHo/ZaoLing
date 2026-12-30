@@ -9,7 +9,10 @@
     "resolution": "544x960",
     "fps": 30,
     "codec": "h264/aac mono 48k",
-    "segment_source_s": [67.0, 83.0]
+    "segment_source_s": [
+      67.0,
+      83.0
+    ]
   },
   "output": {
     "path": "video/shots/04a_danger_board.mp4",
@@ -31,8 +34,14 @@
       "2026-12-30 21:42:21 round danger 灶台锅具干烧风险; feedback.voice=巡检发现 1 处需要留意：灶台锅具干烧风险。",
       "2026-12-30 21:42:25 verify"
     ],
-    "danger_voice_audible": false,
-    "voice_note": "源录像 70–76s 音频安静（RMS≈-43.6dB / peak≈0.06），未拾到可听 danger 喊话；板端日志有 TTS 文案但成片音轨没有清楚喊话。"
+    "voice_note": "现场板端确实执行了 voice_callout 并播放危险语音（板端 events/audit 有记录，用户现场也确认听到并做了语音确认）；但这条微信录像 70–76s 音轨只有约 -44dB 底噪，手机麦克风没有把喊话拾取进去。准确说法是“喊话已发生、录像音轨没录清”，不是“板子没喊”。",
+    "board_voice_callout_verified": true,
+    "voice_audible_in_phone_recording": false,
+    "board_voice_evidence": [
+      "events.jsonl 2026-12-30 21:42:05 actions=[screen_alert, voice_callout, push], hazard=风险danger：离开厨房期间无人看管，灶台仍热",
+      "audit.jsonl 2026-12-30 21:42:21 kind=patrol action=round title=巡检 · 危险; feedback.cue=danger; feedback.sound=三连急促音; feedback.voice=巡检发现 1 处需要留意：灶台锅具干烧风险。",
+      "audit.jsonl 2026-12-30 21:42:47 action=ack; feedback.source=voice; voice=好，已确认你在场。"
+    ]
   },
   "privacy": {
     "human_voice_anonymized": true,
@@ -41,9 +50,11 @@
     "note": "源录像有真人讲解声，已变调匿名化；只保留屏幕裁切区域。"
   },
   "why_not_wired": [
-    "缺可听 danger 喊话（danger_voice_audible=false）",
+    "手机录像音轨未拾取到可听喊话（板端日志 voice_callout + 用户现场确认可证喊话已发生；若评审接受日志/屏幕红条作为喊话证据，本条可视作已满足，否则补近距离响度版）",
     "04b danger 手机推送仍缺；若直接替换 s05a，会出现 danger 板端配 warn 推送的口径冲突"
   ],
-  "stills": ["assets/demo/board_danger_dryburn_20261230.jpg"],
+  "stills": [
+    "assets/demo/board_danger_dryburn_20261230.jpg"
+  ],
   "next": "补拍可听喊话（或重新用能收到板端扬声器的机位录制）后接入 s05b，并重跑 review_packet.py --strict"
 }
