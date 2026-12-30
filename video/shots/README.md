@@ -16,7 +16,12 @@
 2026-12-29 又新增 `03.mp4`：真板语音模式实拍（24.0s / 1920×1080，裁切 720×440 + 去抖 + 视频/音频降噪；小灵唤醒 → 你问「今天厨房怎么样」→ 灶灵回答「今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦」；最近话题 食材 16 样），已接入 s05d；处理记录 `data/shot_03_processing_20261229.json`，静帧 `assets/demo/board_voice_memory_20261229.jpg`。
 2026-12-29 再新增 `07c_suspend_resume.mp4`：真板任务挂起/恢复实拍（16.0s / 1920×1080，整帧去抖 + 裁切 512×288 + 视频/音频降噪；真人「先停一下」→ 顶部「⏸ 挂起 1 项 · 回来继续」/「已挂起 · 玉米炒虾仁 第 1/5 步」→ 真人「回来继续」→「已恢复挂起任务 · 玉米炒虾仁 第 1/5 步 · 计时 10:00 → 9:41」），已拆成 2×8.0s 接入 s07b / s07c；处理记录 `data/shot_07c_processing_20261229.json`，静帧 `assets/demo/board_suspend_20261229.jpg`、`assets/demo/board_resumed_20261229.jpg`。
 2026-12-30 新增 `08_a.mp4`：管理台「记录与报告」证据链动态（9.93s / 1920×1080 / 30fps），裁切、SIFT 稳像、校平、轻度降噪/锐化；画面依次展示清理后概览（带图证据 911/1312、照片 911/911、哈希链 OK·1312 条、复核时间 21:27:30）、「恢复挂起任务 · 玉米炒虾仁 #1229」详情，以及原始元数据 JSON 的 `meta.verify` `state_ok`（`before/after`、`task_resume`、`task_id d3816fe7`、`expected_idx 2`）。处理记录 `data/shot_08a_processing_20261230.json`，静帧 `assets/demo/admin_evidence_{overview,verify,after}_20261230.jpg`。当前 32 拍主成片尚未重渲接入，放在 s10a 接入队列。
-仍缺 true danger 红屏/喊话 `04a_danger_board.mp4`（P0）与 `06_usb_barge`、手动多图合并（P1）。
+2026-12-30 22:05 隐私匿名化与 danger 候选：
+- 新候选 `04a_danger_board.mp4`（16.0s / 1920×1080，源自 `Weixin Videos2026-12-30_214730_293.mp4` 67–83s）：真板 **danger 红屏**（灶台锅具干烧风险）已裁切/去抖/降噪，真人旁白已变调；但源音轨 70–76s 未拾到可听 danger 喊话（`danger_voice_audible=false`），因此仍不接 s05b，避免和现有 warn 推送口径冲突。
+- 新候选 `05_danger_ack.mp4`（22.0s / 1920×1080，源自同片 88–110s）：danger 红屏 → 板端 `source=voice` 确认在场 → 绿框「已确认在场（90s 内有效）」；真人确认声已变调。
+- 现有 `03.mp4`、`04a_alert_board.mp4`、`04b_phone_push.mp4`、`05.mp4`、`07c_suspend_resume.mp4` 均已统一变调匿名化（05 底部手部已模糊）；旧草稿 `zaoling_real_footage_preview_draft_20261227.mp4` 与 `final/zaoling-showcase-vxo-audit-20261228/*.mp4` 也已对音轨做变调匿名化（画面流不变，历史报告 SHA 指 anonymize 前版本）。记录：`data/privacy_anonymization_20261230.json`。
+- 主成片已用匿名化镜头重渲为 175.875s（`video/zaoling_showcase_hybrid_draft_20261228.mp4`，新 SHA `8b49e644…`）；因缺 danger 喊话 + danger 推送，仍保留 `hybrid_draft`，strict 仍 FAIL（仅 F5）。
+- 当前仍缺：true danger 可听喊话版 `04a`、danger 推送 `04b`（P0）；`06_usb_barge`、手动多图合并（P1）。
 未放入的段继续使用 `video/slides/` 的自动分镜卡。
 08 默认分段：前 8s 管理台事件链 + 后 10s 自动生成的架构一页图（`assets/demo/architecture_one_pager.png`，无需提供）；放入 `08_a.mp4` 可只替换前 8s 证据镜头，放入 `08.mp4` 可整段 18s 替换。
 2026-12-27 真实素材来源/裁剪/隐私排除见 `docs/DESKTOP-MEDIA-INGEST-2026-12-27.md`；素材缺口与验收口径见 `docs/VIDEO-SHOT-PROVIDE-AUDIT-2026-12-27.md`。

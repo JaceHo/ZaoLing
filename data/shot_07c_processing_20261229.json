@@ -13,7 +13,7 @@
   },
   "output": {
     "path": "video/shots/07c_suspend_resume.mp4",
-    "sha256": "affa685c2b2744fca1b183c4eda721e12905caf80e33cda7c2a7b36d5f9c3fbf",
+    "sha256": "eb1ed6c58e1d162141953b4c72da003e368c27bc3e3c4662d00ebad7e8664563",
     "duration_s": 16.0,
     "frames": 480,
     "resolution": "1920x1080",
@@ -22,10 +22,30 @@
     "size_bytes": 10622002,
     "loudness": "-20.2 LUFS / -2.0 dBTP",
     "segments_source_s": [
-      {"start_s": 68.0, "end_s": 71.8, "duration_s": 3.8, "content": "挂起前第 1/5 步 · 计时 9:50；真人说先停一下；画面切到挂起页"},
-      {"start_s": 80.0, "end_s": 84.2, "duration_s": 4.2, "content": "挂起页：已挂起提示 + 顶部 ⏸ 挂起 1 项 · 回来继续；板端说好，先挂起玉米炒虾仁第 1/5 步"},
-      {"start_s": 98.0, "end_s": 102.7, "duration_s": 4.7, "content": "挂起页；真人说回来继续；画面恢复为第 1/5 步 · 计时 10:00 + 已恢复挂起任务提示"},
-      {"start_s": 117.9, "end_s": 121.2, "duration_s": 3.3, "content": "恢复后第 1/5 步 · 计时 9:41 继续倒数；板端说本步计时按现在重新计 10 分钟，到点我叫你"}
+      {
+        "start_s": 68.0,
+        "end_s": 71.8,
+        "duration_s": 3.8,
+        "content": "挂起前第 1/5 步 · 计时 9:50；真人说先停一下；画面切到挂起页"
+      },
+      {
+        "start_s": 80.0,
+        "end_s": 84.2,
+        "duration_s": 4.2,
+        "content": "挂起页：已挂起提示 + 顶部 ⏸ 挂起 1 项 · 回来继续；板端说好，先挂起玉米炒虾仁第 1/5 步"
+      },
+      {
+        "start_s": 98.0,
+        "end_s": 102.7,
+        "duration_s": 4.7,
+        "content": "挂起页；真人说回来继续；画面恢复为第 1/5 步 · 计时 10:00 + 已恢复挂起任务提示"
+      },
+      {
+        "start_s": 117.9,
+        "end_s": 121.2,
+        "duration_s": 3.3,
+        "content": "恢复后第 1/5 步 · 计时 9:41 继续倒数；板端说本步计时按现在重新计 10 分钟，到点我叫你"
+      }
     ],
     "video_filter_per_segment": "deshake=rx=16:ry=16,crop=512:288:16:282,hqdn3d=1.5:1.5:3:3,unsharp=3:3:0.4:3:3:0.0,scale=1920:1080:flags=lanczos,fps=30,setsar=1",
     "audio_filter": "highpass=f=80,afftdn=nr=18:nf=-40:tn=1,loudnorm=I=-20:TP=-2:LRA=11,aresample=48000,afade=t=in:st=0:d=0.02,afade=t=out:st=15.93:d=0.07"
@@ -64,8 +84,18 @@
   "wired_into": {
     "film": "video/zaoling_showcase_hybrid_draft_20261228.mp4",
     "beats": [
-      {"id": "s07b", "window": "91.4–99.4s", "duration_s": 8.0, "video_start_in_07c_s": 0.0},
-      {"id": "s07c", "window": "99.4–107.4s", "duration_s": 8.0, "video_start_in_07c_s": 8.0}
+      {
+        "id": "s07b",
+        "window": "91.4–99.4s",
+        "duration_s": 8.0,
+        "video_start_in_07c_s": 0.0
+      },
+      {
+        "id": "s07c",
+        "window": "99.4–107.4s",
+        "duration_s": 8.0,
+        "video_start_in_07c_s": 8.0
+      }
     ],
     "film_sha256": "07cb3b40f6fa8a979acbbc48b8e0425b969f007e61cc818c385e0da5dc07b910",
     "film_size_bytes": 37126975,
@@ -79,5 +109,11 @@
     "不把 07c 的 jump-cut 拼接当作单次连续无剪辑录像；拼接点均在静音/句间",
     "不把源片未剪入的『本步计时先暂停』或『去做别的』句当作挂起/恢复主台词",
     "不把恢复后的计时 9:41 改写为始终 10:00；10:00 是恢复后起始读数，9:41 证明计时在走"
-  ]
+  ],
+  "privacy_anonymization_20261230": {
+    "applied": true,
+    "audio": "pitch/formant shift 1.12x + denoise + loudnorm; duration unchanged",
+    "video": "old 05 bottom hand region gblur sigma=18; others unchanged video stream",
+    "record": "data/privacy_anonymization_20261230.json"
+  }
 }

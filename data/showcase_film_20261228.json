@@ -35,8 +35,8 @@
   },
   "contact_sheet": "video/storyboard_showcase_contact_sheet_20261228.png",
   "subtitles": "video/zaoling_showcase_20261228.zh.srt",
-  "sha256": "07cb3b40f6fa8a979acbbc48b8e0425b969f007e61cc818c385e0da5dc07b910",
-  "size_bytes": 37126975,
+  "sha256": "7d71999d1732522ec69c5ccd4142a2db04835045a2b5b2d24085508e171809d7",
+  "size_bytes": 36954533,
   "cro_review": "docs/CRO-SHOWCASE-VIDEO-2026-12-28.md",
   "vxo_audit": "docs/VXO-AUDIT-SHOWCASE-2026-12-28.md",
   "vxo_plan_manifest": ".vxo/optimize/optimized_manifest.json",
@@ -143,14 +143,14 @@
       "mimic": false,
       "layout": "board_video_bottom",
       "material": "real board patrol clip (2026-12-29) + all-OK status cards",
-      "vo": "自动巡检只看当前视野：同一帧看灶台、水槽、人在不在。",
+      "vo": "巡检结果更新了，都没有隐患：同帧看灶台、水槽、人在不在。",
       "on_screen_text": "自动巡检：同帧三目标 · 全部未见隐患",
       "takeaway": "自动巡检只看当前视野，同帧三目标逐条 [OK]",
       "notes": "真实板端巡检屏动态 + 三目标 [OK] 卡",
       "vo_voice": "zf_xiaoxiao",
       "vo_speed": 1.1,
       "vo_start_s": 0.06,
-      "vo_duration_s": 5.76
+      "vo_duration_s": 5.93
     },
     {
       "index": 6,

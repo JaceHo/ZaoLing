@@ -12,7 +12,7 @@
   },
   "output": {
     "path": "video/shots/03.mp4",
-    "sha256": "04f382fe6c4a0c2df34e71f2d4d87b55af1a0550102ed0659344d52857cbda1f",
+    "sha256": "4fe856fc92332649e83f8c4ea9e52aae5665633505513098fa013549ea5697e2",
     "duration_s": 24.0,
     "resolution": "1920x1080",
     "fps": 30,
@@ -60,5 +60,11 @@
     "不是「今天厨房一切正常」单一结论：实拍回答为「今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦。」",
     "不证明内置麦声学打断已通过；仅展示本次真板语音模式问答与最近话题上下文",
     "不把巡检 safe/warn 边界改写为永远安全"
-  ]
+  ],
+  "privacy_anonymization_20261230": {
+    "applied": true,
+    "audio": "pitch/formant shift 1.12x + denoise + loudnorm; duration unchanged",
+    "video": "old 05 bottom hand region gblur sigma=18; others unchanged video stream",
+    "record": "data/privacy_anonymization_20261230.json"
+  }
 }

@@ -1,0 +1,49 @@
+{
+  "schema": "zaoling.shot_processing.v1",
+  "date": "2026-12-30",
+  "shot": "04a_danger_board",
+  "status": "candidate_only_not_wired",
+  "source": {
+    "path": "/Users/jace/Desktop/Weixin Videos2026-12-30_214730_293.mp4",
+    "duration_s": 154.899667,
+    "resolution": "544x960",
+    "fps": 30,
+    "codec": "h264/aac mono 48k",
+    "segment_source_s": [67.0, 83.0]
+  },
+  "output": {
+    "path": "video/shots/04a_danger_board.mp4",
+    "sha256": "65867efb0bcddd78f58a6c0693dfd524a50d53588ac1d1f56fc0803f238cafd4",
+    "duration_s": 16.0,
+    "resolution": "1920x1080",
+    "fps": 30,
+    "size_bytes": 4340000,
+    "video_filter": "crop=500:380:25:0,deshake=rx=16:ry=16:edge=mirror:blocksize=16:contrast=125:search=exhaustive,scale=1920:1080:flags=lanczos:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0a1416,hqdn3d=1.1:1.1:2.2:2.2,unsharp=5:5:0.35:5:5:0.0,fps=30",
+    "audio_filter": "aresample=48000,highpass=f=80,afftdn=nr=14:nf=-40:tn=1,asetrate=48000*1.12,atempo=0.892857,loudnorm=I=-20:TP=-2:LRA=11"
+  },
+  "observed": {
+    "source_ui": [
+      "约 t=67s 安全巡检页",
+      "约 t=70s 切到危险红屏：危险 / 巡检发现 1 处需要留意：灶台锅具干烧风险 / 离开厨房期间无人看管，灶台仍热",
+      "约 t=70–83s 保持 danger 红屏与【确认在场】按钮"
+    ],
+    "board_audit": [
+      "2026-12-30 21:42:21 round danger 灶台锅具干烧风险; feedback.voice=巡检发现 1 处需要留意：灶台锅具干烧风险。",
+      "2026-12-30 21:42:25 verify"
+    ],
+    "danger_voice_audible": false,
+    "voice_note": "源录像 70–76s 音频安静（RMS≈-43.6dB / peak≈0.06），未拾到可听 danger 喊话；板端日志有 TTS 文案但成片音轨没有清楚喊话。"
+  },
+  "privacy": {
+    "human_voice_anonymized": true,
+    "audio_pitch_shift": 1.12,
+    "hand_or_face_visible": false,
+    "note": "源录像有真人讲解声，已变调匿名化；只保留屏幕裁切区域。"
+  },
+  "why_not_wired": [
+    "缺可听 danger 喊话（danger_voice_audible=false）",
+    "04b danger 手机推送仍缺；若直接替换 s05a，会出现 danger 板端配 warn 推送的口径冲突"
+  ],
+  "stills": ["assets/demo/board_danger_dryburn_20261230.jpg"],
+  "next": "补拍可听喊话（或重新用能收到板端扬声器的机位录制）后接入 s05b，并重跑 review_packet.py --strict"
+}

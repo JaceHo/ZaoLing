@@ -1,0 +1,46 @@
+{
+  "schema": "zaoling.shot_processing.v1",
+  "date": "2026-12-30",
+  "shot": "05_danger_ack",
+  "status": "candidate_only_not_wired",
+  "source": {
+    "path": "/Users/jace/Desktop/Weixin Videos2026-12-30_214730_293.mp4",
+    "duration_s": 154.899667,
+    "resolution": "544x960",
+    "fps": 30,
+    "segment_source_s": [88.0, 110.0]
+  },
+  "output": {
+    "path": "video/shots/05_danger_ack.mp4",
+    "sha256": "eeeac0fdb670e155aa903dd501ec922af0d11f55cc8fa5017178501b0d296053",
+    "duration_s": 22.0,
+    "resolution": "1920x1080",
+    "fps": 30,
+    "size_bytes": 6120000,
+    "video_filter": "crop=500:380:25:0,deshake=rx=16:ry=16:edge=mirror:blocksize=16:contrast=125:search=exhaustive,scale=1920:1080:flags=lanczos:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0a1416,hqdn3d=1.1:1.1:2.2:2.2,unsharp=5:5:0.35:5:5:0.0,fps=30",
+    "audio_filter": "aresample=48000,highpass=f=80,afftdn=nr=14:nf=-40:tn=1,asetrate=48000*1.12,atempo=0.892857,loudnorm=I=-20:TP=-2:LRA=11"
+  },
+  "observed": {
+    "source_ui": [
+      "约 t=88–96s danger 红屏 + 确认在场按钮",
+      "约 t=96s 屏框变绿：已确认在场（90s 内有效）",
+      "约 t=96–110s 保持已确认在场绿框"
+    ],
+    "board_audit": [
+      "2026-12-30 21:42:47 ack 确认在场; meta.feedback.source=voice; before acknowledged=false alert=true mode=away; after acknowledged=true alert=false mode=away; voice=好，已确认你在场。",
+      "2026-12-30 21:44:19 round safe"
+    ],
+    "ack_source": "voice",
+    "voice_note": "板端 audit 记录 source=voice，画面绿框已确认在场；真人确认声已变调匿名化。"
+  },
+  "privacy": {
+    "human_voice_anonymized": true,
+    "audio_pitch_shift": 1.12,
+    "hand_or_face_visible": false
+  },
+  "why_not_wired": [
+    "同一次现场的真实 danger 手机推送 04b 仍缺，s05b 暂保留 warn 推送；直接接 05 danger 会让 s05 三段口径不一致"
+  ],
+  "stills": ["assets/demo/board_danger_ack_voice_20261230.jpg"],
+  "next": "补齐 04b danger 推送后，把 s05a/s05b/s05c 同步替换为 04a_danger_board / 04b_danger_push / 05_danger_ack"
+}

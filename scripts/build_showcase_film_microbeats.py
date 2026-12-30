@@ -126,7 +126,7 @@ BEATS = [
     {
         "id": "s03a", "parent": "s03_patrol_auto", "title": "自动巡检 · 只看当前视野（真板实拍）", "duration": 7.0,
         "role": "proof", "kicker": "巡检 · 自动", "accent": AMBER, "layout": "board_video_bottom",
-        "headline": "自动巡检：\n只看当前视野", "vo": "自动巡检只看当前视野：同一帧看灶台、水槽、人在不在。",
+        "headline": "自动巡检：\n只看当前视野", "vo": "巡检结果更新了，都没有隐患：同帧看灶台、水槽、人在不在。",
         "on_screen_text": "自动巡检：同帧三目标 · 全部未见隐患",
         "bg": A("board_patrol_safe_20261229.jpg"), "images": [A("board_patrol_safe_20261229.jpg")],
         "video": V("02.mp4"), "video_start": 0.0,
