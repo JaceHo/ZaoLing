@@ -8,33 +8,35 @@
     "duration_s": 228.72,
     "resolution": "544x960",
     "segment_source_s": [
-      180.0,
-      190.0
+      220.0,
+      228.7
     ],
-    "note": "manual patrol (手机拍 2 张 → 提交 → 真板结果)：board warning card + red banner + 手动巡检 button visible"
+    "note": "clip4 220–228.7s 手机飞书消息全屏近景：手动巡检补拍提示 + 巡检告警（位置/隐患/置信度/现场画面/建议/请及时查看）+ 水槽现场图；前段手机操作/私人聊天已避开"
   },
   "output": {
     "path": "video/shots/09_manual_patrol_merge.mp4",
-    "sha256": "17dcfe7f8dcb80d08a838e093593750fa4616111790df18e78654afd2cb28865",
-    "duration_s": 10.0,
-    "resolution": "1920x1080",
+    "sha256": "a4ed0f559333c18de80f7c74e926af6788c65fa93225ea2edbd89a4abff1ef4c",
+    "duration_s": 8.7,
+    "resolution": "1080x1920",
     "fps": 30,
-    "size_bytes": 7218016,
-    "video_filter": "crop=544:520:0:0,deshake=rx=16:ry=16:edge=mirror:blocksize=16:contrast=125:search=exhaustive,scale=1920:1080:flags=lanczos:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0a1416,hqdn3d=1.1:1.1:2.2:2.2,unsharp=5:5:0.35:5:5:0.0,fps=30",
+    "size_bytes": 12193713,
+    "video_filter": "crop=350:640:25:170,deshake=rx=16:ry=16:edge=mirror:blocksize=16:contrast=125:search=exhaustive,scale=1080:1920:flags=lanczos:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0x0a1416,hqdn3d=1.4:1.4:2.6:2.6,unsharp=5:5:0.35:5:5:0.0,fps=30",
     "audio_filter": "aresample=48000,highpass=f=80,afftdn=nr=14:nf=-40:tn=1,asetrate=48000*1.12,atempo=0.892857,loudnorm=I=-20:TP=-2:LRA=11"
   },
   "observed": {
     "source_ui": [
-      "clip4 全程 228.7s：手机 App 手动巡检选 2 张图 → 上传/提交 → 板端手动巡检结果；t180–190 板端警告卡 + 红色横条 + 手动巡检按钮。"
+      "220–228.7s 手机飞书消息：灶灵：手动巡检等你补拍。请打开手机补拍页，拍灶台和水槽，拍完点「完成巡检」。/ 灶灵·巡检告警 / 位置：厨房 / 隐患：电源插座及插排靠近水槽，存在进水漏电风险 / 置信度：中 / 画面中未见人 / 建议：建议将插排移至远离水槽的位置，或安装防水盒保护 / 请及时查看。+ 水槽现场图（有电源插排/水槽）"
     ],
-    "note": "源板屏左侧在画面外（裁切后左缘略缺字）；画面无手/无人，但非全屏正对；P1 可选加分，不阻塞 P0"
+    "note": "只保留手机消息屏；无手、无个人头像、无手机号/token；前段 100–175s 手机操作/私人聊天已全部避开；源屏有反光"
   },
   "privacy": {
     "hand_or_face_visible": false,
+    "personal_avatar_visible": false,
+    "phone_number_or_token_visible": false,
     "human_voice_anonymized": true,
     "audio_pitch_shift": 1.12,
-    "note": "只保留板屏裁切区；真人解说变调 1.12x"
+    "note": "手机消息屏裁切 crop=350:640:25:170；y 避开顶部头像，x 避开右侧手；真人解说变调 1.12x"
   },
   "still": "assets/demo/manual_patrol_merge_20261230.jpg",
-  "next": "可选接入新 micro-beat；P0 strict 不依赖本条"
+  "next": "P1 可选：可直接作为单独材料/可选接入；strict 已 PASS，主成片不塞新拍"
 }

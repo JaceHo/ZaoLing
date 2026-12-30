@@ -61,6 +61,10 @@
     "video/zaoling_showcase_20261230_final.mp4": {
       "sha256": "ecaf20c8dec11da28dfb8b4f13f8d3fda50f31b1da3e07b620cd8b9a5484e042",
       "note": "final non-draft rebuild 2026-12-30: s05a=04a_danger_board, s05b=04b_danger_push, s05c=05_danger_ack; anonymized shots; s05b silent/cropped screen only"
+    },
+    "video/shots/09_manual_patrol_merge.mp4": {
+      "sha256": "a4ed0f559333c18de80f7c74e926af6788c65fa93225ea2edbd89a4abff1ef4c",
+      "note": "phone message-screen crop (no hand/avatar/token); human narration pitch 1.12x; 8.7s 1080x1920"
     }
   },
   "not_modified_explained": {
