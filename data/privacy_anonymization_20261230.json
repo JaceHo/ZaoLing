@@ -7,18 +7,61 @@
     "video": "old 05.mp4 bottom strip y=820..1080 gblur sigma=18 to hide hand; new danger candidates use screen-only crop (no hand/face)"
   },
   "files": {
-    "video/shots/03.mp4": {"sha256": "4fe856fc92332649e83f8c4ea9e52aae5665633505513098fa013549ea5697e2", "note": "human voice shifted; video stream unchanged"},
-    "video/shots/04a_alert_board.mp4": {"sha256": "f8e3fa0afac1d240494669f8d2d97c08758d81ac6f27a557f7b6c1ac6dfc921d", "note": "human narration shifted; video stream unchanged; still warn-only"},
-    "video/shots/04b_phone_push.mp4": {"sha256": "68c78561f551bd941a627f14854210d0249b18d364c095a0af0ce4864dbb34e5", "note": "human narration shifted; video stream unchanged"},
-    "video/shots/05.mp4": {"sha256": "ee70f8592d47c3366ea014375d0d3de28380357f39a749c94d3cf6ac17509e07", "note": "human voice shifted; bottom hand region blurred"},
-    "video/shots/07c_suspend_resume.mp4": {"sha256": "eb1ed6c58e1d162141953b4c72da003e368c27bc3e3c4662d00ebad7e8664563", "note": "human voice '先停一下/回来继续' shifted; video stream unchanged"},
-    "video/shots/04a_danger_board.mp4": {"sha256": "65867efb0bcddd78f58a6c0693dfd524a50d53588ac1d1f56fc0803f238cafd4", "note": "human narration shifted; screen-only crop"},
-    "video/shots/05_danger_ack.mp4": {"sha256": "eeeac0fdb670e155aa903dd501ec922af0d11f55cc8fa5017178501b0d296053", "note": "human voice shifted; screen-only crop"},
-    "video/zaoling_showcase_hybrid_draft_20261228.mp4": {"sha256": "7d71999d52b5ed6a424c111487e975eec00e5572f58ee6536a9a7b6267489a6d", "note": "rebuilt with anonymized shots 03/04a_alert/04b/05/07c"},
-    "video/zaoling_real_footage_preview_draft_20261227.mp4": {"note": "legacy draft; audio pitch-shifted in place, video stream unchanged"},
-    "final/zaoling-showcase-vxo-audit-20261228/final.mp4": {"note": "legacy audit snapshot; audio pitch-shifted in place, video stream unchanged; report SHA refers to pre-anon"},
-    "final/zaoling-showcase-vxo-audit-20261228/zaoling_showcase_30microbeats_web.mp4": {"note": "legacy audit snapshot; audio pitch-shifted in place"},
-    "final/zaoling-showcase-vxo-audit-20261228/zaoling_showcase_30microbeats_web360.mp4": {"note": "legacy audit snapshot; audio pitch-shifted in place"}
+    "video/shots/03.mp4": {
+      "sha256": "4fe856fc92332649e83f8c4ea9e52aae5665633505513098fa013549ea5697e2",
+      "note": "human voice shifted; video stream unchanged"
+    },
+    "video/shots/04a_alert_board.mp4": {
+      "sha256": "f8e3fa0afac1d240494669f8d2d97c08758d81ac6f27a557f7b6c1ac6dfc921d",
+      "note": "human narration shifted; video stream unchanged; still warn-only"
+    },
+    "video/shots/04b_phone_push.mp4": {
+      "sha256": "68c78561f551bd941a627f14854210d0249b18d364c095a0af0ce4864dbb34e5",
+      "note": "human narration shifted; video stream unchanged"
+    },
+    "video/shots/05.mp4": {
+      "sha256": "ee70f8592d47c3366ea014375d0d3de28380357f39a749c94d3cf6ac17509e07",
+      "note": "human voice shifted; bottom hand region blurred"
+    },
+    "video/shots/07c_suspend_resume.mp4": {
+      "sha256": "eb1ed6c58e1d162141953b4c72da003e368c27bc3e3c4662d00ebad7e8664563",
+      "note": "human voice '先停一下/回来继续' shifted; video stream unchanged"
+    },
+    "video/shots/04a_danger_board.mp4": {
+      "sha256": "65867efb0bcddd78f58a6c0693dfd524a50d53588ac1d1f56fc0803f238cafd4",
+      "note": "human narration shifted; screen-only crop"
+    },
+    "video/shots/05_danger_ack.mp4": {
+      "sha256": "eeeac0fdb670e155aa903dd501ec922af0d11f55cc8fa5017178501b0d296053",
+      "note": "human voice shifted; screen-only crop"
+    },
+    "video/zaoling_showcase_hybrid_draft_20261228.mp4": {
+      "sha256": "7d71999d52b5ed6a424c111487e975eec00e5572f58ee6536a9a7b6267489a6d",
+      "note": "rebuilt with anonymized shots 03/04a_alert/04b/05/07c"
+    },
+    "video/zaoling_real_footage_preview_draft_20261227.mp4": {
+      "note": "legacy draft; audio pitch-shifted in place, video stream unchanged"
+    },
+    "final/zaoling-showcase-vxo-audit-20261228/final.mp4": {
+      "note": "legacy audit snapshot; audio pitch-shifted in place, video stream unchanged; report SHA refers to pre-anon"
+    },
+    "final/zaoling-showcase-vxo-audit-20261228/zaoling_showcase_30microbeats_web.mp4": {
+      "note": "legacy audit snapshot; audio pitch-shifted in place"
+    },
+    "final/zaoling-showcase-vxo-audit-20261228/zaoling_showcase_30microbeats_web360.mp4": {
+      "note": "legacy audit snapshot; audio pitch-shifted in place"
+    },
+    "video/shots/04b_danger_push.mp4": {
+      "sha256": "eac0a7e8695221188e3b5c112b53b31b641b3efc434bede4c1bd4a6f344dfb71",
+      "note": "phone-screen crop (no hand, no personal avatar, no phone/token); original human narration dropped → silent track; 8.0s"
+    },
+    "assets/demo/phone_push_danger_20261230.jpg": {
+      "note": "still from 04b danger push (phone screen only)"
+    },
+    "video/zaoling_showcase_20261230_final.mp4": {
+      "sha256": "ecaf20c8dec11da28dfb8b4f13f8d3fda50f31b1da3e07b620cd8b9a5484e042",
+      "note": "final non-draft rebuild 2026-12-30: s05a=04a_danger_board, s05b=04b_danger_push, s05c=05_danger_ack; anonymized shots; s05b silent/cropped screen only"
+    }
   },
   "not_modified_explained": {
     "video/shots/02.mp4": "板端巡检屏与板端合成语音（自动巡检/马上开始巡检），无真人语音；如后续证实有真人声需同样变调。",

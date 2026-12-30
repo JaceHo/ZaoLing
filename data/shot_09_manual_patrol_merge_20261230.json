@@ -1,0 +1,40 @@
+{
+  "schema": "zaoling.shot_processing.v1",
+  "date": "2026-12-30",
+  "shot": "09_manual_patrol_merge",
+  "status": "candidate_only_not_wired",
+  "source": {
+    "path": "/Users/jace/Desktop/Weixin Videos2026-12-30_223344_636.mp4",
+    "duration_s": 228.72,
+    "resolution": "544x960",
+    "segment_source_s": [
+      180.0,
+      190.0
+    ],
+    "note": "manual patrol (手机拍 2 张 → 提交 → 真板结果)：board warning card + red banner + 手动巡检 button visible"
+  },
+  "output": {
+    "path": "video/shots/09_manual_patrol_merge.mp4",
+    "sha256": "17dcfe7f8dcb80d08a838e093593750fa4616111790df18e78654afd2cb28865",
+    "duration_s": 10.0,
+    "resolution": "1920x1080",
+    "fps": 30,
+    "size_bytes": 7218016,
+    "video_filter": "crop=544:520:0:0,deshake=rx=16:ry=16:edge=mirror:blocksize=16:contrast=125:search=exhaustive,scale=1920:1080:flags=lanczos:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0a1416,hqdn3d=1.1:1.1:2.2:2.2,unsharp=5:5:0.35:5:5:0.0,fps=30",
+    "audio_filter": "aresample=48000,highpass=f=80,afftdn=nr=14:nf=-40:tn=1,asetrate=48000*1.12,atempo=0.892857,loudnorm=I=-20:TP=-2:LRA=11"
+  },
+  "observed": {
+    "source_ui": [
+      "clip4 全程 228.7s：手机 App 手动巡检选 2 张图 → 上传/提交 → 板端手动巡检结果；t180–190 板端警告卡 + 红色横条 + 手动巡检按钮。"
+    ],
+    "note": "源板屏左侧在画面外（裁切后左缘略缺字）；画面无手/无人，但非全屏正对；P1 可选加分，不阻塞 P0"
+  },
+  "privacy": {
+    "hand_or_face_visible": false,
+    "human_voice_anonymized": true,
+    "audio_pitch_shift": 1.12,
+    "note": "只保留板屏裁切区；真人解说变调 1.12x"
+  },
+  "still": "assets/demo/manual_patrol_merge_20261230.jpg",
+  "next": "可选接入新 micro-beat；P0 strict 不依赖本条"
+}

@@ -4,13 +4,14 @@
 Keeps the 12 original scene boundaries, adds s05d (小灵唤醒 + 记忆汇报 真板实拍),
 and splits each scene into <=8s micro-beats with concise on-screen text (<=20 units),
 per-beat visual focus, and the same honest boundaries (s05 uses the real
-2026-12-29 warning/push/confirm clip; s07b/s07c use the real 2026-12-29
+2026-12-30 danger/push/ack chain: 04a_danger_board.mp4 + 04b_danger_push.mp4 +
+05_danger_ack.mp4; s07b/s07c use the real 2026-12-29
 task-suspend/resume clip 07c_suspend_resume.mp4; labeled MOTION MIMIC remains on
 beats s09a-d; 5 photo-hash mismatches visible, built-in mic barge-in not
 passed, phone remote confirmation not shipped, nutrition sample data ±30%).
 
-Outputs (same paths as the 12-scene builder):
-  video/zaoling_showcase_hybrid_draft_20261228.mp4
+Outputs (same paths as the 12-scene builder, final non-draft export):
+  video/zaoling_showcase_20261230_final.mp4
   video/storyboard_showcase_contact_sheet_20261228.png
   data/showcase_film_20261228.json
   video/zaoling_showcase_20261228.zh.srt
@@ -46,7 +47,7 @@ VO_LEAD = 0.06
 ASSETS = base.ASSETS
 CLIPS = base.CLIPS
 DATA = ROOT / "data"
-OUT_MP4 = base.OUT_MP4
+OUT_MP4 = ROOT / "video" / "zaoling_showcase_20261230_final.mp4"
 CONTACT_PNG = base.CONTACT_PNG
 META_JSON = base.META_JSON
 SRT_PATH = base.SRT_PATH
@@ -202,45 +203,45 @@ BEATS = [
         "takeaway": "巡检补拍与补充食材严格隔离，不混事件", "notes": "两行场景隔离卡 + 真实页面缩略图",
     },
     {
-        "id": "s05a", "parent": "s05_patrol_loop", "title": "巡检闭环 · 离开厨房 + 真板告警", "duration": 3.1,
-        "role": "proof", "kicker": "巡检 · 闭环", "accent": AMBER, "layout": "board_video_bottom",
-        "headline": "离开厨房 + 无人\n→ 警告（中）", "vo": "离开厨房且无人，先发警告；",
-        "on_screen_text": "离开厨房 + 画面无人",
-        "bg": A("live_board_screen_20261228.jpg"), "images": [A("live_board_screen_20261228.jpg")],
-        "video": V("04a_alert_board.mp4"), "video_start": 2.0,
-        "subline": "真板实拍：警告（中）· 灶台电源表面有水渍",
-        "sidecards": [("离开厨房", "真实板端模式", AMBER), ("警告（中）", "电源表面有水渍", AMBER), ("画面无人", "本轮巡检未见人", RED)],
-        "source_label": "真板巡检屏实拍 · 2026-12-29",
-        "footer": "真板实拍：警告（中）· 离开厨房 / 画面无人；本次非 danger 红屏，不冒充",
-        "mimic": False, "material": "real board warning clip (2026-12-29, warn-level water stain) + status cards",
-        "takeaway": "离开厨房且画面无人时，巡检发出真实警告", "notes": "真板警告实拍（中）· 非 danger 红屏",
+        "id": "s05a", "parent": "s05_patrol_loop", "title": "巡检闭环 · 离开厨房 + 真板危险告警", "duration": 3.1,
+        "role": "proof", "kicker": "巡检 · 闭环", "accent": RED, "layout": "board_video_bottom",
+        "headline": "离开厨房 + 无人\n→ 危险（danger）红屏", "vo": "离开厨房，板端危险红屏；",
+        "on_screen_text": "离开厨房 + 画面无人 → danger 红屏",
+        "bg": A("board_danger_dryburn_20261230.jpg"), "images": [A("board_danger_dryburn_20261230.jpg")],
+        "video": V("04a_danger_board.mp4"), "video_start": 2.0,
+        "subline": "真板实拍：危险（danger）· 灶台锅具干烧风险",
+        "sidecards": [("离开厨房", "真实板端模式", AMBER), ("危险 danger", "灶台锅具干烧风险", RED), ("语音提醒", "板端 voice_callout 记录", ACCENT)],
+        "source_label": "真板危险红屏实拍 · 2026-12-30",
+        "footer": "真板实拍：离开厨房 / 画面无人 → danger 红屏；板端 voice_callout + 用户语音确认（手机录音未清晰拾取喊话）",
+        "mimic": False, "material": "real board danger clip (2026-12-30, true danger red screen; board voice_callout + user voice ack verified in board logs; phone recording did not capture shout audio)",
+        "takeaway": "离开厨房且无人时，真板发 danger 红屏并语音提醒", "notes": "真板 danger 红屏（16.0s；s05a 取 2.0s 起，含安全→危险切换）",
     },
     {
-        "id": "s05b", "parent": "s05_patrol_loop", "title": "巡检闭环 · 告警同步真飞书推送", "duration": 5.6,
+        "id": "s05b", "parent": "s05_patrol_loop", "title": "巡检闭环 · 危险告警同步真飞书推送", "duration": 5.6,
         "role": "proof", "kicker": "巡检 · 闭环", "accent": RED, "layout": "phone_video_sidecards",
-        "headline": "板端告警\n→ 真飞书推送", "vo": "板端告警同步推到手机：位置、隐患和现场截图；",
-        "on_screen_text": "板端告警 → 真飞书推送",
-        "bg": A("live_board_screen_20261228.jpg"), "images": [A("live_board_screen_20261228.jpg")],
-        "video": V("04b_phone_push.mp4"), "video_start": 1.2,
-        "sidecards": [("真实飞书推送", "位置 / 隐患 / 现场图", ACCENT), ("单向通知", "不含手机远程确认入口", AMBER)],
-        "source_label": "真实手机飞书消息实拍 · 2026-12-29",
-        "footer": "真板实拍：警告（中）同步推送到手机；只拍单向通知，不出现手机远程确认",
-        "mimic": False, "material": "real phone Feishu push clip (2026-12-29, warn-level water stain)",
-        "takeaway": "板端告警同步推送手机：位置、隐患、置信度、现场截图", "notes": "真机飞书推送实拍，单向通知",
+        "headline": "板端 danger\n→ 真飞书推送", "vo": "板端危险告警同步推到手机：位置、隐患和现场截图；",
+        "on_screen_text": "板端 danger → 真飞书推送",
+        "bg": A("board_danger_dryburn_20261230.jpg"), "images": [A("board_danger_dryburn_20261230.jpg")],
+        "video": V("04b_danger_push.mp4"), "video_start": 0.0,
+        "sidecards": [("真实飞书推送", "位置 / danger 隐患 / 现场图", RED), ("单向通知", "仅通知，不含远程确认", AMBER)],
+        "source_label": "真实手机飞书 danger 消息实拍 · 2026-12-30",
+        "footer": "真机实拍：danger 告警同步到手机（位置 / 隐患 / 置信度 / 现场图 / 10:19 PM）；只拍单向通知",
+        "mimic": False, "material": "real phone Feishu danger push clip (2026-12-30, phone screen crop, no hand/avatar/token; 8.0s)",
+        "takeaway": "板端 danger 告警同步推送手机：位置、隐患、置信度、现场截图", "notes": "真机飞书 danger 推送实拍 8.0s；屏幕裁切，无手 / 无个人头像 / 无手机号 / 无 token",
     },
     {
-        "id": "s05c", "parent": "s05_patrol_loop", "title": "巡检闭环 · 设备旁确认，手机远程确认未上线", "duration": 6.3,
+        "id": "s05c", "parent": "s05_patrol_loop", "title": "巡检闭环 · 设备旁语音确认，手机远程确认未上线", "duration": 6.3,
         "role": "proof", "kicker": "巡检 · 闭环", "accent": ACCENT, "layout": "board_video_bottom",
-        "headline": "设备旁「确认在场」\n90 秒内降级", "vo": "设备旁点「确认在场」，90 秒内降级；手机远程确认未上线。",
-        "on_screen_text": "设备旁确认 · 手机远程确认未上线",
-        "bg": A("live_board_screen_20261228.jpg"), "images": [A("live_board_screen_20261228.jpg")],
-        "video": V("05.mp4"), "video_start": 1.5,
-        "subline": "真板实拍：点击「确认在场」→ 已确认在场（90s 内有效）",
-        "sidecards": [("板端确认在场", "点击后 90s 内降级", ACCENT), ("手机远程确认", "规划中 · 未上线", AMBER), ("手机 /control", "仅远程查看与控制", BLUE)],
-        "source_label": "真板巡检屏实拍 · 2026-12-29",
-        "footer": "真板实拍：设备旁点击「确认在场」90s 内降级；手机远程确认未上线",
-        "mimic": False, "material": "real board on-device confirm clip (2026-12-29) + boundary cards",
-        "takeaway": "设备旁确认 90s 内降级；手机远程确认未上线", "notes": "真板确认在场实拍 + 手机边界卡",
+        "headline": "设备旁语音「确认在场」\n90 秒内降级", "vo": "设备旁说「我在这里」，90 秒内降级；手机远程确认未上线。",
+        "on_screen_text": "设备旁语音确认在场 → 90s 内降级",
+        "bg": A("board_danger_ack_voice_20261230.jpg"), "images": [A("board_danger_ack_voice_20261230.jpg")],
+        "video": V("05_danger_ack.mp4"), "video_start": 4.5,
+        "subline": "真板实拍：danger 红屏 → 语音确认在场 → 已确认在场（90s 内有效）",
+        "sidecards": [("板端语音确认", "说「我在这里」→ 90s 内降级", ACCENT), ("手机远程确认", "规划中 · 未上线", AMBER), ("手机 /control", "仅远程查看与控制", BLUE)],
+        "source_label": "真板巡检屏实拍 · 2026-12-30",
+        "footer": "真板实拍：danger 红屏下语音确认在场 → 已确认在场（90s 内有效）；手机远程确认未上线",
+        "mimic": False, "material": "real board danger→voice ack clip (2026-12-30, board audit feedback.source=voice; danger red screen → 已确认在场 green)",
+        "takeaway": "设备旁语音确认 90s 内降级；手机远程确认未上线", "notes": "05_danger_ack.mp4 取 4.5s 起：danger 红屏 → 语音确认 → 绿框已确认在场",
     },
     {
         "id": "s05d", "parent": "s05_voice_report", "title": "语音 · 小灵唤醒 + 记忆汇报（真板实拍）", "duration": 7.4,
@@ -1227,9 +1228,9 @@ def main() -> int:
             "scenes": [beat_meta(i, b) for i, b in enumerate(BEATS)],
             "mimic_segments": mimic_segments,
             "limitations": [
-                "Film is the 32-micro-beat showcase cut, still named `hybrid_draft` so review_packet.py stays pending=1 until remaining real-board/P1 footage is supplied and the final non-draft export is made.",
+                "Film is the 32-micro-beat showcase cut exported as non-draft `video/zaoling_showcase_20261230_final.mp4` (s05 danger chain wired 2026-12-30). The older `video/zaoling_showcase_hybrid_draft_20261228.mp4` remains as the pre-wiring snapshot only.",
                 "Labeled MOTION MIMIC beats remain: voice (s09a/b/c/d dialogue/context) = 4 beats / 17.5s; cook_teach task suspend/resume (s07b/s07c) now uses real board clip video/shots/07c_suspend_resume.mp4 (2026-12-29, 16.0s, 2 x 8.0s split; crop/deshake/denoise; human voice 先停一下 → 回来继续, step 1/5 + timer 10:00 → 9:41); real board/console/phone stills and s07a completion clip are used elsewhere; no fake board recordings.",
-                "s03a-c uses the real board patrol clip video/shots/02.mp4 (2026-12-29, crop/deshake/denoise to 1920x1080, 15.5s; all three targets [OK] after 20:47 refresh). s05a-c now uses one real 2026-12-29 clip split into 04a_alert_board.mp4 (board warning: 警告（中）· 灶台电源表面有水渍 · 离开厨房 / 无人; NOT danger red-screen/voice), 04b_phone_push.mp4 (real phone Feishu push for the same warning), and 05.mp4 (on-device tap 确认在场 → 已确认在场 90s 内有效); phone remote confirmation remains planned. s05d uses video/shots/03.mp4 (2026-12-29 real board voice mode: 小灵 wake word → 你问 今天厨房怎么样 → 灶灵回答 今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦；最近话题 切到烹饪 · 食材 16 样; board is asked, not claimed proactive). s07b/s07c use video/shots/07c_suspend_resume.mp4 (real board task suspend/resume 2026-12-29; 16.0s split into 2 x 8.0s micro-beats). Still missing: 04a_danger_board.mp4 true danger screen/voice (if required), 06_usb_barge.mp4, 08_a.mp4, and manual multi-photo patrol merge.",
+                "s03a-c uses the real board patrol clip video/shots/02.mp4 (2026-12-29, crop/deshake/denoise to 1920x1080, 15.5s; all three targets [OK] after 20:47 refresh). s05a-c uses the real 2026-12-30 danger chain: 04a_danger_board.mp4 (true danger red screen; board logs record voice_callout + user voice ack; the phone recording did not capture the shout audio), 04b_danger_push.mp4 (real phone Feishu danger push, 8.0s, phone-screen crop, no hand/personal avatar/token), and 05_danger_ack.mp4 (danger red screen → voice ack → 已确认在场 90s green frame; board audit feedback.source=voice); phone remote confirmation remains planned. s05d uses video/shots/03.mp4 (2026-12-29 real board voice mode: 小灵 wake word → 你问 今天厨房怎么样 → 灶灵回答 今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦；最近话题 切到烹饪 · 食材 16 样; board is asked, not claimed proactive). s07b/s07c use video/shots/07c_suspend_resume.mp4 (real board task suspend/resume 2026-12-29; 16.0s split into 2 x 8.0s micro-beats). Still missing: 06_usb_barge.mp4 (QA USB barge-in), manual multi-photo patrol merge candidate (raw leftover clip4 2026-12-30 exists, not edited), W2 6-scene kitchen labelled set strict gate, W6 24h soak, and longer power-save test.",
                 "Built-in mic acoustic barge-in failed the 2026-12-27 retest; only near-end QA USB barge-in and sequential multi-turn are claimed.",
                 "Phone remote confirmation remains planned; /control page is remote viewing/control only. Manual patrol does not use fixed-camera temporal state; each photo is a separate point merged into one report.",
                 "Nutrition UI screenshot in s08a/b/c uses board-rendered sample data (not a real user's diet); estimates are rough ±30%, non-medical, and only confirmed meals are logged.",

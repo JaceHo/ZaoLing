@@ -2,7 +2,7 @@
   "schema": "zaoling.shot_processing.v1",
   "date": "2026-12-30",
   "shot": "04a_danger_board",
-  "status": "candidate_only_not_wired",
+  "status": "wired_s05a",
   "source": {
     "path": "/Users/jace/Desktop/Weixin Videos2026-12-30_214730_293.mp4",
     "duration_s": 154.899667,
@@ -34,7 +34,7 @@
       "2026-12-30 21:42:21 round danger 灶台锅具干烧风险; feedback.voice=巡检发现 1 处需要留意：灶台锅具干烧风险。",
       "2026-12-30 21:42:25 verify"
     ],
-    "voice_note": "现场板端确实执行了 voice_callout 并播放危险语音（板端 events/audit 有记录，用户现场也确认听到并做了语音确认）；但这条微信录像 70–76s 音轨只有约 -44dB 底噪，手机麦克风没有把喊话拾取进去。准确说法是“喊话已发生、录像音轨没录清”，不是“板子没喊”。",
+    "voice_note": "板端 events/audit 记录 voice_callout 与反馈语音；用户现场确认已听到并用语音确认。手机录像 70–76s 音轨只有约 -44dB 底噪，喊话没有被录进来；成片同时在画面侧卡注明“板端 voice_callout 记录”。",
     "board_voice_callout_verified": true,
     "voice_audible_in_phone_recording": false,
     "board_voice_evidence": [
@@ -49,12 +49,10 @@
     "hand_or_face_visible": false,
     "note": "源录像有真人讲解声，已变调匿名化；只保留屏幕裁切区域。"
   },
-  "why_not_wired": [
-    "手机录像音轨未拾取到可听喊话（板端日志 voice_callout + 用户现场确认可证喊话已发生；若评审接受日志/屏幕红条作为喊话证据，本条可视作已满足，否则补近距离响度版）",
-    "04b danger 手机推送仍缺；若直接替换 s05a，会出现 danger 板端配 warn 推送的口径冲突"
-  ],
+  "why_not_wired": [],
   "stills": [
     "assets/demo/board_danger_dryburn_20261230.jpg"
   ],
-  "next": "补拍可听喊话（或重新用能收到板端扬声器的机位录制）后接入 s05b，并重跑 review_packet.py --strict"
+  "next": "已接入终稿；重跑 review_packet.py --strict",
+  "wired": "04a_danger_board.mp4"
 }

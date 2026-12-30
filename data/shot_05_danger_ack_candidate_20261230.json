@@ -2,13 +2,16 @@
   "schema": "zaoling.shot_processing.v1",
   "date": "2026-12-30",
   "shot": "05_danger_ack",
-  "status": "candidate_only_not_wired",
+  "status": "wired_s05c",
   "source": {
     "path": "/Users/jace/Desktop/Weixin Videos2026-12-30_214730_293.mp4",
     "duration_s": 154.899667,
     "resolution": "544x960",
     "fps": 30,
-    "segment_source_s": [88.0, 110.0]
+    "segment_source_s": [
+      88.0,
+      110.0
+    ]
   },
   "output": {
     "path": "video/shots/05_danger_ack.mp4",
@@ -38,9 +41,10 @@
     "audio_pitch_shift": 1.12,
     "hand_or_face_visible": false
   },
-  "why_not_wired": [
-    "同一次现场的真实 danger 手机推送 04b 仍缺，s05b 暂保留 warn 推送；直接接 05 danger 会让 s05 三段口径不一致"
+  "why_not_wired": [],
+  "stills": [
+    "assets/demo/board_danger_ack_voice_20261230.jpg"
   ],
-  "stills": ["assets/demo/board_danger_ack_voice_20261230.jpg"],
-  "next": "补齐 04b danger 推送后，把 s05a/s05b/s05c 同步替换为 04a_danger_board / 04b_danger_push / 05_danger_ack"
+  "next": "已接入终稿；重跑 review_packet.py --strict",
+  "wired": "05_danger_ack.mp4"
 }

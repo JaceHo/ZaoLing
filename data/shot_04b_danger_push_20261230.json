@@ -1,0 +1,57 @@
+{
+  "schema": "zaoling.shot_processing.v1",
+  "date": "2026-12-30",
+  "shot": "04b_danger_push",
+  "status": "wired_s05b",
+  "source": {
+    "path": "/Users/jace/Desktop/Weixin Videos2026-12-30_222659_518.mp4",
+    "duration_s": 43.9,
+    "resolution": "720x1280",
+    "fps": 30,
+    "codec": "h264/aac",
+    "segment_source_s": [
+      40.0,
+      43.85
+    ],
+    "note": "close-up phone Feishu danger message; hands/avatar avoided by crop + time window"
+  },
+  "output": {
+    "path": "video/shots/04b_danger_push.mp4",
+    "sha256": "eac0a7e8695221188e3b5c112b53b31b641b3efc434bede4c1bd4a6f344dfb71",
+    "duration_s": 8.0,
+    "resolution": "1080x1544",
+    "fps": 30,
+    "size_bytes": 4898793,
+    "video_filter": "crop=720:1030:0:200,deshake=rx=16:ry=16:edge=mirror:blocksize=16:contrast=125:search=exhaustive,scale=1080:1544:flags=lanczos,hqdn3d=1.1:1.1:2.2:2.2,unsharp=5:5:0.35:5:5:0.0,setpts=2.078*PTS,fps=30",
+    "audio": "silent anullsrc track (original human narration dropped; no real-person voice)"
+  },
+  "observed": {
+    "source_ui": [
+      "40.0–43.85s 手机 chat 近景：灶灵·巡检告警 / bot 10:19 PM / 位置：厨房 / 隐患：风险danger：离开厨房期间无人看管，灶台仍热（视觉判断，非实测温度）/ 置信度：高 / 请及时查看。+ 灶台现场图"
+    ],
+    "message_check": {
+      "sender": "灶灵·巡检告警",
+      "time": "10:19 PM",
+      "location": "厨房",
+      "hazard": "风险danger：离开厨房期间无人看管，灶台仍热（视觉判断，非实测温度）",
+      "confidence": "高"
+    },
+    "hand_or_person": "none in output crop",
+    "personal_avatar": "none in output crop (generic bot icon only)",
+    "phone_or_token": "none"
+  },
+  "privacy": {
+    "human_voice_present": false,
+    "human_face_or_hand_visible": false,
+    "personal_avatar_visible": false,
+    "phone_number_or_token_visible": false,
+    "note": "crop x=0 y=200 w=720 h=1030; 只保留手机消息屏；原始解说音轨丢弃（静音轨）；慢放到 8.0s"
+  },
+  "why_wired": [
+    "补齐 F5 真实手机收到 danger 推送（非 warn）；单向通知，无手机确认"
+  ],
+  "stills": [
+    "assets/demo/phone_push_danger_20261230.jpg"
+  ],
+  "next": "已接 s05b；重渲 final 并跑 review_packet.py --strict"
+}
