@@ -1,0 +1,80 @@
+{
+  "schema": "zaoling.shot_processing.v1",
+  "date": "2026-12-30",
+  "shot": "08_a",
+  "source": {
+    "path": "/Users/jace/Desktop/Weixin Videos2026-12-30_213048_062.mp4",
+    "sha256": "b6d078948f28337667f2a8eb138048d3c9a93d938d08732faf6a972031038390",
+    "duration_s": 105.966,
+    "resolution": "720x1280",
+    "fps": 30,
+    "codec": "h264/aac mono",
+    "size_bytes": 33676665,
+    "note": "手机竖屏翻拍 PHILIPS 显示器上的 live 管理台；录屏前已清理 2026-12-29 远程控制测试记录与 0 字节照片记录（见 data/cook_cleanup_report.json）"
+  },
+  "output": {
+    "path": "video/shots/08_a.mp4",
+    "sha256": "ceb6701e9a49053944f5d84db8e13ae77f621974e8fb2ea57d543635811755ee",
+    "duration_s": 9.933333,
+    "frames": 298,
+    "resolution": "1920x1080",
+    "fps": 30,
+    "codec": "h264/aac mono 48k",
+    "size_bytes": 11563061,
+    "segments_source_s": [
+      {"start_s": 95.8, "end_s": 97.3, "duration_s": 1.5, "output_start_s": 0.0, "content": "清理后管理台概览：带图证据 911/1312；照片校验 911/911（缺失 0·不一致 0）；哈希链 OK·1312 条记录逐条校验通过；照片证据 911/911 通过 SHA-256 校验；复核时间 2026-12-30 21:27:30·链 1312 条 OK"},
+      {"start_s": 70.9, "end_s": 71.833, "duration_s": 0.933, "output_start_s": 1.5, "content": "「恢复挂起任务 · 玉米炒虾仁」详情弹层（#1229 / 2026-12-29 23:07:30）标题与现场锅具照片"},
+      {"start_s": 73.0, "end_s": 75.0, "duration_s": 2.0, "output_start_s": 2.433, "content": "详情字段：验证截图 SHA-256 校验通过；事件类型 做菜·task_resume；菜名 玉米炒虾仁；步骤 2/5；触发方式 voice；动作 task_resume；记录哈希 / 前一条哈希 / 截图声明哈希"},
+      {"start_s": 82.8, "end_s": 88.3, "duration_s": 5.5, "output_start_s": 4.433, "content": "查看原始元数据 JSON：verified=state_ok、ok=true、method=state_ok、before(cook_active=false,stack=0,expected_idx=2)；随后变为 after(cook_active=true,idx=2,stack=0) 与 evidence(action=task_resume,task_id=d3816fe7,expected_idx=2)"}
+    ],
+    "video_processing": "SIFT+RANSAC 逐帧相似变换稳定（参考帧锁屏面内容）→ 旋转校平（约 1.5°–3.9°）→ 16:9 裁切去掉浏览器栏/ Dock / 显示器边框 / 桌面线材 → Lanczos 放大 1920x1080 → hqdn3d 轻度降噪 + 轻微 eq 提对比/亮度 + unsharp 0.45 锐化",
+    "audio_processing": "源片音量近乎静音且无有效人声；输出为 48kHz 单声道静音 AAC 轨，避免手机翻拍环境底噪；成片旁白/配乐由成片音轨混音覆盖"
+  },
+  "observed": {
+    "source_ui": [
+      "概览：带图证据 911/1312；照片校验 911/911（缺失 0 / 不一致 0）；复核进度 1 条（待复核 1311 / 已复核 1）；今日巡检 57 条",
+      "复核时间 2026-12-30 21:27:30 · 链 1312 条 OK",
+      "检查项：哈希链 OK · 1312 条记录逐条校验通过（通过）；照片证据 911/911 通过 SHA-256 校验（通过）；327/331 轮巡检带有效截图·风险巡检 221 次（带截图不全）；352/364 条烹饪事件带有效截图（带截图不全）；单文件 HTML/复盘 CSV/Markdown（通过）",
+      "详情 #1229 2026-12-29 23:07:30「恢复挂起任务 · 玉米炒虾仁」：验证截图 SHA-256 校验通过；事件类型 做菜·task_resume；菜名 玉米炒虾仁；步骤 2/5；触发方式 voice；动作 task_resume；记录哈希 6703be9fd1b27fefe294e5229a1799c6de076fea2728093fb97babb69bb5492",
+      "原始元数据 JSON：dish=玉米炒虾仁；idx=2；total=5；via=voice；source=ambient；text=回来继续。；action_id=task-d3816fe7；verify.verified=state_ok；verify.ok=true；verify.method=state_ok；verify.before={cook_active:false,stack:0,expected_idx:2}；verify.after={cook_active:true,idx:2,stack:0}；verify.evidence={action:task_resume,task_id:d3816fe7,expected_idx:2}"
+    ],
+    "cleanup_state_before_recording": {
+      "audit_total": 1312,
+      "audit_chain_ok": true,
+      "photo_ok": 911,
+      "photo_total": 911,
+      "photo_missing": 0,
+      "photo_mismatch": 0,
+      "report": "data/cook_cleanup_report.json"
+    }
+  },
+  "stills": [
+    {
+      "path": "assets/demo/admin_evidence_overview_20261230.jpg",
+      "sha256": "77d358e00c56662f7c4c89d6678e85bb2dad9a20bc89843cb54c569d6b1b91fd",
+      "taken_at_in_08_a_s": 0.4,
+      "content": "清理后概览：带图证据 911/1312；照片 911/911；哈希链 OK·1312 条；复核时间 2026-12-30 21:27:30"
+    },
+    {
+      "path": "assets/demo/admin_evidence_verify_20261230.jpg",
+      "sha256": "7466d5a3dc053d822164117a269fa94fa730c0b5d0759d27490a575d243da4b8",
+      "taken_at_in_08_a_s": 6.2,
+      "content": "恢复挂起任务 #1229 原始元数据 JSON：verify.verified=state_ok、ok=true、method=state_ok、before.cook_active=false、action_id=task-d3816fe7"
+    },
+    {
+      "path": "assets/demo/admin_evidence_after_20261230.jpg",
+      "sha256": "71cf341c36c0c830ee4707163240ace403493695f1b3ad13840e5e452aab1366",
+      "taken_at_in_08_a_s": 8.6,
+      "content": "恢复挂起任务 #1229 原始元数据 JSON 后半：after.cook_active=true、idx=2、stack=0；evidence.action=task_resume、task_id=d3816fe7、expected_idx=2"
+    }
+  ],
+  "wired_into": null,
+  "not_claimed": [
+    "不是电脑原生录屏；源片是手机误拍显示器，已裁切/去抖/校平/去 Dock·桌面与边框；并未改动任何 UI 文本或哈希",
+    "不是「点刷新复核按钮」的连续操作证据；画面显示的是 2026-12-30 21:27:30 复核后的 live 页面快照与详情展开",
+    "展示的是 meta.verify 的 state_ok 动作验证记录（task_resume #1229），不宣称该条是 ack 记录，也不把 ack 与 state_ok 混写",
+    "不证明 true danger 红屏/喊话（F5），也不改变 W2/W6/省电/内置麦声学打断等其它缺口状态",
+    "画面中复核进度为待复核 1311 / 已复核 1，是管理台人工复核标记（audit_reviews.json）状态，不代表哈希链或照片校验失败；哈希链与照片校验均为通过",
+    "截到的是管理台 live 页面中清理后的 1312 条记录/911 张照片校验通过状态；未清理前的 5 条照片不一致不在这段素材中"
+  ]
+}
