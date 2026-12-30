@@ -1,0 +1,134 @@
+{
+  "schema": "zaoling.w2_device_records_audit.v1",
+  "generated_at": "2026-12-30T21:12:43+08:00",
+  "source": {
+    "where": "board /maixapp/zaoling/data/audit.jsonl + audit_photos/ (read-only local snapshot)",
+    "span_local": [
+      "2026-12-21 20:46:01",
+      "2026-12-30 20:20:07"
+    ],
+    "records_total": 1388,
+    "patrol_records": 960,
+    "patrol_actions": {
+      "round": 331,
+      "remote_toggle": 261,
+      "verify": 123,
+      "remote_tap": 99,
+      "mode_switch": 86,
+      "remote_voice": 22,
+      "mode_toggle": 19,
+      "remote_mode": 8,
+      "remote_blocked": 5,
+      "ack": 5,
+      "remote_settings": 1
+    },
+    "unique_photo_refs": 553,
+    "valid_640x480_jpeg": 552,
+    "invalid_jpeg": 1,
+    "round_photos": 327,
+    "verify_photos": 123,
+    "round_risk_counts": {
+      "safe": 110,
+      "warn": 150,
+      "unknown": 41,
+      "danger": 30
+    },
+    "real_kitchen_window_since_20261226": {
+      "rounds": 325,
+      "risk_counts": {
+        "safe": 105,
+        "warn": 150,
+        "unknown": 40,
+        "danger": 30
+      },
+      "target_unknown_rate": 0.1077,
+      "note": "板端 VLM 运行统计，不是人工 6 场景标签精度"
+    }
+  },
+  "w2_candidate_set": {
+    "manifest": "video/w2_frames/manifest.csv",
+    "photos_dir": "video/w2_frames",
+    "raw_photos_public": false,
+    "rows": 53,
+    "per_scene": {
+      "空灶": 6,
+      "沸腾蒸汽": 0,
+      "明火离人": 12,
+      "人进出": 12,
+      "弱光逆光": 12,
+      "水槽线缆干扰": 11
+    },
+    "requirements": {
+      "per_scene_min": 10,
+      "total_min": 60,
+      "image": "640x480 JPEG",
+      "fields": [
+        "file",
+        "scene",
+        "expected_risk",
+        "expected_targets",
+        "note"
+      ]
+    },
+    "validator": {
+      "schema": "zaoling.w2_kitchen_dataset_audit.v1",
+      "run_at": "2026-12-30T21:12:14+08:00",
+      "status": "INCOMPLETE",
+      "ok": false,
+      "errors": [
+        "场景「空灶」仅 6 帧，要求 ≥10 帧",
+        "场景「沸腾蒸汽」仅 0 帧，要求 ≥10 帧",
+        "合计仅 53 帧，要求 ≥60 帧"
+      ],
+      "warnings": []
+    }
+  },
+  "protocol_audit": {
+    "structural_verdict": "INCOMPLETE",
+    "scenes_with_ge_10": [
+      "明火离人",
+      "人进出",
+      "弱光逆光",
+      "水槽线缆干扰"
+    ],
+    "scene_shortfalls": {
+      "空灶": {
+        "have": 6,
+        "need": 10,
+        "missing_min": 4
+      },
+      "沸腾蒸汽": {
+        "have": 0,
+        "need": 10,
+        "missing_min": 10
+      }
+    },
+    "minimum_new_frames": 14,
+    "recommended_new_frames": 24,
+    "continuity": {
+      "round_photo_interval_median_sec": 123.1,
+      "round_photo_intervals_le_5s": 1,
+      "round_photo_intervals_le_10s": 8,
+      "strict_requirement": "同一场景连续帧间隔 2–5s",
+      "verdict": "不满足（仅风险变化时有 3–4s verify 复核帧，绝大多数巡检帧间隔远超 5s）"
+    },
+    "camera_positions": {
+      "count_at_least": 2,
+      "detail": "近景灶台/锅具与广角厨房两套机位混用；不是同一原机位连续序列"
+    },
+    "label_source": "人工按画面场景标注；板端 audit risk 字段只作参考，不作为 ground truth",
+    "safety_note": "明火离人使用历史真实记录帧（画面无人、同场景相邻帧有现场人员），未为评测新制造无人看管明火。"
+  },
+  "competition_use": {
+    "can_replace_w2": false,
+    "usable_as": {
+      "supplemental_real_kitchen_evidence": true,
+      "candidate_pool_for_w2": true
+    },
+    "reason": "4/6 场景已有 ≥10 张 640×480 真实厨房帧，可做真实厨房补证/候选池；但缺空灶 ≥4 帧、沸腾蒸汽 10 帧，且历史巡检不满足同场景连续 2–5s + 固定机位，不能冒充完整 W2 标签集。",
+    "to_close": {
+      "minimal": "补拍 空灶 4–10 帧 + 沸腾蒸汽 10–12 帧，并与现有 4 场景合并后跑 scripts/w2_kitchen_eval.py 生成 READY 与 data/board_dynamic_eval_real_kitchen.json",
+      "strict_recommended": "固定机位、默认 qa、每场景 12 帧连续 2–5s（6×12=72 帧），原图 640×480 JPEG，manifest.csv 同目录；跑真板/模型预测后再填 predictions"
+    }
+  }
+}
