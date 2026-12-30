@@ -1,4 +1,4 @@
-# 灶灵 ZaoLing · 投稿缺口/复审总表（2026-12-30 23:10 CST）
+# 灶灵 ZaoLing · 投稿缺口/复审总表（2026-12-30 23:26 CST）
 
 > 对象：`/Users/jace/code/zaoling` 当前工作树。
 > 结论：**P0 F5 已闭环，`review_packet.py --strict` PASS（pending=0 / fail=0 / tests=2308）**。
@@ -17,7 +17,7 @@
 | **P1 · `08_a.mp4`** | 证据链动态展示；s10a 仍静态管理台+流程卡 | ✅ 素材已处理未接入：`08_a.mp4` 9.93s / 1080p / SHA `ceb6701e…`；手机翻拍管理台，裁切/稳像/降噪，静音无真人；s10a 尚未换 | 可选接入 s10a（需改 layout/时长，不阻塞 strict） |
 | **P1 · 手动巡检多图合并** | 可选加分：真板手动补拍/多图合并 | ✅ **已重裁干净候选**：`09_manual_patrol_merge.mp4` 8.7s / 1080×1920 / 30fps，源 `223344_636` 220.0–228.7s 手机飞书消息全屏近景（已避开 100–175s 手机操作/私人聊天）：手动巡检补拍提示 +「灶灵·巡检告警」位置厨房 / 隐患：电源插座及插排靠近水槽，存在进水漏电风险 / 置信度中 / 画面中未见人 / 建议插排移离水槽或加防水盒 / 请及时查看 + 水槽现场图；crop=350:640:25:170（避开顶部头像和右侧手）+ 去抖/降噪/锐化；无手、无个人头像、无手机号/token；人声变调 1.12×；源屏有反光 | **可选**：可直接作单独材料或按需接入新 beat；主成片 175.9s 已封版且 strict PASS，不塞新拍；若要电影级正对全屏可再补拍手机/板端结果 ≥8–10s |
 | **终评 W2 · 真实厨房 6 场景** | 终评最高性价比；严格协议需固定机位 | 🟡 **仍 71 帧 READY 但严格不达标，不能 wire 成严格 W2**：空灶 12 / 沸腾 12 / 明火离人 12 / 人进出 12 / 弱光 12 / 水槽 11；`predictions.status=NOT_RUN`；问题仍在 round 间隔中位 123.1s（非连续 2–5s）、两套机位、沸腾无白色蒸汽云、1 帧人手。**23:00 再搜**：板端 20:20 后新增 27 张 audit 照片（26 张 640×480 + 1 张手动巡检 600×800；多为干烧近景/2 张广角厨房，无空灶/沸腾连续序列）；`~/Desktop`、`~/Downloads` 及新 `213048_062` 全是板/手机/管理台录屏（`210726_734` 与 `210844_319`/`212822_699` 同大小 20,048,418B），不是松果 CAM 640×480 原图；裁剪会违反“原图不裁切” | **严格 W2 仍需固定机位重采**：默认 qa，6 类各 12 帧、同场景连续 2–5s、640×480 JPEG 原图 + manifest.csv（写清蒸汽/反光）→ 再跑 `w2_kitchen_eval.py` + predictions；当前 71 帧只能作候选池/真实厨房补证，不能冒充严格标签集 |
-| **终评 W6 · 24h soak** | 成熟度硬证；旧结果 FAIL 作废 | ❌➡️⏳ **旧轮 FAIL/作废；新 24h 已启动（运行中，不是 PASS）**：23:13 快照 3639 样本/37184s，板端最终 JSON 5399/55247.3s，restarts=1 / stale=4645 / console_failures=4 / mem_min=5.1MB。**23:07:00 用修复版采样器（md5 `3b41fccd…`，skip self/wrapper + stale 420s + 低光豁免）启动** `zaoling-soak24h-20261230.service`，App PID 177319，首样本 23:07:00 audit age 26.9s / console ok；目标 86400s，预计 **2026-12-31 23:07** 结束；`data/board_soak_24h_20261230_start.json` | **不是素材问题**：保持不部署/不重启/不切 launcher/不跑 power bench 到 12-31 23:07，结束后拉回 `board_soak_24h_20261230.json` 复核 `verdict=PASS`/duration≥24h/restarts=0/stale=0/console fail=0；当前不得写通过 |
+| **终评 W6 · 24h soak** | 成熟度硬证；旧结果 FAIL 作废 | ❌ **新 24h 已停止/作废，待 W2 拍完重起（不是 PASS）**：23:07 启动后，23:10–23:22 夜间静态巡检退避（`patrol_cadence night_static` 120→300s）+ 低光休眠期间无新 audit，旧采样器只读 `events.jsonl` 看不到 `ui_events.jsonl` 的夜间状态，记了 52 个 stale 样本；已停单元并留证 `board_soak_24h_20261230_invalid_setup_stale.jsonl`。旧轮 FAIL/作废保留。另：23:24 为测试 W2 构图预览短暂停过 launcher，现 launcher 已恢复（App PID 182268） | **先完成 W2 严格采集；之后修 `board_soak.py` 读取 `ui_events.jsonl` 的 low-light/night_static 语义并补测试，再在无部署/无拍摄窗口重起 24h**；终态需 `verdict=PASS`、≥24h、restarts=0、console fail=0、stale 0（或明确记录夜间静态豁免），当前不得写通过 |
 | **终评 · 新省电复测** | 省电不能只写 10.91s 短测 | 🟡 **已补默认参数 30/90 长测（仍非 24h、无瓦数）**：`data/board_power_retest_default30_90_20261230.json`，2026-12-30 23:04:48 完成，`loop_elapsed_s=212.87s`、2 轮、`timed_out=false`、`touch_woke=true`、`voice_woke=true`；预览 fps **3.75→1.93→0.27**；CPU busy **34.83%→27.45%→17.58%**；唤醒首帧 **触摸 563ms / 语音 621ms**（`wake_ms` 411/392ms）；旧 10.91s 短测保留；仍非 24h、无瓦数 | 默认 30/90 参数日志缺口已补；**仍缺 24h 空闲功耗/稳定性与真实瓦数**（瓦数需功率计，无功率计不写瓦数）；24h soak 正在跑，不得同时跑 power bench |
 | **隐私匿名化（全材料）** | 所有投稿材料不得出现真人可识别图像/声音 | ✅ 已处理：`03`、`04a_alert_board`、`04b_phone_push`、`05`、`07c`、`04a_danger_board`、`05_danger_ack` 人声 pitch 1.12×；`04b_danger_push` 屏裁无手无头像/静音；`09_manual_patrol_merge` 屏裁+变调；旧草稿与旧 `final/` 快照音轨已变调；终稿已重渲 | 无需提供；后续补拍带真人声按同流程（变调/静音/裁切/遮手） |
 | **终稿收口** | 去 `hybrid_draft` 名字并过 strict | ✅ `video/zaoling_showcase_20261230_final.mp4`：32 拍 / 175.875s / 1920×1080 / SHA `ecaf20c8dec11da28dfb8b4f13f8d3fda50f31b1da3e07b620cd8b9a5484e042`；`review_packet.py --strict` → **PASS · tests=2308 · pending=0 · fail=0**；旧 `hybrid_draft` 仅留历史快照 | 无需新素材；可选补 06、手动巡检、W2/W6/省电 |
@@ -43,3 +43,11 @@
 - **W6 可 wire 成“有效运行中”，不能 wire 成 PASS**：已把本地修复版 `board_soak.py` 部署到板端（旧脚本备份 `data/board_soak.py.bak-20261230`）并启动 24h；首个样本因启动时 audit 还是 22:25 的旧记录会记 stale，已清掉并等 23:06:40 新巡检写入后于 23:07:00 重新起跑，首样本 audit age=26.9s。运行期间禁止部署/重启 App、切 launcher 或跑 power bench；12-31 23:07 后拉最终 JSON。
 - **省电可 wire 成“默认参数 3.5 分钟长测”，不能 wire 成 24h/瓦数**：`scripts/board_power_bench.py` 增加 `--timeout-sec`（默认 25s，旧短测不变；本次传 360），真板默认 `idle_dim_sec=30 / idle_sleep_sec=90` 跑完 2 轮（212.87s），触摸/语音均唤醒；不涉及功率计，仍不写瓦数。
 - **未接入主成片**：以上均不影响已封版 175.875s 终稿与 strict PASS；W2/W6/省电仍按“真实缺口/运行中”披露，不冒充已通过。
+
+
+## 23:26 新增：W2 严格采集工具已就绪
+
+- 板端 `scripts/board_w2_capture.py`：固定机位、640×480 原图 JPEG（quality 90）、同场景连续 3s ×12 帧，含 6 场景标签/目标映射。
+- Mac 端 `scripts/w2_capture_session.py`：停 launcher → 拍构图预览并用 `open` 给用户确认（必须同时看到灶台+水槽）→ 逐场景提示 → 自动拉回 `video/w2_frames/strict_YYYYMMDD/` → 生成 `manifest.csv` 并校验 640×480 → finally 恢复 launcher。
+- 23:24 实测 1 帧预览：脚本输出 640×480 JPEG 正常，但当前预览满屏绿噪点、看不出灶台/水槽（需开厨房主灯并调整机位）；launcher 已恢复。`--dry-run` 通过。
+- 夜间拍摄：5 个场景开厨房主灯；弱光逆光最后拍（关灯/背光）；沸腾/明火必须成人站在画面外一步内看守，拍完立刻关火；人进出避免正脸。
