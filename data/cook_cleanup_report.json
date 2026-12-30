@@ -1,0 +1,28 @@
+{
+  "audit_before": 1388,
+  "audit_after": 1312,
+  "audit_dropped": 76,
+  "dropped_window_20261229_2222_2242": 71,
+  "dropped_zero_byte_photo_records": 5,
+  "events_before": 725,
+  "events_after": 725,
+  "events_dropped": 0,
+  "photos_removed_from_refs": 28,
+  "zero_byte_photos": 3,
+  "audit_chain": {
+    "ok": true,
+    "count": 1312,
+    "broken_at": null,
+    "reason": ""
+  },
+  "events_chain": {
+    "ok": true,
+    "count": 725,
+    "broken_at": null
+  },
+  "stamp": "20261230-212057",
+  "backup_audit": "audit.jsonl.cook-clean-20261230-212057.bak",
+  "backup_events": "events.jsonl.cook-clean-20261230-212057.bak",
+  "window": "2026-12-29 22:22:00..22:42:00 Asia/Shanghai",
+  "note": "removed remote-control test session and zero-byte-photo records; rechained; kept 23:42 state_ok records"
+}
