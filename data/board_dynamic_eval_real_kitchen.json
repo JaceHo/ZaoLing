@@ -1,0 +1,36 @@
+{
+  "schema": "zaoling.w2_kitchen_dataset_audit.v1",
+  "generated_at": "2026-12-30T21:26:53+08:00",
+  "manifest": "video/w2_frames/manifest.csv",
+  "photos_dir": "video/w2_frames",
+  "required_scenes": [
+    "空灶",
+    "沸腾蒸汽",
+    "明火离人",
+    "人进出",
+    "弱光逆光",
+    "水槽线缆干扰"
+  ],
+  "min_per_scene": 10,
+  "rows": 71,
+  "per_scene": {
+    "空灶": 12,
+    "沸腾蒸汽": 12,
+    "明火离人": 12,
+    "人进出": 12,
+    "弱光逆光": 12,
+    "水槽线缆干扰": 11
+  },
+  "missing_scenes": [],
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": []
+  },
+  "status": "READY",
+  "note": "脚本只校验标签集与入口；没有真实厨房 6 场景×≥10 帧照片时 status=INCOMPLETE，不伪造数据。",
+  "predictions": {
+    "status": "NOT_RUN",
+    "note": "尚无预测文件；需在真板/模型跑完默认巡检解析后补"
+  }
+}

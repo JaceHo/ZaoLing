@@ -1,134 +1,210 @@
 {
-  "schema": "zaoling.w2_device_records_audit.v1",
-  "generated_at": "2026-12-30T21:12:43+08:00",
-  "source": {
-    "where": "board /maixapp/zaoling/data/audit.jsonl + audit_photos/ (read-only local snapshot)",
-    "span_local": [
-      "2026-12-21 20:46:01",
-      "2026-12-30 20:20:07"
-    ],
-    "records_total": 1388,
-    "patrol_records": 960,
-    "patrol_actions": {
-      "round": 331,
-      "remote_toggle": 261,
-      "verify": 123,
-      "remote_tap": 99,
-      "mode_switch": 86,
-      "remote_voice": 22,
-      "mode_toggle": 19,
-      "remote_mode": 8,
-      "remote_blocked": 5,
-      "ack": 5,
-      "remote_settings": 1
-    },
-    "unique_photo_refs": 553,
-    "valid_640x480_jpeg": 552,
-    "invalid_jpeg": 1,
-    "round_photos": 327,
-    "verify_photos": 123,
-    "round_risk_counts": {
-      "safe": 110,
-      "warn": 150,
-      "unknown": 41,
-      "danger": 30
-    },
-    "real_kitchen_window_since_20261226": {
-      "rounds": 325,
-      "risk_counts": {
-        "safe": 105,
-        "warn": 150,
-        "unknown": 40,
-        "danger": 30
-      },
-      "target_unknown_rate": 0.1077,
-      "note": "板端 VLM 运行统计，不是人工 6 场景标签精度"
-    }
+ "schema": "zaoling.w2_device_records_audit.v1",
+ "generated_at": "2026-12-30T21:28:21+08:00",
+ "source": {
+  "where": "board /maixapp/zaoling/data/audit.jsonl + audit_photos/ (read-only local snapshot)",
+  "span_local": [
+   "2026-12-21 20:46:01",
+   "2026-12-30 20:20:07"
+  ],
+  "records_total": 1388,
+  "patrol_records": 960,
+  "patrol_actions": {
+   "round": 331,
+   "remote_toggle": 261,
+   "verify": 123,
+   "remote_tap": 99,
+   "mode_switch": 86,
+   "remote_voice": 22,
+   "mode_toggle": 19,
+   "remote_mode": 8,
+   "remote_blocked": 5,
+   "ack": 5,
+   "remote_settings": 1
   },
-  "w2_candidate_set": {
-    "manifest": "video/w2_frames/manifest.csv",
-    "photos_dir": "video/w2_frames",
-    "raw_photos_public": false,
-    "rows": 53,
-    "per_scene": {
-      "空灶": 6,
-      "沸腾蒸汽": 0,
-      "明火离人": 12,
-      "人进出": 12,
-      "弱光逆光": 12,
-      "水槽线缆干扰": 11
-    },
-    "requirements": {
-      "per_scene_min": 10,
-      "total_min": 60,
-      "image": "640x480 JPEG",
-      "fields": [
-        "file",
-        "scene",
-        "expected_risk",
-        "expected_targets",
-        "note"
-      ]
-    },
-    "validator": {
-      "schema": "zaoling.w2_kitchen_dataset_audit.v1",
-      "run_at": "2026-12-30T21:12:14+08:00",
-      "status": "INCOMPLETE",
-      "ok": false,
-      "errors": [
-        "场景「空灶」仅 6 帧，要求 ≥10 帧",
-        "场景「沸腾蒸汽」仅 0 帧，要求 ≥10 帧",
-        "合计仅 53 帧，要求 ≥60 帧"
-      ],
-      "warnings": []
-    }
+  "unique_photo_refs": 553,
+  "valid_640x480_jpeg": 552,
+  "invalid_jpeg": 1,
+  "round_photos": 327,
+  "verify_photos": 123,
+  "round_risk_counts": {
+   "safe": 110,
+   "warn": 150,
+   "unknown": 41,
+   "danger": 30
   },
-  "protocol_audit": {
-    "structural_verdict": "INCOMPLETE",
-    "scenes_with_ge_10": [
-      "明火离人",
-      "人进出",
-      "弱光逆光",
-      "水槽线缆干扰"
-    ],
-    "scene_shortfalls": {
-      "空灶": {
-        "have": 6,
-        "need": 10,
-        "missing_min": 4
-      },
-      "沸腾蒸汽": {
-        "have": 0,
-        "need": 10,
-        "missing_min": 10
-      }
-    },
-    "minimum_new_frames": 14,
-    "recommended_new_frames": 24,
-    "continuity": {
-      "round_photo_interval_median_sec": 123.1,
-      "round_photo_intervals_le_5s": 1,
-      "round_photo_intervals_le_10s": 8,
-      "strict_requirement": "同一场景连续帧间隔 2–5s",
-      "verdict": "不满足（仅风险变化时有 3–4s verify 复核帧，绝大多数巡检帧间隔远超 5s）"
-    },
-    "camera_positions": {
-      "count_at_least": 2,
-      "detail": "近景灶台/锅具与广角厨房两套机位混用；不是同一原机位连续序列"
-    },
-    "label_source": "人工按画面场景标注；板端 audit risk 字段只作参考，不作为 ground truth",
-    "safety_note": "明火离人使用历史真实记录帧（画面无人、同场景相邻帧有现场人员），未为评测新制造无人看管明火。"
-  },
-  "competition_use": {
-    "can_replace_w2": false,
-    "usable_as": {
-      "supplemental_real_kitchen_evidence": true,
-      "candidate_pool_for_w2": true
-    },
-    "reason": "4/6 场景已有 ≥10 张 640×480 真实厨房帧，可做真实厨房补证/候选池；但缺空灶 ≥4 帧、沸腾蒸汽 10 帧，且历史巡检不满足同场景连续 2–5s + 固定机位，不能冒充完整 W2 标签集。",
-    "to_close": {
-      "minimal": "补拍 空灶 4–10 帧 + 沸腾蒸汽 10–12 帧，并与现有 4 场景合并后跑 scripts/w2_kitchen_eval.py 生成 READY 与 data/board_dynamic_eval_real_kitchen.json",
-      "strict_recommended": "固定机位、默认 qa、每场景 12 帧连续 2–5s（6×12=72 帧），原图 640×480 JPEG，manifest.csv 同目录；跑真板/模型预测后再填 predictions"
-    }
+  "real_kitchen_window_since_20261226": {
+   "rounds": 325,
+   "risk_counts": {
+    "safe": 105,
+    "warn": 150,
+    "unknown": 40,
+    "danger": 30
+   },
+   "target_unknown_rate": 0.1077,
+   "note": "板端 VLM 运行统计，不是人工 6 场景标签精度"
   }
+ },
+ "w2_candidate_set": {
+  "manifest": "video/w2_frames/manifest.csv",
+  "photos_dir": "video/w2_frames",
+  "raw_photos_public": false,
+  "rows": 71,
+  "per_scene": {
+   "明火离人": 12,
+   "人进出": 12,
+   "弱光逆光": 12,
+   "水槽线缆干扰": 11,
+   "空灶": 12,
+   "沸腾蒸汽": 12
+  },
+  "requirements": {
+   "per_scene_min": 10,
+   "total_min": 60,
+   "image": "640x480 JPEG",
+   "fields": [
+    "file",
+    "scene",
+    "expected_risk",
+    "expected_targets",
+    "note"
+   ]
+  },
+  "validator": {
+   "schema": "zaoling.w2_kitchen_dataset_audit.v1",
+   "generated_at": "2026-12-30T21:26:53+08:00",
+   "status": "READY",
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "predictions": {
+    "status": "NOT_RUN",
+    "note": "尚无预测文件；需在真板/模型跑完默认巡检解析后补"
+   },
+   "note": "结构校验 READY 仅表示 6 场景各≥10帧/合计≥60/640×480 JPEG/manifest 字段通过；不等于严格采集协议通过。"
+  }
+ },
+ "protocol_audit": {
+  "structural_verdict": "READY_STRUCTURAL_ONLY",
+  "scenes_with_ge_10": [
+   "人进出",
+   "弱光逆光",
+   "明火离人",
+   "水槽线缆干扰",
+   "沸腾蒸汽",
+   "空灶"
+  ],
+  "scene_shortfalls": {},
+  "minimum_new_frames": 0,
+  "recommended_new_frames": 24,
+  "continuity": {
+   "round_photo_interval_median_sec": 123.1,
+   "round_photo_intervals_le_5s": 1,
+   "round_photo_intervals_le_10s": 8,
+   "strict_requirement": "同一场景连续帧间隔 2–5s",
+   "verdict": "不满足（仅风险变化时有 3–4s verify 复核帧，绝大多数巡检帧间隔远超 5s）"
+  },
+  "camera_positions": {
+   "count_at_least": 2,
+   "detail": "近景灶台/锅具与广角厨房两套机位混用；不是同一原机位连续序列"
+  },
+  "label_source": "人工按画面场景标注；板端 audit risk 字段只作参考，不作为 ground truth",
+  "safety_note": "明火离人使用历史真实记录帧（画面无人、同场景相邻帧有现场人员），未为评测新制造无人看管明火。",
+  "remaining_protocol_gaps": [
+   "历史 round 照片间隔中位数 123.1s，327 张 round 仅 1 对 ≤5s；不满足同场景连续 2–5s",
+   "近景灶台与广角厨房两套机位混用，不是同一原机位连续序列",
+   "12 张沸腾蒸汽帧为锅具内液体沸腾起泡，顶视机位未见明显白色蒸汽云；其中 1 帧右上角有人手入镜",
+   "尚未跑模型/真板预测，data/board_dynamic_eval_real_kitchen.json 的 predictions.status=NOT_RUN"
+  ],
+  "verdict": "结构 READY（71 帧）但严格 W2 采集协议仍不达标：只能作候选帧池/真实厨房补证，不能宣称严格 W2 标签集"
+ },
+ "competition_use": {
+  "can_replace_w2_strict": false,
+  "structural_ready": true,
+  "usable_as": {
+   "supplemental_real_kitchen_evidence": true,
+   "candidate_pool_for_w2": true
+  },
+  "reason": "补齐 空灶 12 / 沸腾蒸汽 12 后，结构校验 READY（71 帧）；但历史巡检不满足同场景连续 2–5s + 固定机位，沸腾帧蒸汽较弱且未跑预测，仍不能冒充严格 W2 标签集。",
+  "to_close_strict": "固定机位、默认 qa、每场景 12 帧连续 2–5s（6×12=72 帧）原图 640×480 JPEG，manifest 同目录；再跑预测生成 predictions.jsonl。",
+  "desktop_use": "~/Desktop 手机/录屏素材不是松果 CAM 原机位原图；裁切 640×480 会违反“原图 640×480 JPEG；不要裁切”。未纳入 W2 manifest，只能作非 W2 补充素材/回溯。"
+ },
+ "desktop_audit": {
+  "scanned_at": "2026-12-30T21:28:21+08:00",
+  "videos": [
+   {
+    "file": "Weixin Videos2026-12-29_204856_630.mp4",
+    "content": "真板巡检屏录屏（已入 02.mp4）",
+    "w2_use": "不是厨房原图；仅作已用视频素材"
+   },
+   {
+    "file": "Weixin Videos2026-12-29_211826_097.mp4",
+    "content": "真板 warn 水渍→飞书推送→确认在场（已入 04a_alert/04b/05）",
+    "w2_use": "不是厨房原图；且 warn 非 danger"
+   },
+   {
+    "file": "Weixin Videos2026-12-29_213245_602.mp4",
+    "content": "真板语音模式 小灵唤醒+记忆（已入 03.mp4）",
+    "w2_use": "不是厨房原图"
+   },
+   {
+    "file": "Weixin Videos2026-12-29_234535_195.mp4",
+    "content": "真板任务挂起/恢复（已入 07c）",
+    "w2_use": "不是厨房原图"
+   },
+   {
+    "file": "Weixin Videos2026-12-30_210844_319.mp4",
+    "content": "管理台/显示器拍摄",
+    "w2_use": "不是厨房原图"
+   },
+   {
+    "file": "Weixin Videos2026-12-27_221944_558.mp4",
+    "content": "手机 App 操作录屏",
+    "w2_use": "不是厨房原图"
+   },
+   {
+    "file": "d7cb75f7e9e41189a7bef31eb1dcc794.mp4",
+    "content": "门磁/硬件/灶台展示",
+    "w2_use": "未发现空灶或沸腾蒸汽原图"
+   },
+   {
+    "file": "e58a4900419aac3975e17e87f7aec328.mp4",
+    "content": "灶台/设备展示",
+    "w2_use": "未发现空灶或沸腾蒸汽原图"
+   }
+  ],
+  "images": [
+   "10 张 Desktop 截图/微信图片均为管理台、手机 App、UI 截图；不是松果 CAM 640×480 原图"
+  ],
+  "empty_stove_raw_frames_found": false,
+  "boiling_steam_raw_frames_found": false,
+  "cropped_from_desktop_used": false,
+  "reason": "W2 要求松果 CAM 原机位、原图 640×480 JPEG、不要裁切；Desktop 素材是手机/录屏/管理台，裁切不合规且无目标场景原图。"
+ },
+ "followup_audit": {
+  "what": "续审板端 audit.jsonl 全量 round 照片（327 张）+ 169 条 cooking/dry-burn 命中 + ~/Desktop 全部图片/视频，补入 空灶 6 帧与沸腾蒸汽 12 帧候选。",
+  "added_empty_stove": [
+   "8fa3ad2b08ebcd51",
+   "982586a2a34d35c9",
+   "9acd5c23880f11bc",
+   "51d6916df4cdaf24",
+   "c05d957e1770267f",
+   "99013891615637ef"
+  ],
+  "added_boiling": [
+   "086204718d17127b",
+   "6184e7b6684ee4a4",
+   "aabe9f7820611a5e",
+   "09937f11aa9e316e",
+   "14104efe99ef4faa",
+   "86c29c45993101d8",
+   "309dc81ca51cb24f",
+   "b4f6f6af3c313c33",
+   "a6c369a0af96e5f3",
+   "cea4d4ccfcdfe68a",
+   "9f825df1bd197937",
+   "f98dac1252434e69"
+  ],
+  "notes": "板端当前 audit.jsonl 1312 行，最新 2026-12-30 20:20:07，无新增超过本地快照时间窗的记录。"
+ }
 }
