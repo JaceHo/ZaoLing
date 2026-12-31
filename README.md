@@ -38,7 +38,7 @@
 | 终评 · 成熟度与质量 | 板端 MAP p50 1.29s / max 1.62s；预筛省 58.3–75.0%（历史 94.3%）；看门狗 3.523s 自恢复；OOM 修复；post-fix 362s clean soak（0 重启/0 console 失败，WARN 仅熄屏审计静默）；断网 → unknown | `docs/EVAL.md`、`data/board_watchdog_restart_test.json`、`data/board_soak_postfix_20261227.json` |
 | 终评 · 传播与创新 | 一句钩子「一块板，三种模式」；机制「离画框 ≠ 离开厨房」；「先盘点后推荐」；「unknown 不猜」；哈希链证据 | `docs/PITCH.md`、`docs/DEMO-SCRIPT.md`、`video/` |
 
-> 演示素材现状：2026-12-28 已出 **175.9s / 32 拍 micro-beat / 3 技能** 成片候选 `video/zaoling_showcase_hybrid_draft_20261228.mp4`（37,126,975B / SHA `07cb3b40…`；2026-12-29 重渲，s03a–c 已换入真板巡检屏实拍 `video/shots/02.mp4`；旁白 Edge-TTS `zf_xiaoxiao` + 原创分层 BGM，-14.1 LUFS / -1.3 dBTP；4 拍 `MOTION MIMIC` 示意共 17.5s（s09a–d），画面内明确标注；2026-12-30 对 32 拍 / 175.9s 新主成片（SHA `07cb3b40…`，37,126,975B）重跑 VXO `ingest + loss`（`vxo-loss/1.2`）：`L_VXO=0.0782`、`L_top=0.0540`、`L_bottom=0.1024`、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`；旧 30 拍 / 160.5s 读数 `0.0757` 对应旧 hash `e27204ab…`（`vxo-loss/1.1`），仅作历史记录；评审包 `final/zaoling-showcase-vxo-audit-20261228/final.mp4` 已同步为 175.9s 新主成片（SHA `07cb3b40…`））。2026-12-29 又把同一段真板实拍拆成 `04a_alert_board.mp4` / `04b_phone_push.mp4` / `05.mp4` 接入 s05a–c（真实「警告（中）· 电源表面有水渍 → 飞书推送 → 设备旁点确认在场 90s 内有效」；不是 danger 红屏/喊话）；又把真板语音模式 `video/shots/03.mp4` 接入 s05d（小灵唤醒 → 今天厨房怎么样 → 今天家里一切正常/灶台电线有点乱；最近话题 食材 16 样），并把真板任务挂起/恢复 `video/shots/07c_suspend_resume.mp4`（16.0s，去抖+视频/音频降噪，4 段句间 jump-cut）接入 s07b/s07c（真人口令「先停一下 / 回来继续」→ 挂起徽标/原步骤 → 第 1/5 步 → 计时 10:00→9:41，拆 2×8.0s）。文件名保留 `hybrid_draft`，**F5 真板动态终稿仍 pending=1（真危险红屏 `04a_danger_board.mp4` 仍缺；04b/05 已补 warn 级真拍；03 与 07c 已接入）**；素材/脚本见 [`docs/SHOWCASE-VIDEO-2026-12-28.md`](docs/SHOWCASE-VIDEO-2026-12-28.md)，缺口见 `video/SHOTLIST.md`，当前总表见 [`docs/SUBMISSION-READINESS-2026-12-28-R3.md`](docs/SUBMISSION-READINESS-2026-12-28-R3.md)。
+> 演示素材现状（2026-12-31 复审）：终稿 `video/zaoling_showcase_20261230_final.mp4`（175.875s / 32 拍 / 1920×1080 / SHA `ecaf20c8…`）；`review_packet.py --strict` PASS（tests=2310 / pending=0 / fail=0）；s05a–c 已接真板 danger 红屏→飞书推送→语音确认实拍；s09a–d 4 拍 MOTION MIMIC 共 17.5s 画面内标注。VXO 对终稿复测 `L_VXO=0.0782 / gate=PASS / coverage=0.9955`（仅技术/结构留档，不作为投稿主材料）。最新缺口见 `docs/SUBMISSION-GAPS-AUDIT-2026-12-30.md`；问卷逐项答案见 `docs/SUBMISSION-FORM-ANSWERS-20261231.md`。
 
 ## 它能做什么（效果）
 
@@ -202,12 +202,12 @@ ssh camai 'cd /maixapp/zaoling && KITCHEN_ENV=qa \
 | `kitchen/recipes.json` | 本地菜谱库（163 道：44 道 HowToCook Unlicense + 119 道 ZaoLing clean-room 原创；无 UGC URL；来源见 `docs/RECIPE-LICENSES.md`） |
 | `scripts/` | `scripts/fetch_recipes.py`、`board_run.py`、`board_preflight.py`、`board_dynamic_eval.py`、`board_watchdog.py`、`board_soak.py`、`collect_remote_control_evidence.py`、`build_showcase_film_microbeats.py`、`metrics_report.py`、`coverage_report.py`、`claims_lint.py`、`review_packet.py`、`relation_eval.py`、`deploy_zaoling.sh` |
 | `assets/demo/` · `data/board_nutrition_ui.png` | 真板/管理台/手机页面截图（含 2026-12-28 live 素材、远程控制截屏与 12-27 真素材派生图）；`data/*.json` 为真板证据（audit 原图不进公开仓） |
-| `video/zaoling_showcase_hybrid_draft_20261228.mp4` | 2026-12-29 32 拍 3 技能成片候选（175.9s；s03 / s05a–c / s05d / s07b–c 均为真板实拍，余 4 拍标注示意）；**非终稿**，补真危险红屏与 P1 后重渲正式终稿；镜头表见 `video/SHOTLIST.md` |
+| `video/zaoling_showcase_20261230_final.mp4` | 终稿演示视频（175.875s / 32 拍 / 1920×1080 / SHA `ecaf20c8…`；s05a–c 真 danger 链，s09a–d 4 拍 MOTION MIMIC 共 17.5s 画面标注）；`review_packet.py --strict` PASS |
 
 ## 已知限制（诚实清单）
 
 - 语音打断口径：**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**。真板内置麦 2026-12-27 复测未通过（AEC 抑制不足、降 gate 会回声自触发假打断），仅保留近端输入路径口径，不升级为无条件承诺。
-- 识别样本仍小：真实厨房有静态小样本；**历史板端审计刷新至 1276 轮/160.1h（厨房/办公混合，unknown 20.38%；最近 24h 真板窗 233 轮 unknown 10.73%），真实厨房 6 场景×≥10 帧标签化动态评测仍未完成**；**post-fix 24h soak 2026-12-28 12:53 启动后于 23:13 判 FAIL 且本轮因部署打断/采样器口径缺陷作废重跑，不宣称通过；`board_soak.py` 采样器已修（19 单测通过），待真板可达重跑 24h**；**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**。
+- 识别样本：真实厨房 W2 6 场景 72 帧严格采集 READY（`data/board_dynamic_eval_real_kitchen_strict_20261231.json`），板端 qa VLM `risk_accuracy=0.7083`、`unknown_rate=0`；明火离人 12 帧中 3 danger/2 warn/7 safe 漏报，且板端俯拍沸腾段未见明显白汽、人进出 07/10 帧头部马赛克、弱光噪点明显——作为带限制的严格证据披露，不写成已通过。24h soak 2026-12-31 22:18 启动、预计 2027-01-01 22:18 结束（运行中，未出终态不写 PASS）；省电默认 30/90 复测 212.87s，无功率传感器不能报瓦数；内置麦声学打断 2026-12-27 复测未通过，仅近端 QA USB 路径。
 - 菜谱库 163 道；常见食材池 82/82 覆盖，演示高频 20 样都有 ≥2 道（`python3 scripts/coverage_report.py` 可复算），其余部分按匹配兜底。
 - 单块板只有厨房一个机位；扩展位（窗/门）需后续板卡；away 目前靠语音/触屏切换，门磁/地理围栏是建议扩展。
 - 手机端当前仅补拍/只读回看；**手机远程确认规划中**，当前仅设备旁语音/触屏确认（`docs/PITCH.md` §3.1）。
