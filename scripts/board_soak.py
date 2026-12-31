@@ -341,6 +341,33 @@ def latest_trace(trace_path: Path) -> dict:
     return out
 
 
+def latest_state(state_path: Path, now: float | None = None) -> dict:
+    """读 board_state.json 的更新时间，作为每轮巡检写盘的存活心跳。
+
+    跨轮事件边沿门会抑制无变化轮次的 audit/events 写入，audit 年龄不能单独
+    判停摆；但 on_state 每轮都会重写 board_state.json，所以它才是巡检循环心跳。
+    """
+    out = {"updated_ts": None, "mtime": None, "age_sec": None}
+    try:
+        st = state_path.stat()
+        out["mtime"] = st.st_mtime
+        try:
+            data = json.loads(state_path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                out["updated_ts"] = data.get("updated_ts")
+        except Exception:  # noqa: BLE001
+            pass
+        candidates = [float(st.st_mtime)]
+        if isinstance(out["updated_ts"], (int, float)):
+            candidates.append(float(out["updated_ts"]))
+        last = max(candidates)
+        if now is not None:
+            out["age_sec"] = round(max(0.0, float(now) - last), 1)
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
 def latest_audit(audit_path: Path) -> dict:
     rows = _tail_json_lines(audit_path)
     patrol = [r for r in rows if r.get("kind") == "patrol"]
@@ -390,6 +417,7 @@ def sample_once(*, proc_root: Path = Path("/proc"),
                 ui_events_path: Path | None = None,
                 ui_state: dict | None = None,
                 trace_path: Path | None = None,
+                state_path: Path | None = None,
                 power_supply_root: Path = Path("/sys/class/power_supply"),
                 console_url: str = "",
                 now: float | None = None) -> dict:
@@ -407,6 +435,8 @@ def sample_once(*, proc_root: Path = Path("/proc"),
     events_path = events_path or audit_path.with_name("events.jsonl")
     ui_events_path = ui_events_path or audit_path.with_name("ui_events.jsonl")
     trace_path = trace_path or audit_path.with_name("qa_trace.jsonl")
+    state_path = state_path or audit_path.with_name("board_state.json")
+    state_meta = latest_state(state_path, ts)
     if ui_state is None:
         ui_state = latest_low_light_state(ui_events_path)
     low_light = dict(ui_state or {})
@@ -444,6 +474,7 @@ def sample_once(*, proc_root: Path = Path("/proc"),
                   "ui_events_bytes": ui_events_bytes,
                   **low_light},
         "trace": trace_meta,
+        "state": state_meta,
         "console": http_probe(console_url) if console_url else {"ok": None},
     }
 
@@ -511,6 +542,7 @@ def summarize(samples: list[dict], *, hostkind: str = "unknown",
     stale_samples = 0
     stale_ignored_low_light = 0
     stale_ignored_cadence = 0
+    stale_ignored_state = 0
     trace_stale_samples = 0
     console_failures = 0
     for s in samples:
@@ -521,16 +553,22 @@ def summarize(samples: list[dict], *, hostkind: str = "unknown",
             if not pids or pid != pids[-1]:
                 pids.append(pid)
         audit = s.get("audit") or {}
+        state_meta = s.get("state") or {}
+        state_age = state_meta.get("age_sec")
+        state_fresh = (state_age is not None and state_age <= stale_sec)
         age = audit.get("age_sec")
         if age is not None and age > stale_sec:
             if audit.get("low_light_sleep"):
                 stale_ignored_low_light += 1
+            elif state_fresh:
+                # board_state.json 每轮重写：audit 静默是边沿门省日志，不是停摆
+                stale_ignored_state += 1
             elif _is_backoff_cadence(audit):
                 stale_ignored_cadence += 1
             else:
                 stale_samples += 1
         tr_age = (s.get("trace") or {}).get("age_sec")
-        if tr_age is not None and not audit.get("low_light_sleep"):
+        if tr_age is not None and not audit.get("low_light_sleep") and not state_fresh:
             tr_limit = float(stale_sec)
             if _is_backoff_cadence(audit):
                 try:
@@ -626,6 +664,7 @@ def summarize(samples: list[dict], *, hostkind: str = "unknown",
             "stale_samples": stale_samples,
             "stale_ignored_low_light": stale_ignored_low_light,
             "stale_ignored_cadence": stale_ignored_cadence,
+            "stale_ignored_state": stale_ignored_state,
             "trace_stale_samples": trace_stale_samples,
             "stale_sec": stale_sec,
             "audit_bytes_growth_kb": audit_growth,
@@ -635,6 +674,8 @@ def summarize(samples: list[dict], *, hostkind: str = "unknown",
             "last_risk": a1.get("last_audit_risk"),
             "last_cadence_tier": a1.get("cadence_tier"),
             "last_cadence_interval": a1.get("cadence_interval"),
+            "last_state_age_sec": ((samples[-1].get("state") or {}).get("age_sec")
+                                   if isinstance(samples[-1].get("state"), dict) else None),
             "last_trace_age_sec": (samples[-1].get("trace") or {}).get("age_sec"),
         },
     }

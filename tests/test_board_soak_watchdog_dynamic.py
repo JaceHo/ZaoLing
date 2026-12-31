@@ -508,6 +508,40 @@ def test_soak_exempts_stale_under_static_night_cadence_and_checks_trace(tmp_path
     assert bs.summarize([s_active], stale_sec=420.0)["audit"]["stale_samples"] == 1
 
 
+def test_soak_state_heartbeat_exempts_audit_silence_until_it_goes_stale(tmp_path):
+    import os
+    proc = _fake_proc(tmp_path)
+    audit = tmp_path / "audit.jsonl"
+    audit.write_text(json.dumps(
+        {"ts": 1000.0, "kind": "patrol", "meta": {"risk": "safe"}}) + "\n",
+        encoding="utf-8")
+    ui_events = tmp_path / "ui_events.jsonl"
+    ui_events.write_text(json.dumps({
+        "ts": 3600.0, "event": "patrol_cadence", "tier": "active",
+        "interval": 20.0, "power": "active", "night": False, "low_light": False,
+    }, ensure_ascii=False) + "\n", encoding="utf-8")
+    trace = tmp_path / "qa_trace.jsonl"
+    trace.write_text(json.dumps({"ts": 1000.0, "seq": 1, "kind": "ui.screen"}) + "\n",
+                     encoding="utf-8")
+    state = tmp_path / "board_state.json"
+    state.write_text(json.dumps({"updated_ts": 3600.0, "mode": "home"}), encoding="utf-8")
+    s_fresh = bs.sample_once(proc_root=proc, audit_path=audit,
+                             ui_events_path=ui_events, trace_path=trace,
+                             state_path=state, console_url="", now=3601.0)
+    summary = bs.summarize([s_fresh], stale_sec=420.0)
+    assert summary["audit"]["stale_samples"] == 0
+    assert summary["audit"]["stale_ignored_state"] == 1
+    assert summary["audit"]["trace_stale_samples"] == 0
+    # 巡检循环也停摆：board_state.json 长时间不更新才判 stale
+    state.write_text(json.dumps({"updated_ts": 1000.0, "mode": "home"}), encoding="utf-8")
+    os.utime(state, (1000.0, 1000.0))
+    s_stuck = bs.sample_once(proc_root=proc, audit_path=audit,
+                             ui_events_path=ui_events, trace_path=trace,
+                             state_path=state, console_url="", now=3601.0)
+    summary_stuck = bs.summarize([s_stuck], stale_sec=420.0)
+    assert summary_stuck["audit"]["stale_samples"] == 1
+
+
 def test_soak_ui_event_tracker_reads_incrementally(tmp_path):
     ui = tmp_path / "ui_events.jsonl"
     ui.write_text(json.dumps({"ts": 1.0, "event": "patrol_cadence",
