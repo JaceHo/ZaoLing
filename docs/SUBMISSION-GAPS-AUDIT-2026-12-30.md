@@ -11,7 +11,7 @@
 | **终稿视频** | 必交演示视频（≤3min，真实闭环） | ✅ 已封版：175.875s / 1080p / 32 拍 / SHA `ecaf20c8…`；`review_packet.py --strict` PASS（tests=2310 / pending=0 / fail=0）；s05a-c 真 danger 链已接入；4 拍 s09a-d 为带内部标注的 MOTION MIMIC（17.5s / 9.9%） | 无需重剪/重拍；若想彻底去掉示意，补 P1 `06_usb_barge.mp4` 后重渲（非阻塞） |
 | **VXO 评审包 / 一致性** | 投稿包内不能混入旧片 | ✅ 已对当前终稿 `ecaf20c8…` 重跑 `vxo ingest + loss`：L_VXO=0.0782 / gate=PASS / coverage=0.9955；`final/zaoling-showcase-vxo-audit-20261228/final.mp4` 与 `provenance.json` 已同步为终稿 SHA；两个旧 30 拍 web 预览已移入 `attic/`；VXO 文档已标注“s05 文本沿用旧 manifest，只作技术/结构复测留档，不作为投稿主材料” | 无需再动；**提交主材料是终稿视频 + strict 报告**，不要拿 VXO 当正式评审结论 |
 
-| **GitHub 公开仓库** | 必交“提示词+Skill+配置+日志样本”，评委点链接看最新 | ✅ 已 push：`github/main` HEAD = 本地 `52957af`（含终稿 danger 链、W2、soak 修复、VXO 同步、问卷答案）；已复核 README / REVIEW-PACKET / 终稿视频 / 问卷答案 raw URL 全 200 | 提交前用公开链接确认 README 已显示 `ecaf20c8…`；以后改动记得再 push |
+| **GitHub 公开仓库** | 必交“提示词+Skill+配置+日志样本”，评委点链接看最新 | ✅ 已 push：`github/main` HEAD = 本地 `e6b5ea5`（含终稿 danger 链、W2、soak 修复、VXO 同步、问卷答案）；已复核 README / REVIEW-PACKET / 终稿视频 / 问卷答案 raw URL 全 200 | 提交前用公开链接确认 README 已显示 `ecaf20c8…`；以后改动记得再 push |
 | **旧说明文档** | 评委/自己按旧稿会拿错 hash 或旧口径 | ✅ 已给 `docs/SUBMISSION.md`、`docs/SUBMISSION-CHEATSHEET.md`、`video/SHOTLIST.md`、`docs/VXO-AUDIT-SHOWCASE-2026-12-28.md` 顶部加 12-31 复审横幅（旧正文保留为历史）；`review_packet.py` 的 W3 硬编码 PENDING 已改为真实状态（现显示“视频已就位 / PASS”） | 无需重写全文；对外引用以本表与顶部横幅为准。`data/showcase_film_20261228.json` limitations 仍是旧描述，仅内部元数据，不影响闸门 |
 | **投稿问卷 / 回执** | 没提交就没有成绩 | 🟡 逐项答案已备好：`docs/SUBMISSION-FORM-ANSWERS-20261231.md`（按当前问卷字段逐项写好，含限制口径）；仍未提交，无回执截图；截止 2027-01-15 | 你填【姓名/联系方式/授权与传播选项】→ 按答案表提交 → 回执截图存 `~/cowork/scratch/pinecam-spark/` → 看板 `t_bc46ac5e` 标 submitted |
 
