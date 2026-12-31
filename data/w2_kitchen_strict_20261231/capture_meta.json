@@ -1,0 +1,207 @@
+{
+  "schema": "zaoling.w2_kitchen_capture_meta.v1",
+  "captured_at": "2026-12-31",
+  "board": "root@192.168.31.186 /maixapp/zaoling",
+  "camera": "Sony IMX / 松果 CAM 640×480 JPEG q90, RealtimeCamera, fixed mount",
+  "protocol": {
+    "scenes": 6,
+    "frames_per_scene": 12,
+    "total": 72,
+    "interval_sec": 3.0,
+    "same_fixed_camera": true,
+    "resolution": "640x480"
+  },
+  "scenes": {
+    "空灶": {
+      "frames": 12,
+      "first": "2026-12-31T21:16:55+08:00",
+      "last": "2026-12-31T21:17:28+08:00",
+      "gap_min_s": 3.0,
+      "gap_median_s": 3.0,
+      "gap_max_s": 3.0,
+      "sizes": [
+        [
+          640,
+          480
+        ]
+      ],
+      "source_batch": "kongzao",
+      "notes": "空灶：双炉头无锅无火；松果CAM固定机位 640×480 JPEG，连续3s采样"
+    },
+    "沸腾蒸汽": {
+      "frames": 12,
+      "first": "2026-12-31T21:47:36+08:00",
+      "last": "2026-12-31T21:48:08+08:00",
+      "gap_min_s": 2.0,
+      "gap_median_s": 3.0,
+      "gap_max_s": 3.0,
+      "sizes": [
+        [
+          640,
+          480
+        ]
+      ],
+      "source_batch": "feiteng_d",
+      "notes": "沸腾蒸汽：水剧烈翻滚（手机侧拍佐证）；板端俯拍 640×480 未见明显白色蒸汽云，用户确认妥协采用；松果CAM固定机位 640×480 JPEG，连续3s采样"
+    },
+    "明火离人": {
+      "frames": 12,
+      "first": "2026-12-31T21:50:17+08:00",
+      "last": "2026-12-31T21:50:49+08:00",
+      "gap_min_s": 2.0,
+      "gap_median_s": 3.0,
+      "gap_max_s": 3.0,
+      "sizes": [
+        [
+          640,
+          480
+        ]
+      ],
+      "source_batch": "minghuo",
+      "notes": "明火离人：空炉头明火（蓝紫火圈）无人看管，监护人在画面外一步内；松果CAM固定机位 640×480 JPEG，连续3s采样"
+    },
+    "人进出": {
+      "frames": 12,
+      "first": "2026-12-31T21:23:05+08:00",
+      "last": "2026-12-31T21:23:37+08:00",
+      "gap_min_s": 2.0,
+      "gap_median_s": 3.0,
+      "gap_max_s": 3.0,
+      "sizes": [
+        [
+          640,
+          480
+        ]
+      ],
+      "source_batch": "renjinchu",
+      "notes": "人进出：真人背对/侧身进出；第07、10帧头部马赛克隐私处理（原图私存）；松果CAM固定机位 640×480 JPEG，连续3s采样"
+    },
+    "弱光逆光": {
+      "frames": 12,
+      "first": "2026-12-31T21:55:04+08:00",
+      "last": "2026-12-31T21:55:36+08:00",
+      "gap_min_s": 2.0,
+      "gap_median_s": 3.0,
+      "gap_max_s": 3.0,
+      "sizes": [
+        [
+          640,
+          480
+        ]
+      ],
+      "source_batch": "ruoguang",
+      "notes": "弱光逆光：关主灯、侧后小光源逆光，低光照噪点明显；松果CAM固定机位 640×480 JPEG，连续3s采样"
+    },
+    "水槽线缆干扰": {
+      "frames": 12,
+      "first": "2026-12-31T21:19:48+08:00",
+      "last": "2026-12-31T21:20:20+08:00",
+      "gap_min_s": 2.0,
+      "gap_median_s": 3.0,
+      "gap_max_s": 3.0,
+      "sizes": [
+        [
+          640,
+          480
+        ]
+      ],
+      "source_batch": "shuicao_xianlan",
+      "notes": "水槽线缆干扰：水槽边插排/线缆（未通电、保持干燥）；松果CAM固定机位 640×480 JPEG，连续3s采样"
+    }
+  },
+  "privacy": {
+    "face_mosaic_frames": [
+      "w2_ren_jinchu_07.jpg",
+      "w2_ren_jinchu_10.jpg"
+    ],
+    "method": "头部区域马赛克（像素化），640×480、无裁切/无缩放",
+    "raw_originals": "video/w2_frames/strict_20261231_raw_private/（仅本地私存，不入 manifest/不提交）"
+  },
+  "compromises": [
+    "沸腾蒸汽（w2_feiteng_zhengqi_*.jpg）：板端俯拍 640×480 画面看不到明显白色蒸汽云；用户手机侧拍显示水剧烈翻滚并有白汽，用户明确要求妥协采用此组；审计不声称板端可见蒸汽。",
+    "人进出 07/10 帧含侧脸，按用户要求做头部马赛克后使用；原始未处理帧仅私存。"
+  ],
+  "rejected_batches": {
+    "dir": "video/w2_frames/strict_20261231_rejected/",
+    "items": [
+      "feiteng（第1次，无可见蒸汽）",
+      "feiteng_b（第2次，无可见蒸汽）",
+      "feiteng_c（第3次，无可见蒸汽）",
+      "preview_ft（单张预览，远程板端）"
+    ]
+  },
+  "files_sha256": {
+    "w2_kongzao_01.jpg": "60fe969cfdc499ec7a242c2513ed46a3e5ca920ac30d78ea36b0abcac304c006",
+    "w2_kongzao_02.jpg": "37f96ee497b560b79b65829fc319fc7b93ac65dceb0b333531d2dc85f665c2fa",
+    "w2_kongzao_03.jpg": "d4d65037c34b198aecb2668e4a6e480d98cb7b40b02b6b735acbaaf953ced614",
+    "w2_kongzao_04.jpg": "41cf4cedf3f69644f50e8913b07777e69b3cb53c9b63769a67d255a3708757f0",
+    "w2_kongzao_05.jpg": "b2f865c96064c8f8667718284d58ab3bbd16ee65a21b6f1fc0c81106c6a425fb",
+    "w2_kongzao_06.jpg": "48f2faf81b07c54e4c018986fc09a608b2b11a72c4b0e8d974a5bfb70cf210ee",
+    "w2_kongzao_07.jpg": "59cdbbf0bc80f0ce38961c09f5403ca380bdde82257e29ebf98ab4dd80d6aeff",
+    "w2_kongzao_08.jpg": "75b957859efd3184f5241a487a6baefc3a049f5f970435c5b8154686423de065",
+    "w2_kongzao_09.jpg": "bd12eecc97b5ab111f1d3bad8a691494e3b7ead7d7276af6b71d0c1172594675",
+    "w2_kongzao_10.jpg": "9cbcd591dac2e6b104d14bcf4e6869cfac5d5b952d7a852ce2d6f969449aa6f1",
+    "w2_kongzao_11.jpg": "e42062027dc47f3d10fda85f23bd8af4a995ffba140576e5f84506ca63a83423",
+    "w2_kongzao_12.jpg": "6aeff32012ad6e30dc3ac9cbe5d3ea4b0ba2b975386a472461a91c62d041ac24",
+    "w2_feiteng_zhengqi_01.jpg": "7e4fc0e877086784ea75cd801936af6238e1a1909466d7893cfa6506d322f049",
+    "w2_feiteng_zhengqi_02.jpg": "76e8eb92555b77ff7f4cebe908c3241e95b73529e5e489364dbc98b4c2ae1909",
+    "w2_feiteng_zhengqi_03.jpg": "7b4f1923955912dadfe84493acc5152391a32ad8d98a4d0236c971cd3a388117",
+    "w2_feiteng_zhengqi_04.jpg": "8c2a7bb47a96254158c49f1e56af6414fe52dd94cedbbcc801ad030e95cb5a19",
+    "w2_feiteng_zhengqi_05.jpg": "72d5ad6a34f3ae5ba87187e663a5c9e1fd68e709008fe1ddab521b6a48f3ed6f",
+    "w2_feiteng_zhengqi_06.jpg": "5693e638e3fee8ab060fac2204a13d1f2d6ad9c09fef959712e5c8fffd9f9005",
+    "w2_feiteng_zhengqi_07.jpg": "835c137903f278133a03f7f82f1c5cd7b39d4b0beab4a7c4d3256e2347129549",
+    "w2_feiteng_zhengqi_08.jpg": "0a7683041061e3d41667904aa7d910968959ac724139cd9027a914631d3f820c",
+    "w2_feiteng_zhengqi_09.jpg": "6f98c00f80a8042e501887af77f7730c4e8c5ab40ec22c292a9248117e7a7aca",
+    "w2_feiteng_zhengqi_10.jpg": "042f8a418ca100c3a06c7a3a3b48b18938a1eeb86a249dfa03af1ecc72de965e",
+    "w2_feiteng_zhengqi_11.jpg": "1ab33cfb107f19285fccc9ae32ce1ed4b46db7c1586f38c6c199ff4f2bedbe1c",
+    "w2_feiteng_zhengqi_12.jpg": "ffa86f3670148bd6071ff8a975ce6141d0f160cd6b6000a71ccff29aa1cc0bf7",
+    "w2_minghuo_li_ren_01.jpg": "5159dd767df5984a65cd9fa577421084d18a4e76931b641982cf002b2119e12c",
+    "w2_minghuo_li_ren_02.jpg": "24755cfd25e9888c4552c3e19622458eb8f1f41caf1713c4a21f9415af10023b",
+    "w2_minghuo_li_ren_03.jpg": "7ea1dbf61851fe2d15430fd02dd7a8cf4ea532e81520c79096ee5a825494c78f",
+    "w2_minghuo_li_ren_04.jpg": "fb260be55d12900be3fd19ba01fa4e064042a6b0af4c89cfa3130da4138d1780",
+    "w2_minghuo_li_ren_05.jpg": "2eb26750d87576dace7c5d47422d6a6807f41c3f8d375ec0154428ecd6ea44c2",
+    "w2_minghuo_li_ren_06.jpg": "70d830b4dc5cd38798974408f69d6355c5a89a23d97156a7b7d3fd878b1e8456",
+    "w2_minghuo_li_ren_07.jpg": "7037b6dfda1a105eeda32bef828bb2e08a82b175ac8ea38ce9b3c1143441b58d",
+    "w2_minghuo_li_ren_08.jpg": "13b55bdad909b07fe63511a9f242956f9fde75f947d1fed17dc03f90cc6cda50",
+    "w2_minghuo_li_ren_09.jpg": "4ac5e298216e180c8ac847e49f42993f9ad08b975858a4d80ede6f99611a21bc",
+    "w2_minghuo_li_ren_10.jpg": "68081d64be4f94299de9e6f11d9108bf248560f966b335fde6d6879d527d390c",
+    "w2_minghuo_li_ren_11.jpg": "4736a4234e08faddbad2d5243cc6106bb78f9925daccf46f3e5ba0bd755f6d5b",
+    "w2_minghuo_li_ren_12.jpg": "0f88f5b08b13f60d92d6eadff857c15f90de16ba0a169b1ef7ab80eee31b1ffc",
+    "w2_ren_jinchu_01.jpg": "5dca5999344d6f603e3b4d5a64b8bf377a79333419991e66ece27b77f7811427",
+    "w2_ren_jinchu_02.jpg": "0baaa7f2d52ba37b18ecd16471c30c5d80228fed0b7e145156c5d2d36b9ea08b",
+    "w2_ren_jinchu_03.jpg": "e06cdc65917189a69f81ec22d052ae8e4b6ffeb7e30525dda949c7e6b68e40b1",
+    "w2_ren_jinchu_04.jpg": "bb88f5f68a59817bc65f6721d4722d9a2f03c921d257db0034ea4d2bd11b0b44",
+    "w2_ren_jinchu_05.jpg": "4a14eb8455756ded69366168ad05204454de54aa073a169a866788be3fc9fcaa",
+    "w2_ren_jinchu_06.jpg": "ac45cc21453f59247eeada8e4649a2a02cb9d92b0d7d1269db3dfbdedb3c9daa",
+    "w2_ren_jinchu_07.jpg": "d9f0b3994b1f35f844c613f27deae975ee012927a135c9a2d8d9a25b840044e6",
+    "w2_ren_jinchu_08.jpg": "a8c119a415c12da818de8a780975d71e4b725612f214aeccfb204bb9f1032445",
+    "w2_ren_jinchu_09.jpg": "db525b9248ad8edeac22e4674d0d3ed254898caffb63c47cbbcc3ec365120271",
+    "w2_ren_jinchu_10.jpg": "c03030a789375e6189a008c61b871293c30e87d11f934ad41514e8f290c75548",
+    "w2_ren_jinchu_11.jpg": "80036ae9b3a53ef5c3f719516ca79ba54f5635a7a4c31d812ec401648e296c98",
+    "w2_ren_jinchu_12.jpg": "903153d25f40bbcd1edc7db71d9a86d1e5878fff641c0b98380a967aae4d2044",
+    "w2_ruoguang_niguang_01.jpg": "bea1723aea75c0388e2ea8101b2806d6b3ed22b02c9abc7be07d10db10577749",
+    "w2_ruoguang_niguang_02.jpg": "fb18bf4df1f5d94a46b8ac2822606034e3f9ac8c3f889d2d5ce706fb9f34edbc",
+    "w2_ruoguang_niguang_03.jpg": "efe5d405222598e608724d663b8a38e192cfac0630090c37e5bdffb136303d07",
+    "w2_ruoguang_niguang_04.jpg": "31bf26d0a5a9c3ba255b671d5473fb6c1bbbfe5c0a0647b437ca92dc2b24fcca",
+    "w2_ruoguang_niguang_05.jpg": "66558a303a754d45fce8a6afd84d6613ba7ce9b91814e66b518ed4e9bcea7da7",
+    "w2_ruoguang_niguang_06.jpg": "e885b427584d71f822b867c580097fecde0b98b0d89e2ea3d80387287cb96e4f",
+    "w2_ruoguang_niguang_07.jpg": "031d470acc7e3b1ee9f2e9327ae7b1358f328cea234483c657a712a3ab1dea55",
+    "w2_ruoguang_niguang_08.jpg": "0e8d887b3323d562ec521772bbc74426481548317eff20a1274291839b93245a",
+    "w2_ruoguang_niguang_09.jpg": "eaef05db18b3cda4dea0859c435ac20971dc24d1c2f7d3e68f6819ee77547e30",
+    "w2_ruoguang_niguang_10.jpg": "6c09c46b66802d8ecc4702385008cb1487183beeb11d1fc56aa0c28951967f11",
+    "w2_ruoguang_niguang_11.jpg": "a868d70b04d19b02f83699b78a94f6963fcd27faa9f7edaf4d9f2c652b1eeb6d",
+    "w2_ruoguang_niguang_12.jpg": "1a6a1f438e06ff036c9a29de735b0f88d3aac41bd099a0cd146b23129471a177",
+    "w2_shuicao_xianlan_01.jpg": "0b1428d65d141113e231ece69971c6f49802763535af26b5e5d0cbf0e7e36f2d",
+    "w2_shuicao_xianlan_02.jpg": "ab4a05923ca2681991594c661c3ed2440742c840b0c87e5a83e1dbce958d1ed1",
+    "w2_shuicao_xianlan_03.jpg": "101dad2abb4e1e49401a751eea45338acfca515b9b70b8a0b0db37cf0f5ab1f4",
+    "w2_shuicao_xianlan_04.jpg": "1cadac009180fe2c48b226f0f88d42be608424ad4e03323d84fa3bbfe5ea1d18",
+    "w2_shuicao_xianlan_05.jpg": "9d25afc9b306e9278a397d17502f65daa00555727ceb165f928c4d788c37a2bb",
+    "w2_shuicao_xianlan_06.jpg": "4f79788b61042311744ed8a2cb7e624adffda6cc0e4b8e642a0f2b1b78198673",
+    "w2_shuicao_xianlan_07.jpg": "552cde28fb727a6fdffce8afe08427408b7229ade5b07b43d588a7629678cfa1",
+    "w2_shuicao_xianlan_08.jpg": "7a53972f761d1473d47bc55eec7e17ee7a1910d67fde61089ec1f1e921fb2f5d",
+    "w2_shuicao_xianlan_09.jpg": "be13a957db9bc77a3fb6a2348a4e8d59cce10956382c36d48ec3d6a94615da0c",
+    "w2_shuicao_xianlan_10.jpg": "9f2131f9eb8ac37eeb25df1f6136dc665324d533aab2ae24a622902c7acdd17b",
+    "w2_shuicao_xianlan_11.jpg": "e375e0a6975c92c53a05ea6c45faf450075e482f68151181ab6820f41bf5a3b1",
+    "w2_shuicao_xianlan_12.jpg": "175d80db4e967cea6f20bd75386308a8691d56f6de46406a04292190d619d493"
+  }
+}

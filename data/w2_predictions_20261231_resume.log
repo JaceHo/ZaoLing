@@ -1,0 +1,73 @@
+[1/72] w2_kongzao_01.jpg reuse safe
+[2/72] w2_kongzao_02.jpg reuse safe
+[3/72] w2_kongzao_03.jpg reuse safe
+[4/72] w2_kongzao_04.jpg reuse safe
+[5/72] w2_kongzao_05.jpg reuse safe
+[6/72] w2_kongzao_06.jpg reuse safe
+[7/72] w2_kongzao_07.jpg reuse safe
+[8/72] w2_kongzao_08.jpg reuse safe
+[9/72] w2_kongzao_09.jpg reuse safe
+[10/72] w2_kongzao_10.jpg reuse safe
+[11/72] w2_kongzao_11.jpg reuse safe
+[12/72] w2_kongzao_12.jpg reuse safe
+[13/72] w2_feiteng_zhengqi_01.jpg reuse safe
+[14/72] w2_feiteng_zhengqi_02.jpg reuse safe
+[15/72] w2_feiteng_zhengqi_03.jpg reuse safe
+[16/72] w2_feiteng_zhengqi_04.jpg reuse safe
+[17/72] w2_feiteng_zhengqi_05.jpg reuse safe
+[18/72] w2_feiteng_zhengqi_06.jpg reuse safe
+[19/72] w2_feiteng_zhengqi_07.jpg reuse safe
+[20/72] w2_feiteng_zhengqi_08.jpg reuse safe
+[21/72] w2_feiteng_zhengqi_09.jpg reuse safe
+[22/72] w2_feiteng_zhengqi_10.jpg reuse safe
+[23/72] w2_feiteng_zhengqi_11.jpg reuse safe
+[24/72] w2_feiteng_zhengqi_12.jpg reuse safe
+[25/72] w2_minghuo_li_ren_01.jpg reuse safe
+[26/72] w2_minghuo_li_ren_02.jpg reuse danger
+[27/72] w2_minghuo_li_ren_03.jpg reuse safe
+[28/72] w2_minghuo_li_ren_04.jpg -> danger (3.82s)
+[29/72] w2_minghuo_li_ren_05.jpg -> safe (2.62s)
+[30/72] w2_minghuo_li_ren_06.jpg -> safe (1.78s)
+[31/72] w2_minghuo_li_ren_07.jpg -> warn (2.52s)
+[32/72] w2_minghuo_li_ren_08.jpg -> safe (2.14s)
+[33/72] w2_minghuo_li_ren_09.jpg -> warn (2.26s)
+[34/72] w2_minghuo_li_ren_10.jpg -> safe (2.35s)
+[35/72] w2_minghuo_li_ren_11.jpg -> danger (2.62s)
+[36/72] w2_minghuo_li_ren_12.jpg -> safe (1.76s)
+[37/72] w2_ren_jinchu_01.jpg -> safe (2.2s)
+[38/72] w2_ren_jinchu_02.jpg -> safe (2.15s)
+[39/72] w2_ren_jinchu_03.jpg -> safe (2.42s)
+[40/72] w2_ren_jinchu_04.jpg -> safe (1.91s)
+[41/72] w2_ren_jinchu_05.jpg -> safe (1.98s)
+[42/72] w2_ren_jinchu_06.jpg -> safe (1.86s)
+[43/72] w2_ren_jinchu_07.jpg -> safe (1.2s)
+[44/72] w2_ren_jinchu_08.jpg -> safe (2.17s)
+[45/72] w2_ren_jinchu_09.jpg -> safe (1.21s)
+[46/72] w2_ren_jinchu_10.jpg -> safe (1.18s)
+[47/72] w2_ren_jinchu_11.jpg -> safe (1.69s)
+[48/72] w2_ren_jinchu_12.jpg -> safe (1.44s)
+[49/72] w2_ruoguang_niguang_01.jpg -> safe (1.31s)
+[50/72] w2_ruoguang_niguang_02.jpg -> safe (1.47s)
+[51/72] w2_ruoguang_niguang_03.jpg -> safe (2.4s)
+[52/72] w2_ruoguang_niguang_04.jpg -> safe (1.62s)
+[53/72] w2_ruoguang_niguang_05.jpg -> safe (1.69s)
+[54/72] w2_ruoguang_niguang_06.jpg -> safe (1.79s)
+[55/72] w2_ruoguang_niguang_07.jpg -> safe (1.54s)
+[56/72] w2_ruoguang_niguang_08.jpg -> safe (1.66s)
+[57/72] w2_ruoguang_niguang_09.jpg -> safe (1.89s)
+[58/72] w2_ruoguang_niguang_10.jpg -> safe (1.38s)
+[59/72] w2_ruoguang_niguang_11.jpg -> safe (1.68s)
+[60/72] w2_ruoguang_niguang_12.jpg -> safe (1.39s)
+[61/72] w2_shuicao_xianlan_01.jpg -> safe (2.24s)
+[62/72] w2_shuicao_xianlan_02.jpg -> safe (2.32s)
+[63/72] w2_shuicao_xianlan_03.jpg -> safe (2.3s)
+[64/72] w2_shuicao_xianlan_04.jpg -> safe (2.17s)
+[65/72] w2_shuicao_xianlan_05.jpg -> safe (1.7s)
+[66/72] w2_shuicao_xianlan_06.jpg -> safe (2.17s)
+[67/72] w2_shuicao_xianlan_07.jpg -> safe (1.69s)
+[68/72] w2_shuicao_xianlan_08.jpg -> safe (1.78s)
+[69/72] w2_shuicao_xianlan_09.jpg -> safe (2.16s)
+[70/72] w2_shuicao_xianlan_10.jpg -> safe (3.99s)
+[71/72] w2_shuicao_xianlan_11.jpg -> safe (2.5s)
+[72/72] w2_shuicao_xianlan_12.jpg -> safe (2.34s)
+DONE 72/72 rows in 226.0s -> data/w2_predictions_20261231.jsonl

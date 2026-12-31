@@ -1,0 +1,40 @@
+{
+  "schema": "zaoling.w2_kitchen_dataset_audit.v1",
+  "generated_at": "2026-12-31T22:05:42+08:00",
+  "manifest": "data/w2_kitchen_strict_20261231/manifest.csv",
+  "photos_dir": "video/w2_frames/strict_20261231",
+  "required_scenes": [
+    "空灶",
+    "沸腾蒸汽",
+    "明火离人",
+    "人进出",
+    "弱光逆光",
+    "水槽线缆干扰"
+  ],
+  "min_per_scene": 10,
+  "rows": 72,
+  "per_scene": {
+    "空灶": 12,
+    "沸腾蒸汽": 12,
+    "明火离人": 12,
+    "人进出": 12,
+    "弱光逆光": 12,
+    "水槽线缆干扰": 12
+  },
+  "missing_scenes": [],
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": []
+  },
+  "status": "READY",
+  "note": "脚本只校验标签集与入口；没有真实厨房 6 场景×≥10 帧照片时 status=INCOMPLETE，不伪造数据。",
+  "predictions": {
+    "file": "data/w2_predictions_20261231.jsonl",
+    "matched": 72,
+    "total_rows": 72,
+    "risk_accuracy": 0.7083,
+    "unknown_rate": 0.0,
+    "note": "按 file 对齐；目标级 unknown 需 predictions.predicted_targets/unknown 字段"
+  }
+}
