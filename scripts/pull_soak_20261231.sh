@@ -3,7 +3,7 @@
 # Does not touch board services, launcher, or the soak window.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-PREFIX="${1:-board_soak_24h_20261231_v2}"
+PREFIX="${1:-board_soak_24h_20270101_v2}"
 BOARD="${BOARD:-root@192.168.31.186}"
 DIR="/maixapp/zaoling/data"
 for ext in json log; do

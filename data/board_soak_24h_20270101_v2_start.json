@@ -1,0 +1,28 @@
+{
+  "status": "RUNNING",
+  "started_at": "2027-01-01T07:40:36+08:00",
+  "first_sample_ts": 1798760441.69,
+  "first_sample_at": "2027-01-01T07:40:41+08:00",
+  "expected_end_at": "2027-01-02T07:40:36+08:00",
+  "duration_sec": 86400,
+  "interval_sec": 10,
+  "stale_sec": 600,
+  "service": "zaoling-soak24h-20270101-v2.service",
+  "main_pid": 3788,
+  "app_pid": 3428,
+  "script": "/maixapp/zaoling/scripts/board_soak.py",
+  "script_sha256": "a7cfb0da2b3547a0c4b528bace108b4228fe03539d916b2ac61b203d8b11e7bb",
+  "out": "/maixapp/zaoling/data/board_soak_24h_20270101_v2.json",
+  "jsonl": "/maixapp/zaoling/data/board_soak_24h_20270101_v2.jsonl",
+  "battery_start": {
+    "capacity_pct": 100,
+    "voltage_v": 4.18,
+    "status": "Discharging"
+  },
+  "fixes": [
+    "board_state.json per-round heartbeat exempts audit silence while state fresh (c99127e)",
+    "watchdog boot grace 45s + dead-threshold 2 prevents launcher restart race and VO/AX_POOL leak at boot (ee748fa)",
+    "old 20261231 run invalidated after WARN/FAIL and board freeze; old service masked"
+  ],
+  "note": "No deployment and no camera/kitchen capture during this 24h window. Verdict remains RUNNING until 2027-01-02 07:40:36 CST and final JSON pulled back; not PASS before terminal verdict."
+}
