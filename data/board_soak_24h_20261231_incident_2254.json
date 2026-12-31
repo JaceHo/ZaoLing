@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "kind": "board_soak_24h_20261231_incident",
+  "observed_at": "2026-12-31T22:54:02+08:00",
+  "service": "zaoling-soak24h-20261231.service",
+  "board": "root@192.168.31.186",
+  "observed_summary": {
+    "verdict": "WARN",
+    "samples": 212,
+    "duration_sec": 2136.24,
+    "reasons": [
+      "stale_audit_samples=6"
+    ],
+    "audit": {
+      "stale_samples": 6,
+      "stale_ignored_cadence": 147,
+      "trace_stale_samples": 0,
+      "stale_sec": 600.0,
+      "first_age_sec": 1091.0,
+      "last_age_sec": 1672.3,
+      "last_cadence_tier": "sleep",
+      "last_cadence_interval": 60.0,
+      "last_trace_age_sec": 35.0
+    },
+    "app": {
+      "alive_samples": 213,
+      "distinct_pids": [
+        241048
+      ],
+      "restarts": 0,
+      "rss_mb": {
+        "min": 84.0,
+        "p50": 91.4,
+        "max": 103.7
+      }
+    },
+    "console": {
+      "probed": true,
+      "failures": 0,
+      "latency_ms": {
+        "p50": 33.2,
+        "max": 137.0
+      }
+    }
+  },
+  "board_access": "SSH banner exchange timed out and HTTP :8770 silent from ~22:55 onwards; ping replies. Full board JSONL not pulled. Board needs one power cycle before restarting v2 soak.",
+  "sampler_fix": "c99127e: board_state.json per-round heartbeat replaces audit age as liveness; audit silence ignored while board_state fresh; trace freshness only checked when board_state stale."
+}

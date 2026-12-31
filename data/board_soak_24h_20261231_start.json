@@ -1,5 +1,5 @@
 {
-  "status": "RUNNING",
+  "status": "INVALIDATED",
   "started_at": "2026-12-31T22:18:02+08:00",
   "expected_end_at": "2027-01-01T22:18:02+08:00",
   "duration_sec": 86400,
@@ -12,7 +12,11 @@
   "script_sha256": "b46f292f0354bbdbd31d0f2506369abfa94085eb7e9390f9452c117b4e1dd17f",
   "out": "/maixapp/zaoling/data/board_soak_24h_20261231.json",
   "jsonl": "/maixapp/zaoling/data/board_soak_24h_20261231.jsonl",
-  "battery_start": {"capacity_pct": 98, "voltage_v": 4.193, "status": "Discharging"},
+  "battery_start": {
+    "capacity_pct": 98,
+    "voltage_v": 4.193,
+    "status": "Discharging"
+  },
   "fixes": [
     "read ui_events.jsonl patrol_low_light_enter/wake and patrol_cadence (not events.jsonl)",
     "incremental UiEventTracker avoids rescanning ui_events.jsonl",
@@ -20,5 +24,7 @@
     "stale_sec 600 covers 300s cadence + 180s VLM window + margin",
     "battery capacity/voltage sampled as no-power-meter 24h discharge proxy"
   ],
-  "note": "No deployment and no camera/kitchen capture during this 24h soak window. Verdict remains RUNNING until 2027-01-01 22:18 CST and final JSON pulled back."
+  "note": "No deployment and no camera/kitchen capture during this 24h soak window. Verdict remains RUNNING until 2027-01-01 22:18 CST and final JSON pulled back.",
+  "invalidated_at": "2026-12-31T22:54:00+08:00",
+  "invalidated_reason": "Observed verdict=WARN at samples=212/duration=2136.24s: reasons=[stale_audit_samples=6]. Root cause: audit.jsonl silence is normal under cross-round no-new-events gate and during active-wake cycles; sampler did not use board_state.json per-round heartbeat. Sampler fixed in c99127e; board became SSH/HTTP unresponsive after 22:54 so this run cannot be recovered as PASS."
 }

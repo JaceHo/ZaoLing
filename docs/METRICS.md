@@ -49,7 +49,7 @@
 |---|---|---|
 | 唤醒首帧预览 | 触摸 156 ms · 语音 267 ms | 休眠中触摸/语音唤醒到预览刷新；来源 `data/board_power_test.json` |
 | 降亮 / 熄屏背光 | 25.0 / 0.0（初始 49.47） | 熄屏时停止 UI 重绘与相机高频预览，语音监听保持 |
-| 2026-12-30 新相机省电复测（默认 30/90s） | 首帧唤醒 触摸 **563ms** / 语音 **621ms**；预览 fps active **3.75** → dim **1.93** → sleep **0.27**；CPU busy **34.83%** → dim **27.45%** → sleep **17.58%** | 来源 `data/board_power_retest_default30_90_20261230.json`；212.87s / 2 轮 / `timed_out=false`，默认 `idle_dim_sec=30`、`idle_sleep_sec=90`；**仍非 24h、无瓦数**（无功率计；24h soak 另外采电池容量/电压但不等于瓦数）；12-30 23:07 24h 轮已作废，**新 24h 于 2026-12-31 22:18 重起、当前 RUNNING（不写成 PASS）** |
+| 2026-12-30 新相机省电复测（默认 30/90s） | 首帧唤醒 触摸 **563ms** / 语音 **621ms**；预览 fps active **3.75** → dim **1.93** → sleep **0.27**；CPU busy **34.83%** → dim **27.45%** → sleep **17.58%** | 来源 `data/board_power_retest_default30_90_20261230.json`；212.87s / 2 轮 / `timed_out=false`，默认 `idle_dim_sec=30`、`idle_sleep_sec=90`；**仍非 24h、无瓦数**（无功率计；24h soak 另外采电池容量/电压但不等于瓦数）；12-30 23:07 24h 轮已作废；**12-31 22:18 轮 22:54 因旧 stale 口径误判 WARN 已作废（`data/board_soak_24h_20261231_incident_2254.json`），采样器已改用 `board_state.json` 心跳（`c99127e`），板端 22:55 起 SSH/HTTP 无响应，待断电重启后重起 24h（当前无有效 RUNNING/PASS）** |
 | 2026-12-28 新相机省电复测（sleep_fps=1） | 首帧唤醒 触摸 **552ms** / 语音 **616ms**；预览 fps active **3.36** → dim **1.19** → sleep **0.25**；CPU busy **26.78%** → sleep **15.41%** | 来源 `data/board_power_retest_20261228.json`；10.91s 短样本（2 轮 dim→sleep→触摸/语音唤醒）；CPU 是软件采样，不是瓦数 |
 
 ## 6.5 W2/W6 真板补测（2026-12-23；W2 刷新至 2026-12-28）
