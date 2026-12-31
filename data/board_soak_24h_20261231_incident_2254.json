@@ -4,7 +4,9 @@
   "observed_at": "2026-12-31T22:54:02+08:00",
   "service": "zaoling-soak24h-20261231.service",
   "board": "root@192.168.31.186",
-  "observed_summary": {
+  "board_access": "SSH/HTTP frozen again by 2027-01-01 07:24 (ping ok); one power cycle at 05:48 restored access briefly, but board froze again after old soak memory minimum hit 6.8MB. Needs another power cycle; do not scp/read old multi-MB JSONL files on board.",
+  "sampler_fix": "c99127e: board_state.json per-round heartbeat replaces audit age as liveness; audit silence ignored while board_state fresh; trace freshness only checked when board_state stale.",
+  "observed_2254_summary": {
     "verdict": "WARN",
     "samples": 212,
     "duration_sec": 2136.24,
@@ -43,6 +45,79 @@
       }
     }
   },
-  "board_access": "SSH banner exchange timed out and HTTP :8770 silent from ~22:55 onwards; ping replies. Full board JSONL not pulled. Board needs one power cycle before restarting v2 soak.",
-  "sampler_fix": "c99127e: board_state.json per-round heartbeat replaces audit age as liveness; audit silence ignored while board_state fresh; trace freshness only checked when board_state stale."
+  "final_summary_0701_0721": {
+    "schema": 1,
+    "generated_at": "2027-01-01T07:21:12+08:00",
+    "host": "maixcam2-943c",
+    "hostkind": "board",
+    "ok": false,
+    "verdict": "FAIL",
+    "reasons": [
+      "stale_audit_samples=10",
+      "console_failures=1",
+      "mem_avail_min_mb=6.8<50.0"
+    ],
+    "samples": 3121,
+    "duration_sec": 32585.84,
+    "start_ts": 1798726685.964,
+    "end_ts": 1798759271.804,
+    "app": {
+      "alive_samples": 3121,
+      "distinct_pids": [
+        241048
+      ],
+      "restarts": 0,
+      "rss_mb": {
+        "min": 84.0,
+        "p50": 93.1,
+        "max": 106.2
+      },
+      "hwm_mb_max": 133.0
+    },
+    "memory": {
+      "mem_avail_mb": {
+        "min": 6.8,
+        "p50": 88.7,
+        "max": 106.8
+      },
+      "mem_floor_mb": 50.0
+    },
+    "thermal_c_max": 51.35,
+    "battery": {
+      "capacity_first": 98,
+      "capacity_last": 98,
+      "capacity_min": 98,
+      "capacity_max": 98,
+      "drain_pct": 0,
+      "voltage_first_v": 4.193,
+      "voltage_last_v": 4.163,
+      "status_first": "Discharging",
+      "status_last": "Discharging",
+      "discharging_samples": 3121
+    },
+    "console": {
+      "probed": true,
+      "failures": 1,
+      "latency_ms": {
+        "p50": 32.0,
+        "max": 1504.5
+      }
+    },
+    "audit": {
+      "stale_samples": 10,
+      "stale_ignored_low_light": 0,
+      "stale_ignored_cadence": 3051,
+      "trace_stale_samples": 0,
+      "stale_sec": 600.0,
+      "audit_bytes_growth_kb": 0.82,
+      "events_bytes_growth_kb": 0.0,
+      "first_age_sec": 1091.0,
+      "last_age_sec": 32111.8,
+      "last_risk": null,
+      "last_cadence_tier": "sleep_static",
+      "last_cadence_interval": 300.0,
+      "last_trace_age_sec": 148.0
+    }
+  },
+  "final_note": "Old run continued in background after 22:54; at 2027-01-01 07:21:12 it wrote a final FAIL summary at samples=3121/duration=32585.84s (~9h03m, not 24h) with reasons stale_audit_samples=10, console_failures=1, mem_avail_min_mb=6.8<50.0; app PID 241048 no restarts. Board then again SSH/HTTP unresponsive (ping ok) even after one power cycle on 2027-01-01 05:48; old run is invalid and must not be counted as PASS."
 }
