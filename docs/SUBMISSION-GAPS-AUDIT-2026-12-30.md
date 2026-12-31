@@ -2,13 +2,13 @@
 
 ## 2026-12-31 22:40 复审（优先，以下表为准）
 
-> 复核命令：`review_packet.py --strict` → **PASS · tests=2310 · pending=0 · fail=0**；`claims_lint.py` → **PASS（19 files / 0 violations）**。
+> 复核命令：`review_packet.py --strict` → **PASS · tests=2312 · pending=0 · fail=0**；`claims_lint.py` → **PASS（19 files / 0 violations）**。
 > 终稿：`video/zaoling_showcase_20261230_final.mp4`（32 拍 / **175.875s** / 1920×1080 / 24fps / 35,253,994B / SHA-256 `ecaf20c8dec11da28dfb8b4f13f8d3fda50f31b1da3e07b620cd8b9a5484e042`；32 条 SRT；s05a-c 已是真 danger 红屏 → 真飞书推送 → 语音确认链；s09a-d 4 拍 MOTION MIMIC 共 17.5s）。
 > 一句话：**成片本身已封版可交；剩下不是“再剪片”，而是材料同步、投稿动作和 1 天后的 soak 终态。**
 
 | 方面 | Why | Current | Need what |
 |---|---|---|---|
-| **终稿视频** | 必交演示视频（≤3min，真实闭环） | ✅ 已封版：175.875s / 1080p / 32 拍 / SHA `ecaf20c8…`；`review_packet.py --strict` PASS（tests=2310 / pending=0 / fail=0）；s05a-c 真 danger 链已接入；4 拍 s09a-d 为带内部标注的 MOTION MIMIC（17.5s / 9.9%） | 无需重剪/重拍；若想彻底去掉示意，补 P1 `06_usb_barge.mp4` 后重渲（非阻塞） |
+| **终稿视频** | 必交演示视频（≤3min，真实闭环） | ✅ 已封版：175.875s / 1080p / 32 拍 / SHA `ecaf20c8…`；`review_packet.py --strict` PASS（tests=2312 / pending=0 / fail=0）；s05a-c 真 danger 链已接入；4 拍 s09a-d 为带内部标注的 MOTION MIMIC（17.5s / 9.9%） | 无需重剪/重拍；若想彻底去掉示意，补 P1 `06_usb_barge.mp4` 后重渲（非阻塞） |
 | **VXO 评审包 / 一致性** | 投稿包内不能混入旧片 | ✅ 已对当前终稿 `ecaf20c8…` 重跑 `vxo ingest + loss`：L_VXO=0.0782 / gate=PASS / coverage=0.9955；`final/zaoling-showcase-vxo-audit-20261228/final.mp4` 与 `provenance.json` 已同步为终稿 SHA；两个旧 30 拍 web 预览已移入 `attic/`；VXO 文档已标注“s05 文本沿用旧 manifest，只作技术/结构复测留档，不作为投稿主材料” | 无需再动；**提交主材料是终稿视频 + strict 报告**，不要拿 VXO 当正式评审结论 |
 
 | **GitHub 公开仓库** | 必交“提示词+Skill+配置+日志样本”，评委点链接看最新 | ✅ 已 push：`github/main` 已同步到 2026-12-31 收口 HEAD（含终稿 danger 链、W2、soak 修复、VXO 同步、问卷答案）；已复核 README / REVIEW-PACKET / 终稿视频 / 问卷答案 raw URL 全 200 | 提交前用公开链接确认 README 已显示 `ecaf20c8…`；以后改动记得再 push |
@@ -21,7 +21,7 @@
 | **W2 真实厨房 6 场景** | 终评“真机评测”加分项 | 🟡 72 帧严格采集 READY + 真板 qa 预测：`risk_accuracy=0.7083`、`unknown_rate=0`；空灶/沸腾/人进出/弱光/水槽各 12/12 safe，**明火离人只剩 3 danger + 2 warn + 7 safe 漏报**；限制：板端沸腾无白汽、人进出 07/10 头部马赛克、弱光噪点 | 需要你定最终口径：作为“带限制的严格 W2 证据”如实披露，还是只作补充证据；**不能写成已通过**。除非要提高分数，暂不必重拍 |
 | **W6 24h soak** | 成熟度硬证 | 🟡 **2027-01-01 07:40:36 已重起 v2 24h（RUNNING，不是 PASS）**：`zaoling-soak24h-20270101-v2.service`，预计 2027-01-02 07:40:36 结束；`data/board_soak_24h_20270101_v2_start.json`，板端 `board_soak_24h_20270101_v2.json/.jsonl/.log`。启动验证：4 样本、app PID 3428 稳定、0 restarts、mem avail 127–141MB、AX_POOL 17/64、board_state age 1.7s、stale=0。旧 12-31 轮 WARN→后台 9h FAIL 已作废（`data/board_soak_24h_20261231_incident_2254.json`） | 24h 窗口内不部署/不拍摄/不重启 launcher；到 2027-01-02 07:40:36 后拉终态 JSON 验 `verdict=PASS`、duration≥86400、restarts=0、console fail=0、stale=0、trace_stale=0；未出终态前不写 PASS |
 
-| **省电 / 瓦数** | 省电证据不能只写 10.91s | 🟡 默认 30/90 复测 212.87s 已有；24h soak 设计上同步采电池容量/电压（启动 98% / 4.193V）作放电代理，但当前 12-31 轮已作废、无有效 24h 数据；板子无 current/power 传感器 | 终态报“24h 电池掉电百分比（非瓦数）”；若必须写瓦数，只能外接 USB 功率计，软件测不出 |
+| **省电 / 瓦数** | 省电证据不能只写 10.91s | 🟡 默认 30/90 复测 212.87s 已有；v2 24h soak（2027-01-01 07:40:36 起 RUNNING，预计 2027-01-02 07:40:36 结束）同步采电池容量/电压作放电代理（启动 100% / 4.18V / Discharging）；板子无 current/power 传感器 | 终态报“24h 电池掉电百分比（非瓦数）”；若必须写瓦数，只能外接 USB 功率计，软件测不出 |
 | **隐私 / 口径** | 不得出现真人可识别图像/声音 | ✅ `claims_lint` 0 违规；03/04a/04b/05/07c/danger 链人声已变调；04b 手机屏裁切无手/头像/token；W2 07/10 已马赛克 | 无需新做；唯一已知限制：04a 真板喊话未被手机麦克风拾取（板端日志 + 用户现场确认 + 侧卡注），除非终评要求录像音轨可听，才补近距离版 |
 
 ## 2026-12-30 23:26 历史结论（以下保留作存档）
@@ -44,7 +44,7 @@
 | **P1 · 手动巡检多图合并** | 可选加分：真板手动补拍/多图合并 | ✅ **已重裁干净候选**：`09_manual_patrol_merge.mp4` 8.7s / 1080×1920 / 30fps，源 `223344_636` 220.0–228.7s 手机飞书消息全屏近景（已避开 100–175s 手机操作/私人聊天）：手动巡检补拍提示 +「灶灵·巡检告警」位置厨房 / 隐患：电源插座及插排靠近水槽，存在进水漏电风险 / 置信度中 / 画面中未见人 / 建议插排移离水槽或加防水盒 / 请及时查看 + 水槽现场图；crop=350:640:25:170（避开顶部头像和右侧手）+ 去抖/降噪/锐化；无手、无个人头像、无手机号/token；人声变调 1.12×；源屏有反光 | **可选**：可直接作单独材料或按需接入新 beat；主成片 175.9s 已封版且 strict PASS，不塞新拍；若要电影级正对全屏可再补拍手机/板端结果 ≥8–10s |
 | **终评 W2 · 真实厨房 6 场景** | 终评最高性价比；严格协议需固定机位 | ✅ **2026-12-31 固定机位已采满 6×12=72 帧，结构校验 READY，已跑真板 qa 视觉预测**：`data/w2_kitchen_strict_20261231/manifest.csv`、`capture_meta.json`、`data/board_dynamic_eval_real_kitchen_strict_20261231.json`、`data/w2_predictions_20261231.jsonl`；全部 640×480 JPEG、同场景连续 3s（gap 2–3s）、固定机位；`w2_kitchen_eval.py` → status=READY、errors=[]、warnings=[]、matched=72、`risk_accuracy=0.7083`、`unknown_rate=0`。限制（已如实写进 manifest note/capture_meta）：`沸腾蒸汽` 板端俯拍 640×480 **看不到明显白色蒸汽云**（手机侧拍佐证水剧烈翻滚，用户确认妥协采用，预测 12/12 safe）；`人进出` 第 07/10 帧含侧脸，按用户要求头部马赛克（原图仅本地私存）；`弱光逆光` 低光照噪点明显；真板 qa 预测：空灶 12/12 safe、沸腾 12/12 safe、明火离人 safe 7/warn 2/danger 3、人进出 12/12 safe、弱光 12/12 safe、水槽 12/12 safe（漏报集中在明火离人 7 帧） | W2 采集与预测已闭环、无需再拍；投稿表述必须带上述 3 条限制，不得写成“蒸汽明显/原图未修改”；是否把该 72 帧作为严格 W2 标签集由投稿人最终决定（当前只能称“固定机位 72 帧 + 已知限制”） |
 | **终评 W6 · 24h soak** | 成熟度硬证；旧结果 FAIL 作废 | 🟡 **2027-01-01 07:40:36 已重起 v2 24h（RUNNING，不是 PASS）**：sampler `c99127e`（`board_state.json` 心跳豁免 audit 静默）+ watchdog `ee748fa`（开机 grace 45s + dead-threshold 2，修掉开机抢跑重启 launcher 导致 `VO init failed`/AX_POOL 泄漏卡死）；输出 `board_soak_24h_20270101_v2.*`，启动记录 `data/board_soak_24h_20270101_v2_start.json`；旧 12-31 轮已标 INVALIDATED，作废证据保留 | 24h 窗口内不部署、不拍摄、不重启 launcher；到 2027-01-02 07:40:36 后回拉终态 JSON 并验 PASS 条件；当前不得写通过 |
-| **终评 · 新省电复测** | 省电不能只写 10.91s 短测 | 🟡 **默认 30/90 参数 212.87s 长测保留；24h 连续采样已并入当前 soak（RUNNING）**：`data/board_power_retest_default30_90_20261230.json`（2 轮、`timed_out=false`、触摸/语音均唤醒；预览 3.75→1.93→0.27fps、CPU 34.83→27.45→17.58%、首帧唤醒 563/621ms）；新 24h soak 同步采 battery capacity/voltage（启动 98% / Discharging / 4.193V）+ CPU/RSS/console | 无硬件功率计：系统只有 `cw2015-battery` 的 capacity/voltage（无 current/power 节点），**不能写瓦数**；24h 终态用电池掉电百分比作放电代理，并如实标注“非瓦数”。24h soak 期间不得并行跑 power bench；若要瓦数需外接 USB 功率计 |
+| **终评 · 新省电复测** | 省电不能只写 10.91s 短测 | 🟡 **默认 30/90 参数 212.87s 长测保留；24h 连续采样已并入当前 soak（RUNNING）**：`data/board_power_retest_default30_90_20261230.json`（2 轮、`timed_out=false`、触摸/语音均唤醒；预览 3.75→1.93→0.27fps、CPU 34.83→27.45→17.58%、首帧唤醒 563/621ms）；v2 24h soak 同步采 battery capacity/voltage（启动 100% / 4.18V / Discharging）+ CPU/RSS/console | 无硬件功率计：系统只有 `cw2015-battery` 的 capacity/voltage（无 current/power 节点），**不能写瓦数**；24h 终态用电池掉电百分比作放电代理，并如实标注“非瓦数”。24h soak 期间不得并行跑 power bench；若要瓦数需外接 USB 功率计 |
 
 | **隐私匿名化（全材料）** | 所有投稿材料不得出现真人可识别图像/声音 | ✅ 已处理：`03`、`04a_alert_board`、`04b_phone_push`、`05`、`07c`、`04a_danger_board`、`05_danger_ack` 人声 pitch 1.12×；`04b_danger_push` 屏裁无手无头像/静音；`09_manual_patrol_merge` 屏裁+变调；旧草稿与旧 `final/` 快照音轨已变调；终稿已重渲 | 无需提供；后续补拍带真人声按同流程（变调/静音/裁切/遮手） |
 | **终稿收口** | 去 `hybrid_draft` 名字并过 strict | ✅ `video/zaoling_showcase_20261230_final.mp4`：32 拍 / 175.875s / 1920×1080 / SHA `ecaf20c8dec11da28dfb8b4f13f8d3fda50f31b1da3e07b620cd8b9a5484e042`；`review_packet.py --strict` → **PASS · tests=2308 · pending=0 · fail=0**；旧 `hybrid_draft` 仅留历史快照 | 无需新素材；可选补 06、手动巡检、W2/W6/省电 |

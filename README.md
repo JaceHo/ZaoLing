@@ -38,7 +38,7 @@
 | 终评 · 成熟度与质量 | 板端 MAP p50 1.29s / max 1.62s；预筛省 58.3–75.0%（历史 94.3%）；看门狗 3.523s 自恢复；OOM 修复；post-fix 362s clean soak（0 重启/0 console 失败，WARN 仅熄屏审计静默）；断网 → unknown | `docs/EVAL.md`、`data/board_watchdog_restart_test.json`、`data/board_soak_postfix_20261227.json` |
 | 终评 · 传播与创新 | 一句钩子「一块板，三种模式」；机制「离画框 ≠ 离开厨房」；「先盘点后推荐」；「unknown 不猜」；哈希链证据 | `docs/PITCH.md`、`docs/DEMO-SCRIPT.md`、`video/` |
 
-> 演示素材现状（2026-12-31 复审）：终稿 `video/zaoling_showcase_20261230_final.mp4`（175.875s / 32 拍 / 1920×1080 / SHA `ecaf20c8…`）；`review_packet.py --strict` PASS（tests=2310 / pending=0 / fail=0）；s05a–c 已接真板 danger 红屏→飞书推送→语音确认实拍；s09a–d 4 拍 MOTION MIMIC 共 17.5s 画面内标注。VXO 对终稿复测 `L_VXO=0.0782 / gate=PASS / coverage=0.9955`（仅技术/结构留档，不作为投稿主材料）。最新缺口见 `docs/SUBMISSION-GAPS-AUDIT-2026-12-30.md`；问卷逐项答案见 `docs/SUBMISSION-FORM-ANSWERS-20261231.md`。
+> 演示素材现状（2026-12-31 复审）：终稿 `video/zaoling_showcase_20261230_final.mp4`（175.875s / 32 拍 / 1920×1080 / SHA `ecaf20c8…`）；`review_packet.py --strict` PASS（tests=2312 / pending=0 / fail=0）；s05a–c 已接真板 danger 红屏→飞书推送→语音确认实拍；s09a–d 4 拍 MOTION MIMIC 共 17.5s 画面内标注。VXO 对终稿复测 `L_VXO=0.0782 / gate=PASS / coverage=0.9955`（仅技术/结构留档，不作为投稿主材料）。最新缺口见 `docs/SUBMISSION-GAPS-AUDIT-2026-12-30.md`；问卷逐项答案见 `docs/SUBMISSION-FORM-ANSWERS-20261231.md`。
 
 ## 它能做什么（效果）
 

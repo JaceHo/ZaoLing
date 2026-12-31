@@ -1,6 +1,6 @@
 # 提交速查一页纸（R9 · 申请问卷可直接粘贴）
 
-> **⚠️ 2026-12-31 22:40 复审更新（优先于本文历史内容）**：当前终稿为 `video/zaoling_showcase_20261230_final.mp4`（175.875s / 32 拍 / SHA `ecaf20c8…`；`review_packet.py --strict` PASS tests=2310 pending=0 fail=0）；s05a-c 已接真 danger 链。本文中关于 `hybrid_draft`、`07cb3b40…`、F5/W2 pending 的表述均为历史记录；最新缺口以 `docs/SUBMISSION-GAPS-AUDIT-2026-12-30.md` 顶部 2026-12-31 复审表为准。VXO `final/` 副本和 `provenance.json` 仍是旧片，提交时勿把 `final/.../final.mp4` 当终稿。
+> **⚠️ 2026-12-31 22:40 复审更新（优先于本文历史内容）**：当前终稿为 `video/zaoling_showcase_20261230_final.mp4`（175.875s / 32 拍 / SHA `ecaf20c8…`；`review_packet.py --strict` PASS tests=2312 pending=0 fail=0）；s05a-c 已接真 danger 链。本文中关于 `hybrid_draft`、`07cb3b40…`、F5/W2 pending 的表述均为历史记录；最新缺口以 `docs/SUBMISSION-GAPS-AUDIT-2026-12-30.md` 顶部 2026-12-31 复审表为准。VXO `final/` 副本和 `provenance.json` 仍是旧片，提交时勿把 `final/.../final.mp4` 当终稿。
 
 
 > 2026-12-29 版（3 技能 32 拍口径；硬数字统一见 `docs/METRICS.md`，由 `scripts/metrics_report.py` 现场复算生成），`scripts/coverage_report.py` 可复算菜谱覆盖。
