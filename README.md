@@ -12,11 +12,11 @@
 > 看不清或断网不猜：报 `unknown` 转人工，绝不假报 `safe`。
 
 <p align="center">
-  <img src="assets/demo/board_patrol_ui.png" width="46%" alt="真板巡检页：灶台哨兵"/>
+  <a href="assets/demo/live_board_screen_20261228.jpg"><img src="assets/demo/live_board_screen_20261228.jpg" width="46%" alt="真板巡检页：灶台哨兵，锅具干烧警告"/></a>
   &nbsp;
-  <img src="data/board_nutrition_ui.png" width="46%" alt="真板菜谱页：灶台私厨与今日粗估条"/>
+  <a href="assets/demo/board_recipe_dish_ref_20261228.png"><img src="assets/demo/board_recipe_dish_ref_20261228.png" width="46%" alt="板端烹饪页布局参考：西红柿炒鸡蛋、食材齐、开始教学"/></a>
 </p>
-<p align="center"><sub>真板 <code>maixcam2-943c</code> 640×480 实机渲染：左 · 巡检页（灶台哨兵）；右 · 菜谱页「今日粗估」条（灶台私厨）。更多真机界面见 <code>assets/demo/</code>。</sub></p>
+<p align="center"><sub>左 · 真板 <code>maixcam2-943c</code> 640×480 巡检页截屏（锅具干烧警告）；右 · 板端 640×480 烹饪页布局渲染参考图（相机画面来自真实灶台参考帧，不是真板新采集画面）。点击看原图，更多真机界面与溯源见 <code>assets/demo/</code> 与 <a href="docs/README-IMAGE-AUDIT-2026-12-31.md"><code>docs/README-IMAGE-AUDIT-2026-12-31.md</code></a>。</sub></p>
 
 | 项 | 内容 |
 |---|---|
@@ -201,7 +201,7 @@ ssh camai 'cd /maixapp/zaoling && KITCHEN_ENV=qa \
 | `kitchen/` | `kitchen/vision.py`（MiniCPM-V JSON）、`kitchen/patrol.py`（巡检编排/预筛/旁证）、`kitchen/state.py`（双模式状态机）、`kitchen/prefilter.py`、`kitchen/briefing.py`、`kitchen/camera.py`、`kitchen/board_ui.py`（640×480 三模式 UI）、`kitchen/omni_realtime.py`、`kitchen/cooking.py`、`kitchen/nutrition.py`、`kitchen/diet_memory.py`、`kitchen/agent_harness.py`、`kitchen/experience_memory.py`、`kitchen/relation_index.py`、`kitchen/events.py`（哈希链）、`kitchen/console.py` |
 | `kitchen/recipes.json` | 本地菜谱库（163 道：44 道 HowToCook Unlicense + 119 道 ZaoLing clean-room 原创；无 UGC URL；来源见 `docs/RECIPE-LICENSES.md`） |
 | `scripts/` | `scripts/fetch_recipes.py`、`board_run.py`、`board_preflight.py`、`board_dynamic_eval.py`、`board_watchdog.py`、`board_soak.py`、`collect_remote_control_evidence.py`、`build_showcase_film_microbeats.py`、`metrics_report.py`、`coverage_report.py`、`claims_lint.py`、`review_packet.py`、`relation_eval.py`、`deploy_zaoling.sh` |
-| `assets/demo/` · `data/board_nutrition_ui.png` | 真板/管理台/手机页面截图（含 2026-12-28 live 素材、远程控制截屏与 12-27 真素材派生图）；`data/*.json` 为真板证据（audit 原图不进公开仓） |
+| `assets/demo/` · `docs/README-IMAGE-AUDIT-2026-12-31.md` | 真板/管理台/手机页面截图（含 2026-12-28 live 素材、远程控制截屏与 12-27 真素材派生图）；README 首屏图片审计与选图口径见该审计文档；`data/*.json` 为真板证据（audit 原图不进公开仓） |
 | `video/zaoling_showcase_20261230_final.mp4` | 终稿演示视频（175.875s / 32 拍 / 1920×1080 / SHA `ecaf20c8…`；s05a–c 真 danger 链，s09a–d 4 拍 MOTION MIMIC 共 17.5s 画面标注）；`review_packet.py --strict` PASS |
 
 ## 已知限制（诚实清单）
