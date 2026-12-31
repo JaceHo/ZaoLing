@@ -379,7 +379,9 @@ def render_packet(res: dict) -> str:
       f"（ratio {cov.get('ratio')}，pass={cov.get('pass')}）；pytest {res.get('tests')} 例；"
       f"{lat_note} | "
       f"{('PASS(dev+board)' if lat_ok else 'PASS(dev)') if cov.get('pass') else 'FAIL'} |")
-    a(f"| W3 10 分钟故事 | 黄金路径脚本 + `docs/DEMO-SCRIPT.md`；视频 PENDING | PASS(dev)/PENDING |")
+    video_state = "视频 PENDING" if video_pending else "视频已就位"
+    video_verdict = "PASS(dev)/PENDING" if video_pending else "PASS"
+    a(f"| W3 10 分钟故事 | 黄金路径脚本 + `docs/DEMO-SCRIPT.md`；{video_state} | {video_verdict} |")
     a("| W4 传播钩子 | `docs/PITCH.md` / `docs/STRATEGY-DISTRIBUTION.md` | PASS |")
     a(f"| W5 隐私一处不漏 | claims_lint ok={claims.get('ok')}；隐私精确版见 `docs/PITCH.md` §0.1 | "
       f"{'PASS' if claims.get('ok') else 'FAIL'} |")

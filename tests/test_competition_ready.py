@@ -224,10 +224,10 @@ def test_c4_review_packet_dev_gate_and_strict(tmp_path):
     assert res["claims"]["ok"] is True
     pending = " ".join(res["pending"])
     # 板端证据已在松果CAM 上采集（data/board_evidence.json + data/map_latency.json），
-    # 这两项不应再留在 PENDING；只剩 EVAL 待填与演示视频。
+    # 终稿演示视频已封版（video/zaoling_showcase_20261230_final.mp4）；两项都不应再 PENDING。
     assert "板端 preflight" not in pending
     assert "板上延迟" not in pending
-    assert "演示视频" in pending
+    assert "演示视频" not in pending
     assert "待填" not in pending      # EVAL 已把未测项改为明示原因，不再留占位
     md = out.read_text(encoding="utf-8")
     for needle in ("F1 模型判定驱动动作", "F5 必交材料清单", "W2 可复算数字",
@@ -238,8 +238,8 @@ def test_c4_review_packet_dev_gate_and_strict(tmp_path):
     res2 = review.generate(root=ROOT, out=out2, live=False, strict=True,
                            log_path=tmp_path / "g2.jsonl",
                            test_count=res["tests"])
-    assert res2["ok"] is False
-    assert any(x.startswith("[strict]") for x in res2["fail"])
+    assert res2["ok"] is True
+    assert res2["fail"] == []
 
 
 def test_c4_review_packet_renders_live_numbers(tmp_path):

@@ -1,4 +1,27 @@
-# 灶灵 ZaoLing · 投稿缺口/复审总表（2026-12-30 23:26 CST）
+# 灶灵 ZaoLing · 投稿缺口/复审总表（2026-12-30 创建 · 2026-12-31 22:40 CST 复审更新）
+
+## 2026-12-31 22:40 复审（优先，以下表为准）
+
+> 复核命令：`review_packet.py --strict` → **PASS · tests=2310 · pending=0 · fail=0**；`claims_lint.py` → **PASS（19 files / 0 violations）**。
+> 终稿：`video/zaoling_showcase_20261230_final.mp4`（32 拍 / **175.875s** / 1920×1080 / 24fps / 35,253,994B / SHA-256 `ecaf20c8dec11da28dfb8b4f13f8d3fda50f31b1da3e07b620cd8b9a5484e042`；32 条 SRT；s05a-c 已是真 danger 红屏 → 真飞书推送 → 语音确认链；s09a-d 4 拍 MOTION MIMIC 共 17.5s）。
+> 一句话：**成片本身已封版可交；剩下不是“再剪片”，而是材料同步、投稿动作和 1 天后的 soak 终态。**
+
+| 方面 | Why | Current | Need what |
+|---|---|---|---|
+| **终稿视频** | 必交演示视频（≤3min，真实闭环） | ✅ 已封版：175.875s / 1080p / 32 拍 / SHA `ecaf20c8…`；`review_packet.py --strict` PASS（tests=2310 / pending=0 / fail=0）；s05a-c 真 danger 链已接入；4 拍 s09a-d 为带内部标注的 MOTION MIMIC（17.5s / 9.9%） | 无需重剪/重拍；若想彻底去掉示意，补 P1 `06_usb_barge.mp4` 后重渲（非阻塞） |
+| **VXO 评审包 / 一致性** | 投稿包内不能混入旧片 | ❌ 不一致：`final/zaoling-showcase-vxo-audit-20261228/final.mp4` 是 35,663,773B / 175.900s / SHA `1e047adf…`；`provenance.json` 写的是 37,126,975B / `07cb3b40…`；两者都不是当前终稿 `35253994B / ecaf20c8…`。`docs/VXO-AUDIT-SHOWCASE-2026-12-28.md` 仍引用旧 hash | 要么对 `ecaf20c8…` 重跑 VXO 并覆盖 `final/` 与 provenance，要么在提交包中不引用这份旧 VXO bundle；不要把 `final/.../final.mp4` 当终稿交 |
+| **GitHub 公开仓库** | 必交“提示词+Skill+配置+日志样本”，评委点链接看最新 | ❌ 本地 `main` 领先 `github/main` **8 个提交**（含 final danger 接入、W2、soak 修复与文档）；公开仓库还停在旧 HEAD。`github.com/JaceHo/ZaoLing` 可访问 | 提交前 push 到 `github/main` 并复核 README/raw/公开视频 HTTP 200；这是对外公开动作，需你一句“推”再执行 |
+| **旧说明文档** | 评委/自己按旧稿会拿错 hash 或旧口径 | ✅ 已给 `docs/SUBMISSION.md`、`docs/SUBMISSION-CHEATSHEET.md`、`video/SHOTLIST.md`、`docs/VXO-AUDIT-SHOWCASE-2026-12-28.md` 顶部加 12-31 复审横幅（旧正文保留为历史）；`review_packet.py` 的 W3 硬编码 PENDING 已改为真实状态（现显示“视频已就位 / PASS”） | 无需重写全文；对外引用以本表与顶部横幅为准。`data/showcase_film_20261228.json` limitations 仍是旧描述，仅内部元数据，不影响闸门 |
+| **投稿问卷 / 回执** | 没提交就没有成绩 | ❌ **尚未提交**（无问卷回执截图），截止 2027-01-15，目标 2027-01-10 前提交 | 填飞书问卷 → 截回执存 `~/cowork/scratch/pinecam-spark/` → 看板 `t_bc46ac5e` 更新 submitted |
+| **P1 · `06_usb_barge.mp4`** | s09a-d 仍是 MOTION MIMIC；多轮/USB 近端打断只有示意 | ❌ 真板素材仍缺；内置麦声学打断 2026-12-27 未通过；只能走 QA USB 近端 | 非阻塞。要补：接 QA USB 麦拍 ≥15s 连续 2–3 轮并中途打断，标注“QA USB 近端，不是内置麦”；不补就保留 s09 的示意标注 |
+| **P1 · 手动巡检多图合并** | s04b 仍是流程示意 + live 截图 | 🟡 干净候选已有：`video/shots/09_manual_patrol_merge.mp4`（8.7s / 1080×1920 / 手机飞书消息全屏，裁掉手和头像，无水印/token），**未接入终稿** | 非阻塞。决定接入 s04b 重渲，或作为单独补充材料交付；不要冒充已在主片里 |
+| **P1 · `08_a.mp4` 证据链动态** | s10a 仍是管理台静态截图 + 流程卡 | 🟡 素材已处理未接入：`08_a.mp4`（9.93s / 1080p / 静音无真人），s10a 尚未替换 | 非阻塞。接入 s10a 重渲或留作补充；不接入不影响 strict |
+| **W2 真实厨房 6 场景** | 终评“真机评测”加分项 | 🟡 72 帧严格采集 READY + 真板 qa 预测：`risk_accuracy=0.7083`、`unknown_rate=0`；空灶/沸腾/人进出/弱光/水槽各 12/12 safe，**明火离人只剩 3 danger + 2 warn + 7 safe 漏报**；限制：板端沸腾无白汽、人进出 07/10 头部马赛克、弱光噪点 | 需要你定最终口径：作为“带限制的严格 W2 证据”如实披露，还是只作补充证据；**不能写成已通过**。除非要提高分数，暂不必重拍 |
+| **W6 24h soak** | 成熟度硬证 | 🟡 运行中：`zaoling-soak24h-20261231.service` 2026-12-31 22:18:02 启动 → 2027-01-01 22:18:02 结束；22:19 核验 active、stale=0、trace=15s、battery 98% Discharging、重启 0；当前 verdict=SMOKE | 等到 2027-01-01 22:18 后拉板端 `data/board_soak_24h_20261231.json` 核终态；期间不部署、不拍摄、不重启 launcher、不并跑 power bench；未满 24h 前不写 PASS |
+| **省电 / 瓦数** | 省电证据不能只写 10.91s | 🟡 默认 30/90 复测 212.87s 已有；24h soak 同步采电池容量/电压（启动 98% / 4.193V），作为放电代理；板子无 current/power 传感器 | 终态报“24h 电池掉电百分比（非瓦数）”；若必须写瓦数，只能外接 USB 功率计，软件测不出 |
+| **隐私 / 口径** | 不得出现真人可识别图像/声音 | ✅ `claims_lint` 0 违规；03/04a/04b/05/07c/danger 链人声已变调；04b 手机屏裁切无手/头像/token；W2 07/10 已马赛克 | 无需新做；唯一已知限制：04a 真板喊话未被手机麦克风拾取（板端日志 + 用户现场确认 + 侧卡注），除非终评要求录像音轨可听，才补近距离版 |
+
+## 2026-12-30 23:26 历史结论（以下保留作存档）
 
 > 对象：`/Users/jace/code/zaoling` 当前工作树。
 > 结论：**P0 F5 已闭环，`review_packet.py --strict` PASS（pending=0 / fail=0 / tests=2308）**。
