@@ -1,0 +1,24 @@
+{
+  "status": "RUNNING",
+  "started_at": "2026-12-31T22:18:02+08:00",
+  "expected_end_at": "2027-01-01T22:18:02+08:00",
+  "duration_sec": 86400,
+  "interval_sec": 10,
+  "stale_sec": 600,
+  "service": "zaoling-soak24h-20261231.service",
+  "main_pid": 247331,
+  "app_pid": 241048,
+  "script": "/maixapp/zaoling/scripts/board_soak.py",
+  "script_sha256": "b46f292f0354bbdbd31d0f2506369abfa94085eb7e9390f9452c117b4e1dd17f",
+  "out": "/maixapp/zaoling/data/board_soak_24h_20261231.json",
+  "jsonl": "/maixapp/zaoling/data/board_soak_24h_20261231.jsonl",
+  "battery_start": {"capacity_pct": 98, "voltage_v": 4.193, "status": "Discharging"},
+  "fixes": [
+    "read ui_events.jsonl patrol_low_light_enter/wake and patrol_cadence (not events.jsonl)",
+    "incremental UiEventTracker avoids rescanning ui_events.jsonl",
+    "backoff cadence (sleep_static/night_static/night/sleep) exempts audit staleness; qa_trace.jsonl liveness catches real patrol stalls",
+    "stale_sec 600 covers 300s cadence + 180s VLM window + margin",
+    "battery capacity/voltage sampled as no-power-meter 24h discharge proxy"
+  ],
+  "note": "No deployment and no camera/kitchen capture during this 24h soak window. Verdict remains RUNNING until 2027-01-01 22:18 CST and final JSON pulled back."
+}

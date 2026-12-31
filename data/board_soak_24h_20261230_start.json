@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "RUNNING",
+  "status": "INVALIDATED",
   "unit": "zaoling-soak24h-20261230.service",
   "host": "maixcam2-943c",
   "started_at": "2026-12-30T23:07:00+08:00",
@@ -49,5 +49,6 @@
       "chain_ok": true
     }
   },
-  "note": "24h soak 运行中，非 PASS；采样器为 2026-12-30 修复版（skip self/wrapper、stale 420s、低光休眠豁免）。结束前不得部署/重启 App。"
+  "note": "24h soak 运行中，非 PASS；采样器为 2026-12-30 修复版（skip self/wrapper、stale 420s、低光休眠豁免）。结束前不得部署/重启 App。",
+  "invalidated_reason": "W2 采集/预测与板端部署打断；夜间 low-light/night_static ui_events 语义未修，未完成 24h；由 2026-12-31 22:18 新轮替代"
 }

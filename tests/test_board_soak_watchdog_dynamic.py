@@ -436,23 +436,93 @@ def test_soak_ignores_stale_while_low_light_sleep(tmp_path):
     audit.write_text(json.dumps(
         {"ts": 1000.0, "kind": "patrol", "meta": {"risk": "safe"}}) + "\n",
         encoding="utf-8")
-    events = tmp_path / "events.jsonl"
-    events.write_text(json.dumps(
+    ui_events = tmp_path / "ui_events.jsonl"
+    rows = [
+        {"ts": 2000.0, "event": "patrol_cadence", "tier": "night", "interval": 120.0},
         {"ts": 3000.0, "event": "patrol_low_light_enter", "reason": "sensor_noise"},
-        ensure_ascii=False) + "\n", encoding="utf-8")
+    ]
+    # 低光休眠持续很久后，文件尾部会被 live_preview_stats 淹没；仍须识别休眠
+    rows += [{"ts": 3001.0 + i, "event": "live_preview_stats", "fps": 0.1}
+             for i in range(3000)]
+    ui_events.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n",
+                         encoding="utf-8")
     s = bs.sample_once(proc_root=proc, audit_path=audit,
-                       events_path=events, console_url="", now=3600.0)
+                       ui_events_path=ui_events, console_url="", now=3600.0)
     assert s["audit"]["low_light_sleep"] is True
     assert s["audit"]["age_sec"] == 2600.0
+    assert s["audit"]["cadence_tier"] == "night"
     summary = bs.summarize([s], stale_sec=420.0)
     assert summary["audit"]["stale_samples"] == 0
     assert summary["audit"]["stale_ignored_low_light"] == 1
-    assert bs.DEFAULT_STALE_SEC >= 420.0  # 覆盖 sleep 300s cadence + 抖动余量
+    assert bs.DEFAULT_STALE_SEC >= 600.0  # 300s cadence + 180s VLM + 抖动余量
     # 唤醒事件后恢复 stale 判定
-    events.write_text(json.dumps(
-        {"ts": 3600.0, "event": "patrol_low_light_wake"}, ensure_ascii=False) + "\n",
-        encoding="utf-8")
+    with ui_events.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"ts": 3600.0, "event": "patrol_low_light_wake"},
+                           ensure_ascii=False) + "\n")
+        f.write(json.dumps({"ts": 3600.0, "event": "patrol_cadence",
+                            "tier": "active", "interval": 20.0},
+                           ensure_ascii=False) + "\n")
     s2 = bs.sample_once(proc_root=proc, audit_path=audit,
-                        events_path=events, console_url="", now=3600.0)
+                        ui_events_path=ui_events, console_url="", now=3600.0)
     assert s2["audit"]["low_light_sleep"] is False
     assert bs.summarize([s2], stale_sec=420.0)["audit"]["stale_samples"] == 1
+
+
+def test_soak_exempts_stale_under_static_night_cadence_and_checks_trace(tmp_path):
+    proc = _fake_proc(tmp_path)
+    audit = tmp_path / "audit.jsonl"
+    audit.write_text(json.dumps(
+        {"ts": 1000.0, "kind": "patrol", "meta": {"risk": "safe"}}) + "\n",
+        encoding="utf-8")
+    ui_events = tmp_path / "ui_events.jsonl"
+    ui_events.write_text(json.dumps({
+        "ts": 3000.0, "event": "patrol_cadence", "tier": "night_static",
+        "interval": 300.0, "power": "sleep", "night": True, "low_light": False,
+    }, ensure_ascii=False) + "\n", encoding="utf-8")
+    trace = tmp_path / "qa_trace.jsonl"
+    trace.write_text(json.dumps({"ts": 3000.0, "seq": 92, "kind": "ui.screen"}) + "\n",
+                     encoding="utf-8")
+    # 静态睡眠同帧会跳过写 audit（本轮无新事件），但不能判停摆；qa_trace 仍在推进
+    s = bs.sample_once(proc_root=proc, audit_path=audit,
+                       ui_events_path=ui_events, trace_path=trace,
+                       console_url="", now=1480.0)
+    assert s["audit"]["cadence_tier"] == "night_static"
+    assert s["trace"]["seq"] == 92
+    summary = bs.summarize([s], stale_sec=420.0)
+    assert summary["audit"]["stale_samples"] == 0
+    assert summary["audit"]["stale_ignored_cadence"] == 1
+    assert summary["audit"]["trace_stale_samples"] == 0
+    # qa_trace 也长期不更新才判停摆（超过 cadence 300 + 窗口 180 + 余量 60）
+    s_stuck = bs.sample_once(proc_root=proc, audit_path=audit,
+                             ui_events_path=ui_events, trace_path=trace,
+                             console_url="", now=3601.0)
+    assert bs.summarize([s_stuck], stale_sec=420.0)["audit"]["trace_stale_samples"] == 1
+    # 非 backoff（active）下的 audit 过期仍照常判 stale
+    ui_events.write_text(json.dumps({
+        "ts": 3600.0, "event": "patrol_cadence", "tier": "active",
+        "interval": 20.0, "power": "active", "night": False, "low_light": False,
+    }, ensure_ascii=False) + "\n", encoding="utf-8")
+    s_active = bs.sample_once(proc_root=proc, audit_path=audit,
+                              ui_events_path=ui_events, trace_path=trace,
+                              console_url="", now=3601.0)
+    assert bs.summarize([s_active], stale_sec=420.0)["audit"]["stale_samples"] == 1
+
+
+def test_soak_ui_event_tracker_reads_incrementally(tmp_path):
+    ui = tmp_path / "ui_events.jsonl"
+    ui.write_text(json.dumps({"ts": 1.0, "event": "patrol_cadence",
+                              "tier": "sleep_static", "interval": 300.0}) + "\n",
+                  encoding="utf-8")
+    tr = bs.UiEventTracker(ui)
+    st = tr.poll()
+    assert st["cadence_tier"] == "sleep_static"
+    assert st["cadence_interval"] == 300.0
+    with ui.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"ts": 2.0, "event": "patrol_low_light_enter"}) + "\n")
+        f.write(json.dumps({"ts": 3.0, "event": "live_preview_stats"}) + "\n")
+    st = tr.poll()
+    assert st["low_light_sleep"] is True
+    assert st["cadence_tier"] == "sleep_static"
+    with ui.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"ts": 4.0, "event": "patrol_low_light_wake"}) + "\n")
+    assert tr.poll()["low_light_sleep"] is False
