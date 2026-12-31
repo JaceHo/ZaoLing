@@ -2944,8 +2944,8 @@
         true,
         true
       ],
-      "loudness_lufs": -14.11,
-      "true_peak_db": -1.31,
+      "loudness_lufs": -14.1,
+      "true_peak_db": -1.28,
       "audio_streams": 1.0
     },
     "scripts": {
@@ -4232,8 +4232,8 @@
         "available": true,
         "source": "technical+structural",
         "details": {
-          "loudness_lufs": -14.11,
-          "true_peak_db": -1.31,
+          "loudness_lufs": -14.1,
+          "true_peak_db": -1.28,
           "bgm_beats": 32,
           "speech_fit_beats": 32,
           "tts": {

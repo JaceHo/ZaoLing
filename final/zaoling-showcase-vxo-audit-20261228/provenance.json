@@ -1,14 +1,14 @@
 {
   "schema": 1,
   "bundle": "zaoling-showcase-vxo-audit-20261228",
-  "exported_at": "2026-12-29T16:32:14Z",
-  "run_id": "20261229T163151Z-blueprint-5d879d",
+  "exported_at": "2026-12-31T14:42:13Z",
+  "run_id": "20261231T144210Z-loss-ec7d66",
   "project_dir": "/Users/jace/code/zaoling",
   "workspace_dir": "/Users/jace/code/zaoling/.vxo",
   "git": {
     "is_repo": true,
     "toplevel": "/Users/jace/code/zaoling",
-    "commit": "21cbc6a",
+    "commit": "6e3b361",
     "branch": "main",
     "dirty": true
   },
@@ -17,11 +17,11 @@
     "path": "/Users/jace/code/zaoling/final/zaoling-showcase-vxo-audit-20261228/final.mp4",
     "exists": true,
     "is_file": true,
-    "size_bytes": 37126975,
-    "mtime_ns": 1798559884130180079,
-    "sha256": "07cb3b40f6fa8a979acbbc48b8e0425b969f007e61cc818c385e0da5dc07b910",
+    "size_bytes": 35253994,
+    "mtime_ns": 1798642123759819841,
+    "sha256": "ecaf20c8dec11da28dfb8b4f13f8d3fda50f31b1da3e07b620cd8b9a5484e042",
     "hash_mode": "full",
-    "source": "video/zaoling_showcase_hybrid_draft_20261228.mp4"
+    "source": "video/zaoling_showcase_20261230_final.mp4"
   },
   "before_loss": {
     "L_VXO": 0.1254,
@@ -40,8 +40,8 @@
   "files": [
     {
       "name": "final.mp4",
-      "source": "video/zaoling_showcase_hybrid_draft_20261228.mp4",
-      "size_bytes": 37126975
+      "source": "video/zaoling_showcase_20261230_final.mp4",
+      "size_bytes": 35253994
     },
     {
       "name": "storyboard.md",

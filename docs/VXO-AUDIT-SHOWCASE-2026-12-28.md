@@ -1,5 +1,9 @@
 # VXO 审计 — 灶灵 ZaoLing 竞赛投稿展示视频（2026-12-28 初版；2026-12-29 32 拍更新；2026-12-30 32 拍 VXO 复测）
 
+> **2026-12-31 22:45 复审更新（以此为准）**：当前终稿是 `video/zaoling_showcase_20261230_final.mp4`（35,253,994B / 175.875s / 1920×1080 / SHA `ecaf20c8…`）。已对当前终稿重新跑 `vxo.py ingest + loss`：**L_VXO=0.0782 / L_top=0.0540 / L_bottom=0.1024 / grade=healthy / gate=PASS / coverage=0.9955 / E1-measured**；`final/zaoling-showcase-vxo-audit-20261228/final.mp4` 已重新导出为同一 SHA，`provenance.json` 指向当前终稿。说明：VXO 优化 manifest 的 s05 文本仍是 12-30 版（warn 口径），本次是成片技术/结构复测留档，不作为投稿主材料；比赛投稿以终稿视频 + `review_packet.py --strict` 为准。旧文里的 07cb3b40 / 37.1MB / 175.9s 都是历史 12-30 口径。
+
+# VXO 审计 — 灶灵 ZaoLing 竞赛投稿展示视频（2026-12-28 初版；2026-12-29 32 拍更新；2026-12-30 32 拍 VXO 复测）
+
 > **⚠️ 2026-12-31 22:40 复审：本 VXO 审计不是当前终稿的审计。** 当前终稿是 `video/zaoling_showcase_20261230_final.mp4`（35,253,994B / 175.875s / SHA `ecaf20c8…`）；本目录 `final/zaoling-showcase-vxo-audit-20261228/final.mp4` 实际是 35,663,773B / 175.900s / SHA `1e047adf…`，`provenance.json` 又写 37,126,975B / `07cb3b40…`，三者不一致。提交前要么对 `ecaf20c8…` 重跑 VXO 并覆盖导出，要么不要引用这份旧 bundle。
 
 

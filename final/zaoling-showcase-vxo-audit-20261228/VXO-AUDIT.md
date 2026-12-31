@@ -1,5 +1,12 @@
 # VXO 审计 — 灶灵 ZaoLing 竞赛投稿展示视频（2026-12-28 初版；2026-12-29 32 拍更新；2026-12-30 32 拍 VXO 复测）
 
+> **2026-12-31 22:45 复审更新（以此为准）**：当前终稿是 `video/zaoling_showcase_20261230_final.mp4`（35,253,994B / 175.875s / 1920×1080 / SHA `ecaf20c8…`）。已对当前终稿重新跑 `vxo.py ingest + loss`：**L_VXO=0.0782 / L_top=0.0540 / L_bottom=0.1024 / grade=healthy / gate=PASS / coverage=0.9955 / E1-measured**；`final/zaoling-showcase-vxo-audit-20261228/final.mp4` 已重新导出为同一 SHA，`provenance.json` 指向当前终稿。说明：VXO 优化 manifest 的 s05 文本仍是 12-30 版（warn 口径），本次是成片技术/结构复测留档，不作为投稿主材料；比赛投稿以终稿视频 + `review_packet.py --strict` 为准。旧文里的 07cb3b40 / 37.1MB / 175.9s 都是历史 12-30 口径。
+
+# VXO 审计 — 灶灵 ZaoLing 竞赛投稿展示视频（2026-12-28 初版；2026-12-29 32 拍更新；2026-12-30 32 拍 VXO 复测）
+
+> **⚠️ 2026-12-31 22:40 复审：本 VXO 审计不是当前终稿的审计。** 当前终稿是 `video/zaoling_showcase_20261230_final.mp4`（35,253,994B / 175.875s / SHA `ecaf20c8…`）；本目录 `final/zaoling-showcase-vxo-audit-20261228/final.mp4` 实际是 35,663,773B / 175.900s / SHA `1e047adf…`，`provenance.json` 又写 37,126,975B / `07cb3b40…`，三者不一致。提交前要么对 `ecaf20c8…` 重跑 VXO 并覆盖导出，要么不要引用这份旧 bundle。
+
+
 > **2026-12-30 复测更新**：已对 32 拍 / 175.875s 新主成片（`video/zaoling_showcase_hybrid_draft_20261228.mp4`，4221 帧 / 37,126,975B / SHA-256 `07cb3b40f6fa8a979acbbc48b8e0425b969f007e61cc818c385e0da5dc07b910`）重新 `ingest → blueprint → loss → export`，当前引擎 `vxo-loss/1.2`，实测 **`L_VXO=0.0782`、`L_top=0.0540`、`L_bottom=0.1024`、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`**；评审包 `final/zaoling-showcase-vxo-audit-20261228/final.mp4` 已覆盖为同一新主成片。旧 30 拍 / 160.5s 读数 `0.0757` 对应旧 hash `e27204ab…`（`vxo-loss/1.1`），仅作历史，不与新片读数混用。
 
 > 范围：对竞赛投稿成片 `video/zaoling_showcase_hybrid_draft_20261228.mp4` 跑完 VXO 9 步流程（init → classify → ingest → blueprint → loss → optimize → 手动微切重渲 → re-ingest/loss 复测 → export）。
