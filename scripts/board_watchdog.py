@@ -325,6 +325,13 @@ def _systemctl_active(service: str) -> bool:
         # 非 systemd 环境：不阻止检查
         return True
 
+def read_uptime_sec(path: str | Path = "/proc/uptime") -> float:
+    """系统启动时长（秒）；非板端/不可读时返回大值，不触发启动宽限。"""
+    try:
+        return float(Path(path).read_text(encoding="utf-8").split()[0])
+    except Exception:  # noqa: BLE001
+        return 1e9
+
 
 BOARD_LD_LIBRARY_PATH = "/usr/local/lib:/usr/lib:/opt/lib:/opt/usr/lib:/soc/lib"
 
@@ -447,6 +454,8 @@ class Watchdog:
                  run_app_writer=None,
                  orphan_cleanup_fn=None,
                  cleanup_orphans: bool = True,
+                 boot_grace_sec: float = 45.0,
+                 uptime_fn=None,
                  app_pool_dir: Path | str | None = None,
                  app_pool_cleanup_fn=None):
         self.out_path = out_path
@@ -484,6 +493,8 @@ class Watchdog:
         self.run_app_path = Path(run_app_path) if run_app_path else None
         self.run_app_writer = run_app_writer or write_run_app
         self.cleanup_orphans = bool(cleanup_orphans)
+        self.boot_grace_sec = max(0.0, float(boot_grace_sec))
+        self.uptime_fn = uptime_fn or read_uptime_sec
         self.orphan_cleanup_fn = orphan_cleanup_fn or reclaim_orphan_ax_pools
         self.orphan_cleanup: dict = {}
         self.orphan_freed_total = 0
@@ -521,6 +532,7 @@ class Watchdog:
             "media_fault_skips": self.media_fault_skips,
             "pool_skips": self.pool_skips,
             "pool_pressure_threshold": self.pool_pressure_threshold,
+            "boot_grace_sec": self.boot_grace_sec,
             "orphan_freed_total": self.orphan_freed_total,
             "orphan_cleanup": self.orphan_cleanup,
             "run_app_path": str(self.run_app_path) if self.run_app_path else None,
@@ -592,6 +604,18 @@ class Watchdog:
         state = {"ts": ts, "check": self.checks, "app_pids": pids,
                  "ax_pool": pool,
                  "action": "running" if pids else "dead", "restarted": False}
+        boot_uptime = self.uptime_fn()
+        if not pids and boot_uptime < self.boot_grace_sec:
+            # 开机竞态：watchdog 常比 launcher_daemon 先就绪，此时 App 尚未
+            # 被拉起；立即 restart 会走 launcher fallback，泄漏 VO/AX_POOL
+            # 并让 App 之后每次 render 都 VO init failed。开机宽限内只补
+            # run_app.txt（上方已写）并观察，不重启。
+            self.last_action = "observe_boot_grace"
+            state["action"] = self.last_action
+            state["boot_uptime_sec"] = round(boot_uptime, 1)
+            self.last_check = state
+            self._persist()
+            return state
         if pids:
             self.consecutive_dead = 0
             self.backoff_sec = 0.0
@@ -719,6 +743,8 @@ def main(argv=None) -> int:
     ap.add_argument("--busy-lock", default=DEFAULT_BUSY_LOCK)
     ap.add_argument("--launcher-service", default="launcher.service")
     ap.add_argument("--dead-threshold", type=int, default=1)
+    ap.add_argument("--boot-grace-sec", type=float, default=45.0,
+                    help="开机后 App 尚未来得及拉起时的只观察宽限秒数（防重启 launcher 泄漏 VO/AX_POOL）")
     ap.add_argument("--backoff-base", type=float, default=5.0)
     ap.add_argument("--backoff-max", type=float, default=60.0)
     ap.add_argument("--media-log", default=DEFAULT_MEDIA_LOG)
@@ -741,6 +767,7 @@ def main(argv=None) -> int:
                   pool_pressure_threshold=args.pool_pressure_threshold,
                   run_app_path=Path(DEFAULT_RUN_APP_FILE),
                   cleanup_orphans=not args.no_reclaim_orphans,
+                  boot_grace_sec=args.boot_grace_sec,
                   app_pool_dir=Path(DEFAULT_APP_POOL_DIR))
     stop = {"flag": False}
 

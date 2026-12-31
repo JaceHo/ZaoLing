@@ -560,3 +560,29 @@ def test_soak_ui_event_tracker_reads_incrementally(tmp_path):
     with ui.open("a", encoding="utf-8") as f:
         f.write(json.dumps({"ts": 4.0, "event": "patrol_low_light_wake"}) + "\n")
     assert tr.poll()["low_light_sleep"] is False
+
+
+def test_watchdog_boot_grace_avoids_launcher_restart_leak(tmp_path):
+    calls = {"restart": 0, "clock": 1000.0, "pids": []}
+
+    def restart():
+        calls["restart"] += 1
+        calls["pids"] = [777]
+        return {"ok": True, "method": "restart_launcher"}
+
+    wd = bwd.Watchdog(out_path=tmp_path / "wd.json",
+                      app_pids_fn=lambda: list(calls["pids"]),
+                      launcher_active_fn=lambda: True,
+                      restart_fn=restart, clean_lock_fn=lambda: {"stale": False},
+                      clock=lambda: calls["clock"], dead_threshold=1,
+                      boot_grace_sec=45.0, uptime_fn=lambda: 12.0)
+    st = wd.check_once()
+    assert st["action"] == "observe_boot_grace"
+    assert st["restarted"] is False
+    assert calls["restart"] == 0
+    assert wd.restarts == 0 and wd.consecutive_dead == 0
+    # 宽限结束后 App 仍不在，才走正常重启路径
+    wd.uptime_fn = lambda: 60.0
+    st = wd.check_once()
+    assert st["action"] == "restarted"
+    assert calls["restart"] == 1

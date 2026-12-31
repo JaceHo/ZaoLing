@@ -389,7 +389,7 @@ WorkingDirectory=${APP_DIR}
 Environment=KITCHEN_ENV=qa
 Environment=LD_LIBRARY_PATH=/usr/local/lib:/usr/lib:/opt/lib:/opt/usr/lib:/soc/lib
 Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-ExecStart=/usr/bin/env python3 ${APP_DIR}/scripts/board_watchdog.py --loop --interval 5 --out ${APP_DIR}/data/board_watchdog.json --event-log ${APP_DIR}/data/board_watchdog.jsonl --busy-lock /maixapp/modelbest/run/busy --dead-threshold 1 --backoff-base 5 --backoff-max 60
+ExecStart=/usr/bin/env python3 ${APP_DIR}/scripts/board_watchdog.py --loop --interval 5 --out ${APP_DIR}/data/board_watchdog.json --event-log ${APP_DIR}/data/board_watchdog.jsonl --busy-lock /maixapp/modelbest/run/busy --dead-threshold 2 --boot-grace-sec 45 --backoff-base 5 --backoff-max 60
 Restart=always
 RestartSec=3
 [Install]
