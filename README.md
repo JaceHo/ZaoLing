@@ -22,10 +22,10 @@
 |---|---|
 | 赛事 | MiniCPM 火种计划 S2 · 智能硬件赛道（2026.12.11–2027.01.15） |
 | 硬件 | 松果 CAM AI 开发板（摄像头 / 640×480 触屏 / 麦克风 / 扬声器 / 按键） |
-| 当前状态 | **真板已部署验收**（`maixcam2-943c`，`qa` profile；launcher、8770 管理台/手机补拍、Omni、语音在线） |
+| 当前状态 | **真板已部署验收**（`maixcam2-943c`，`qa` profile；launcher、8770 管理台/手机补拍、Omni、语音在线）；**终稿 2027-01-01 audio v2 已封版**；**W6 v2 24h soak 运行中**（至 2027-01-02 07:40 CST 出终态）；**投稿问卷尚未提交**（须本人填姓名/联系方式与授权选项） |
 | 仓库与许可 | 公开仓库 [JaceHo/ZaoLing](https://github.com/JaceHo/ZaoLing) · MIT（`LICENSE`） |
 | 硬数字唯一真源 | [`docs/METRICS.md`](docs/METRICS.md)（`scripts/metrics_report.py` 自动生成；本页不手写散落计数） |
-| 先看这四份 | [`docs/JUDGE-QUICKSTART.md`](docs/JUDGE-QUICKSTART.md) · [`docs/EVAL.md`](docs/EVAL.md) · [`docs/PITCH.md`](docs/PITCH.md) · [`docs/METRICS.md`](docs/METRICS.md) |
+| 先看这几份 | [`docs/JUDGE-QUICKSTART.md`](docs/JUDGE-QUICKSTART.md) · [`docs/EVAL.md`](docs/EVAL.md) · [`docs/PITCH.md`](docs/PITCH.md) · [`docs/METRICS.md`](docs/METRICS.md) · [`docs/HARDWARE-WIRING-AND-INTERACTIONS.md`](docs/HARDWARE-WIRING-AND-INTERACTIONS.md) · 当前状态总表 [`docs/SUBMISSION-READINESS-2027-01-01.md`](docs/SUBMISSION-READINESS-2027-01-01.md) |
 
 ## 30 秒看懂：对齐官方初审与终评口径
 
@@ -35,10 +35,10 @@
 | 模型贡献明确 | **MiniCPM-V 4.7-1B** 逐帧判定 → 结构化 JSON → 状态机后续动作；**MiniCPM-o** 语音模式实时问答（连续追问，声学打断复测未通过（2026-12-27））；**VoxCPM2** 播报；支持 **LAN 本地 MiniCPM-V 4.7-1B**；`model_contrib` 逐轮记录 | `kitchen/vision.py`、`kitchen/state.py`、`docs/MODEL-CONTRIBUTION.md`、`data/lan_local_vlm_board.json` |
 | 场景具体、结果可验证 | 两个黄金闭环：**灶台哨兵**（人不在 + 灶热 → warn → danger → 喊话/推送）+ **灶台私厨**（盘点 → 确认 → 推荐 → 分步/计时） | `scripts/golden_path_demo.py`、`scripts/board_run.py`、`docs/EVAL.md` |
 | 过程可查、材料可复现 | 公开仓库 / 测试与数字真源 / 口径守卫 / 评审证据包 / 原始失败证据保留 | `docs/METRICS.md`、`scripts/claims_lint.py`、`docs/REVIEW-PACKET.md` |
-| 终评 · 成熟度与质量 | 板端 MAP p50 1.29s / max 1.62s；预筛省 58.3–75.0%（历史 94.3%）；看门狗 3.523s 自恢复；OOM 修复；post-fix 362s clean soak（0 重启/0 console 失败，WARN 仅熄屏审计静默）；断网 → unknown | `docs/EVAL.md`、`data/board_watchdog_restart_test.json`、`data/board_soak_postfix_20261227.json` |
+| 终评 · 成熟度与质量 | 板端 MAP p50 1.29s / max 1.62s；预筛省 58.3–75.0%；看门狗 3.523s 自恢复；真实厨房 W2 72 帧严格采集 READY（accuracy 0.7083，漏报如实披露）；默认 30/90 省电复测 212.87s；W6 v2 24h soak 运行中（2027-01-02 07:40 CST 终态，不预写 PASS）；断网 → unknown | `docs/EVAL.md`、`docs/METRICS.md`、`data/board_watchdog_restart_test.json`、`data/board_power_retest_default30_90_20261230.json` |
 | 终评 · 传播与创新 | 一句钩子「一块板，三种模式」；机制「离画框 ≠ 离开厨房」；「先盘点后推荐」；「unknown 不猜」；哈希链证据 | `docs/PITCH.md`、`docs/DEMO-SCRIPT.md`、`video/` |
 
-> 演示素材现状（2027-01-01 audio v2 复审）：终稿 `video/zaoling_showcase_20261230_final.mp4`（175.794s / 32 拍 / 1920×1080 / 35,218,798B / SHA `8aa7c6d7…`）；`review_packet.py --strict` PASS（tests=2312 / pending=0 / fail=0）；s05a–c 已接真板 danger 红屏→飞书推送→语音确认实拍；2027-01-01 audio v2 重渲恢复 s05c/s05d/s07b/s07c 匿名化真实交互原声（累计音高/共振峰变调 ~1.21×，其余 30 拍保留 Edge-TTS `zf_xiaoxiao` 旁白 + 原创 BGM；-14.2 LUFS / -1.3 dBTP）；s09a–d 4 拍 MOTION MIMIC 共 17.5s 画面内标注。VXO 对终稿复测 `L_VXO=0.0782 / gate=PASS / coverage=0.9955`（仅技术/结构留档，不作为投稿主材料）。最新缺口见 `docs/SUBMISSION-GAPS-AUDIT-2026-12-30.md`；问卷逐项答案见 `docs/SUBMISSION-FORM-ANSWERS-20261231.md`；音频匿名化口径见 `data/audio_anonymization_audiov2_20270101.json`。
+> 演示素材现状（2027-01-01 audio v2 当前版）：终稿 `video/zaoling_showcase_20261230_final.mp4`（175.794s / 32 拍 / 1920×1080 / 35,218,798B / SHA `8aa7c6d7…`）；`review_packet.py --strict` PASS（tests=2312 / pending=0 / fail=0）；s05a–c 已接真板 danger 红屏→真手机飞书推送→设备旁语音确认实拍；audio v2 恢复 s05c/s05d/s07b/s07c 匿名化真实交互原声（累计 ~1.21× 变调；30 拍含 Edge-TTS 旁白/桥接，s07b/s07c 同时保留原声并叠短桥接）+ 原创 BGM；-14.2 LUFS / -1.3 dBTP；s09a–d 4 拍 `MOTION MIMIC` 共 17.5s（9.9%）画面内标注。VXO 对终稿复测 `L_VXO=0.0782 / gate=PASS / coverage=0.9955`（仅技术/结构留档）。**当前状态与剩余 P1 见 `docs/SUBMISSION-READINESS-2027-01-01.md`**；问卷逐项答案见 `docs/SUBMISSION-FORM-ANSWERS-20261231.md`；音频匿名化口径见 `data/audio_anonymization_audiov2_20270101.json`；接线/连接/交互见 `docs/HARDWARE-WIRING-AND-INTERACTIONS.md`。
 
 ## 它能做什么（效果）
 
@@ -57,9 +57,10 @@
 | 板端 MAP MiniCPM-V-4.7-1B | **3/3 成功，p50 1.29s，max 1.62s** | 含网络请求；`data/map_latency.json` |
 | 预筛省 VLM 调用（真实厨房静态） | **12→5（58.3%）** · **12→3（75.0%）** | 16×16 帧差复用旧判定；`data/board_prefilter_bench.json` / `kitchen_real_prefilter_stove_view.json` |
 | 历史巡检审计（2026-12-28 刷新） | **1276 轮 / 160.1h；unknown 20.38%（目标 14.14%）；预筛 10449→6404（省 38.7%，已见 60s cap）；最近 24h 真板窗 233 轮：safe 105 / warn 102 / danger 1 / unknown 25（10.73%）** | `data/board_dynamic_eval.json`、`data/board_dynamic_eval_recent24h_20261228.json`；全历史厨房/办公桌混合，**不是真实厨房 6 场景标签化动态评测** |
+| 真实厨房 W2 严格采集（2026-12-31） | **6 场景 × 12 帧 = 72 帧 READY；板端 qa VLM risk_accuracy=0.7083 · unknown_rate=0；明火离人 12 帧中 3 danger / 2 warn / 7 safe（漏报）** | `data/board_dynamic_eval_real_kitchen_strict_20261231.json`；板端俯拍沸腾段无可见白汽（用户确认妥协，`data/w2_steam_compromise_20261231.json`）；人进出 07/10 帧头部马赛克、弱光噪点明显——**不写成通过** |
 | 看门狗 `kill -9` 自恢复 | **3.523s 恢复（≤10s）** | 写 `/tmp/run_app.txt` + 重启 launcher；`data/board_watchdog_restart_test.json` |
-| 长稳 soak + OOM 修复 | post-fix 短测（2026-12-27）**362s clean soak：0 重启、console 0 失败、RSS 94.8–118.9MB、可用内存 min 94.2MB；WARN 仅 `stale_audit_samples=3`**；**2026-12-28 12:53 启动的 24h post-fix soak 已因 22:10–22:26 部署打断 + 采样器口径缺陷在 23:13 判 FAIL，本轮作废重跑（不写成通过）；`board_soak.py` 采样器缺陷已修复（跳过 soak 自身/包装命令行、默认 stale 420s 覆盖低光休眠 cadence、低光休眠期不计 stale；回归 19 passed），待真板无部署窗重跑 24h（仍不宣称通过）**；2026-12-23 基线 294s SMOKE、pre-fix 曾内存 9.4MB / console 失败 14，不写成通过 | `data/board_soak_postfix_20261227.json`、`data/board_soak.json`、`docs/METRICS.md`；旧 24h FAIL 保留 |
-| 闲时省电 | 12-22 基准：背光 **49.47→24.21→0**、唤醒 **156/267ms**、CPU **32.94%→20.03%**；**12-28 新逻辑短测（sleep_fps=1，10.91s）**：预览刷新 active 3.36→dim 1.19→sleep 0.25fps、CPU **26.78%→15.41%**、唤醒首帧 **552/616ms**（比旧慢 0.3–0.4s） | 无功率计，不写瓦数；`data/board_power_test.json` + `data/board_power_retest_20261228.json`；采样器已修复，待真板无部署窗重跑 24h（当前仍仅 10.91s 短测，不写长稳通过） |
+| 长稳 soak（W6） | **v2 24h 运行中**（2027-01-01 07:40:36 → 2027-01-02 07:40:36 CST，`zaoling-soak24h-20270101-v2.service`）；启动验证 4 样本、app PID 3428/soak PID 3788；终态要求 `verdict=PASS`、duration ≥ 86400s、restarts=0、console_failures=0、stale_samples=0、trace_stale_samples=0。**旧 12-31 轮作废**（采样器把 audit 静默误判 stale + 开机 watchdog 抢跑重启 launcher；已修 `c99127e` + `ee748fa`），旧证据保留 | `data/board_soak_24h_20270101_v2_start.json`、`data/board_soak_24h_20261231_final_fail_partial.json`；**终态未出前不写 PASS**，窗口内不部署/拍摄/重启 launcher |
+| 闲时省电 | 12-22 基准：背光 **49.47→24.21→0**、唤醒 **156/267ms**、CPU **32.94%→20.03%**；**12-30 默认 30/90s 真板复测（212.87s / 2 轮）**：预览 fps **3.75→1.93→0.27**、CPU **34.83%→27.45%→17.58%**、首帧唤醒 **563/621ms**；12-28 新相机逻辑另有 10.91s 短测（非默认参数，只作参考） | 无功率传感器，不写瓦数；`data/board_power_test.json` + `data/board_power_retest_default30_90_20261230.json` + `data/board_power_retest_20261228.json`；24h 省电随 soak 采电池容量/电压代理，终态前不写通过 |
 | 本地菜谱检索 | **163 道菜谱；82/82 食材池；检索平均 26.57ms / p95 43.7ms（板端）** | 确定性检索，不含 VLM/网络；`docs/METRICS.md` |
 | 全量质量门禁 | `pytest tests/ -q`（收集/通过数见 `docs/METRICS.md`）· `claims_lint.py` · `coverage_report.py` · `review_packet.py` | 统一由 `docs/METRICS.md` 与 `docs/REVIEW-PACKET.md` 记账 |
 
@@ -187,7 +188,9 @@ ssh camai 'cd /maixapp/zaoling && KITCHEN_ENV=qa \
 
 | 入口 | 用途 |
 |---|---|
-| [`docs/JUDGE-QUICKSTART.md`](docs/JUDGE-QUICKSTART.md) | 评委一页纸：5 分钟 Mac 复现 + 真机 1 分钟验收 + 证据索引 |
+| [`docs/JUDGE-QUICKSTART.md`](docs/JUDGE-QUICKSTART.md) | 评委一页纸（2027-01-01 当前版）：3 分钟评审路径 + 5 分钟 Mac 复现 + 真板只读验收 + 证据索引 |
+| [`docs/SUBMISSION-READINESS-2027-01-01.md`](docs/SUBMISSION-READINESS-2027-01-01.md) / [`docs/SUBMISSION.md`](docs/SUBMISSION.md) / [`docs/SUBMISSION-CHEATSHEET.md`](docs/SUBMISSION-CHEATSHEET.md) | 当前投稿状态总表（唯一真源）；提交清单与问卷步骤；一页纸速查与隐私口径 |
+| [`docs/HARDWARE-WIRING-AND-INTERACTIONS.md`](docs/HARDWARE-WIRING-AND-INTERACTIONS.md) | 电源/固定/相机/触屏/补光灯/麦/扬声器/网络/手机/远程控制/云与 LAN 模型/推送/证据链全连接表 + 上电 60 秒自检 |
 | [`docs/EVAL.md`](docs/EVAL.md) | 可复算实测数字与诚实边界（含真板 MAP / 预筛 / 离线 / 省电 / W2/W6） |
 | [`docs/METRICS.md`](docs/METRICS.md) | 硬数字与口径清账唯一真源（脚本自动生成） |
 | [`docs/PITCH.md`](docs/PITCH.md) | 申报/投稿口径与隐私精确口径（§0.1） |
@@ -197,16 +200,16 @@ ssh camai 'cd /maixapp/zaoling && KITCHEN_ENV=qa \
 | [`docs/NUTRITION-MEMORY.md`](docs/NUTRITION-MEMORY.md) | 饮食记忆数据来源、估算边界、隐私/非医疗声明 |
 | [`docs/POWER-SLEEP.md`](docs/POWER-SLEEP.md) / [`docs/FEEDBACK-SPEC.md`](docs/FEEDBACK-SPEC.md) / [`docs/CONSOLE.md`](docs/CONSOLE.md) | 省电与快速唤醒；声光电屏反馈规范；8770 管理台 |
 | [`docs/LIVE-MEDIA-INGEST-2026-12-28.md`](docs/LIVE-MEDIA-INGEST-2026-12-28.md) / [`docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`](docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md) | 2026-12-28 live 管理台/手机/板端/食材照片溯源；远程控制真板单次证据（开启/控制/安全拦截/截屏/关闭 5s 心跳） |
-| [`docs/DEMO-SCRIPT.md`](docs/DEMO-SCRIPT.md) / [`docs/SUBMISSION-READINESS-2026-12-28-R3.md`](docs/SUBMISSION-READINESS-2026-12-28-R3.md) | 3 技能演示脚本；2026-12-28 投稿总表与待办 |
+| [`docs/DEMO-SCRIPT.md`](docs/DEMO-SCRIPT.md) | 3 技能 32 拍终稿演示脚本（当前版；旧历史段落仅留追溯） |
 | `kitchen/` | `kitchen/vision.py`（MiniCPM-V JSON）、`kitchen/patrol.py`（巡检编排/预筛/旁证）、`kitchen/state.py`（双模式状态机）、`kitchen/prefilter.py`、`kitchen/briefing.py`、`kitchen/camera.py`、`kitchen/board_ui.py`（640×480 三模式 UI）、`kitchen/omni_realtime.py`、`kitchen/cooking.py`、`kitchen/nutrition.py`、`kitchen/diet_memory.py`、`kitchen/agent_harness.py`、`kitchen/experience_memory.py`、`kitchen/relation_index.py`、`kitchen/events.py`（哈希链）、`kitchen/console.py` |
 | `kitchen/recipes.json` | 本地菜谱库（163 道：44 道 HowToCook Unlicense + 119 道 ZaoLing clean-room 原创；无 UGC URL；来源见 `docs/RECIPE-LICENSES.md`） |
 | `scripts/` | `scripts/fetch_recipes.py`、`board_run.py`、`board_preflight.py`、`board_dynamic_eval.py`、`board_watchdog.py`、`board_soak.py`、`collect_remote_control_evidence.py`、`build_showcase_film_microbeats.py`、`metrics_report.py`、`coverage_report.py`、`claims_lint.py`、`review_packet.py`、`relation_eval.py`、`deploy_zaoling.sh` |
 | `assets/demo/` · `docs/README-IMAGE-AUDIT-2026-12-31.md` | 真板/管理台/手机页面截图（含 2026-12-28 live 素材、远程控制截屏与 12-27 真素材派生图）；README 首屏图片审计与选图口径见该审计文档；`data/*.json` 为真板证据（audit 原图不进公开仓） |
-| `video/zaoling_showcase_20261230_final.mp4` | 终稿演示视频（175.794s / 32 拍 / 1920×1080 / 35,218,798B / SHA `8aa7c6d7…`；2027-01-01 audio v2：s05c/s05d/s07b/s07c 接入匿名化真实原声 ~1.21× 变调，其余 30 拍 Edge-TTS `zf_xiaoxiao` 旁白；s05a–c 真 danger 链，s09a–d 4 拍 MOTION MIMIC 共 17.5s 画面标注）；`review_packet.py --strict` PASS |
+| `video/zaoling_showcase_20261230_final.mp4` | 终稿演示视频（175.794s / 32 拍 / 1920×1080 / 35,218,798B / SHA `8aa7c6d7…`；2027-01-01 audio v2：s05c/s05d/s07b/s07c 接入匿名化真实原声 ~1.21× 变调，30 拍含 Edge-TTS 旁白/桥接（s07b/s07c 同时保留原声）+ 原创 BGM；s05a–c 真 danger 链，s09a–d 4 拍 MOTION MIMIC 共 17.5s 画面标注）；`review_packet.py --strict` PASS |
 
 ## 已知限制（诚实清单）
 
-- 成片原声口径（audio v2，2027-01-01）：s05c/s05d/s07b/s07c 保留匿名化真实交互原声（累计 ~1.21× 音高/共振峰变调，原声源链 `05_danger_ack.mp4` / `03.mp4` / `07c_suspend_resume.mp4`）；s05c 剪去 5.2–7.0s 无声等待（只保留语音确认与绿框「已确认在场」）；s05d 的 7.4s 窗口只含板端回答 + 用户致谢，更早的小灵唤醒/提问不在该窗口内（由画面与状态卡表达）；s05a 手机录像未拾取板端喊话；s07b/s07c 在真人口令/板端应答上叠短旁白桥接；其余 30 拍为 Edge-TTS `zf_xiaoxiao` 旁白 + 原创 BGM。记录：`data/audio_anonymization_audiov2_20270101.json`。
+- 成片原声口径（audio v2，2027-01-01）：s05c/s05d/s07b/s07c 保留匿名化真实交互原声（累计 ~1.21× 音高/共振峰变调，原声源链 `05_danger_ack.mp4` / `03.mp4` / `07c_suspend_resume.mp4`）；s05c 剪去 5.2–7.0s 无声等待（只保留语音确认与绿框「已确认在场」）；s05d 的 7.4s 窗口只含板端回答 + 用户致谢，更早的小灵唤醒/提问不在该窗口内（由画面与状态卡表达）；s05a 手机录像未拾取板端喊话；s07b/s07c 在真人口令/板端应答上叠短旁白桥接；30 拍含 Edge-TTS `zf_xiaoxiao` 旁白/桥接（s07b/s07c 同时保留原声并叠短桥接，s05c/s05d 无 TTS）+ 原创 BGM。记录：`data/audio_anonymization_audiov2_20270101.json`。
 - 语音打断口径：**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**。真板内置麦 2026-12-27 复测未通过（AEC 抑制不足、降 gate 会回声自触发假打断），仅保留近端输入路径口径，不升级为无条件承诺。
 - 识别样本：真实厨房 W2 6 场景 72 帧严格采集 READY（`data/board_dynamic_eval_real_kitchen_strict_20261231.json`），板端 qa VLM `risk_accuracy=0.7083`、`unknown_rate=0`；明火离人 12 帧中 3 danger/2 warn/7 safe 漏报，且板端俯拍沸腾段未见明显白汽、人进出 07/10 帧头部马赛克、弱光噪点明显——作为带限制的严格证据披露，不写成已通过。24h soak 2026-12-31 22:18 轮已作废（旧采样器把无新事件 audit 静默误判 stale，且旧 watchdog 开机抢跑重启 launcher 触发 VO/AX_POOL 泄漏卡死；已修 `c99127e` + `ee748fa`）；**v2 24h 于 2027-01-01 07:40:36 重起、预计 2027-01-02 07:40:36 结束，当前 RUNNING（未出终态前不写 PASS）**；省电默认 30/90 复测 212.87s，无功率传感器不能报瓦数；内置麦声学打断 2026-12-27 复测未通过，仅近端 QA USB 路径。
 - 菜谱库 163 道；常见食材池 82/82 覆盖，演示高频 20 样都有 ≥2 道（`python3 scripts/coverage_report.py` 可复算），其余部分按匹配兜底。

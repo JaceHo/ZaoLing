@@ -1,4 +1,6 @@
-# 灶灵 ZaoLing · 2026-12-28 R3 投稿准备总表（fix / update / evidence / checklist）
+# 灶灵 ZaoLing · 2026-12-28 R3 投稿准备总表（历史快照）
+
+> **HISTORICAL SNAPSHOT**：当前唯一状态真源是 [`SUBMISSION-READINESS-2027-01-01.md`](SUBMISSION-READINESS-2027-01-01.md)；本文件仅作审计追溯，正文中的 hybrid_draft / 旧 SHA / pending=1 均为历史。
 
 > 生成时间：2026-12-28 12:44 CST；12:58 CST 增补「真板实测推进」一段；对象：`/Users/jace/code/zaoling` 最新工作树（HEAD 以 `git log -1` 为准）。
 > 旧版：`docs/SUBMISSION-READINESS-2026-12-27-R2.md`（2026-12-27 R2，仅作历史快照；其中 main=45b004f / 2198 passed / 2269 collected / 170s 草稿 / 66s 预剪均已过期）。

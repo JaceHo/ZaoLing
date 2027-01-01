@@ -38,6 +38,9 @@ POWER_JSON = ROOT / "data" / "board_power_test.json"
 MAP_JSON = ROOT / "data" / "map_latency.json"
 DYNAMIC_JSON = ROOT / "data" / "board_dynamic_eval.json"
 POWER_RETEST_JSON = ROOT / "data" / "board_power_retest_20261228.json"
+POWER_RETEST_DEFAULT_JSON = ROOT / "data" / "board_power_retest_default30_90_20261230.json"
+W2_STRICT_JSON = ROOT / "data" / "board_dynamic_eval_real_kitchen_strict_20261231.json"
+SOAK_24H_V2_START_JSON = ROOT / "data" / "board_soak_24h_20270101_v2_start.json"
 WATCHDOG_TEST_JSON = ROOT / "data" / "board_watchdog_restart_test.json"
 SOAK_JSON = ROOT / "data" / "board_soak.json"
 SOAK_PRE_FIX_JSON = ROOT / "data" / "board_soak_pre_console_fix.json"
@@ -169,6 +172,7 @@ def _metrics() -> dict:
     # 板端省电/唤醒（2026-12-22 基准 + 2026-12-28 新相机省电复测）
     pw = _read_json(POWER_JSON) or {}
     pwr = _read_json(POWER_RETEST_JSON) or {}
+    pwr30 = _read_json(POWER_RETEST_DEFAULT_JSON) or {}
     wake = {}
     for row in pw.get("wake_preview") or []:
         if isinstance(row, dict) and row.get("trigger"):
@@ -207,6 +211,28 @@ def _metrics() -> dict:
             "loop_elapsed_s": pwr.get("loop_elapsed_s"),
             "timed_out": pwr.get("timed_out"),
         },
+        "retest_20261230_default30_90": {
+            "source": "data/board_power_retest_default30_90_20261230.json",
+            "measured_at": pwr30.get("ts"),
+            "loop_elapsed_s": pwr30.get("loop_elapsed_s"),
+            "cycles": pwr30.get("cycles"),
+            "timed_out": pwr30.get("timed_out"),
+            "wake_preview_ms": {
+                str(row.get("trigger")): row.get("preview_ms")
+                for row in (pwr30.get("wake_preview") or [])
+                if isinstance(row, dict) and row.get("trigger")
+            },
+            "preview_fps": {
+                k: (pwr30.get("preview_fps") or {}).get(k)
+                for k in ("active_est", "dim_est", "sleep_est", "eco_est")
+            },
+            "cpu_busy_pct": {
+                k: (pwr30.get("cpu_busy_pct") or {}).get(k)
+                for k in ("active_est", "dim_est", "sleep_est", "eco_est")
+            },
+            "config": pwr30.get("config") or {},
+            "note": "默认 30/90s 真板复测 212.87s / 2 轮；无功率传感器，不报瓦数",
+        },
     }
 
     # VLM/MAP 延迟
@@ -232,6 +258,8 @@ def _metrics() -> dict:
     soak_24 = _read_json(SOAK_24H_PROGRESS_JSON) or {}
     soak_postfix = _read_json(SOAK_POSTFIX_JSON) or {}
     soak_24_fail = _read_json(SOAK_24H_FAIL_JSON) or {}
+    w2s = _read_json(W2_STRICT_JSON) or {}
+    soak_v2_start = _read_json(SOAK_24H_V2_START_JSON) or {}
     def _soak_brief(d: dict) -> dict:
         if not d:
             return {}
@@ -303,6 +331,23 @@ def _metrics() -> dict:
             source="data/board_soak_24h_postfix_20261228_snapshot_2313_fail.json",
             note="2026-12-28 12:53 启动的 24h post-fix soak 在 23:13 聚合 FAIL 并因 22:20–22:26 部署打断、board_soak find_pids 自匹配与 stale_sec=180 口径缺陷作废重跑",
         ),
+        "w2_strict_20261231": {
+            "source": "data/board_dynamic_eval_real_kitchen_strict_20261231.json",
+            "status": w2s.get("status"),
+            "rows": w2s.get("rows"),
+            "per_scene": w2s.get("per_scene") or {},
+            "predictions": w2s.get("predictions") or {},
+            "note": "真实厨房 6 场景×12 帧严格采集 READY；accuracy 0.7083 / unknown 0；明火离人 7/12 漏报，不写成通过",
+        },
+        "soak_24h_v2_start": {
+            "source": "data/board_soak_24h_20270101_v2_start.json",
+            "status": soak_v2_start.get("status"),
+            "started_at": soak_v2_start.get("started_at"),
+            "expected_end_at": soak_v2_start.get("expected_end_at"),
+            "service": soak_v2_start.get("service"),
+            "duration_sec": soak_v2_start.get("duration_sec"),
+            "note": "W6 v2 24h soak 当前状态 RUNNING；终态未出前不写 PASS",
+        },
     }
 
     # 声光电屏规范规模
@@ -334,6 +379,9 @@ def _md(metrics: dict) -> str:
     w2 = metrics.get("board_w2_w6") or {}
     de = w2.get("dynamic_eval") or {}
     pwr = pw.get("retest_20261228") or {}
+    pwr30 = pw.get("retest_20261230_default30_90") or {}
+    w2s = w2.get("w2_strict_20261231") or {}
+    soak_v2 = w2.get("soak_24h_v2_start") or {}
     wd = w2.get("watchdog") or {}
     soak = w2.get("soak") or {}
     soak_postfix = w2.get("soak_post_fix_latest") or {}
@@ -400,20 +448,23 @@ def _md(metrics: dict) -> str:
         f"| 唤醒首帧预览 | {('触摸 ' + str(wake.get('touch')) + ' ms') if wake.get('touch') is not None else '未测'} · {('语音 ' + str(wake.get('voice')) + ' ms') if wake.get('voice') is not None else '未测'} | 休眠中触摸/语音唤醒到预览刷新；来源 `data/board_power_test.json` |",
         f"| 降亮 / 熄屏背光 | {pw.get('dim_backlight')} / {pw.get('sleep_backlight')}（初始 {pw.get('initial_backlight')}） | 熄屏时停止 UI 重绘与相机高频预览，语音监听保持 |",
         f"| 2026-12-28 新相机省电复测（sleep_fps=1） | 首帧唤醒 触摸 **{(pwr.get('wake_preview_ms') or {}).get('touch')}ms** / 语音 **{(pwr.get('wake_preview_ms') or {}).get('voice')}ms**；预览 fps active **{(pwr.get('preview_fps') or {}).get('active_est')}** → dim **{(pwr.get('preview_fps') or {}).get('dim_est')}** → sleep **{(pwr.get('preview_fps') or {}).get('sleep_est')}**；CPU busy **{(pwr.get('cpu_busy_pct') or {}).get('active_est')}%** → sleep **{(pwr.get('cpu_busy_pct') or {}).get('sleep_est')}%** | 来源 `data/board_power_retest_20261228.json`；10.91s 短样本（2 轮 dim→sleep→触摸/语音唤醒）；CPU 是软件采样，不是瓦数 |",
+        f"| 2026-12-30 默认 30/90s 省电复测 | 首帧唤醒 触摸 **{(pwr30.get('wake_preview_ms') or {}).get('touch')}ms** / 语音 **{(pwr30.get('wake_preview_ms') or {}).get('voice')}ms**；预览 fps active **{(pwr30.get('preview_fps') or {}).get('active_est')}** → dim **{(pwr30.get('preview_fps') or {}).get('dim_est')}** → sleep **{(pwr30.get('preview_fps') or {}).get('sleep_est')}**；CPU busy **{(pwr30.get('cpu_busy_pct') or {}).get('active_est')}%** → dim **{(pwr30.get('cpu_busy_pct') or {}).get('dim_est')}%** → sleep **{(pwr30.get('cpu_busy_pct') or {}).get('sleep_est')}%** | 来源 `data/board_power_retest_default30_90_20261230.json`；{pwr30.get('loop_elapsed_s')}s / {pwr30.get('cycles')} 轮 / timed_out={pwr30.get('timed_out')}；默认 idle_dim_sec=30 / idle_sleep_sec=90；**非 24h、无瓦数** |",
         "",
-        "## 6.5 W2/W6 真板补测（2026-12-23；W2 刷新至 2026-12-28）",
+        "## 6.5 W2/W6 真板补测（2026-12-31 W2 严格采集；2027-01-01 W6 v2 24h RUNNING）",
         "",
         "| 指标 | 数值 | 说明 / 边界 |",
         "|---|---|---|",
         f"| 历史巡检审计（W2） | {de.get('records_total')} 条记录 / {de.get('rounds')} 轮 / {de.get('span_hours')}h；unknown 轮次率 **{(float(de.get('unknown_round_rate') or 0) * 100):.2f}%**；目标 unknown 率 {(float(de.get('target_unknown_rate') or 0) * 100):.2f}% | 来源 `data/board_dynamic_eval.json`（2026-12-28 刷新）；场景含厨房/办公桌混合（{json.dumps(de.get('scene_hints') or {}, ensure_ascii=False)}）；**仍不是真实厨房 6 场景标签化动态评测** |",
         f"| 历史预筛节省（W2） | {(de.get('prefilter') or {}).get('sessions')} 会话 / {(de.get('prefilter') or {}).get('total')} 次目标 / 省 **{(de.get('prefilter') or {}).get('save_pct')}%** | `max_reuse_cap_seen={(de.get('prefilter') or {}).get('max_reuse_cap_seen')}`（旧历史会话多无 cap） |",
         f"| 历史相邻帧差（W2） | {(de.get('frame_diff') or {}).get('pairs_compared')} 对；动态占比 **{(de.get('frame_diff') or {}).get('dynamic_share_pct')}%**（阈值 {(de.get('frame_diff') or {}).get('threshold')}，p95={(de.get('frame_diff') or {}).get('diff_p95')}） | 只输出聚合，不搬运照片；不代表真实厨房动态率 |",
+        f"| 真实厨房 W2 严格采集（2026-12-31） | status **{w2s.get('status') or '-'}** · {w2s.get('rows') or '-'} 帧 / 6 场景 × 12；risk_accuracy **{(w2s.get('predictions') or {}).get('risk_accuracy')}** · unknown_rate **{(w2s.get('predictions') or {}).get('unknown_rate')}** | 来源 `data/board_dynamic_eval_real_kitchen_strict_20261231.json`；明火离人 12 帧中 3 danger / 2 warn / 7 safe（漏报），板端俯拍沸腾段无可见白汽；**不写成通过** |",
         f"| 看门狗 kill -9 自恢复（W6） | **{wd.get('recovery_elapsed_sec')}s**（≤10s pass={wd.get('under_10s')}） | 来源 `data/board_watchdog_restart_test.json`；`write /tmp/run_app.txt + restart launcher` |",
         f"| soak pre-fix（发现问题） | verdict **{soak_pre.get('verdict') or '-'}** · {soak_pre.get('samples') or '-'} 样本 · console 失败 {((soak_pre.get('console') or {}).get('failures')) if soak_pre else '-'} | 看板每次重哈希全部历史照片导致线程堆积/OOM；见 `data/board_soak_pre_console_fix.json` |",
         f"| soak post-fix 基线（2026-12-23） | verdict **{soak.get('verdict') or '运行中'}** · {soak.get('samples') if soak.get('samples') is not None else '-'} 样本 · {soak.get('duration_sec') if soak.get('duration_sec') is not None else '-'}s · console 失败 {((soak.get('console') or {}).get('failures'))} | 来源 `data/board_soak.json`；294s 短测标 SMOKE，不冒充 24h |",
         f"| soak post-fix 最新（2026-12-27，clean 部署） | verdict **{soak_postfix.get('verdict') or '-'}** · {soak_postfix.get('samples') if soak_postfix.get('samples') is not None else '-'} 样本 · {soak_postfix.get('duration_sec') if soak_postfix.get('duration_sec') is not None else '-'}s · restarts {((soak_postfix.get('app') or {}).get('restarts')) if soak_postfix else '-'} · console 失败 {((soak_postfix.get('console') or {}).get('failures')) if soak_postfix else '-'} | 来源 `data/board_soak_postfix_20261227.json`；WARN 仅 `stale_audit_samples=3`（熄屏休眠设计）；**不是 24h 通过** |",
         f"| 24h soak 历史快照（2026-12-23） | verdict **{soak_24.get('verdict') or '运行中'}** · {soak_24.get('samples') if soak_24.get('samples') is not None else '-'} 样本 · {soak_24.get('duration_sec') if soak_24.get('duration_sec') is not None else '-'}s · console 失败 {((soak_24.get('console') or {}).get('failures')) if soak_24 else '-'} | 来源 `data/board_soak_24h_inprogress.json`；历史 5 分钟阶段快照，不是 post-fix 24h 终态 |",
         f"| post-fix 24h soak（2026-12-28 启动，23:13 快照） | verdict **{soak_24_fail.get('verdict') or '-'}** · {soak_24_fail.get('samples') if soak_24_fail.get('samples') is not None else '-'} 样本 · {soak_24_fail.get('duration_sec') if soak_24_fail.get('duration_sec') is not None else '-'}s · reasons `{soak_24_fail.get('reasons') or []}` | 来源 `data/board_soak_24h_postfix_20261228_snapshot_2313_fail.json`；22:20–22:26 部署打断 + `find_pids` 自匹配 soak PID + stale 180s 口径不匹配新休眠 cadence，**本轮 FAIL 作废重跑，不写成通过** |",
+        f"| 24h soak v2（2027-01-01 07:40:36 启动） | status **{soak_v2.get('status') or '-'}** · service `{soak_v2.get('service') or '-'}` · start {soak_v2.get('started_at') or '-'} · expected end {soak_v2.get('expected_end_at') or '-'} | 来源 `data/board_soak_24h_20270101_v2_start.json`；**RUNNING，终态未出前不写 PASS**；旧 12-31 轮作废证据 `data/board_soak_24h_20261231_incident_2254.json` |",
         "",
         "## 7. 声光电屏反馈规范",
         "",

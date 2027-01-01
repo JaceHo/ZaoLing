@@ -1,0 +1,30 @@
+{
+  "schema": "zaoling.w2_steam_compromise.v1",
+  "scene": "沸腾蒸汽",
+  "recorded_at": "2027-01-01",
+  "owner_decision": "这样就行了，拍不到蒸汽，妥协下用这个",
+  "board_capture": {
+    "resolution": "640x480",
+    "position": "灶台斜上方高位俯拍",
+    "observation": "板端俯拍沸腾锅具画面可见沸腾/水面动作，但看不到明显白色蒸汽",
+    "usable_as": "W2 严格采集 72 帧中的沸腾蒸汽场景帧（6 场景 × 12 帧，manifest 不改动）",
+    "label_note": "如实标注：板端俯拍无可见白汽"
+  },
+  "supplement": {
+    "source": "owner phone side shot",
+    "purpose": "补充说明真实锅中沸腾有蒸汽，但不作为板端输入帧，也不计入 72 帧 strict 数据集",
+    "public_repo": false,
+    "local_private_copy": "~/cowork/scratch/pinecam-spark/w2_steam_compromise_phone.jpg",
+    "uploaded_ref": "attachment_1798724784_0"
+  },
+  "not_changed": [
+    "W2 6 场景 × 12 帧集合与 manifest",
+    "risk_accuracy=0.7083 / unknown_rate=0 的板端 qa VLM 评测结果",
+    "明火离人 12 帧中 3 danger / 2 warn / 7 safe 的漏报披露"
+  ],
+  "limits": [
+    "不把手机侧拍白汽写成板端可见蒸汽",
+    "不把 W2 严格采集写成已通过",
+    "公开仓只放聚合数字与 contact sheet，原图仍在本地"
+  ]
+}

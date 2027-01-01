@@ -1,0 +1,58 @@
+# 投稿就绪总表 · 2027-01-01（当前唯一状态真源）
+
+> 目标：MiniCPM 火种计划 S2 · 智能硬件赛道；截止 **2027-01-15**，计划 **2027-01-10 前**提交。
+> 结论：**可提交版本已齐**（终稿视频、项目说明、公开仓库、证据包、门禁全绿）；**还差本人填写问卷并提交**。W6 v2 24h soak 正在跑，终态前不写 PASS；W2 严格采集已 READY 但暴露明火离人漏报，如实披露；P1 补充镜头不阻塞。
+
+## 1. 必交项与状态（P0）
+
+| 项 | 当前状态 | 证据 / 链接 | 备注 |
+|---|---|---|---|
+| 演示视频（≤3min） | ✅ 已封版 | `video/zaoling_showcase_20261230_final.mp4`（175.794s / 32 拍 / 1080p / 35,218,798B / SHA-256 `8aa7c6d7ad7b68c25395579a923678ebd13fa72c4e3fb553c7a6d3248ff80094`） | audio v2：30 拍含 Edge-TTS 旁白/桥接，s05c/s05d/s07b/s07c 匿名化真实原声（累计 ~1.21× 变调）+ 原创 BGM；-14.2 LUFS / -1.3 dBTP；s09a–d 4 拍 `MOTION MIMIC` 17.5s/9.9% 画面内标注 |
+| 项目说明 | ✅ 当前口径已统一 | `README.md`、`docs/JUDGE-QUICKSTART.md`、`docs/PITCH.md`、`docs/PROJECT.md`、`docs/EVAL.md`、`docs/METRICS.md` | 旧版历史快照（R3 / GAPS）只在文末作为历史保留，不再作为当前入口 |
+| 开源仓库（提示词+Skill+配置+日志样本） | ✅ 已公开；本轮文档更新后 push | <https://github.com/JaceHo/ZaoLing> | `main` 分支含本轮清理后的文档、`scripts/submission_link_check.py`、`data/w2_steam_compromise_20261231.json` |
+| 事件日志与证据链 | ✅ | `kitchen/events.py`；`scripts/golden_path_demo.py`（chain ok, 9 事件）；`docs/REVIEW-PACKET.md` | 动作 ← 判定；断网 unknown → manual_confirm |
+| 真机评测与硬数字 | ✅ | `docs/METRICS.md`、`docs/EVAL.md`、`data/map_latency.json`、`data/board_dynamic_eval_real_kitchen_strict_20261231.json`、`data/board_power_retest_default30_90_20261230.json` | 见 §3 诚实边界 |
+| 接线/连接/交互说明 | ✅ 本轮新增 | `docs/HARDWARE-WIRING-AND-INTERACTIONS.md` | 电源/支架/相机/触屏/灯/麦/扬声器/网络/手机/远程/云/LAN/推送/证据链全表 + 60 秒自检 |
+| 链接与材料连接健康 | ✅ 由脚本复核 | `scripts/submission_link_check.py --online` | 本页改动后重跑；本地 broken=0，公开 URL 200 |
+| 投稿问卷 | ⏳ 未提交（需本人） | `docs/SUBMISSION-FORM-ANSWERS-20261231.md`；问卷 <https://modelbest.feishu.cn/share/base/form/shrcnmHMTNWMrPKwNVX6mgv4F2b> | 姓名/联系方式、官方传播选项、授权书必须本人确认，Agent 不代填/代选 |
+
+## 2. 门禁状态
+
+| 门禁 | 结果 | 说明 |
+|---|---|---|
+| `scripts/claims_lint.py` | ✅ PASS | 19 个对外文件 / 0 违规（隐私精确口径、禁绝对化、数字一致） |
+| `scripts/review_packet.py --strict` | ✅ PASS | tests=2312 / pending=0 / fail=0；F1–F6 与 W1–W6 全绿 |
+| `scripts/metrics_report.py` | ✅ 已刷新 | 硬数字真源写入 `data/metrics.json` + `docs/METRICS.md` |
+| `pytest tests -q` | 见提交前实跑 | 以现场输出为准；有已知既有失败项会在提交前处理/如实披露 |
+| `scripts/submission_link_check.py --online` | ✅（提交前重跑） | 本地 Markdown 链接 + GitHub/raw/视频/问卷 URL |
+| VXO（技术/结构留档） | ✅ gate=PASS | `L_VXO=0.0782`、`L_top=0.0540`、`L_bottom=0.1024`、`coverage=0.9955`；`final/zaoling-showcase-vxo-audit-20261228/final.mp4` 与终稿同 SHA；其 manifest/storyboard 旧文本仅历史留档 |
+
+## 3. 诚实边界（不得在问卷/答辩里越过）
+
+1. **W2 真实厨房严格采集**：6 场景 × 12 帧 = 72 帧 READY；板端 qa VLM `risk_accuracy=0.7083`、`unknown_rate=0`；明火离人 12 帧中 **3 danger / 2 warn / 7 safe**（7 帧漏报）→ 不写成通过。板端俯拍沸腾段无明显白汽（用户确认妥协：用板端沸腾帧，手机侧拍白汽仅作补充、不进 72 帧 strict 集，记录 `data/w2_steam_compromise_20261231.json`）；人进出 07/10 帧头部马赛克；弱光噪点明显。
+2. **W6 24h soak v2**：`zaoling-soak24h-20270101-v2.service`，2027-01-01 07:40:36 CST 起，预计 2027-01-02 07:40:36 CST 结束；**RUNNING，不是 PASS**。终态验收条件：`verdict=PASS`、duration ≥ 86400s、restarts=0、console_failures=0、stale_samples=0、trace_stale_samples=0。旧 12-31 轮作废证据保留在 `data/board_soak_24h_20261231_final_fail_partial.json` / `incident_2254.json`。窗口内不部署/拍摄/重启 launcher。
+3. **省电**：12-22 基线 7.8s（背光 49.47→24.21→0，唤醒 156/267ms，CPU 32.94→20.03%）；12-30 默认 30/90s 复测 **212.87s / 2 轮**（预览 fps 3.75→1.93→0.27，CPU 34.83→27.45→17.58%，首帧唤醒 563/621ms）；12-28 新相机逻辑 10.91s 短测（非默认参数、非长稳）。**无功率传感器，不报瓦数**；外接 USB 功率计才能测瓦数。
+4. **语音打断**：**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**；`06_usb_barge.mp4` 仍缺，s09a–d 4 拍为画面标注 `MOTION MIMIC`。
+5. **视频剪辑披露**：s05c 剪去 5.2–7.0s 无声等待；s05d 7.4s 窗口只含板端回答 + 用户致谢，不含更早唤醒/提问；s05a 手机录像未拾取板端喊话；s07b/s07c 为 16.0s 真板挂起/恢复拆 2×8.0s（句间 jump-cut）；音频匿名化为变调（非 TTS 替身、非数学不可识别）。
+6. **能力边界**：单机位单板；窗/门扩展位仅预留；手机远程确认/门磁/地理围栏未上线；营养仅日常粗估（±30%），非医疗建议；安全助手不替代燃气报警器与法定检查。
+
+## 4. P1 可选增强（不阻塞，当前不做/不冒充）
+
+| 项 | 状态 | 处理 |
+|---|---|---|
+| `06_usb_barge.mp4`（QA USB 近端打断实拍） | ❌ 素材缺 | 保留 4 拍标注示意；若要补拍需在 soak 结束后且不改主链，再重渲 + 重跑全门禁；不冒充内置麦打断 |
+| `09_manual_patrol_merge.mp4`（手动巡检多图合并手机屏） | 🟡 干净候选 8.7s，未进主片 | 作为**补充材料**可随问卷上传；不冒充已在主片；候选帧与说明见 `video/shots/README.md` |
+| `08_a.mp4`（管理台证据链动态） | 🟡 9.93s 静音 1080p，未进主片 | 同理作补充或留档；不进主片不影响 strict |
+| 30/90 省电长时 + 瓦数 | 🟡 212.87s 已有；24h 采样并入 soak | 只有 soak 终态可报 24h 电池掉电百分比（非瓦数）；瓦数需 USB 功率计，不编 |
+| 手机远程确认 | 规划中 | 当前确认/解除告警只在设备旁；远程点击被安全边界拦截并写审计 |
+
+## 5. 最终提交步骤（本人）
+
+- [ ] 填问卷：姓名、联系方式（微信/飞书/邮箱至少一项）、身份；选传播授权与支持方向；阅读并同意个人信息处理授权书。
+- [ ] 上传终稿 `video/zaoling_showcase_20261230_final.mp4`；可选附 `assets/demo/w2_strict_20261231_sheet.jpg`、`video/shots/09_manual_patrol_merge.mp4`。
+- [ ] 提交作品链接：`https://github.com/JaceHo/ZaoLing`，第二栏可填 `https://github.com/JaceHo/ZaoLing/blob/main/docs/JUDGE-QUICKSTART.md`。
+- [ ] 提交后回执截图存 `~/cowork/scratch/pinecam-spark/`；看板 `t_bc46ac5e` 标 submitted。
+- [ ] 若在 2027-01-02 07:40 后才提交：先拉取 soak 终态，更新 `EVAL.md`/`METRICS.md`/本页；只有终态 PASS 才写 PASS。
+
+## 6. 历史文档（仅追溯）
+`SUBMISSION-READINESS-2026-12-28-R3.md`、`SUBMISSION-GAPS-AUDIT-2026-12-30.md`、`SUBMISSION-READINESS-2026-12-27-R2.md` 等为历史快照，正文中的 `hybrid_draft` / 旧 SHA / `pending=1` 不再代表当前状态。

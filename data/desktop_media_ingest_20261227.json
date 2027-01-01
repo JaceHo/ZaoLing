@@ -321,9 +321,9 @@
     },
     {
       "file": "video/zaoling_real_footage_preview_draft_20261227.mp4",
-      "sha256": "98728b23a4780287d52225bc842e8a27e647f4a6b693103cc168e3617d9fcb79",
-      "size_bytes": 7804528,
-      "duration_s": 66.217,
+      "sha256": "fb151996ed3264f2b6c598d2f0564b2cc25c6c11ad79967706a23a8c31e9d273",
+      "size_bytes": 7309694,
+      "duration_s": 66.4,
       "width": 1920,
       "height": 1080,
       "fps": "120/1",
@@ -332,7 +332,7 @@
       "has_audio": true,
       "audio_codec": "aac",
       "kind": "real_footage_preview_draft",
-      "note": "60s 级原声真实素材预剪（DRAFT，非投稿终稿）；原声来自 d7cb/weixin，字幕为听写整理"
+      "note": "60s 级原声真实素材预剪（DRAFT，非投稿终稿）；原声来自 d7cb/weixin，字幕为听写整理；2026-12-30 按 data/privacy_anonymization_20261230.json 原地音频变调（视频流不变），hash/size 同步为当前文件"
     }
   ],
   "new_scripts": [

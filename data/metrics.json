@@ -2,7 +2,7 @@
   "schema": 1,
   "git": {
     "branch": "main",
-    "commit": "bd6f0a9",
+    "commit": "3a8c09d",
     "dirty": true
   },
   "recipes": {
@@ -133,6 +133,40 @@
       },
       "loop_elapsed_s": 10.91,
       "timed_out": false
+    },
+    "retest_20261230_default30_90": {
+      "source": "data/board_power_retest_default30_90_20261230.json",
+      "measured_at": "2026-12-30 23:04:48",
+      "loop_elapsed_s": 212.87,
+      "cycles": 2,
+      "timed_out": false,
+      "wake_preview_ms": {
+        "touch": 563,
+        "voice": 621
+      },
+      "preview_fps": {
+        "active_est": 3.75,
+        "dim_est": 1.93,
+        "sleep_est": 0.27,
+        "eco_est": 1.6
+      },
+      "cpu_busy_pct": {
+        "active_est": 34.83,
+        "dim_est": 27.45,
+        "sleep_est": 17.58,
+        "eco_est": 25.47
+      },
+      "config": {
+        "idle_dim_sec": 30.0,
+        "idle_sleep_sec": 90.0,
+        "idle_sleep_audio": false,
+        "asr_wake": "kept_running",
+        "camera_eco_interval_s": 0.5,
+        "camera_normal_interval_s": 0.25,
+        "camera_sleep_fps": 1,
+        "camera_sleep_interval_s": 3.0
+      },
+      "note": "默认 30/90s 真板复测 212.87s / 2 轮；无功率传感器，不报瓦数"
     }
   },
   "map_latency": {
@@ -376,6 +410,37 @@
       "restarts": 1,
       "source": "data/board_soak_24h_postfix_20261228_snapshot_2313_fail.json",
       "note": "2026-12-28 12:53 启动的 24h post-fix soak 在 23:13 聚合 FAIL 并因 22:20–22:26 部署打断、board_soak find_pids 自匹配与 stale_sec=180 口径缺陷作废重跑"
+    },
+    "w2_strict_20261231": {
+      "source": "data/board_dynamic_eval_real_kitchen_strict_20261231.json",
+      "status": "READY",
+      "rows": 72,
+      "per_scene": {
+        "空灶": 12,
+        "沸腾蒸汽": 12,
+        "明火离人": 12,
+        "人进出": 12,
+        "弱光逆光": 12,
+        "水槽线缆干扰": 12
+      },
+      "predictions": {
+        "file": "data/w2_predictions_20261231.jsonl",
+        "matched": 72,
+        "total_rows": 72,
+        "risk_accuracy": 0.7083,
+        "unknown_rate": 0.0,
+        "note": "按 file 对齐；目标级 unknown 需 predictions.predicted_targets/unknown 字段"
+      },
+      "note": "真实厨房 6 场景×12 帧严格采集 READY；accuracy 0.7083 / unknown 0；明火离人 7/12 漏报，不写成通过"
+    },
+    "soak_24h_v2_start": {
+      "source": "data/board_soak_24h_20270101_v2_start.json",
+      "status": "RUNNING",
+      "started_at": "2027-01-01T07:40:36+08:00",
+      "expected_end_at": "2027-01-02T07:40:36+08:00",
+      "service": "zaoling-soak24h-20270101-v2.service",
+      "duration_sec": 86400,
+      "note": "W6 v2 24h soak 当前状态 RUNNING；终态未出前不写 PASS"
     }
   },
   "feedback": {
@@ -394,10 +459,10 @@
     "spec_doc": "docs/FEEDBACK-SPEC.md"
   },
   "tests": {
-    "collected": 2296,
+    "collected": 2312,
     "command": "pytest --collect-only -q tests",
     "ok": true
   },
-  "generated_at": "2026-12-28T23:15:09+0800",
+  "generated_at": "2027-01-01T09:50:10+0800",
   "recompute": "python3 scripts/metrics_report.py"
 }
