@@ -2,7 +2,7 @@
   "schema": "zaoling.showcase_slogan_unification.v1",
   "date": "2027-01-01",
   "version": "v15",
-  "status": "current",
+  "status": "historical",
   "approved_copy": {
     "master_line": "一块板，一个 Agent，三个本事。盯灶，教做菜，随时问。",
     "brand_tagline": "替你盯灶，也教你开小灶，还能随时问。",
@@ -113,5 +113,7 @@
     "W6 v2 24h soak running until 2027-01-02 07:40:36 CST; no deployment or camera/launcher restart during the window",
     "app.yaml 0.2.8 copy updated only; not deployed to board",
     "do not report soak PASS before terminal state"
-  ]
+  ],
+  "superseded_by": "v16",
+  "superseded_note": "v16 三本事 4 字对齐 + 语音自动返回 + 电磁炉也能用；v15 仅保留为历史基线，不再作为当前对外口径"
 }

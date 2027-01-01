@@ -1,8 +1,8 @@
 # 评委一页纸 · JUDGE QUICKSTART（2027-01-01 当前版）
 
-> **一句话**：**一块板，一个 Agent，三个本事。盯灶，教做菜，随时问。** 松果 CAM 上的厨房 Agent——**盯灶（巡检・灶台哨兵）/ 教做菜（烹饪・灶台私厨）/ 随时问（语音・自由问答）**；MiniCPM 看画面与问答，确定性状态机做决策，语音/屏幕/推送执行，SHA-256 哈希链留痕。看不清或断网报 `unknown` 转人工，不假报 `safe`。
+> **一句话**：**一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。** 松果 CAM 上的厨房 Agent——**安全巡检（巡检・灶台哨兵）/ 烹饪教学（烹饪・灶台私厨）/ 语音问答（语音・自由问答，问完自动回到进入前的模式）**；电磁炉也适用，不绑定燃气灶；MiniCPM 看画面与问答，确定性状态机做决策，语音/屏幕/推送执行，SHA-256 哈希链留痕。看不清或断网报 `unknown` 转人工，不假报 `safe`。
 >
-> **当前可交材料**：终稿视频 `video/zaoling_showcase_20261230_final.mp4`（178.403s / 32 拍 / 1920×1080 / 38,368,903B / SHA-256 `0e9a32e3…`；-14.6 LUFS / -1.9 dBTP）；`review_packet.py --strict` PASS；公开仓库 <https://github.com/JaceHo/ZaoLing>。片尾 s12a/s12b 为居中品牌片尾：居中 App 动态图标（入场辉光 + 呼吸）+ 唯一 CTA 卡 `github.com/JaceHo/ZaoLing`；s12b 口播为“开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。”。**投稿问卷尚未提交**，个人姓名/联系方式与授权/传播选项须本人填写（见 `docs/SUBMISSION.md`）。
+> **当前可交材料**：终稿视频 `video/zaoling_showcase_20261230_final.mp4`（179.203s / 32 拍 / 1920×1080 / 38,664,870B / SHA-256 `7f761ae3…`；-14.6 LUFS / -2.0 dBTP）；`review_packet.py --strict` PASS；公开仓库 <https://github.com/JaceHo/ZaoLing>。片尾 s12a/s12b 为居中品牌片尾：居中 App 动态图标（入场辉光 + 呼吸）+ 唯一 CTA 卡 `github.com/JaceHo/ZaoLing`；s12b 口播为“开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。”。**投稿问卷尚未提交**，个人姓名/联系方式与授权/传播选项须本人填写（见 `docs/SUBMISSION.md`）。
 
 ## 1. 3 分钟评审路径
 

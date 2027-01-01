@@ -1,10 +1,10 @@
-# 《灶灵 ZaoLing》演示视频镜头表（2026-12-29 · 32 拍三个本事版；v15 当前口径见顶部横幅）
+# 《灶灵 ZaoLing》演示视频镜头表（2026-12-29 · 32 拍三个本事版；v16 当前口径见顶部横幅）
 
-> **⚠️ 2027-01-01 v15 口号统一与片头/片尾重渲（当前最新，优先于本文历史内容）**：主句「一块板，一个 Agent，三个本事。盯灶，教做菜，随时问。」；s01a 三行主句 + 副句、s01b 三张卡「盯灶 / 教做菜 / 随时问」、s02a「三个本事，共用一块板」、s12a 片尾「一块板，一个 Agent，三个本事」+ 三 pill；17 条 Edge-TTS 全量重录（`zaoling-microbeats-edge-zf-xiaoxiao-slogan-v15`），其余 28 拍画面未改；当前终稿 `video/zaoling_showcase_20261230_final.mp4`（178.403s / 32 拍 / 1920×1080 / 38,368,903B / SHA-256 `0e9a32e3c0f078b1fc021b4c33b036ce2d834f472023a6b7db8292ae37a284b6`）；VXO `L_VXO=0.0867 / gate=PASS / coverage=0.9955 / E1-measured`；audit -14.65 LUFS / -1.93 dBTP；14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS 旁白，**0 拍 MOTION MIMIC**；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×。本文旧正文中的 `hybrid_draft`、`07cb3b40…`、F5 pending、4 拍示意为历史；当前状态以 `docs/SUBMISSION-READINESS-2027-01-01.md` 为准。
+> **⚠️ 2027-01-01 v16 口号统一与片头/片尾重渲（当前最新，优先于本文历史内容）**：主句「一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。」；s01a 两行主句「一个 Agent，帮你守好厨房」+ 副句三连、s01b 三张卡「安全巡检 / 烹饪教学 / 语音问答」、s02a「三个本事，一个厨房帮手」、s09d「语音问答完，自动回原模式」+ 内置麦声学打断未通过、s12a 片尾「一个 Agent，帮你守好厨房」+ 三 pill；17 条 Edge-TTS 全量重录（`zaoling-microbeats-edge-zf-xiaoxiao-slogan-v16`）；成片 179.203s / 38,664,870B / SHA-256 `7f761ae3…`；audio v7 口径与 0 拍 MOTION MIMIC 沿用。
 
 
 > 当前产物：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（**175.9s / 32 拍 / 1920×1080 / 24fps / 37,126,975B / SHA-256 `07cb3b40…`**，2026-12-29 23:59 重渲：s03a–c 真板巡检 `video/shots/02.mp4`；s05a–c 真板警告/真飞书推送/板端确认 `04a_alert_board.mp4 / 04b_phone_push.mp4 / 05.mp4`；s05d 真板语音模式 `03.mp4`（小灵唤醒 + 记忆汇报）；s07b/s07c 真板任务挂起/恢复 `07c_suspend_resume.mp4`（16.0s 拆 2×8.0s）；2026-12-30 对 32 拍 / 175.9s 新主成片（SHA `07cb3b40…`，37,126,975B）重跑 VXO `ingest + loss`（`vxo-loss/1.2`）：`L_VXO=0.0856`、`L_top=0.0554`、`L_bottom=0.1164`、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`；旧 30 拍 / 160.5s 读数 `0.0757` 对应旧 hash `e27204ab…`（`vxo-loss/1.1`），仅作历史记录）；字幕 32 条；接触表 `video/storyboard_showcase_contact_sheet_20261228.png`（6×6）。
-> **当前终稿不再是 `hybrid_draft`**：`video/zaoling_showcase_20261230_final.mp4`（v15：178.403s / 32 拍 / 1920×1080 / 38,368,903B / SHA `0e9a32e3…`）已封版，`review_packet.py --strict` PASS；s09a–c 真板原声裁切接入、s09d 真实板端语音界面截图 + 边界卡，**0 拍 `MOTION MIMIC`**；s05 true danger 链（`04a_danger_board.mp4` / `04b_danger_push.mp4` / `05_danger_ack.mp4`）、s03 真板巡检 `02.mp4`、s05d 语音模式 `03.mp4`、s07b/s07c 任务挂起/恢复 `07c_suspend_resume.mp4` 均真板/真机实拍。`hybrid_draft`/旧 175.9s/`07cb3b40…` 为历史快照，不再代表当前终稿。
+> **当前终稿不再是 `hybrid_draft`**：`video/zaoling_showcase_20261230_final.mp4`（v16：179.203s / 32 拍 / 1920×1080 / 38,664,870B / SHA `7f761ae3…`）已封版，`review_packet.py --strict` PASS；s09a–c 真板原声裁切接入、s09d 真实板端语音界面截图 + 边界卡，**0 拍 `MOTION MIMIC`**；s05 true danger 链（`04a_danger_board.mp4` / `04b_danger_push.mp4` / `05_danger_ack.mp4`）、s03 真板巡检 `02.mp4`、s05d 语音模式 `03.mp4`、s07b/s07c 任务挂起/恢复 `07c_suspend_resume.mp4` 均真板/真机实拍。`hybrid_draft`/旧 175.9s/`07cb3b40…` 为历史快照，不再代表当前终稿。
 > 历史产物（只作存档）：170s 分镜草稿 `video/zaoling_demo_animatic_draft.mp4`、66s 原声预剪 `video/zaoling_real_footage_preview_draft_20261227.mp4`、`video/shots/01/07/09.mp4`。这三段真实素材仍被 `scripts/ingest_desktop_media.py` 自动检测并接入历史动画草稿 v3；32 拍成片另用 `video/clips/d7_*_20261227.mp4` 与 live 静帧，下表保留自动检测登记。
 
 | 镜号 | 真实素材文件 | 取代 | 状态 |
@@ -23,7 +23,7 @@
 
 | 拍 | 时间 | 场景 | 素材状态 | 口径要点 |
 |---|---|---|---|---|
-| s01a–b | 0:00–0:06 | 片头 · 一块板，一个 Agent，三个本事 / 盯灶，教做菜，随时问 | ✅ 真实厨房静帧 + 排版 + 3 张本事卡 | 2.8s 主句；s01b 卡片徽章「盯灶 / 教做菜 / 随时问」6s 内完成 |
+| s01a–b | 0:00–0:06 | 片头 · 一个 Agent，帮你守好厨房 / 安全巡检，烹饪教学，语音问答 | ✅ 真实厨房静帧 + 排版 + 3 张本事卡 | 2.8s 主句；s01b 卡片徽章「安全巡检 / 烹饪教学 / 语音问答」6s 内完成 |
 | s02a–b | 0:06–0:18 | 总览 · 三个本事共用一块板 / live 入口 | ✅ 真实厨房/真板片段 + 管理台/手机补食材/远程控制说明卡 | 管理台 / `/capture`（手机补食材）/ `/control`（远程运维，可随时关闭、5 分钟没操作也能自动关闭）/ 真实食材同链路 |
 | s03a–c | 0:18–0:33 | 自动巡检 · 只看当前视野 / 模型→状态机 / unknown | ✅ **真板巡检屏实拍原声** `video/shots/02.mp4` + 三目标 [OK] 卡/流程卡 | 2026-12-29 实拍：灶台/水槽/人在场均 [OK] 未见厨房安全隐患；20:46→20:47 刷新仍全 [OK]；s03a 真板语音：用户「自动巡检」→ 小灵「好，马上开始巡检」（用户语音匿名化、小灵回答原声） |
 | s04a–c | 0:33–0:46 | 手动巡检 · 多图补拍 / 合并一份报告 / 场景隔离 | ✅ live 手机 `/capture` + 已收记录 + `/control` | 巡检补拍/补充食材严格隔离；手动多图合并真板录屏待补（P1） |
@@ -35,7 +35,7 @@
 | s09a–d | 2:02.3–2:23.0 | 语音 · 饮食记忆 / 切回巡检模式 / 连续换菜 / 内置麦未通过 | ✅ **真板原声裁切 + 真板语音界面截图**：s09a `10_voice_meal_memory`、s09b `10_voice_patrol_mode`、s09c `10_voice_recipe_switch`、s09d 真实语音界面截图 + 边界卡；**0 拍 MOTION MIMIC** | P1 补 `06_usb_barge.mp4`（不阻塞）；**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）** |
 | s10a–b | 2:20.9–2:32.9 | 证据链 · 动作→验证→带图事件→SHA-256 / 低光+省电 | ✅ live 管理台记录与报告（采集时 1558 条 / 链 OK / 5 条不一致标红）+ 哈希链示意 | P1 补 `08_a.mp4` 真板/审计动态；不藏未通过项 |
 | s11a–b | 2:32.9–2:46.9 | 架构 · 不是 API 套壳 / 确定性工程闭环 | ✅ `assets/demo/architecture_one_pager.png` 分层流程图（脚本自动生成） | 板端听看 + MiniCPM 判定问答 + 确定性工程 |
-| s12a–b | 2:49.0–2:58.0 | 片尾 · 三个本事记忆点 / 唯一 CTA 开源仓库 | ✅ 居中品牌片尾「一块板，一个 Agent，三个本事」+ 三 pill + 动态 App 图标（无左右重复 URL） | 唯一 CTA：GitHub `JaceHo/ZaoLing`；口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到 |
+| s12a–b | 2:49.0–2:58.0 | 片尾 · 三个本事记忆点 / 唯一 CTA 开源仓库 | ✅ 居中品牌片尾「一个 Agent，帮你守好厨房」+ 三 pill + 动态 App 图标（无左右重复 URL） | 唯一 CTA：GitHub `JaceHo/ZaoLing`；口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到 |
 
 ## 仍缺真板实拍镜头（验收口径）
 

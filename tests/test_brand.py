@@ -16,7 +16,7 @@ def test_brand_constants():
     assert brand.BRAND_NAME == "灶灵"
     assert brand.BRAND_NAME_EN == "ZaoLing"
     assert brand.BRAND_TITLE == "灶灵 ZaoLing"
-    assert "盯灶" in brand.BRAND_TAGLINE and "小灶" in brand.BRAND_TAGLINE
+    assert "守灶" in brand.BRAND_TAGLINE and "小灶" in brand.BRAND_TAGLINE
     assert brand.SKILL_SAFETY_NAME == "灶台哨兵"
     assert brand.SKILL_COOKING_NAME == "灶台私厨"
     assert "今晚吃什么" in brand.SKILL_COOKING_ALIASES

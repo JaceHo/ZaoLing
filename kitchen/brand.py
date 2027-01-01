@@ -9,10 +9,11 @@ from __future__ import annotations
 BRAND_NAME = "灶灵"
 BRAND_NAME_EN = "ZaoLing"
 BRAND_TITLE = f"{BRAND_NAME} {BRAND_NAME_EN}"
-BRAND_TAGLINE = "替你盯灶，也教你开小灶，还能随时问"
-BRAND_PITCH = ("一块板，一个 Agent，三个本事。盯灶，教做菜，随时问。"
-               "巡检模式（灶台哨兵）盯灶台安全，烹饪模式（灶台私厨）教你做菜，"
-               "语音模式（自由问答）带着当前厨房上下文随时问。")
+BRAND_TAGLINE = "替你守灶，也教你开小灶，还能随时问答"
+BRAND_PITCH = ("一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。"
+               "巡检模式（灶台哨兵）盯台面安全，烹饪模式（灶台私厨）做菜教学，"
+               "语音模式（自由问答）带着当前厨房上下文问答，问完自动回到进入前的模式；"
+               "电磁炉也能用。")
 SKILL_SAFETY_NAME = "灶台哨兵"
 SKILL_COOKING_NAME = "灶台私厨"
 SKILL_VOICE_NAME = "语音模式"
@@ -20,12 +21,14 @@ SKILL_VOICE_DESC = "自由问答"
 SKILL_COOKING_ALIASES = ("今天吃什么", "今晚吃什么", "吃什么")
 
 BRAND_DESC_ZH = (
-    "松果 CAM 上的厨房 Agent。一块板，三个本事。盯灶台安全，教做菜，还能带上下文随时问。"
+    "灶灵是松果 CAM 上的厨房 Agent：帮你守好厨房——安全巡检，烹饪教学，语音问答；"
+    "语音问答后会自动回到进入前的模式，电磁炉也能用。"
     "巡检模式（灶台哨兵·安全盯防）+ 烹饪模式（灶台私厨·料理教学）+ 语音模式（自由问答）"
 )
 BRAND_DESC_EN = (
-    "ZaoLing - a kitchen agent on the Songguo CAM: one board, one agent, three jobs: "
-    "watch the stove, teach you to cook, and answer with kitchen context. "
+    "ZaoLing - a kitchen agent on the Songguo CAM: one agent to look after your kitchen, "
+    "with three jobs: safety patrol, cooking guidance, and contextual voice Q&A. "
+    "Voice Q&A automatically returns to the mode you came from; works with induction cooktops too. "
     "Patrol Mode (Stove Sentinel safety), Cooking Mode (Kitchen Private Chef), "
     "and Voice Mode (Free Q&A with kitchen context). Built with MiniCPM-V + MAP."
 )

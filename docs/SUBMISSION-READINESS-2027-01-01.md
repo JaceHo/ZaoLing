@@ -3,7 +3,7 @@
 > 目标：MiniCPM 火种计划 S2 · 智能硬件赛道；截止 **2027-01-15**，计划 **2027-01-10 前**提交。
 > 结论：**可提交版本已齐**（终稿视频、项目说明、公开仓库、证据包、门禁全绿）；**还差本人填写问卷并提交**。W6 v2 24h soak 正在跑，终态前不写 PASS；W2 严格采集已 READY 但暴露明火离人漏报，如实披露；P1 补充镜头不阻塞。
 >
-> **2027-01-01 v15 口号统一与片头/片尾重渲（当前最新）**：主句统一为「一块板，一个 Agent，三个本事。盯灶，教做菜，随时问。」（tagline「替你盯灶，也教你开小灶，还能随时问。」；短描述「松果 CAM 上的厨房 Agent。一块板，三个本事。盯灶台安全，教做菜，还能带上下文随时问。」）；17 条 Edge-TTS 全量重录（run `zaoling-microbeats-edge-zf-xiaoxiao-slogan-v15`，`zf_xiaoxiao` speed 1.10，overflow=0），s01a/s01b/s02a/s12a 画面+旁白改新主句/三个本事，其余 28 拍画面未改（14 拍真实交互人声 + 1 拍真板画面/环境声 + 13 拍原文本重录的 Edge-TTS 旁白）；成片 178.403s / 38,368,903B / SHA-256 `0e9a32e3c0f078b1fc021b4c33b036ce2d834f472023a6b7db8292ae37a284b6`；VXO `L_VXO=0.0867 / gate=PASS / coverage=0.9955 / E1-measured`；audit -14.65 LUFS / -1.93 dBTP；记录 `data/showcase_slogan_unification_v15_20270101.json`。
+> **2027-01-01 v16 口号统一（三本事 4 字对齐 + 语音自动返回 + 电磁炉也能用；当前最新）**：主句「一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。」；tagline「替你守灶，也教你开小灶，还能随时问答。」；短描述「灶灵是松果 CAM 上的厨房 Agent：帮你守好厨房——安全巡检，烹饪教学，语音问答；语音问答后会自动回到进入前的模式，电磁炉也能用。」；s01a/s01b/s02a/s09d/s12a 画面 + 17 条 Edge-TTS 全量重录（run `zaoling-microbeats-edge-zf-xiaoxiao-slogan-v16`；s09d 讲「语音问答完自动回原模式」+ 内置麦声学打断未通过），其余拍画面未改；成片 179.203s / 38,664,870B / SHA-256 `7f761ae3c204be7a4940d40720e117b37326e8262b81ff490e0c36e0dd1d4eba`；audio v7 口径沿用（14 拍真实交互人声 + 1 拍真板画面/环境声 s05c + 17 拍 Edge-TTS 旁白，零 TTS 桥接，0 拍 MOTION MIMIC）。
 
 > **2027-01-01 v14 s09a 去掉多余「小灵」语音（历史基线 v14，已被 v15 取代）**：s09a 真板原声里用户问「小灵你好，今天该吃什么了」后，小灵回答开头多重复了一次「小灵」；已从素材 `10_voice_meal_memory.mp4` 的 2.9–4.22s（raw d7cb 约 42.0–43.2s）切掉重复唤醒词，保留用户「小灵你好」与干净回答「今天刚做好…可以去热吃哦」（2.92s 起播），尾部静音保持 7.5s 槽位；总时长 178.403s、其余 31 拍与音频隐私规则未改；成片 178.403s / 38,417,633B / SHA-256 `18073313d9b839a7d256aa9c819a7e5860e332d4a5f31bf2d4cec91fc0ff21b6`；VXO `L_VXO=0.0863` / `gate=PASS` / `coverage=0.9955` / `E1-measured`；记录 `data/showcase_xiaoling_trim_v14_20270101.json`。
 
@@ -25,7 +25,7 @@
 
 | 项 | 当前状态 | 证据 / 链接 | 备注 |
 |---|---|---|---|
-| 演示视频（≤3min） | ✅ 已封版 | `video/zaoling_showcase_20261230_final.mp4`（v15：178.403s / 32 拍 / 1080p / 38,368,903B / SHA-256 `0e9a32e3c0f078b1fc021b4c33b036ce2d834f472023a6b7db8292ae37a284b6`；主句「一块板，一个 Agent，三个本事。盯灶，教做菜，随时问。」） | audio v4 s09 真实原声替换：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS 旁白，零 TTS 桥接，0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；-14.65 LUFS / -1.93 dBTP；s09a–c 真板原声（饮食记忆/巡检模式/连续换菜）、s09d 真板语音界面截图 + 边界卡；s12a/s12b 为居中品牌片尾，含板载同源 App 动态图标 + 唯一 CTA 口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到；`review_packet.py --strict` PASS |
+| 演示视频（≤3min） | ✅ 已封版 | `video/zaoling_showcase_20261230_final.mp4`（v16：179.203s / 32 拍 / 1080p / 38,664,870B / SHA-256 `7f761ae3c204be7a4940d40720e117b37326e8262b81ff490e0c36e0dd1d4eba`；主句「一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。」） | audio v4 s09 真实原声替换：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS 旁白，零 TTS 桥接，0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；-14.65 LUFS / -1.93 dBTP；s09a–c 真板原声（饮食记忆/巡检模式/连续换菜）、s09d 真板语音界面截图 + 边界卡；s12a/s12b 为居中品牌片尾，含板载同源 App 动态图标 + 唯一 CTA 口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到；`review_packet.py --strict` PASS |
 | 项目说明 | ✅ 当前口径已统一 | `README.md`、`docs/JUDGE-QUICKSTART.md`、`docs/PITCH.md`、`docs/PROJECT.md`、`docs/EVAL.md`、`docs/METRICS.md` | 旧版历史快照（R3 / GAPS）只在文末作为历史保留，不再作为当前入口 |
 | 开源仓库（提示词+Skill+配置+日志样本） | ✅ 已公开；本轮文档更新后 push | <https://github.com/JaceHo/ZaoLing> | `main` 分支含本轮清理后的文档、`scripts/submission_link_check.py`、`data/w2_steam_compromise_20261231.json` |
 | 事件日志与证据链 | ✅ | `kitchen/events.py`；`scripts/golden_path_demo.py`（chain ok, 9 事件）；`docs/REVIEW-PACKET.md` | 动作 ← 判定；断网 unknown → manual_confirm |
