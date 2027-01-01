@@ -1,7 +1,8 @@
-# 灶灵 ZaoLing · 松果CAM 厨房三模式 Agent（松果CAM × MiniCPM 火种计划 S2）
+# 灶灵 ZaoLing · 松果 CAM 上的厨房 Agent（松果CAM × MiniCPM 火种计划 S2）
 # 对外品牌：灶灵 ZaoLing；项目目录 zaoling（板端 app id 保留 zaoling，Python 包保留 kitchen）。
-# 三个并列模式：巡检模式「灶台哨兵」（双模式时序安全盯防）、烹饪模式「灶台私厨」
-# （料理教学与食材决策）、语音模式（自由问答）。
+# 主句：一块板，一个 Agent，三个本事。盯灶，教做菜，随时问。
+# 三个本事对应：巡检模式「灶台哨兵」（盯灶·双模式时序安全盯防）、烹饪模式「灶台私厨」
+# （教做菜·料理教学与食材决策）、语音模式（随时问·自由问答）。
 
 from .http_ssl import ensure_ca_bundle as _ensure_ca_bundle
 

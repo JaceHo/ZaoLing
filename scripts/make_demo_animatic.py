@@ -71,7 +71,7 @@ SCENES = [
         "id": "01",
         "tag": "AWAY · 出门",
         "duration": 12,
-        "title": "一块板，三种模式",
+        "title": "一块板，三个本事",
         "image": "assets/brand/zaoling-logo-master.png",
         "image_fit": "logo",
         "status": "ANIMATIC DRAFT · 真板实拍待补",
@@ -237,12 +237,12 @@ SCENES = [
         "image_fit": "logo",
         "status": "ANIMATIC DRAFT · 真板实拍成片待补",
         "notes": [
-            "一块板，三种模式",
+            "一块板，三个本事",
             "巡检盯灶台 · 烹饪教做菜 · 语音自由问答",
             "开源仓库：github.com/JaceHo/ZaoLing",
         ],
-        "caption": "我家厨房请了个「灶灵」——替我盯灶，也教我开小灶",
-        "vo": "我家厨房请了个灶灵：替我盯灶，也教我开小灶。",
+        "caption": "我家厨房请了个「灶灵」——替我盯灶，也教我开小灶，还能随时问",
+        "vo": "我家厨房请了个灶灵：替我盯灶，也教我开小灶，还能随时问。",
     },
 ]
 

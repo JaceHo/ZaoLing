@@ -2,7 +2,7 @@
 """Build the 2026-12-28 ZaoLing showcase film (3-skill kitchen Agent cut, 1920x1080, 24fps).
 
 This is the competition showcase cut built around the product promise:
-  hook ("一个 Agent，帮你打理厨房") -> 3-skill overview -> 巡检（自动/手动/闭环）
+  hook ("一块板，一个 Agent，三个本事") -> 3-skill overview -> 巡检（自动/手动/闭环）
   -> 烹饪（食材池/教学+提醒+任务栈/家庭设置+营养+记忆）-> 语音（事实/自由问答+上下文）
   -> 证据链/动作验证 -> 本地 MiniCPM 架构 -> outro CTA.
 Remote control (/control) and phone capture (/capture) are woven in as auxiliary
@@ -181,7 +181,7 @@ def header(canvas: Image.Image, right_text: str, *, right_color=ACCENT) -> None:
         canvas.alpha_composite(lg, (64, 28))
     d = ImageDraw.Draw(canvas)
     d.text((124, 26), "灶灵 ZaoLing", font=font(28, True), fill=FG)
-    d.text((126, 64), "一个 Agent，3 个技能 · 帮打理厨房 · 2026-12-28", font=font(17), fill=DIM)
+    d.text((126, 64), "一块板，一个 Agent，三个本事 · 帮打理厨房 · 2026-12-28", font=font(17), fill=DIM)
     rf = font(19, True)
     rw = d.textlength(right_text, font=rf)
     x0 = W - 64 - int(rw) - 34
@@ -193,7 +193,7 @@ def header(canvas: Image.Image, right_text: str, *, right_color=ACCENT) -> None:
 def footer(canvas: Image.Image, progress: float, left_text: str) -> None:
     d = ImageDraw.Draw(canvas)
     d.text((64, 1010), left_text, font=font(18), fill=DIM)
-    right = "灶灵 ZaoLing · Showcase cut · 3 技能厨房 Agent · 2026-12-28"
+    right = "灶灵 ZaoLing · Showcase cut · 三个本事厨房 Agent · 2026-12-28"
     rw = d.textlength(right, font=font(17))
     d.text((W - 64 - rw, 1011), right, font=font(17), fill=DIM)
     x0, x1, y = 64, W - 64, 1050
@@ -282,7 +282,7 @@ def build_hook(canvas: Image.Image) -> None:
         x += d.textlength(seg, font=f_title)
     d.rounded_rectangle((104, 500, 560, 510), radius=5, fill=ACCENT)
     # CRO ATF：5 秒内同时说清「是什么 / 对我有什么用 / 凭什么信」
-    draw_wrapped(d, "一块板，三种模式：盯灶 · 教做菜 · 边做边问",
+    draw_wrapped(d, "一块板，三个本事：盯灶 · 教做菜 · 随时问",
                  104, 536, font(42, True), FG, 1150, 58, 1)
     draw_wrapped(d, "装在灶台上方的松果 CAM · 本地优先 · 开源 github.com/JaceHo/ZaoLing",
                  104, 606, font(24), MUTED, 1150, 36, 1)
@@ -309,8 +309,8 @@ def render_intro_plate(canvas: Image.Image, mode: str) -> None:
     card(canvas, (98, 154, 654, 968), fill=(8, 15, 17), outline=(38, 62, 62), radius=18)
     card(canvas, (728, 132, 1848, 994), fill=CARD, outline=LINE, radius=28)
     if mode == "kitchen":
-        draw_pill(d, 768, 166, "02/12 · 一块板，三种模式", size=23, fg=ACCENT, fill=(15, 48, 44))
-        d.text((766, 226), "一块板，三种模式", font=font(70, True), fill=FG)
+        draw_pill(d, 768, 166, "02/12 · 一块板，三个本事", size=23, fg=ACCENT, fill=(15, 48, 44))
+        d.text((766, 226), "一块板，三个本事", font=font(70, True), fill=FG)
         d.text((768, 320), "装灶台上方：替你盯灶、教你做菜、边做边问", font=font(28), fill=MUTED)
         rows = [
             ("巡", "巡检模式", "出门也盯灶：灶台 / 水槽 / 人在不在场", ACCENT),
@@ -626,8 +626,8 @@ def build_outro(canvas: Image.Image) -> None:
         canvas.alpha_composite(lg, (W // 2 - 70, 126))
         d = ImageDraw.Draw(canvas)
     center_text(d, "灶灵 ZaoLing", 278, font(82, True), FG)
-    center_text(d, "我家厨房请了个「灶灵」——替我盯灶，也教我开小灶", 390, font(34, True), AMBER)
-    center_text(d, "一块板，三种模式：盯灶 · 教做菜 · 边做边问", 456, font(40, True), FG)
+    center_text(d, "我家厨房请了个「灶灵」——替我盯灶，也教我开小灶，还能随时问", 390, font(34, True), AMBER)
+    center_text(d, "一块板，三个本事：盯灶 · 教做菜 · 随时问", 456, font(40, True), FG)
     chips = ["巡检", "烹饪", "语音"]
     widths = []
     fchip = font(28, True)
@@ -646,7 +646,7 @@ def build_outro(canvas: Image.Image) -> None:
     center_text(d, "MIT 许可 · 可复跑测试 / 真板评测 / 证据链", 770, font(25, True), MUTED)
     center_text(d, "全片素材：2026-12-27 真板 / 手机 / 管理台实拍 + 明确标注的交互示意", 846, font(20), MUTED)
     center_text(d, "真板动态补拍清单见 docs/VIDEO-SHOT-PROVIDE-AUDIT-2026-12-27.md", 884, font(18), DIM)
-    footer(canvas, 1.0, "灶灵 ZaoLing · 一块板，三种模式 · 一个动作：GitHub 搜 JaceHo/ZaoLing")
+    footer(canvas, 1.0, "灶灵 ZaoLing · 一块板，三个本事 · 一个动作：GitHub 搜 JaceHo/ZaoLing")
 
 
 def render_cook_still_plate(canvas: Image.Image, kind: str) -> None:
@@ -746,32 +746,32 @@ def build_hook_agent(canvas: Image.Image) -> None:
         d.text((x, y), seg, font=f_title, fill=col)
         x += d.textlength(seg, font=f_title)
     d.rounded_rectangle((104, 482, 560, 492), radius=5, fill=ACCENT)
-    draw_wrapped(d, "一块板，3 个技能：巡检 · 烹饪 · 语音",
+    draw_wrapped(d, "一块板，三个本事：盯灶 · 教做菜 · 随时问",
                  104, 518, font(42, True), FG, 1150, 56, 1)
     draw_wrapped(d, "装灶台上方的松果 CAM · 本地优先 · 开源 github.com/JaceHo/ZaoLing",
                  104, 590, font(23), MUTED, 1150, 34, 1)
     x = 104
     for label, col in (("真板实拍", ACCENT), ("模型判断 → 动作", AMBER), ("可复核证据链", ACCENT)):
         x += draw_pill(d, x, 656, label, size=23, fg=col, fill=(16, 40, 39)) + 14
-    draw_wrapped(d, "3 个技能共用同一个相机、同一个状态机；不是三个 App 拼起来。",
+    draw_wrapped(d, "三个本事共用同一个相机、同一个状态机；不是三个 App 拼起来。",
                  104, 742, font(26, True), FG, 1150, 38, 1)
-    draw_wrapped(d, "先讲帮你打理厨房的 3 技能 Agent；真板实拍 + 明确标注的示意补位，不用概念图冒充真机。",
+    draw_wrapped(d, "先讲一块板、一个 Agent、三个本事；真板实拍 + 明确标注的示意补位，不用概念图冒充真机。",
                  104, 810, font(20), DIM, 1150, 32, 2)
     card(canvas, (1300, 132, 1852, 994), fill=CARD, outline=LINE, radius=28)
     paste_image(canvas, ASSETS / "kitchen_hero_20261227.png", (1324, 156, 1828, 946), fit="cover", radius=20)
     draw_pill(d, 1344, 170, "2026-12-27 真拍 · 自家厨房", size=19, fg=FG, fill=(8, 18, 20), outline=LINE)
     draw_pill(d, 1344, 888, "真板实拍 · 不是渲染图", size=19, fg=ACCENT, fill=(8, 18, 20), outline=LINE)
-    footer(canvas, 0.02, "3 技能厨房 Agent：巡检 · 烹饪 · 语音；真板实拍 + 明确标注的示意补位 · 2026-12-28")
+    footer(canvas, 0.02, "一块板，三个本事：盯灶 · 教做菜 · 随时问；真板实拍 + 明确标注的示意补位 · 2026-12-28")
 
 
 def render_overview_plate(canvas: Image.Image, mode: str) -> None:
-    header(canvas, "SCENE 02/12 · REAL FOOTAGE · 3 技能总览", right_color=ACCENT)
+    header(canvas, "SCENE 02/12 · REAL FOOTAGE · 三个本事总览", right_color=ACCENT)
     d = ImageDraw.Draw(canvas)
     card(canvas, (76, 132, 676, 994), fill=CARD, outline=LINE, radius=28)
     card(canvas, (98, 154, 654, 968), fill=(8, 15, 17), outline=(38, 62, 62), radius=18)
     card(canvas, (728, 132, 1848, 994), fill=CARD, outline=LINE, radius=28)
-    draw_pill(d, 768, 150, "02/12 · 一个 Agent，3 个技能", size=23, fg=ACCENT, fill=(15, 48, 44))
-    d.text((766, 200), "3 个技能，帮你打理厨房", font=font(64, True), fill=FG)
+    draw_pill(d, 768, 150, "02/12 · 一块板，一个 Agent，三个本事", size=23, fg=ACCENT, fill=(15, 48, 44))
+    d.text((766, 200), "一块板，三个本事", font=font(64, True), fill=FG)
     d.text((768, 286), "共用同一块板、同一相机和同一套状态机", font=font(24), fill=MUTED)
     rows = [
         ("巡", "巡检", "自动盯防当前视野 · 手动多图补拍", "安全", ACCENT),
@@ -810,7 +810,7 @@ def render_overview_plate(canvas: Image.Image, mode: str) -> None:
         x += tw + gap
     d.text((884, 974), "2026-12-28 live：管理台 / 手机补拍 / 远程控制 / 真实食材照片，都在同一条产品链路里",
            font=font(15), fill=DIM)
-    footer(canvas, 0.09, "一个 Agent，3 个技能：巡检 · 烹饪 · 语音；管理台 / 远程控制 / 手机补拍 / 真实食材照片穿插展示")
+    footer(canvas, 0.09, "一块板，一个 Agent，三个本事：巡检 · 烹饪 · 语音；管理台 / 远程控制 / 手机补拍 / 真实食材照片穿插展示")
 
 
 def build_patrol_auto(canvas: Image.Image) -> None:
@@ -1140,7 +1140,7 @@ def build_outro_agent(canvas: Image.Image) -> None:
         canvas.alpha_composite(lg, (W // 2 - 70, 126))
         d = ImageDraw.Draw(canvas)
     center_text(d, "灶灵 ZaoLing", 278, font(82, True), FG)
-    center_text(d, "一个 Agent，3 个技能，帮你打理厨房", 386, font(43, True), AMBER)
+    center_text(d, "一块板，一个 Agent，三个本事。盯灶，教做菜，随时问", 386, font(43, True), AMBER)
     center_text(d, "巡检 · 烹饪 · 语音 —— 都在这块板端闭环", 454, font(34, True), FG)
     chips = ["巡检", "烹饪", "语音"]
     widths = []
@@ -1160,31 +1160,31 @@ def build_outro_agent(canvas: Image.Image) -> None:
     center_text(d, "MIT 许可 · 可复跑测试 / 真板评测 / 证据链", 746, font(25, True), MUTED)
     center_text(d, "全片素材：2026-12-27~28 真板 / 手机 / 管理台 live + 真实食材照片 + 明确标注的交互示意", 824, font(20), MUTED)
     center_text(d, "真板动态补拍清单见 docs/VIDEO-SHOT-PROVIDE-AUDIT-2026-12-27.md", 864, font(18), DIM)
-    footer(canvas, 1.0, "灶灵 ZaoLing · 一个 Agent，3 个技能，帮你打理厨房 · 一个动作：GitHub 搜 JaceHo/ZaoLing")
+    footer(canvas, 1.0, "灶灵 ZaoLing · 一块板，一个 Agent，三个本事。盯灶，教做菜，随时问 · 一个动作：GitHub 搜 JaceHo/ZaoLing")
 
 
 SCENES = [
     {
-        "id": "hook", "title": "片头 · 一个 Agent 帮你打理厨房", "duration": 6.0, "progress": 0.02,
+        "id": "hook", "title": "片头 · 一块板，一个 Agent，三个本事", "duration": 6.0, "progress": 0.02,
         "kind": "plate", "render": build_hook_agent, "bg": "kitchen",
         "right": "SCENE 01/12 · 6s HOOK",
-        "footer": "CRO 首屏：5 秒说清 是什么 / 帮我做什么 / 凭什么信；先讲 3 技能厨房 Agent",
-        "vo": "灶灵，一个帮你打理厨房的 Agent：巡检、烹饪、语音。",
+        "footer": "CRO 首屏：5 秒说清 是什么 / 帮我做什么 / 凭什么信；先讲 三个本事厨房 Agent",
+        "vo": "灶灵，一块板，一个 Agent，三个本事：盯灶，教做菜，随时问。",
         "material": "real kitchen still + typography (CRO ATF rewrite)",
-        "takeaway": "5 秒内知道：灶灵是一个帮你打理厨房的 3 技能 Agent（巡检 / 烹饪 / 语音），不是三个 App",
-        "bridge": "这 3 个技能怎么协作？→ 总览",
-        "cro_fix": "去掉以灶安全为全局钩子的旧首屏；先讲 3 技能厨房 Agent，再按技能逐一摊开",
+        "takeaway": "5 秒内知道：灶灵是一个厨房 Agent：一块板，一个 Agent，三个本事（盯灶 / 教做菜 / 随时问），不是三个 App",
+        "bridge": "这 三个本事怎么协作？→ 总览",
+        "cro_fix": "去掉以灶安全为全局钩子的旧首屏；先讲 三个本事厨房 Agent，再按技能逐一摊开",
     },
     {
-        "id": "overview", "title": "3 个技能，帮你打理厨房", "duration": 12.0, "progress": 0.09,
+        "id": "overview", "title": "三个本事，共用一块板", "duration": 12.0, "progress": 0.09,
         "kind": "intro", "bg": "kitchen",
-        "right": "SCENE 02/12 · REAL FOOTAGE · 3 技能总览",
-        "footer": "CRO 信息架构：先给 3 技能总览；管理台 / 远程控制 / 手机补拍 / 真实食材照片用 2026-12-28 live 页面与照片穿插",
+        "right": "SCENE 02/12 · REAL FOOTAGE · 三个本事总览",
+        "footer": "CRO 信息架构：先给 三个本事总览；管理台 / 远程控制 / 手机补拍 / 真实食材照片用 2026-12-28 live 页面与照片穿插",
         "vo": "巡检看安全，烹饪管一餐，语音随时问；管理台、远程控制、手机补图和真实食材照片，都串在同一条链路上。",
         "material": "real clips d7_kitchen + d7_board + live 2026-12-28 admin /capture /control + real fridge ingredient photos",
-        "takeaway": "一块板、一个 Agent、3 个技能；管理台 / 远程控制 / 手机补拍 / 真实食材照片都是同一条链路上的真实证据",
+        "takeaway": "一块板、一个 Agent、三个本事；管理台 / 远程控制 / 手机补拍 / 真实食材照片都是同一条链路上的真实证据",
         "bridge": "先摊开巡检：自动盯当前视野，手动多图补拍 →",
-        "cro_fix": "按用户任务（JTBD）给 3 技能总览；底部用 4 个真实 live 缩略图把管理台 / 手机补拍 / 远程控制 / 真实食材照片可视化穿插",
+        "cro_fix": "按用户任务（JTBD）给 三个本事总览；底部用 4 个真实 live 缩略图把管理台 / 手机补拍 / 远程控制 / 真实食材照片可视化穿插",
     },
     {
         "id": "patrol_auto", "title": "巡检 · 自动盯当前视野", "duration": 15.0, "progress": 0.18,
@@ -1261,7 +1261,7 @@ SCENES = [
         "vo": "语音不只是问菜谱：鸡蛋煎多久、今天吃了什么、刚才巡检怎么样，都能顺着当前上下文答。顺序多轮和 USB 近端随时打断已验证；内置麦声学打断还没通过，如实说明。",
         "material": "real board hardware still + labeled dialogue mimic",
         "takeaway": "语音是事实/自由问答：不限菜谱，自动带入当前菜/步骤、食材池、计时、巡检状态、饮食记忆；边界如实标注",
-        "bridge": "三技能都会动作，怎么证明不是黑箱？→",
+        "bridge": "三个本事都会动作，怎么证明不是黑箱？→",
         "cro_fix": "语音从「做饭边问」扩展为事实/自由问答 + 上下文，展示跨烹饪/巡检/饮食记忆的三类问题",
     },
     {
@@ -1272,7 +1272,7 @@ SCENES = [
         "vo": "每一步动作都有验证和带图事件，写进 SHA-256 哈希链，可回看、可复核、可导出；低光看不清就报 unknown，夜间自动休眠省电。",
         "material": "real live admin records & audit-chain page 2026-12-28 + hash-chain motion graphic",
         "takeaway": "动作→验证→带图事件→SHA-256 链，可回看/复核/导出；真实管理台把哈希通过与 5 条照片不一致都标出来；低光 unknown + 省电休眠",
-        "bridge": "这套 3 技能 Agent 靠什么跑起来？→ 架构",
+        "bridge": "这套 三个本事 Agent 靠什么跑起来？→ 架构",
         "cro_fix": "用一场承接 F1 动作←判定与 W5 可信：动作验证 + 哈希链 + 低光 unknown/省电",
     },
     {
@@ -1280,20 +1280,20 @@ SCENES = [
         "kind": "plate", "render": build_arch, "bg": "architecture_one_pager",
         "right": "SCENE 11/12 · ARCH · LOCAL MINICPM",
         "footer": "自动生成架构一页图 · 来源 docs/MODEL-CONTRIBUTION.md · docs/LOCAL-MODEL.md",
-        "vo": "不是 API 套壳：板端听和看，MiniCPM 做判定和问答；菜谱、计时、任务栈和失败兜底交给确定性工程，3 技能才稳定闭环。",
+        "vo": "不是 API 套壳：板端听和看，MiniCPM 做判定和问答；菜谱、计时、任务栈和失败兜底交给确定性工程，三个本事才稳定闭环。",
         "material": "generated architecture one-pager (docs-derived)",
-        "takeaway": "板端听看 + MiniCPM 判定问答 + 确定性闭环：3 技能共用一个 Agent 稳定运行",
+        "takeaway": "板端听看 + MiniCPM 判定问答 + 确定性闭环：三个本事共用一个 Agent 稳定运行",
         "bridge": "最后，记住灶灵是什么 →",
-        "cro_fix": "架构场对齐 3 技能 Agent 主线与模型/确定性分工（W3）",
+        "cro_fix": "架构场对齐 三个本事 Agent 主线与模型/确定性分工（W3）",
     },
     {
         "id": "outro", "title": "片尾 · 灶灵 ZaoLing", "duration": 9.0, "progress": 1.0,
         "kind": "plate", "render": build_outro_agent, "bg": "kitchen",
         "right": "SCENE 12/12 · OUTRO · 开源可复现",
-        "footer": "灶灵 ZaoLing · 一个 Agent，3 个技能，帮你打理厨房 · 一个动作：GitHub 搜 JaceHo/ZaoLing",
-        "vo": "灶灵，一个帮你打理厨房的三技能 Agent；开源仓库 GitHub 搜索 JaceHo 斜杠 ZaoLing。",
+        "footer": "灶灵 ZaoLing · 一块板，一个 Agent，三个本事。盯灶，教做菜，随时问 · 一个动作：GitHub 搜 JaceHo/ZaoLing",
+        "vo": "灶灵，一块板，一个 Agent，三个本事；开源仓库 GitHub 搜索 JaceHo 斜杠 ZaoLing。",
         "material": "brand outro over real kitchen still",
-        "takeaway": "记住「一个 Agent，3 个技能，帮你打理厨房」；行动是去 GitHub 看开源仓库",
+        "takeaway": "记住「一块板，一个 Agent，三个本事。盯灶，教做菜，随时问」；行动是去 GitHub 看开源仓库",
         "bridge": "",
         "cro_fix": "片尾只保留一个身份记忆点和唯一 CTA（开源仓库 / MIT / 可复跑）",
     },
@@ -1520,8 +1520,8 @@ def make_contact_sheet(video: Path, tmp: Path, total_dur: float) -> None:
     if logo.exists():
         lg = Image.open(logo).convert("RGBA").resize((48, 48), Image.LANCZOS)
         sheet.paste(lg, (gap + 4, 26), lg)
-    d.text((gap + 68, 24), f"灶灵 ZaoLing · {total_dur:.1f}s 完整成片候选（3 技能厨房 Agent 版 · 含标注交互示意）", font=font(27, True), fill=FG)
-    d.text((gap + 70, 64), "2026-12-28 · 一个 Agent，3 个技能，帮你打理厨房 · 巡检 / 烹饪 / 语音；远程控制与补图作辅助", font=font(18), fill=MUTED)
+    d.text((gap + 68, 24), f"灶灵 ZaoLing · {total_dur:.1f}s 完整成片候选（三个本事厨房 Agent 版 · 含标注交互示意）", font=font(27, True), fill=FG)
+    d.text((gap + 70, 64), "2026-12-28 · 一块板，一个 Agent，三个本事。盯灶，教做菜，随时问 · 巡检 / 烹饪 / 语音；远程控制与补图作辅助", font=font(18), fill=MUTED)
     mid_frames = []
     for i, sc in enumerate(SCENES):
         t = sc["start"] + sc["duration"] / 2

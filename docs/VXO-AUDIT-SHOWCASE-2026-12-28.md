@@ -1,15 +1,17 @@
-# VXO 审计 — 灶灵 ZaoLing 竞赛投稿展示视频（2026-12-28 初版；2027-01-01 audio v4 终稿复测）
+# VXO 审计 — 灶灵 ZaoLing 竞赛投稿展示视频（2026-12-28 初版；2027-01-01 v15 终稿复测）
 
+> **2027-01-01 v15 口号统一与片头/片尾重渲（当前最新复测）**：主句「一块板，一个 Agent，三个本事。盯灶，教做菜，随时问。」；s01a/s01b/s02a/s12a 画面+旁白更新，17 条 Edge-TTS 全量重录，其余 28 拍画面未改；成片 178.403s / 38,368,903B / SHA-256 `0e9a32e3c0f078b1fc021b4c33b036ce2d834f472023a6b7db8292ae37a284b6`；对 v15 基线 manifest 重跑 VXO ingest+loss（vxo-loss/1.2）：`L_VXO=0.0867` / `L_top=0.0562` / `L_bottom=0.1172` / `grade=healthy` / `gate=PASS` / `coverage=0.9955` / `E1-measured`；VXO ingest 实测 -14.65 LUFS / -1.93 dBTP / LRA 4.0；记录 `data/showcase_slogan_unification_v15_20270101.json`。
+>
 > **2027-01-01 audio privacy fix v7（历史基线 audio v7，已被 v9 取代；优先于以下更早历史正文）**：按用户 00:50 截图定位，真正混入的其他家人聊天声在 s05a 口播源 `10_danger_voice.m4a` 约 2.10–2.72s（raw 222659 约 4.95–5.52s，约 260–294Hz 高基频声，位于「离开厨房模式」与「灶台还热的话」之间）；v7 在 s05a 把 2.10–2.72s 替换为 `05_danger_ack.mp4` 5.20–5.82s 干净环境底噪（0.62s），保留 0–2.10s 与 2.72–3.10s 用户讲解（匿名化 ~1.21×），s05b 不变。v6 误判的 s03a 环境底保持干净底噪 12.0–14.3s（不回滚），s05c「确认在场」两次用户语音仍全部移除（仅保留 danger 红屏→绿框画面 + 干净环境声 5.2–6.7s + 7.0–11.8s）。v7 终稿 14 拍真实交互人声（s05a 已去家人声）+ 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS，仅用户语音匿名化 ~1.21×、小灵/板端原声 1.0×，最终混音无家人聊天声、无重复确认人声；记录 `data/audio_privacy_fix_v7_20270101.json`。**CTA v5 品牌片尾重设计**：s12a/s12b 改为 `brand_outro` 居中品牌片尾（居中 App 动态图标 960,290 + 唯一 CTA 卡与 URL；s12b 6.0s，口播“开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。”，不再说“或看屏幕上的网址”）。终稿 `video/zaoling_showcase_20261230_final.mp4`（178.403s / 32 拍 / 1920×1080 / 24fps / 37,641,666B / SHA-256 `8dc3cd6ffdb4c154d7939e9bd7c7991308675d46a3d93606afa588da93af221c`；-14.6 LUFS / -2.0 dBTP）。14 拍真实交互人声（s03a/s04a/s04b/s05a/s05b/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS `zf_xiaoxiao` 旁白；所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×。**0 拍 MOTION MIMIC**：原 s09a–d 4 拍 17.5s 示意已全部替换为真实原始素材——s09a 7.5s 饮食记忆问答（raw d7cb 原声 + 同源 61.0–68.5s 真板屏 B-roll 显示「饭团刚做好…趁热吃」）、s09b 3.65s 巡检模式切换（raw 223344）、s09c 5.7s 连续换菜+开始教学（raw 234535）、s09d 3.8s 真实板端语音界面截图 + 内置麦声学打断未通过边界卡。VXO 对 v7 终稿重测 `L_VXO=0.0862` / `gate=PASS` / `coverage=0.9955`。记录 `data/audio_real_voice_replacement_s09_v4_20270101.json`；旧 v3 174.703s / 16dc9620… 为历史基线。审计包 `final/` 与 `attic/` 仅本地保留、gitignore；W6 v2 24h soak 运行中（非 PASS）。
 
-> **历史正文说明**：以下 §2–§5 及逐维度 loss 为 2026-12-30 对 175.9s 片段的审计文本；2027-01-01 v13 当前成片已重新 ingest+loss（`L_VXO=0.0863 / gate=PASS / coverage=0.9955`），当前 s09 口径以顶部横幅为准。
+> **历史正文说明**：以下 §2–§5 及逐维度 loss 为 2026-12-30 对 175.9s 片段的审计文本；2027-01-01 v15 当前成片已重新 ingest+loss（`L_VXO=0.0867 / L_top=0.0562 / L_bottom=0.1172 / gate=PASS / coverage=0.9955`），当前 s09 口径以顶部横幅为准。
 
 > 历史说明（2026-12-30/31，仅存档）：2026-12-31 22:45 复审的 `ecaf20c8…`（175.875s / 35,253,994B）已被 2027-01-01 audio v2 终稿覆盖；更早的 2026-12-30 复测对应 32 拍 hybrid 候选 `07cb3b40…`（37,126,975B / 175.875s），旧 30 拍读数 0.0757 对应 `e27204ab…` / `vxo-loss/1.1`。这些只作历史，不与当前终稿读数混用。
 
 > 当前投稿状态与缺口以 [`SUBMISSION-READINESS-2027-01-01.md`](SUBMISSION-READINESS-2027-01-01.md) 为准。
 
 > 范围：对竞赛投稿成片跑完 VXO 9 步流程（init → classify → ingest → blueprint → loss → optimize → 手动微切重渲 → re-ingest/loss 复测 → export）。
-> **状态：已完成 12 场基线 → 30 拍（12-28）→ 32 拍（12-29 重渲）→ 终稿 danger 链（12-30）→ audio v2 → audio v3 真实原声扩展 → audio v4 s09 真实原声替换（2027-01-01，0 拍 MOTION MIMIC）的迭代与本轮 `vxo-loss/1.2` 实测复测。** 自动 optimizer 的 67s 方案仍拒绝。
+> **状态：已完成 12 场基线 → 30 拍（12-28）→ 32 拍（12-29 重渲）→ 终稿 danger 链（12-30）→ audio v2 → audio v3 真实原声扩展 → audio v4 s09 真实原声替换（2027-01-01，0 拍 MOTION MIMIC）→ v15 口号统一（2027-01-01）的迭代与本轮 `vxo-loss/1.2` 实测复测。** 自动 optimizer 的 67s 方案仍拒绝。
 
 > **2026-12-30 复测更新**：已对 32 拍 / 175.875s 新主成片（`video/zaoling_showcase_hybrid_draft_20261228.mp4`，4221 帧 / 37,126,975B / SHA-256 `07cb3b40f6fa8a979acbbc48b8e0425b969f007e61cc818c385e0da5dc07b910`）重新 `ingest → blueprint → loss → export`，当前引擎 `vxo-loss/1.2`，实测 **`L_VXO=0.0862`、`L_top=0.0554`、`L_bottom=0.1171`、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`**；评审包 `final/zaoling-showcase-vxo-audit-20261228/final.mp4` 已覆盖为同一新主成片。旧 30 拍 / 160.5s 读数 `0.0757` 对应旧 hash `e27204ab…`（`vxo-loss/1.1`），仅作历史，不与新片读数混用。
 
@@ -26,21 +28,21 @@
 | platform / ratio | `competition` / `16:9` |
 | truth_policy | `real_demo_only` |
 | objective | 建立信任 |
-| one_line_promise | 灶灵用一个 Agent、3 个技能帮你打理厨房，真实 live 页面与证据链可复核 |
+| one_line_promise | 一块板，一个 Agent，三个本事。盯灶，教做菜，随时问。真实板端闭环与证据链可复核 |
 | ai_disclosed | true |
 
-口径已由用户确认：`product_demo + mixed` 符合本片“真实 live 页面 + 真板/真实食材 + 真实板端语音界面/边界卡”的实际形态；当前 v4 终稿 0 拍 MOTION MIMIC。
+口径已由用户确认：`product_demo + mixed` 符合本片“真实 live 页面 + 真板/真实食材 + 真实板端语音界面/边界卡”的实际形态；当前 v15 终稿 0 拍 MOTION MIMIC。
 
-## 2. Ingest 技术实测（最终 32 拍 audio v4 成片，2027-01-01 复测）
+## 2. Ingest 技术实测（最终 32 拍 v15 成片，2027-01-01 复测）
 
 | 项 | 实测值 |
 |---|---|
 | 时长 / 分辨率 / 帧率 | 178.403s / 4281 帧 / 1920×1080 / 24fps |
 | 编码 | h264 + aac 48k stereo |
-| 文件大小 / SHA-256 | 38,417,633 bytes / `18073313d9b839a7d256aa9c819a7e5860e332d4a5f31bf2d4cec91fc0ff21b6` |
-| Loudness / True Peak / LRA | -14.6 LUFS / -2.0 dBTP（VXO ingest 实测 -14.63 LUFS / -1.81 dBTP / LRA 4.0）/ master `loudnorm=I=-14.1:TP=-2.2:LRA=9`（pre-AAC headroom；AAC 后真峰值 -1.9 dBFS） |
+| 文件大小 / SHA-256 | 38,368,903 bytes / `0e9a32e3c0f078b1fc021b4c33b036ce2d834f472023a6b7db8292ae37a284b6` |
+| Loudness / True Peak / LRA | -14.65 LUFS / -1.93 dBTP（VXO ingest 实测 -14.65 LUFS / -1.93 dBTP / LRA 4.0）/ master `loudnorm=I=-14.1:TP=-2.2:LRA=9`（pre-AAC headroom；AAC 后真峰值 -1.93 dBTP） |
 | 字幕 | 外挂 SRT 32 条；`captions_burned=false`；`caption_safe_zone=true` |
-| 音频轨 | 17 条 Edge-TTS `zf_xiaoxiao` 旁白 + 14 拍真实交互人声（s03a/s04a/s04b/s05a/s05b/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 1 拍真板画面/环境声（s05c），所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0× + 原创 BGM/ducking；详见 `data/audio_real_voice_replacement_s09_v4_20270101.json`（v3 为历史基线） |
+| 音频轨 | 17 条 Edge-TTS `zf_xiaoxiao` 旁白（v15 全量重录，run `zaoling-microbeats-edge-zf-xiaoxiao-slogan-v15`）+ 14 拍真实交互人声（s03a/s04a/s04b/s05a/s05b/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 1 拍真板画面/环境声（s05c），所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0× + 原创 BGM/ducking；详见 `data/audio_real_voice_replacement_s09_v4_20270101.json`（v3 为历史基线） |
 | av_offset_ms | 未提供（未知） |
 | 场景检测 | 自动场景检测仍仅识别 2 大段；按 `data/showcase_film_20261228.json` 重建 32 拍 manifest 并 re-ingest；抽 32 张 beat 中点帧人工评审（`.vxo/ingest/beat_frames_32/contact_sheet_32.jpg`） |
 

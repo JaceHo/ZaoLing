@@ -1,0 +1,117 @@
+{
+  "schema": "zaoling.showcase_slogan_unification.v1",
+  "date": "2027-01-01",
+  "version": "v15",
+  "status": "current",
+  "approved_copy": {
+    "master_line": "一块板，一个 Agent，三个本事。盯灶，教做菜，随时问。",
+    "brand_tagline": "替你盯灶，也教你开小灶，还能随时问。",
+    "short_description": "松果 CAM 上的厨房 Agent。一块板，三个本事。盯灶台安全，教做菜，还能带上下文随时问。",
+    "mode_mapping": {
+      "巡检": "盯灶",
+      "烹饪": "教做菜",
+      "语音": "随时问"
+    }
+  },
+  "video": {
+    "output": "video/zaoling_showcase_20261230_final.mp4",
+    "duration_s": 178.403,
+    "frames": 4281,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "size_bytes": 38368903,
+    "sha256": "0e9a32e3c0f078b1fc021b4c33b036ce2d834f472023a6b7db8292ae37a284b6",
+    "loudness_lufs": -14.65,
+    "true_peak_dbtp": -1.93,
+    "lra_lu": 4.0,
+    "beats": 32,
+    "motion_mimic_beats": 0,
+    "audio_structure": "14 real interactive voice beats + 1 real-board ambient beat (s05c) + 17 Edge-TTS narration beats",
+    "privacy": "only user voice anonymized ~1.21x; ZaoLing/board replies original pitch 1.0x; audio v7 privacy rule unchanged",
+    "tts_run_dir": ".vxo/tools/tts/zaoling-microbeats-edge-zf-xiaoxiao-slogan-v15",
+    "tts_voice": "zf_xiaoxiao",
+    "tts_speed": 1.1,
+    "tts_line_count": 17,
+    "tts_overflow_count": 0,
+    "changed_beats": {
+      "s01a": {
+        "duration_s": 2.8,
+        "vo": "一块板，一个 Agent，三个本事。",
+        "tts_text": "一块板一个 Agent 三个本事",
+        "on_screen": "一块板，一个 Agent，三个本事",
+        "subline": "松果 CAM 上的厨房智能体 / 盯灶，教做菜，随时问"
+      },
+      "s01b": {
+        "duration_s": 3.2,
+        "vo": "盯灶，教做菜，随时问。",
+        "cards": [
+          "盯灶",
+          "教做菜",
+          "随时问"
+        ]
+      },
+      "s02a": {
+        "duration_s": 4.4,
+        "vo": "盯灶，教做菜，随时问；三个本事一块板。",
+        "headline": "三个本事，共用一块板"
+      },
+      "s12a": {
+        "duration_s": 3.6,
+        "vo": "灶灵，一块板，三个本事。",
+        "tagline": "一块板，一个 Agent，三个本事",
+        "pills": [
+          "盯灶",
+          "教做菜",
+          "随时问"
+        ]
+      }
+    },
+    "unchanged_beats": 28
+  },
+  "vxo": {
+    "engine": "vxo-loss/1.2",
+    "L_VXO": 0.0867,
+    "L_top": 0.0562,
+    "L_bottom": 0.1172,
+    "grade": "healthy",
+    "gate": "PASS",
+    "coverage": 0.9955,
+    "evidence_grade": "E1-measured",
+    "base_manifest": ".vxo/ingest/base_manifest_v15.json",
+    "loss_report": ".vxo/loss/report.md"
+  },
+  "previous_baseline": {
+    "version": "v14",
+    "size_bytes": 38417633,
+    "sha256": "18073313d9b839a7d256aa9c819a7e5860e332d4a5f31bf2d4cec91fc0ff21b6"
+  },
+  "updated_materials": [
+    "README.md",
+    "CHANGELOG.md",
+    "kitchen/brand.py",
+    "kitchen/__init__.py",
+    "kitchen/board_ui.py",
+    "board_app/app.yaml (0.2.8, not deployed)",
+    "docs/PITCH.md",
+    "docs/PROJECT.md",
+    "docs/BRAND-2026-12-22.md",
+    "docs/THREE-MODES.md",
+    "docs/JUDGE-QUICKSTART.md",
+    "docs/SUBMISSION.md",
+    "docs/SUBMISSION-CHEATSHEET.md",
+    "docs/SUBMISSION-FORM-ANSWERS-20261231.md",
+    "docs/SUBMISSION-READINESS-2027-01-01.md",
+    "docs/DEMO-SCRIPT.md",
+    "docs/SHOWCASE-VIDEO-2026-12-28.md",
+    "docs/CRO-SHOWCASE-VIDEO-2026-12-28.md",
+    "docs/VXO-AUDIT-SHOWCASE-2026-12-28.md",
+    "video/SHOTLIST.md",
+    "data/showcase_film_20261228.json",
+    "data/showcase_slogan_unification_v15_20270101.json"
+  ],
+  "constraints": [
+    "W6 v2 24h soak running until 2027-01-02 07:40:36 CST; no deployment or camera/launcher restart during the window",
+    "app.yaml 0.2.8 copy updated only; not deployed to board",
+    "do not report soak PASS before terminal state"
+  ]
+}

@@ -2,7 +2,9 @@
 
 > 本文件保存 README 与演示视频的版本变更记录；当前项目入口见 [`README.md`](README.md)。
 
-**2027-01-01 v14 s09a 去掉多余「小灵」语音（当前最新）**：s09a 真板原声里用户问「小灵你好，今天该吃什么了」后，小灵回答开头多重复了一次「小灵」；已从素材 `10_voice_meal_memory.mp4` 的 2.9–4.22s（raw d7cb 约 42.0–43.2s）切掉重复唤醒词，保留用户「小灵你好」与干净回答「今天刚做好…可以去热吃哦」（2.92s 起播），尾部静音保持 7.5s 槽位；总时长 178.403s、其余 31 拍与音频隐私规则未改；成片 178.403s / 38,417,633B / SHA-256 `18073313d9b839a7d256aa9c819a7e5860e332d4a5f31bf2d4cec91fc0ff21b6`；VXO `L_VXO=0.0863` / `gate=PASS` / `coverage=0.9955` / `E1-measured`；记录 `data/showcase_xiaoling_trim_v14_20270101.json`。
+**2027-01-01 v15 口号统一与片头/片尾重渲（当前最新）**：按用户批准的现行文案体系统一主句为「一块板，一个 Agent，三个本事。盯灶，教做菜，随时问。」、品牌 tagline 为「替你盯灶，也教你开小灶，还能随时问。」、短描述为「松果 CAM 上的厨房 Agent。一块板，三个本事。盯灶台安全，教做菜，还能带上下文随时问。」；视频 17 条 Edge-TTS 全量重录（run `zaoling-microbeats-edge-zf-xiaoxiao-slogan-v15`，`zf_xiaoxiao` speed 1.10），s01a 改为三行主句 + 副句「松果 CAM 上的厨房智能体 / 盯灶，教做菜，随时问」、s01b 三张卡改「盯灶 / 教做菜 / 随时问」、s02a 改「三个本事，共用一块板」、s12a 片尾改「一块板，一个 Agent，三个本事」+ 三 pill；其余 15 拍真实交互人声/画面与版式未改；总时长 178.403s，成片 178.403s / 38,368,903B / SHA-256 `0e9a32e3c0f078b1fc021b4c33b036ce2d834f472023a6b7db8292ae37a284b6`；记录 `data/showcase_slogan_unification_v15_20270101.json`；品牌常量 `kitchen/brand.py`、`board_app/app.yaml`（0.2.8，未部署）及 README/PITCH/PROJECT/SUBMISSION/DEMO-SCRIPT/BRAND/THREE-MODES 等当前材料同步。
+
+**2027-01-01 v14 s09a 去掉多余「小灵」语音（历史基线 v14，已被 v15 取代）**：s09a 真板原声里用户问「小灵你好，今天该吃什么了」后，小灵回答开头多重复了一次「小灵」；已从素材 `10_voice_meal_memory.mp4` 的 2.9–4.22s（raw d7cb 约 42.0–43.2s）切掉重复唤醒词，保留用户「小灵你好」与干净回答「今天刚做好…可以去热吃哦」（2.92s 起播），尾部静音保持 7.5s 槽位；总时长 178.403s、其余 31 拍与音频隐私规则未改；成片 178.403s / 38,417,633B / SHA-256 `18073313d9b839a7d256aa9c819a7e5860e332d4a5f31bf2d4cec91fc0ff21b6`；VXO `L_VXO=0.0863` / `gate=PASS` / `coverage=0.9955` / `E1-measured`；记录 `data/showcase_xiaoling_trim_v14_20270101.json`。
 
 **2027-01-01 v13 s02b 文案按用户口径（历史基线 v13，已被 v14 取代）**：旁白改为「手机拍照补食材；远程运维省电刷新，能随时关闭，五分钟没操作也能自动关闭。」（7.488s，仍在 7.6s 槽位内，总时长 178.403s 不变），画面同步改为「可随时关闭 · 5 分钟没操作也能自动关闭」；其余 31 拍与音频隐私未改；成片 178.403s / 38,409,567B / SHA-256 `fb5cf972c0fadcc49cf9d4829f4498c38e485791fbfa2682990970b759c937c0`；VXO `L_VXO=0.0863` / `gate=PASS` / `coverage=0.9955` / `E1-measured`；记录 `data/showcase_auto_close_wording_v13_20270101.json`。
 

@@ -4,11 +4,11 @@
 
 <h1 align="center">灶灵 ZaoLing</h1>
 
-<p align="center"><strong>一块板，三种模式：巡检 · 灶台哨兵 / 烹饪 · 灶台私厨 / 语音 · 自由问答</strong></p>
-<p align="center">松果 CAM 上的三模式厨房智能体 · MiniCPM 火种计划 S2 · 智能硬件赛道</p>
-<p align="center"><sub>A three-mode kitchen agent on a 640×480 camera board: look → judge → act → leave a verifiable audit trail.</sub></p>
+<p align="center"><strong>一块板，一个 Agent，三个本事。盯灶，教做菜，随时问。</strong></p>
+<p align="center">松果 CAM 上的厨房 Agent · MiniCPM 火种计划 S2 · 智能硬件赛道</p>
+<p align="center"><sub>One board, one agent, three kitchen jobs: watch the stove, teach you to cook, answer with kitchen context.</sub></p>
 
-> **离开厨房替你盯灶台，回到厨房教你开小灶，随时开口还能带上下文自由问。**
+> **松果 CAM 上的厨房 Agent。一块板，三个本事。盯灶台安全，教做菜，还能带上下文随时问。**
 > 一块 640×480 触屏的松果 CAM，把「看 → 判 → 做 → 留痕」跑成真机闭环：
 > **MiniCPM-V 看画面 → 在家/离开双状态时序状态机做决策 → 语音 / 屏幕 / 推送执行 → SHA-256 哈希链留痕。**
 > 看不清或断网不猜：报 `unknown` 转人工，绝不假报 `safe`。
@@ -29,13 +29,13 @@
 | 5 分钟本地复现 | [5 分钟快速复现](#5-分钟快速复现) — 黄金路径、口径守门、全量测试 |
 | 数字与边界真源 | [docs/METRICS.md](docs/METRICS.md) · [docs/EVAL.md](docs/EVAL.md) · [docs/PITCH.md](docs/PITCH.md) |
 | 当前投稿状态 | [docs/SUBMISSION-READINESS-2027-01-01.md](docs/SUBMISSION-READINESS-2027-01-01.md)（唯一状态真源） |
-| 版本变更 | [CHANGELOG.md](CHANGELOG.md)（v14 当前终稿） |
+| 版本变更 | [CHANGELOG.md](CHANGELOG.md)（v15 当前终稿） |
 
 | 项 | 内容 |
 |---|---|
 | 赛事 | MiniCPM 火种计划 S2 · 智能硬件赛道（2026.12.11–2027.01.15；计划 2027-01-10 前提交） |
 | 硬件 | 松果 CAM AI 开发板（摄像头 / 640×480 触屏 / 麦克风 / 扬声器 / 按键） |
-| 当前状态 | 真板已部署验收（`maixcam2-943c`，`qa` profile）；**终稿视频 v14 已封版**（178.403s / 38,417,633B / SHA-256 `18073313…`）；**W6 v2 24h soak 运行中**（预计 2027-01-02 07:40 CST 出终态，终态前不写 PASS）；**投稿问卷待本人提交** |
+| 当前状态 | 真板已部署验收（`maixcam2-943c`，`qa` profile）；**终稿视频 v15 已封版**（178.403s / 38,368,903B / SHA-256 `0e9a32e3…`）；**W6 v2 24h soak 运行中**（预计 2027-01-02 07:40 CST 出终态，终态前不写 PASS）；**投稿问卷待本人提交** |
 | 仓库与许可 | 公开仓库 [JaceHo/ZaoLing](https://github.com/JaceHo/ZaoLing) · MIT（[`LICENSE`](LICENSE)） |
 | 硬数字唯一真源 | [`docs/METRICS.md`](docs/METRICS.md)（`scripts/metrics_report.py` 自动生成；本页不手写散落计数） |
 
@@ -59,7 +59,7 @@
 | 场景具体、结果可验证 | 两个黄金闭环：**灶台哨兵**（人不在 + 灶热 → warn → danger → 喊话/推送）+ **灶台私厨**（盘点 → 确认 → 推荐 → 分步/计时） | `scripts/golden_path_demo.py`、`scripts/board_run.py`、[docs/EVAL.md](docs/EVAL.md) |
 | 过程可查、材料可复现 | 公开仓库 / 测试与数字真源 / 口径守卫 / 评审证据包 / 原始失败证据保留 | [docs/METRICS.md](docs/METRICS.md)、`scripts/claims_lint.py`、[docs/REVIEW-PACKET.md](docs/REVIEW-PACKET.md) |
 | 终评 · 成熟度与质量 | 板端 MAP p50 1.29s / max 1.62s；预筛省 58.3–75.0%；看门狗 3.523s 自恢复；真实厨房 W2 72 帧严格采集 READY（accuracy 0.7083，漏报如实披露）；默认 30/90 省电复测 212.87s；W6 v2 24h soak 运行中（不预写 PASS）；断网 → unknown | [docs/EVAL.md](docs/EVAL.md)、[docs/METRICS.md](docs/METRICS.md)、`data/board_watchdog_restart_test.json`、`data/board_power_retest_default30_90_20261230.json` |
-| 终评 · 传播与创新 | 一句钩子「一块板，三种模式」；机制「离画框 ≠ 离开厨房」；「先盘点后推荐」；「unknown 不猜」；哈希链证据 | [docs/PITCH.md](docs/PITCH.md)、[docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md)、`video/` |
+| 终评 · 传播与创新 | 一句钩子「一块板，一个 Agent，三个本事」；机制「离画框 ≠ 离开厨房」；「先盘点后推荐」；「unknown 不猜」；哈希链证据 | [docs/PITCH.md](docs/PITCH.md)、[docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md)、`video/` |
 
 ## 真机实测（摘要）
 
@@ -149,10 +149,10 @@
 
 ▶ **[打开终稿视频 `video/zaoling_showcase_20261230_final.mp4`](video/zaoling_showcase_20261230_final.mp4)**
 
-- **规格**：178.403s / 32 拍 / 1920×1080 @ 24fps / 38,417,633B / SHA-256 `18073313d9b839a7d256aa9c819a7e5860e332d4a5f31bf2d4cec91fc0ff21b6`
+- **规格**：178.403s / 32 拍 / 1920×1080 @ 24fps / 38,368,903B / SHA-256 `0e9a32e3c0f078b1fc021b4c33b036ce2d834f472023a6b7db8292ae37a284b6`
 - **真实素材**：0 拍 MOTION MIMIC；14 拍真实交互人声 + 1 拍真板画面/环境声 + 17 拍 Edge-TTS 旁白；仅用户语音匿名化（累计 ~1.21×），小灵/板端回答保留原声（1.0×，不做音高/共振峰变调）
-- **内容**：3 技能 → 管理台/补食材/远程运维 → 巡检 → 烹饪 → 语音 → 证据链 → 架构 → 品牌片尾
-- **当前版本**：v14（s09a 去掉回答开头重复的一句「小灵」，总时长不变）；逐拍脚本见 [docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md)，完整历史见 [CHANGELOG.md](CHANGELOG.md)，v14 修复记录见 `data/showcase_xiaoling_trim_v14_20270101.json`
+- **内容**：三个本事 → 管理台/补食材/远程运维 → 巡检（盯灶）→ 烹饪（教做菜）→ 语音（随时问）→ 证据链 → 架构 → 品牌片尾
+- **当前版本**：v15（统一主句「一块板，一个 Agent，三个本事。盯灶，教做菜，随时问。」；片头 s01a/s01b、总览 s02a 与片尾 s12a 全量重录重渲，总时长仍 178.403s）；逐拍脚本见 [docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md)，完整历史见 [CHANGELOG.md](CHANGELOG.md)，v15 记录见 `data/showcase_slogan_unification_v15_20270101.json`
 
 ## 5 分钟快速复现
 

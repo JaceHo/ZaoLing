@@ -338,7 +338,7 @@ def render_bg(
         canvas.alpha_composite(logo, (64, 26))
     draw = ImageDraw.Draw(canvas)
     draw.text((130, 28), "灶灵 ZaoLing", font=font(32), fill=FG)
-    draw.text((132, 68), "一块板，三种模式 · 真板素材实证", font=font(18), fill=MUTED)
+    draw.text((132, 68), "一块板，三个本事 · 真板素材实证", font=font(18), fill=MUTED)
     hr_font = font(20)
     hr_w = draw.textlength(header_right, font=hr_font)
     draw.rounded_rectangle((W - 64 - hr_w - 32, 36, W - 64, 78), radius=21,
@@ -648,8 +648,8 @@ def _make_scene_09(src_dir: Path, tmp: Path) -> Path:
         amb, bg, layout="outro", pill="OUTRO · 真实素材版",
         title="灶灵 ZaoLing",
         bullets=[
-            "我家厨房请了个「灶灵」——替我盯灶，也教我开小灶",
-            "一块板，三种模式：巡检 / 烹饪 / 语音",
+            "我家厨房请了个「灶灵」——替我盯灶，也教我开小灶，还能随时问",
+            "一块板，三个本事：盯灶 / 教做菜 / 随时问",
             "开源仓库：github.com/JaceHo/ZaoLing",
         ],
         footer="DRAFT · 真实素材仅来自 2026-12-27 原片；安全告警等镜头仍待补",

@@ -2086,7 +2086,7 @@ class KitchenUI:
         x, y, cw, ch = 16, 58, w - 32, h - 74
         c.draw_rect(x, y, cw, ch, self._color(image, CARD), thickness=-1)
         c.draw_rect(x, y, cw, 42, self._color(image, ACCENT), thickness=-1)
-        c.draw_string(x + 14, y + 9, "第一次用灶灵？三种模式一眼懂",
+        c.draw_string(x + 14, y + 9, "第一次用灶灵？三个本事一眼懂",
                       self._color(image, BG), scale=0.78)
         rows = [
             (MODE_PATROL, "自动盯灶台：有危险会喊你、发提醒", BLUE),
