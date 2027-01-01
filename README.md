@@ -35,7 +35,7 @@
 |---|---|
 | 赛事 | MiniCPM 火种计划 S2 · 智能硬件赛道（2026.12.11–2027.01.15；计划 2027-01-10 前提交） |
 | 硬件 | 松果 CAM AI 开发板（摄像头 / 640×480 触屏 / 麦克风 / 扬声器 / 按键） |
-| 当前状态 | 真板已部署验收（`maixcam2-943c`，`qa` profile）；**终稿视频 v22 已封版**（179.163s / 31 拍 / 39,717,814B / SHA-256 `9db0d106…`）；**W6 v2 24h soak 运行中**（预计 2027-01-02 07:40 CST 出终态，终态前不写 PASS）；**投稿问卷待本人提交** |
+| 当前状态 | 真板已部署验收（`maixcam2-943c`，`qa` profile）；**终稿视频 v22 已封版**（179.163s / 31 拍 / 39,717,814B / SHA-256 `9db0d106…`）；**W6 24h soak 已按本人决定停（约 10h20m，未满 24h，不宣称 PASS）**；**投稿问卷待本人提交** |
 | 仓库与许可 | 公开仓库 [JaceHo/ZaoLing](https://github.com/JaceHo/ZaoLing) · MIT（[`LICENSE`](LICENSE)） |
 | 硬数字唯一真源 | [`docs/METRICS.md`](docs/METRICS.md)（`scripts/metrics_report.py` 自动生成；本页不手写散落计数） |
 
@@ -58,7 +58,7 @@
 | 模型贡献明确 | **MiniCPM-V 4.7-1B** 逐帧判定 → 结构化 JSON → 状态机后续动作；**MiniCPM-o** 语音模式实时问答；**VoxCPM2** 播报；支持 **LAN 本地 MiniCPM-V 4.7-1B**；`model_contrib` 逐轮记录 | `kitchen/vision.py`、`kitchen/state.py`、[docs/MODEL-CONTRIBUTION.md](docs/MODEL-CONTRIBUTION.md)、`data/lan_local_vlm_board.json` |
 | 场景具体、结果可验证 | 两个黄金闭环：**灶台哨兵**（人不在 + 灶热 → warn → danger → 喊话/推送）+ **灶台私厨**（盘点 → 确认 → 推荐 → 分步/计时） | `scripts/golden_path_demo.py`、`scripts/board_run.py`、[docs/EVAL.md](docs/EVAL.md) |
 | 过程可查、材料可复现 | 公开仓库 / 测试与数字真源 / 口径守卫 / 评审证据包 / 原始失败证据保留 | [docs/METRICS.md](docs/METRICS.md)、`scripts/claims_lint.py`、[docs/REVIEW-PACKET.md](docs/REVIEW-PACKET.md) |
-| 终评 · 成熟度与质量 | 板端 MAP p50 1.29s / max 1.62s；预筛省 58.3–75.0%；看门狗 3.523s 自恢复；真实厨房 W2 72 帧严格采集 READY（accuracy 0.7083，漏报如实披露）；默认 30/90 省电复测 212.87s；W6 v2 24h soak 运行中（不预写 PASS）；断网 → unknown | [docs/EVAL.md](docs/EVAL.md)、[docs/METRICS.md](docs/METRICS.md)、`data/board_watchdog_restart_test.json`、`data/board_power_retest_default30_90_20261230.json` |
+| 终评 · 成熟度与质量 | 板端 MAP p50 1.29s / max 1.62s；预筛省 58.3–75.0%；看门狗 3.523s 自恢复；真实厨房 W2 72 帧严格采集 READY（accuracy 0.7083，漏报如实披露）；默认 30/90 省电复测 212.87s；W6 长稳仅按约 10h20m 连续运行披露（未满 24h，不宣称 PASS）；断网 → unknown | [docs/EVAL.md](docs/EVAL.md)、[docs/METRICS.md](docs/METRICS.md)、`data/board_watchdog_restart_test.json`、`data/board_power_retest_default30_90_20261230.json` |
 | 终评 · 传播与创新 | 一句钩子「多功能厨房 Agent，巡检、烹饪、语音助理；灶灵，您的家庭厨房智能助理」；机制「离画框 ≠ 离开厨房」；「先盘点后推荐」；「unknown 不猜」；哈希链证据 | [docs/PITCH.md](docs/PITCH.md)、[docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md)、`video/` |
 
 ## 真机实测（摘要）
@@ -71,7 +71,7 @@
 | 看门狗 `kill -9` 自恢复 | **3.523s 恢复（≤10s）** | 写 `/tmp/run_app.txt` + 重启 launcher；`data/board_watchdog_restart_test.json` |
 | 默认 30/90s 省电复测（2026-12-30） | **212.87s / 2 轮**；预览 fps 3.75→1.93→0.27；CPU 34.83→27.45→17.58%；首帧唤醒 563/621ms | 无功率传感器，不写瓦数；`data/board_power_retest_default30_90_20261230.json` |
 | 本地菜谱检索 | **本地菜谱 163 道；82/82 食材池；板端检索平均 26.57ms / p95 43.7ms** | 确定性检索，不含 VLM/网络；[docs/METRICS.md](docs/METRICS.md) |
-| 长稳 soak（W6） | **v2 24h 运行中**（2027-01-01 07:40:36 → 2027-01-02 07:40:36 CST） | 终态未出前不写 PASS；窗口内不部署/拍摄/重启 launcher；状态见 [docs/SUBMISSION-READINESS-2027-01-01.md](docs/SUBMISSION-READINESS-2027-01-01.md) |
+| 长稳 soak（W6） | **已按本人决定停止，未满 24h**（连续 10h20m：0 重启 / 0 管理台失败 / 0 stale） | 不宣称 24h PASS，初审不阻塞；如终评要 24h 长稳需重新完整跑满；状态见 [docs/SUBMISSION-READINESS-2027-01-01.md](docs/SUBMISSION-READINESS-2027-01-01.md) |
 | 全量质量门禁 | `pytest tests/ -q` · `claims_lint.py` · `coverage_report.py` · `review_packet.py` | 收集/通过数与复算命令统一指向 [docs/METRICS.md](docs/METRICS.md) 与 [docs/REVIEW-PACKET.md](docs/REVIEW-PACKET.md) |
 
 ## 架构：模型负责理解，程序负责规则，硬件负责现场
@@ -216,9 +216,9 @@ ssh camai 'cd /maixapp/zaoling && KITCHEN_ENV=qa \
 ## 已知限制（诚实清单）
 
 - **W2 真实厨房严格采集**：6 场景 × 12 帧 = 72 帧 READY（`data/board_dynamic_eval_real_kitchen_strict_20261231.json`），板端 qa VLM `risk_accuracy=0.7083`、`unknown_rate=0`；明火离人 12 帧中 3 danger / 2 warn / 7 safe 漏报，且板端俯拍沸腾段未见明显白汽（用户确认妥协）、人进出 07/10 帧头部马赛克、弱光噪点明显——作为带限制的严格证据披露，**不写成已通过**。
-- **W6 24h soak v2**：`zaoling-soak24h-20270101-v2.service` 于 2027-01-01 07:40:36 CST 重起，预计 2027-01-02 07:40:36 CST 结束，当前 **RUNNING（未出终态前不写 PASS）**；终态要求 `verdict=PASS`、duration ≥ 86400s、restarts=0、console_failures=0、stale_samples=0、trace_stale_samples=0；旧 12-31 轮已作废，证据保留。窗口内不部署/拍摄/重启 launcher。
+- **W6 24h soak**：v2 轮 2027-01-01 07:40:36 CST 启动，2027-01-01 18:00:58 CST 按本人决定停止，实际连续 **10h20m / 3641 样本**（`app.distinct_pids` 单一、restarts=0、console_failures=0、stale=0、trace_stale=0、MemAvailable min 73.5MB）。**未满 24h，不宣称 24h PASS，不阻塞初审**；板端汇总脚本因只拦 <300s 而误标 `verdict=PASS`，不能作为 24h 证据引用；旧 12-31 轮作废证据保留。
 - **语音打断口径**：**近端输入路径支持随时打断（QA USB 输入路径 3 轮通过）**；语音问答结束自动回到进入前的巡检 / 烹饪模式。
-- **省电口径**：默认 30/90s 复测 212.87s / 2 轮（非 24h；无功率传感器，不报瓦数）；12-28 新相机逻辑 10.91s 短测仅作参考；24h 电池容量/电压代理随 soak 采样，终态前不写通过。
+- **省电口径**：默认 30/90s 复测 212.87s / 2 轮（非 24h；无功率传感器，不报瓦数）；12-28 新相机逻辑 10.91s 短测仅作参考；24h 长稳采样随该轮提前停止，不写 24h 掉电结论；需 24h 长稳或瓦数时分别重跑满轮/外接 USB 功率计。
 - **能力边界**：单块板只有厨房一个机位，窗/门扩展位需后续板卡；`away` 目前靠语音/触屏切换，门磁/地理围栏是建议扩展；手机端当前仅补拍/只读回看，**手机远程确认规划中**，当前仅设备旁语音/触屏确认；本地 MiniCPM-V 单样本延迟约 8.5s/帧，偶发结构化漂移记录在 [docs/EVAL.md](docs/EVAL.md)。
 - **菜谱与营养**：本地菜谱 163 道；常见食材池 82/82 覆盖，演示高频 20 样均有 ≥2 道（`python3 scripts/coverage_report.py` 可复算）；营养数值只做日常粗估（±30%），非医疗建议；安全线只做辅助留痕，**不能替代燃气报警器与法定检查**。
 

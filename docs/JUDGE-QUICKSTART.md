@@ -39,14 +39,14 @@ python3 scripts/metrics_report.py                 # 刷新 docs/METRICS.md 唯�
 - 关键源码：`kitchen/vision.py`（MiniCPM-V JSON）、`kitchen/state.py`（双模式时序状态机）、`kitchen/patrol.py`（巡检编排/预筛/旁证）、`kitchen/board_ui.py`（640×480 三模式 UI）、`scripts/build_showcase_film_microbeats.py`（31 拍成片管线）。
 - 本地 MiniCPM-V 4.7-1B（LAN，不依赖官方 MAP）：`python3 scripts/lan_local_vlm.py serve --port 18081`；细节见 `docs/LOCAL-MODEL.md`。
 
-## 4. 真板 1 分钟只读验收（注意：当前 24h soak 进行中）
+## 4. 真板 1 分钟只读验收（24h soak 已停，仅按约 10h20m 部分运行披露）
 
-> **2027-01-01 07:40:36 → 2027-01-02 07:40:36 CST 是 W6 v2 24h soak 窗口**：不部署、不拍摄、不重启 launcher、不跑会占相机的命令；只做只读检查。终态未出前不得写成 PASS（起始记录 `data/board_soak_24h_20270101_v2_start.json`）。
+> **W6 24h soak 已于 2027-01-01 18:00:58 CST 按本人决定停止**（仅连续约 10h20m / 3641 样本：0 重启 / 0 管理台失败 / 0 stale；未满 24h，不得写成 24h PASS）。板端当前无 soak 窗口限制。
 
 ```bash
-ssh camai 'systemctl is-active zaoling-soak24h-20270101-v2.service'   # 预期 active（只读）
+ssh camai 'systemctl is-active zaoling-soak24h-20270101-v2.service'   # 预期 inactive（已停，只读）
 ssh camai 'cd /maixapp/zaoling && md5sum kitchen/board_ui.py kitchen/patrol.py'
-# soak 结束后（或另一块板）才跑：
+# 只读/短验收可跑：
 ssh camai 'cd /maixapp/zaoling && KITCHEN_ENV=qa \
   python3 scripts/board_run.py --env-file /root/.config/zaoling/map.env \
   --rounds 1 --targets stove,person --no-push --json-out /tmp/judge_report.json'
@@ -64,7 +64,7 @@ ssh camai 'cd /maixapp/zaoling && KITCHEN_ENV=qa \
 | 预筛省调用 | `data/board_prefilter_bench.json`（12→5，58.3%）、`data/kitchen_real_prefilter_stove_view.json`（12→3，75.0%） |
 | 真实厨房 W2 严格采集 | `data/board_dynamic_eval_real_kitchen_strict_20261231.json`（72 帧 READY；板端 qa VLM `risk_accuracy=0.7083`、`unknown_rate=0`；**明火离人 12 帧中 3 danger / 2 warn / 7 safe 漏报** → 不写成已通过）；照片只留在本地 `video/w2_frames/`，公开仓仅放聚合结果与 contact sheet |
 | 省电与唤醒 | `data/board_power_test.json`（12-22 基准）、`data/board_power_retest_default30_90_20261230.json`（默认 30/90s：212.87s / 2 轮；预览 fps 3.75→1.93→0.27；CPU 34.83→27.45→17.58%；首帧唤醒 563/621ms；**无功率传感器，不造瓦数**） |
-| W6 24h soak | **RUNNING**：`zaoling-soak24h-20270101-v2.service`，2027-01-01 07:40:36 CST 起，预计 2027-01-02 07:40:36 CST 结束；只认终态 `verdict=PASS`、duration ≥ 86400、restarts=0、console_failures=0、stale_samples=0、trace_stale_samples=0；旧 12-31 轮作废证据保留在 `data/board_soak_24h_20261231_final_fail_partial.json` |
+| W6 24h soak | **已停，未满 24h**：2027-01-01 07:40:36 CST 启动、18:00:58 CST 停（连续约 10h20m / 3641 样本；0 重启 / 0 管理台失败 / 0 stale；未满 24h，不宣称 PASS，不阻塞初审）；旧 12-31 轮作废证据保留在 `data/board_soak_24h_20261231_final_fail_partial.json` |
 | 全量质量门禁 | `docs/METRICS.md`、`docs/REVIEW-PACKET.md`、`scripts/claims_lint.py`、`scripts/review_packet.py --strict`、`scripts/submission_link_check.py`（链接健康检查） |
 | 演示视频 | `video/zaoling_showcase_20261230_final.mp4`、`docs/SHOWCASE-VIDEO-2026-12-28.md`、`data/showcase_film_20261228.json`（VXO `L_VXO=0.0899 / gate=PASS / healthy`，技术/结构留档；审计包仅本地保留） |
 | 远程控制/连接与交互 | `docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`、`data/remote_control_evidence_20261228.json`、`docs/CONSOLE.md`、`docs/HARDWARE-WIRING-AND-INTERACTIONS.md` |
@@ -78,6 +78,6 @@ ssh camai 'cd /maixapp/zaoling && KITCHEN_ENV=qa \
 
 - 真实厨房 W2 72 帧显示明火离人仍有漏报（7/12 判 safe）；板端俯拍沸腾蒸汽段看不到明显白汽；人进出 07/10 帧为保护隐私做了头部马赛克；弱光噪点明显。
 - 语音打断：**近端输入路径支持随时打断（QA USB 输入路径 3 轮通过）**；`06_usb_barge.mp4` 为可选补充；视频 s09a–c 已用真实原声裁切接入，s09d 用真实板端语音界面截图 + 自动返回原模式说明，**0 拍 MOTION MIMIC**。
-- 24h soak v2 仍在运行，终态前不写 PASS；无功率传感器，瓦数需外接 USB 功率计；省电 212.87s 是默认参数下的两轮复测，不是 24h 终态。
+- 24h soak 已停且未满 24h（仅约 10h20m 连续运行），不宣称 PASS；无功率传感器，瓦数需外接 USB 功率计；省电 212.87s 是默认参数下的两轮复测，不是 24h 终态。
 - 单机位单板：窗/门扩展位仅预留；手机远程确认/门磁/地理围栏未上线。
 - 安全辅助只做留痕提醒，不替代燃气报警器与法定检查；营养数值仅日常粗估（±30%），非医疗建议。

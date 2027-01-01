@@ -52,7 +52,7 @@
 | 2026-12-28 新相机省电复测（sleep_fps=1） | 首帧唤醒 触摸 **552ms** / 语音 **616ms**；预览 fps active **3.36** → dim **1.19** → sleep **0.25**；CPU busy **26.78%** → sleep **15.41%** | 来源 `data/board_power_retest_20261228.json`；10.91s 短样本（2 轮 dim→sleep→触摸/语音唤醒）；CPU 是软件采样，不是瓦数 |
 | 2026-12-30 默认 30/90s 省电复测 | 首帧唤醒 触摸 **563ms** / 语音 **621ms**；预览 fps active **3.75** → dim **1.93** → sleep **0.27**；CPU busy **34.83%** → dim **27.45%** → sleep **17.58%** | 来源 `data/board_power_retest_default30_90_20261230.json`；212.87s / 2 轮 / timed_out=false；默认 idle_dim_sec=30 / idle_sleep_sec=90；**非 24h、无瓦数** |
 
-## 6.5 W2/W6 真板补测（2026-12-31 W2 严格采集；2027-01-01 W6 v2 24h RUNNING）
+## 6.5 W2/W6 真板补测（2026-12-31 W2 严格采集；2027-01-01 W6 24h soak 已停未满）
 
 | 指标 | 数值 | 说明 / 边界 |
 |---|---|---|
@@ -66,7 +66,7 @@
 | soak post-fix 最新（2026-12-27，clean 部署） | verdict **WARN** · 13 样本 · 361.95s · restarts None · console 失败 0 | 来源 `data/board_soak_postfix_20261227.json`；WARN 仅 `stale_audit_samples=3`（熄屏休眠设计）；**不是 24h 通过** |
 | 24h soak 历史快照（2026-12-23） | verdict **PASS** · 11 样本 · 321.23s · console 失败 0 | 来源 `data/board_soak_24h_inprogress.json`；历史 5 分钟阶段快照，不是 post-fix 24h 终态 |
 | post-fix 24h soak（2026-12-28 启动，23:13 快照） | verdict **FAIL** · 3639 样本 · 37184.48s · reasons `['app_restarts=1', 'stale_audit_samples=2885', 'console_failures=4', 'mem_avail_min_mb=5.1<50.0']` | 来源 `data/board_soak_24h_postfix_20261228_snapshot_2313_fail.json`；22:20–22:26 部署打断 + `find_pids` 自匹配 soak PID + stale 180s 口径不匹配新休眠 cadence，**本轮 FAIL 作废重跑，不写成通过** |
-| 24h soak v2（2027-01-01 07:40:36 启动） | status **RUNNING** · service `zaoling-soak24h-20270101-v2.service` · start 2027-01-01T07:40:36+08:00 · expected end 2027-01-02T07:40:36+08:00 | 来源 `data/board_soak_24h_20270101_v2_start.json`；**RUNNING，终态未出前不写 PASS**；旧 12-31 轮作废证据 `data/board_soak_24h_20261231_incident_2254.json` |
+| 24h soak v2（2027-01-01 07:40:36 启动，18:00:58 停） | status **STOPPED（未满 24h）** · duration ~37208s（10h20m） · samples 3641 · app restarts 0 · console failures 0 · stale 0 | 来源板端 `/maixapp/zaoling/data/board_soak_24h_20270101_v2.json`；未满 24h，**不宣称 PASS**（板端汇总的 verdict=PASS 为脚本只拦 <300s 的误判）；旧 12-31 轮作废证据 `data/board_soak_24h_20261231_incident_2254.json` |
 
 ## 7. 声光电屏反馈规范
 
