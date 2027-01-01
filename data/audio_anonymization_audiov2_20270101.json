@@ -3,17 +3,17 @@
   "date": "2027-01-01",
   "final_video": {
     "path": "video/zaoling_showcase_20261230_final.mp4",
-    "sha256": "419dd2710d8a6781825b5df4ee5947abde4e52c037a45a9fd6cfdefc7b2325b1",
-    "size_bytes": 35375007,
-    "duration_s": 175.875,
+    "sha256": "16dc9620de94234722efa34eba00a303a155623e689d53ac6a17455bfe8ee19d",
+    "size_bytes": 36004876,
+    "duration_s": 174.703,
     "resolution": "1920x1080",
     "fps": 24,
     "audio_mix": {
-      "final_lufs": -14.4,
-      "final_true_peak_db": -1.3,
+      "final_lufs": -14.6,
+      "final_true_peak_db": -1.9,
       "master": "loudnorm=I=-14.1:TP=-1.3:LRA=9 (true-peak-safe)"
     },
-    "frames": 4221
+    "frames": 4192
   },
   "change": "Restored anonymized real interaction audio for beats s03a/s05c/s05d/s07b/s07c while keeping 32 beats / <=180s timeline; s03a shows real voice dialogue 用户：自动巡检 → 小灵：好，马上开始巡检; TTS narration remains on the other 29 beats.",
   "tts": {
@@ -338,5 +338,12 @@
   "revision_record": [
     "data/audio_speaker_split_revision_20270101.json",
     "data/audio_s03a_voice_revision_20270101.json"
-  ]
+  ],
+  "historical_revision_film": {
+    "sha256": "419dd2710d8a6781825b5df4ee5947abde4e52c037a45a9fd6cfdefc7b2325b1",
+    "duration_s": 175.875,
+    "size_bytes": 35375007,
+    "note": "film at time this specific revision was made; superseded by audio v3 2027-01-01"
+  },
+  "superseded_by": "data/audio_real_voice_expansion_v3_20270101.json"
 }

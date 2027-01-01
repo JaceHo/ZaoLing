@@ -7,7 +7,7 @@
 
 | 项 | 当前状态 | 证据 / 链接 | 备注 |
 |---|---|---|---|
-| 演示视频（≤3min） | ✅ 已封版 | `video/zaoling_showcase_20261230_final.mp4`（175.875s / 32 拍 / 1080p / 35,375,007B / SHA-256 `419dd2710d8a6781825b5df4ee5947abde4e52c037a45a9fd6cfdefc7b2325b1`） | audio v2.1 speaker-aware：29 拍含 Edge-TTS 旁白/桥接，s03a/s05c/s05d/s07b/s07c 真实原声（s03a 真板语音交互：用户「自动巡检」→ 小灵「好，马上开始巡检」；仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0×）+ 原创 BGM；-14.4 LUFS / -1.3 dBTP；s09a–d 4 拍 `MOTION MIMIC` 17.5s/9.9% 画面内标注；**s12b 口播改为“搜索灶灵 / 看屏幕网址”并加板载同源 App 动态图标（s12a→s12b 连续循环）**，记录 `data/showcase_cta_logo_revision_20270101.json` |
+| 演示视频（≤3min） | ✅ 已封版 | `video/zaoling_showcase_20261230_final.mp4`（174.703s / 32 拍 / 1080p / 36,004,876B / SHA-256 `16dc9620de94234722efa34eba00a303a155623e689d53ac6a17455bfe8ee19d`） | audio v3 真实原声扩展：12 拍真实交互原声 + 20 拍 Edge-TTS 旁白，零 TTS 桥接；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；-14.6 LUFS / -1.9 dBTP；s09a–d 4 拍 MOTION MIMIC 17.5s 画面内标注；s12a/s12b 板载同源 App 动态图标；`review_packet.py --strict` PASS |
 | 项目说明 | ✅ 当前口径已统一 | `README.md`、`docs/JUDGE-QUICKSTART.md`、`docs/PITCH.md`、`docs/PROJECT.md`、`docs/EVAL.md`、`docs/METRICS.md` | 旧版历史快照（R3 / GAPS）只在文末作为历史保留，不再作为当前入口 |
 | 开源仓库（提示词+Skill+配置+日志样本） | ✅ 已公开；本轮文档更新后 push | <https://github.com/JaceHo/ZaoLing> | `main` 分支含本轮清理后的文档、`scripts/submission_link_check.py`、`data/w2_steam_compromise_20261231.json` |
 | 事件日志与证据链 | ✅ | `kitchen/events.py`；`scripts/golden_path_demo.py`（chain ok, 9 事件）；`docs/REVIEW-PACKET.md` | 动作 ← 判定；断网 unknown → manual_confirm |
@@ -25,7 +25,7 @@
 | `scripts/metrics_report.py` | ✅ 已刷新 | 硬数字真源写入 `data/metrics.json` + `docs/METRICS.md` |
 | `pytest tests -q` | ✅ PASS | **2241 passed / 71 skipped**（2027-01-01 实跑）；旧预览草稿 manifest hash 已按音频变调后的当前文件同步；`relation_index` 性能用例单跑通过 |
 | `scripts/submission_link_check.py --online` | ✅（提交前重跑） | 本地 Markdown 链接 + GitHub/raw/视频/问卷 URL |
-| VXO（技术/结构留档） | ✅ gate=PASS | `L_VXO=0.0782`、`L_top=0.0540`、`L_bottom=0.1024`、`coverage=0.9955`；`final/zaoling-showcase-vxo-audit-20261228/final.mp4` 与终稿同 SHA；其 manifest/storyboard 旧文本仅历史留档 |
+| VXO（技术/结构留档） | ✅ gate=PASS | 对当前终稿重跑 ingest+loss：`L_VXO=0.0782`、`L_top=0.0540`、`L_bottom=0.1024`、`coverage=0.9955`、gate=PASS/healthy；`final/`、`attic/` 审计包已从 GitHub 取消跟踪并 gitignore（仅本地保留）；VXO 场景文本仍沿用 2026-12-30 manifest，只作技术/结构留档 |
 
 ## 3. 诚实边界（不得在问卷/答辩里越过）
 

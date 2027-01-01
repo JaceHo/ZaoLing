@@ -12,9 +12,9 @@ data/board_frames/
 
 # VXO process workspace (intermediates, caches, memory, audit) — keep out of Git
 .vxo/
-# VXO final deliverables (result videos/review bundle) stay visible/trackable
-!final/
-!final/**
+# VXO/audit review bundles stay local-only (public repo keeps final film + evidence, not internal audit packages)
+final/
+attic/
 
 # local locks & scratch
 scratch/
@@ -22,3 +22,4 @@ data/.golden_path.dev.jsonl.lock
 
 # W2 raw kitchen frames (private; manifest/aggregate JSON are tracked separately)
 video/w2_frames/
+

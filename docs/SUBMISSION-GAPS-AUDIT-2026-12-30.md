@@ -2,7 +2,7 @@
 
 > **HISTORICAL SNAPSHOT**：当前唯一状态真源是 [`SUBMISSION-READINESS-2027-01-01.md`](SUBMISSION-READINESS-2027-01-01.md)，当前提交入口是 [`SUBMISSION.md`](SUBMISSION.md)。本文件仅保留 2026-12-30→2027-01-01 的审计轨迹，后续不再作为“最新缺口”的入口。
 
-> **2027-01-01 audio v2.1 speaker-aware 修正（优先于下方全部内容）**：终稿已重渲修正——**仅用户语音匿名化（累计 ~1.21×），小灵/ZaoLing 回答保留原声（1.0×，不变调）**；同时保留 s12b CTA 口播（“搜索灶灵 / 看屏幕网址”，不再拼读用户名）+ s12a/s12b 板载同源 App 动态图标（2.4s 循环跨两拍连续）。SHA-256 `419dd2710d8a6781825b5df4ee5947abde4e52c037a45a9fd6cfdefc7b2325b1` / 35,375,007B / 175.875s；VXO `L_VXO=0.0782 / gate=PASS`；`claims_lint` / `review_packet.py --strict` / `pytest tests -q` / 链接检查均 PASS。记录：`data/audio_speaker_split_revision_20270101.json`、`data/showcase_cta_logo_revision_20270101.json`。下方 08:10 表及更早为历史轨迹（其中 hash/大小/时长已按当前终稿归一化）
+> **2027-01-01 audio v3 真实原声扩展（当前最新，优先于以下历史正文）**：终稿 `video/zaoling_showcase_20261230_final.mp4`（174.703s / 32 拍 / 1920×1080 / 24fps / 36,004,876B / SHA-256 `16dc9620de94234722efa34eba00a303a155623e689d53ac6a17455bfe8ee19d`；-14.6 LUFS / -1.9 dBTP）。12 拍真实交互原声（s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s10a）+ 20 拍 Edge-TTS `zf_xiaoxiao` 旁白；所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×。新增真实场景：s04a 手动巡检语音→手机补拍、s04b 真手机飞书巡检告警、s05a/b 15 秒危险升级讲解、s06b 推荐菜、s07a 暂停计时、s10a 管理台恢复/哈希校验（同源手机录像，音画非同帧同步）。4 拍 MOTION MIMIC 仍为 s09a–d（17.5s / 9.9%，画面内标注）。VXO 对当前终稿重测 `L_VXO=0.0782` / `gate=PASS` / `coverage=0.9955`（技术/结构留档，场景文本沿用 2026-12-30 manifest）。审计包 `final/` 与 `attic/` 已从 GitHub 取消跟踪并 gitignore，仅本地保留；W6 v2 24h soak 运行中（非 PASS）。
 
 ## 2027-01-01 08:10 复审（历史，保留轨迹）
 

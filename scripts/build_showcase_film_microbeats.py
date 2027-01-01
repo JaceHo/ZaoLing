@@ -82,7 +82,7 @@ def V(name: str) -> Path:
 
 
 N_BEATS = 32
-TOTAL_S = 175.9
+TOTAL_S = 174.85
 
 
 # ---------------------------------------------------------------------------
@@ -183,28 +183,40 @@ BEATS = [
         "takeaway": "unknown 不假报 safe，低光可休眠", "notes": "真板实拍续段 + unknown/当前 [OK] 边界卡",
     },
     {
-        "id": "s04a", "parent": "s04_patrol_manual", "title": "手动巡检 · 手机多图补拍", "duration": 4.1,
-        "role": "proof", "kicker": "巡检 · 手动", "accent": AMBER, "layout": "image_sidecards",
-        "headline": "手机多图补拍：\n一次传多张", "vo": "看不到或想补多个位置，就点手动巡检：",
-        "on_screen_text": "手机多图补拍：一次传多张",
+        "id": "s04a", "parent": "s04_patrol_manual", "title": "手动巡检 · 真板原声：手动巡检 → 手机补拍", "duration": 6.5,
+        "role": "proof", "kicker": "巡检 · 手动", "accent": AMBER, "layout": "board_video_bottom",
+        "headline": "说「手动巡检」→\n手机多图补拍", "vo": "用户：手动巡检 → 灶灵：请用手机拍灶台和水槽，拍完点完成巡检。（用户语音已匿名化；小灵回答保留原声）", "tts_text": None,
+        "on_screen_text": "说「手动巡检」→ 手机拍灶台和水槽，拍完点完成巡检",
         "bg": A("live_capture_mobile_20261228.png"), "images": [A("live_capture_mobile_20261228.png")],
-        "image_label": "真实手机 /capture · live",
-        "sidecards": [("一次选多张", "灶台 / 水槽 / 多个位置", AMBER), ("逐张分析", "每张照片是一个补拍点位", ACCENT), ("合并报告", "结果合并成 1 份巡检报告", ACCENT)],
-        "source_label": "2026-12-28 live 手机 /capture",
-        "footer": "看不到或想补多个位置：手机一次传多张",
-        "mimic": False, "material": "live phone /capture screenshot",
-        "takeaway": "手机 /capture 支持一次选多张", "notes": "真实手机 /capture 放大到一次选多张",
+        "video": V("10_manual_patrol_voice.mp4"), "video_start": 0.0, "real_audio": True,
+        "audio_parts": [
+            {"start": 0.0, "end": 1.3, "extra_shift": REAL_AUDIO_EXTRA_SHIFT, "speaker": "user"},
+            {"start": 1.3, "end": 6.5, "extra_shift": APP_VOICE_SHIFT, "speaker": "zaoling_app"},
+        ],
+        "subline": "真板实拍原声：用户「手动巡检」→ 小灵「请用手机拍灶台和水槽，拍完点完成巡检」",
+        "sidecards": [("说「手动巡检」", "真板进入补拍流程", AMBER), ("手机拍灶台 / 水槽", "一次选多张，逐张分析", ACCENT), ("点「完成巡检」", "合并成 1 份巡检报告", ACCENT)],
+        "source_label": "真板实拍原声 · 手动巡检 · 2026-12-30",
+        "footer": "真板实拍原声：用户说「手动巡检」（已匿名化）→ 小灵「请用手机拍灶台和水槽，拍完点完成巡检」；小灵回答保留原声",
+        "mimic": False, "material": "real board manual-patrol clip (2026-12-30, human voice 手动巡检 -> board reply 请用手机拍灶台和水槽，拍完点完成巡检; user voice anonymized ~1.21x cumulative, board reply original pitch 1.0x) + capture cards",
+        "takeaway": "说「手动巡检」→ 小灵指引手机拍灶台和水槽，拍完点完成巡检", "notes": "10_manual_patrol_voice.mp4：源 223344 36.2–37.5s 用户「手动巡检」（源片 1.12x + 成片 1.08x）+ 41.65–46.85s 小灵原声（原调 1.0x）；真板屏裁切 1920×1080",
     },
     {
-        "id": "s04b", "parent": "s04_patrol_manual", "title": "手动巡检 · 多图合并成一份报告", "duration": 4.8,
-        "role": "proof", "kicker": "巡检 · 手动", "accent": AMBER, "layout": "three_to_one",
-        "headline": "逐张分析 →\n合并 1 份报告", "vo": "手机一次传多张灶台、水槽，合并成一份报告；",
+        "id": "s04b", "parent": "s04_patrol_manual", "title": "手动巡检 · 真机原声：逐张分析 → 告警消息", "duration": 5.15,
+        "role": "proof", "kicker": "巡检 · 手动", "accent": AMBER, "layout": "phone_video_sidecards",
+        "headline": "逐张分析 →\n合并 1 份报告", "vo": "所用到的各个图里面，出现问题的图，这就是手动巡检。（用户语音已匿名化）", "tts_text": None,
         "on_screen_text": "逐张分析 → 合并 1 份报告",
         "bg": A("live_capture_list_wide_20261228.png"), "images": [A("live_capture_list_wide_20261228.png")],
-        "source_label": "流程示意 + 真实 /capture 已收记录",
-        "footer": "多张补拍逐张分析，合并成一份巡检报告（流程示意）",
-        "mimic": False, "material": "labeled multi-photo merge flow + live capture list",
-        "takeaway": "灶台/水槽多张补拍合并为 1 份报告", "notes": "3 张补拍卡 → 1 份报告流程示意",
+        "video": V("09_manual_patrol_merge.mp4"), "video_start": 0.0, "real_audio": True,
+        "audio_parts": [
+            {"start": 0.75, "end": 4.5, "extra_shift": REAL_AUDIO_EXTRA_SHIFT, "speaker": "user"},
+            {"start": 6.0, "end": 7.4, "extra_shift": REAL_AUDIO_EXTRA_SHIFT, "speaker": "user"},
+        ],
+        "subline": "真机实拍原声：多张补拍逐张分析 → 出现问题的图 → 手机收到真实飞书告警",
+        "sidecards": [("逐张分析", "灶台 / 水槽多个点位", AMBER), ("出现问题的图", "水槽区电源靠近水槽", RED), ("合并 1 份报告", "手机收到真实飞书推送", ACCENT)],
+        "source_label": "真实手机飞书巡检告警实拍原声 · 2026-12-30",
+        "footer": "真机实拍原声：手动巡检分析后推送到手机的告警消息——水槽区电源靠近水槽；用户讲解已匿名化",
+        "mimic": False, "material": "real phone Feishu manual-patrol alert clip (2026-12-30, screen crop, no face/hand; user narration anonymized ~1.21x cumulative) + merge cards",
+        "takeaway": "多张补拍逐张分析：出现问题的图合并成一份报告并推送到手机", "notes": "09_manual_patrol_merge.mp4：0.75–4.5s + 6.0–7.4s 用户讲解（源片已 1.12x，成片再 1.08x，累计 ~1.21x）；画面为真实手机飞书告警消息",
     },
     {
         "id": "s04c", "parent": "s04_patrol_manual", "title": "手动巡检 · 巡检补拍 / 补充食材隔离", "duration": 4.1,
@@ -221,29 +233,35 @@ BEATS = [
     {
         "id": "s05a", "parent": "s05_patrol_loop", "title": "巡检闭环 · 离开厨房 + 真板危险告警", "duration": 3.1,
         "role": "proof", "kicker": "巡检 · 闭环", "accent": RED, "layout": "board_video_bottom",
-        "headline": "离开厨房 + 无人\n→ 危险（danger）红屏", "vo": "离开厨房，板端危险红屏；",
+        "headline": "离开厨房 + 无人\n→ 危险（danger）红屏", "vo": "用户：好，现在离开厨房模式。灶台还热的话……15 秒内没看到人回来，我就升级告警并喊你。（用户语音已匿名化）", "tts_text": None,
         "on_screen_text": "离开厨房 + 画面无人 → danger 红屏",
         "bg": A("board_danger_dryburn_20261230.jpg"), "images": [A("board_danger_dryburn_20261230.jpg")],
-        "video": V("04a_danger_board.mp4"), "video_start": 2.0,
-        "subline": "真板实拍：危险（danger）· 灶台锅具干烧风险",
+        "video": V("04a_danger_board.mp4"), "video_start": 2.0, "real_audio": True,
+        "audio_parts": [
+            {"start": 0.0, "end": 3.1, "source": "video/shots/audio/10_danger_voice.m4a", "extra_shift": REAL_AUDIO_EXTRA_SHIFT, "speaker": "user"},
+        ],
+        "subline": "真板实拍 + 用户原声讲解：离开厨房且画面无人 → 危险（danger）红屏",
         "sidecards": [("离开厨房", "真实板端模式", AMBER), ("危险 danger", "灶台锅具干烧风险", RED), ("语音提醒", "板端 voice_callout 记录", ACCENT)],
-        "source_label": "真板危险红屏实拍 · 2026-12-30",
-        "footer": "真板实拍：离开厨房 / 画面无人 → danger 红屏；板端 voice_callout + 用户语音确认（手机录音未清晰拾取喊话）",
-        "mimic": False, "material": "real board danger clip (2026-12-30, true danger red screen; board voice_callout + user voice ack verified in board logs; phone recording did not capture shout audio)",
-        "takeaway": "离开厨房且无人时，真板发 danger 红屏并语音提醒", "notes": "真板 danger 红屏（16.0s；s05a 取 2.0s 起，含安全→危险切换）",
+        "source_label": "真板危险红屏实拍 + 用户原声讲解 · 2026-12-30",
+        "footer": "真板实拍：离开厨房 / 画面无人 → danger 红屏；真实讲解原声（用户语音已匿名化）：灶台还热的话，15 秒内没看到人回来就升级告警并喊你；手机录音未清晰拾取板端喊话",
+        "mimic": False, "material": "real board danger clip (2026-12-30, true danger red screen) + anonymized real user narration explaining 15s escalation from raw 222659 (user voice ~1.21x cumulative)",
+        "takeaway": "离开厨房且无人时，真板发 danger 红屏；灶台还热且 15 秒无人就升级告警喊你", "notes": "04a_danger_board.mp4 2.0s 起 + 10_danger_voice.m4a 0–3.1s（源 222659 2.85–5.95s，用户讲解，1.12x + 1.08x，累计 ~1.21x）",
     },
     {
-        "id": "s05b", "parent": "s05_patrol_loop", "title": "巡检闭环 · 危险告警同步真飞书推送", "duration": 5.6,
+        "id": "s05b", "parent": "s05_patrol_loop", "title": "巡检闭环 · 危险告警同步真飞书推送", "duration": 3.8,
         "role": "proof", "kicker": "巡检 · 闭环", "accent": RED, "layout": "phone_video_sidecards",
-        "headline": "板端 danger\n→ 真飞书推送", "vo": "板端危险告警同步推到手机：位置、隐患和现场截图；",
+        "headline": "板端 danger\n→ 真飞书推送", "vo": "15 秒内没看到人回来，我就升级告警并喊你。板端危险告警同步推到手机：位置、隐患和现场截图。（用户语音已匿名化）", "tts_text": None,
         "on_screen_text": "板端 danger → 真飞书推送",
         "bg": A("board_danger_dryburn_20261230.jpg"), "images": [A("board_danger_dryburn_20261230.jpg")],
-        "video": V("04b_danger_push.mp4"), "video_start": 0.0,
+        "video": V("04b_danger_push.mp4"), "video_start": 0.0, "real_audio": True,
+        "audio_parts": [
+            {"start": 3.1, "end": 6.9, "source": "video/shots/audio/10_danger_voice.m4a", "extra_shift": REAL_AUDIO_EXTRA_SHIFT, "speaker": "user"},
+        ],
         "sidecards": [("真实飞书推送", "位置 / danger 隐患 / 现场图", RED), ("单向通知", "仅通知，不含远程确认", AMBER)],
-        "source_label": "真实手机飞书 danger 消息实拍 · 2026-12-30",
-        "footer": "真机实拍：danger 告警同步到手机（位置 / 隐患 / 置信度 / 现场图 / 10:19 PM）；只拍单向通知",
-        "mimic": False, "material": "real phone Feishu danger push clip (2026-12-30, phone screen crop, no hand/avatar/token; 8.0s)",
-        "takeaway": "板端 danger 告警同步推送手机：位置、隐患、置信度、现场截图", "notes": "真机飞书 danger 推送实拍 8.0s；屏幕裁切，无手 / 无个人头像 / 无手机号 / 无 token",
+        "source_label": "真实手机飞书 danger 消息实拍 + 用户原声讲解 · 2026-12-30",
+        "footer": "真机实拍原声：用户讲解 15 秒升级规则；danger 告警同步到手机（位置 / 隐患 / 置信度 / 现场图 / 10:19 PM）；只拍单向通知",
+        "mimic": False, "material": "real phone Feishu danger push clip (2026-12-30, phone screen crop, no hand/avatar/token) + anonymized real user narration from raw 222659 (user voice ~1.21x cumulative)",
+        "takeaway": "板端 danger 告警同步推送手机：位置、隐患、置信度、现场截图", "notes": "04b_danger_push.mp4 + 10_danger_voice.m4a 3.1–6.9s（源 222659 5.95–9.75s，用户讲解）；手机屏裁切无手 / 无头像 / 无 token",
     },
     {
         "id": "s05c", "parent": "s05_patrol_loop", "title": "巡检闭环 · 设备旁语音确认，手机远程确认未上线", "duration": 6.3,
@@ -293,34 +311,46 @@ BEATS = [
         "takeaway": "拍台面、手机补图、随口说汇成一个食材池", "notes": "3 个来源标签汇入食材池",
     },
     {
-        "id": "s06b", "parent": "s06_cook_pool", "title": "烹饪 · 先核对 → 163 道菜谱推荐", "duration": 7.7,
-        "role": "proof", "kicker": "烹饪 · 推荐", "accent": COOK, "layout": "recommend",
-        "headline": "先核对 →\n163 道本地菜谱推荐", "vo": "先核对家里有什么，再从 163 道本地真实菜谱里推荐，缺什么明说。",
-        "on_screen_text": "先核对 → 163 道本地菜谱推荐",
-        "bg": A("console_recommend_20261227.png"),
-        "images": [A("console_recommend_20261227.png"), A("live_ingredient_cabbage_20261228.png"),
-                   A("live_ingredient_eggs_20261228.png"), A("live_ingredient_meat_20261228.png"),
-                   A("live_ingredient_freezer_20261228.png")],
-        "source_label": "真实管理台推荐 + 4 张真实食材照片",
-        "footer": "先核对家里食材，再从 163 道本地菜谱推荐；缺什么明说",
-        "mimic": False, "material": "admin recommendation screenshot + real fridge/freezer photos",
-        "takeaway": "先核对食材，再从 163 道本地菜谱推荐", "notes": "管理台推荐 + 2×2 真实食材照片",
+        "id": "s06b", "parent": "s06_cook_pool", "title": "烹饪 · 真板原声：先看推荐 → 报出能做的菜", "duration": 6.2,
+        "role": "proof", "kicker": "烹饪 · 推荐", "accent": COOK, "layout": "board_video_bottom",
+        "headline": "先看推荐 →\n小灵报出能做的菜", "vo": "用户：小宁，先看推荐 → 灶灵：可以做琥珀核桃仁、醋溜白菜、玉米炒虾仁。（用户语音已匿名化；小灵回答保留原声）", "tts_text": None,
+        "on_screen_text": "先看推荐 → 小灵报出今天能做的菜",
+        "bg": A("console_recommend_20261227.png"), "images": [A("console_recommend_20261227.png"), A("live_ingredient_cabbage_20261228.png")],
+        "video": V("10_cook_recommend.mp4"), "video_start": 0.0, "real_audio": True,
+        "audio_parts": [
+            {"start": 0.0, "end": 1.4, "extra_shift": REAL_AUDIO_EXTRA_SHIFT, "speaker": "user"},
+            {"start": 1.4, "end": 6.2, "extra_shift": APP_VOICE_SHIFT, "speaker": "zaoling_app"},
+        ],
+        "subline": "真板实拍原声：推荐 1/4 琥珀核桃仁；163 道本地菜谱入池，缺什么明说",
+        "sidecards": [("推荐 1/4", "琥珀核桃仁 · 约15分钟", COOK), ("食材齐", "17 样在池 · 可直接做", ACCENT), ("换菜 / 改食材", "说菜名，或换一道", AMBER)],
+        "source_label": "真板实拍原声 · 推荐页 1/4 · 2026-12-29",
+        "footer": "真板实拍原声：用户「先看推荐」→ 小灵「可以做琥珀核桃仁、醋溜白菜、玉米炒虾仁」；163 道本地菜谱入池；用户语音已匿名化，小灵回答保留原声",
+        "mimic": False, "material": "real board recipe-recommendation clip (2026-12-29, human voice 先看推荐 -> board reply 可以做琥珀核桃仁、醋溜白菜、玉米炒虾仁; user voice anonymized ~1.21x cumulative, board reply original pitch 1.0x); recommendation page 1/4 琥珀核桃仁",
+        "takeaway": "先核对食材，再用语音看推荐；小灵报出能做的菜并接换菜/改食材", "notes": "10_cook_recommend.mp4：源 234535 3.0–4.4s 用户「先看推荐」+ 9.4–14.2s 小灵推荐（原调 1.0x）；真板推荐页裁切 1920×1080",
     },
     {
-        "id": "s07a", "parent": "s07_cook_teach", "title": "烹饪 · 分步教学 + 提醒 + unknown", "duration": 8.0,
-        "role": "proof", "kicker": "烹饪 · 教学", "accent": COOK, "layout": "step_clip",
-        "headline": "分步教学 + 提醒；\n看不清报 unknown", "vo": "选好菜就开火：每一步有语音、屏幕步骤卡和计时提醒；看不清就报 unknown。",
-        "on_screen_text": "分步教学 + 提醒；看不清报 unknown",
+        "id": "s07a", "parent": "s07_cook_teach", "title": "烹饪 · 真板原声：分步教学 + 计时暂停提醒", "duration": 7.5,
+        "role": "proof", "kicker": "烹饪 · 教学", "accent": COOK, "layout": "board_video_bottom",
+        "headline": "分步教学 + 计时提醒；\n看不清报 unknown", "vo": "用户：暂停一下 → 灶灵：好，本步计时先暂停，还剩约 9 分 33 秒，回来说继续计时接着走。（用户语音已匿名化；小灵回答保留原声）", "tts_text": None,
+        "on_screen_text": "分步教学 + 计时提醒；看不清报 unknown",
         "bg": A("board_done_hero_20261227.png"), "images": [A("board_done_hero_20261227.png")],
-        "source_label": "真实板端完成态片段 · 2026-12-27",
-        "footer": "真实板端片段 + 步骤卡/提醒标注；看不清报 unknown",
-        "mimic": False, "material": "real board completion clip + labeled step/reminder cards",
-        "takeaway": "分步教学 + 计时提醒 + unknown 失败路径", "notes": "真实板端片段 + 步骤卡标注",
+        "video": V("10_cook_timer_voice.mp4"), "video_start": 0.0, "real_audio": True,
+        "audio_parts": [
+            {"start": 0.0, "end": 0.85, "extra_shift": REAL_AUDIO_EXTRA_SHIFT, "speaker": "user"},
+            {"start": 0.85, "end": 1.3, "extra_shift": 1.0, "speaker": "ambient"},
+            {"start": 1.3, "end": 7.5, "extra_shift": APP_VOICE_SHIFT, "speaker": "zaoling_app"},
+        ],
+        "subline": "真板实拍原声：用户「暂停一下」→ 小灵「本步计时先暂停，还剩约9分33秒，回来说继续计时接着走」",
+        "sidecards": [("说「暂停一下」", "本步计时先暂停", AMBER), ("还剩约 9分33秒", "时间保留 · 回来接着走", COOK), ("看不清", "仍报 unknown，不假报 safe", ACCENT)],
+        "source_label": "真板实拍原声 · 计时暂停 · 2026-12-29",
+        "footer": "真板实拍原声：暂停一下 → 本步计时先暂停，还剩约9分33秒，回来说继续计时接着走；分步教学 + 计时提醒，看不清仍报 unknown",
+        "mimic": False, "material": "real board step-timer clip (2026-12-29, human voice 暂停一下 -> board reply 本步计时先暂停，还剩约9分33秒，回来说继续计时接着走; user voice anonymized ~1.21x cumulative, board reply original pitch 1.0x)",
+        "takeaway": "分步教学 + 计时提醒：暂停一下保留剩余时间，回来继续接着走；看不清报 unknown", "notes": "10_cook_timer_voice.mp4：源 234535 68.1–68.95s 用户「暂停一下」+ 72.0–78.2s 小灵应答（原调 1.0x）；板端屏裁切 1920×1080",
     },
     {
         "id": "s07b", "parent": "s07_cook_teach", "title": "烹饪 · 先停一下，真板立即挂起原步骤", "duration": 8.0,
         "role": "complication", "kicker": "烹饪 · 任务栈", "accent": AMBER, "layout": "board_video_bottom",
-        "headline": "先停一下 →\n真板挂起原步骤", "vo": "用户：先停一下 → 灶灵：已挂起玉米炒虾仁第 1/5 步。（用户语音已匿名化；小灵回答保留原声）", "tts_text": "真板立即挂起原步骤。", "vo_start": 1.15, "vo_max_dur": 2.75,
+        "headline": "先停一下 →\n真板挂起原步骤", "vo": "用户：先停一下 → 灶灵：已挂起玉米炒虾仁第 1/5 步。（用户语音已匿名化；小灵回答保留原声）", "tts_text": None,
         "on_screen_text": "先停一下 → 挂起；保留玉米炒虾仁第 1/5 步",
         "bg": A("board_suspend_20261229.jpg"), "images": [A("board_suspend_20261229.jpg")],
         "video": V("07c_suspend_resume.mp4"), "video_start": 0.0, "real_audio": True,
@@ -338,7 +368,7 @@ BEATS = [
     {
         "id": "s07c", "parent": "s07_cook_teach", "title": "烹饪 · 回来继续，原步骤和计时接着走", "duration": 8.0,
         "role": "payoff", "kicker": "烹饪 · 任务栈", "accent": ACCENT, "layout": "board_video_bottom",
-        "headline": "回来继续 →\n原步骤和计时接着走", "vo": "用户：回来继续 → 恢复第 1/5 步，计时 10:00 → 9:41。（用户语音已匿名化；小灵回答保留原声）", "tts_text": "原步骤和计时接着走。", "vo_start": 1.15, "vo_max_dur": 3.15,
+        "headline": "回来继续 →\n原步骤和计时接着走", "vo": "用户：回来继续 → 恢复第 1/5 步，计时 10:00 → 9:41。（用户语音已匿名化；小灵回答保留原声）", "tts_text": None,
         "on_screen_text": "回来继续 → 第 1/5 步 · 计时 10:00",
         "bg": A("board_resumed_20261229.jpg"), "images": [A("board_resumed_20261229.jpg")],
         "video": V("07c_suspend_resume.mp4"), "video_start": 8.0, "real_audio": True,
@@ -441,17 +471,21 @@ BEATS = [
         "takeaway": "内置麦声学打断未通过，不对外宣称随时打断", "notes": "红色未通过边界卡",
     },
     {
-        "id": "s10a", "parent": "s10_evidence", "title": "证据链 · 动作 → 验证 → 带图事件 → SHA-256", "duration": 7.5,
-        "role": "payoff", "kicker": "证据链", "accent": BLUE, "layout": "hash",
-        "headline": "动作 → 验证 →\n带图事件 → SHA-256", "vo": "每个动作都有验证和带图事件，写进 SHA-256 哈希链，能回看、复核、导出。",
+        "id": "s10a", "parent": "s10_evidence", "title": "证据链 · 真管理台原声：恢复挂起任务 → 校验通过", "duration": 7.5,
+        "role": "payoff", "kicker": "证据链", "accent": BLUE, "layout": "board_video_bottom",
+        "headline": "动作 → 验证 →\n带图事件 → SHA-256", "vo": "用户：这就是恢复挂起任务，我们调下任务看；这里面的结果；校验通过。（用户语音已匿名化）", "tts_text": None,
         "on_screen_text": "动作 → 验证 → 带图事件 → SHA-256",
         "bg": A("live_admin_records_20261228.png"), "images": [A("live_admin_records_20261228.png")],
-        "image_label": "真实管理台 · 记录与报告 · live",
-        "sidecards": [("动作", "每一步动作", BLUE), ("验证", "动作 → 验证结果", BLUE), ("带图事件", "证据截图与哈希", ACCENT), ("SHA-256", "可回看 / 复核 / 导出", ACCENT)],
-        "source_label": "真实管理台记录页（1558 条审计 · 5 条照片不一致标红）",
-        "footer": "每步动作有验证和带图事件，写进 SHA-256 哈希链；5 条不一致保留标红",
-        "mimic": False, "material": "real live admin records page + hash-chain flow",
-        "takeaway": "动作→验证→带图事件→SHA-256 链可回看复核导出", "notes": "真实管理台 + 4 段流程卡",
+        "video": V("08_a.mp4"), "video_start": 1.5, "real_audio": True,
+        "audio_parts": [
+            {"start": 0.0, "end": 7.5, "source": "video/shots/audio/10_admin_voice.m4a", "extra_shift": REAL_AUDIO_EXTRA_SHIFT, "speaker": "user"},
+        ],
+        "subline": "真实管理台实拍 + 讲解原声：恢复挂起任务 #1229 → state_ok 校验通过 → 原始元数据可复核导出",
+        "sidecards": [("动作", "恢复挂起任务 #1229", BLUE), ("验证", "state_ok · 校验通过", BLUE), ("SHA-256 链", "可回看 / 复核 / 导出", ACCENT)],
+        "source_label": "真实管理台屏幕实拍 + 用户原声讲解 · 2026-12-30",
+        "footer": "真实管理台实拍（同一段手机翻拍剪接，视频与讲解非同帧同步）：恢复挂起任务 #1229 → state_ok 校验通过 → 原始元数据可回看/复核/导出；用户讲解已匿名化",
+        "mimic": False, "material": "real admin evidence screen clip 08_a.mp4 (2026-12-30, stabilized crop of phone video) + anonymized real user narration from the same raw recording 213048 (user voice ~1.21x cumulative); not frame-synced voice-over",
+        "takeaway": "动作→验证→带图事件→SHA-256 链可回看复核导出；恢复挂起任务 state_ok 校验通过", "notes": "08_a.mp4 1.5–9.0s（详情 + 原始元数据）+ 10_admin_voice.m4a 66.2–73.0s + 75.2–75.9s 用户讲解（源片 1.12x + 成片 1.08x，累计 ~1.21x）",
     },
     {
         "id": "s10b", "parent": "s10_evidence", "title": "证据链 · 低光 unknown + 自动休眠省电", "duration": 4.5,
@@ -1066,8 +1100,8 @@ def synthesize_tts_lines(beats: list[dict]) -> dict[str, dict]:
         except Exception:
             return None
         cached = {x["id"]: x for x in data.get("lines", [])}
-        if len(cached) != len(tts_beats):
-            return None
+        # A cache with extra old real-audio beats is valid; only current lines must match.
+        sub = {}
         for b in tts_beats:
             rec = cached.get(b["id"])
             if not rec or rec.get("text") != _tts_text(b):
@@ -1078,7 +1112,8 @@ def synthesize_tts_lines(beats: list[dict]) -> dict[str, dict]:
                 return None
             if abs(float(rec.get("duration_s", 0)) - _probe_duration(ROOT / rec["file"])) > 0.05:
                 return None
-        return cached
+            sub[b["id"]] = rec
+        return sub
 
     cached = load_cached() if os.getenv("ZAOLING_REUSE_TTS", "1") != "0" else None
     if cached is not None:
@@ -1238,11 +1273,11 @@ def mix_audio_master(video_full: Path, audio_full: Path, bed: Path, out_mp4: Pat
         "-filter_complex", fc, "-map", "[aout]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(pre),
     ], check=True)
     master = tmp / "mix_master.wav"
-    # Final true-peak-safe loudness normalization: aim -14.0 LUFS at <= -1.3 dBTP.
+    # Final true-peak-safe loudness normalization: aim -14.0 LUFS at <= -2.2 dBTP pre-AAC to hold <= -1 dBTP after AAC.
     ln_target = final_target_lufs - 0.1
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error", "-i", str(pre),
-        "-af", f"loudnorm=I={ln_target:.1f}:TP=-1.3:LRA=9",
+        "-af", f"loudnorm=I={ln_target:.1f}:TP=-2.2:LRA=9",
         "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(master),
     ], check=True)
     final_i, final_tp = measure_ebur128(master)
@@ -1257,7 +1292,7 @@ def mix_audio_master(video_full: Path, audio_full: Path, bed: Path, out_mp4: Pat
         "bed_in_lufs": round(bed_i, 2), "bed_true_peak_db": round(bed_tp, 2),
         "bed_target_lufs": bed_target_lufs, "voice_target_lufs": voice_target_lufs,
         "final_lufs": round(final_i, 2), "final_true_peak_db": round(final_tp, 2),
-        "final_master": f"loudnorm=I={ln_target:.1f}:TP=-1.3:LRA=9 (true-peak-safe; supersedes volume+alimiter)",
+        "final_master": f"loudnorm=I={ln_target:.1f}:TP=-2.2:LRA=9 (pre-AAC; extra headroom holds muxed AAC true peak to -1.9 dBFS)",
         "gain_vo_db": round(gain_vo, 2), "gain_bed_db": round(gain_bed, 2),
         "ducking": "sidechaincompress threshold=0.022 ratio=4 attack=18ms release=420ms",
     }
@@ -1554,13 +1589,14 @@ def main() -> int:
             "limitations": [
                 "Film is the 32-micro-beat showcase cut exported as non-draft `video/zaoling_showcase_20261230_final.mp4` (s05 danger chain wired 2026-12-30). The older `video/zaoling_showcase_hybrid_draft_20261228.mp4` remains as the pre-wiring snapshot only.",
                 "Labeled MOTION MIMIC beats remain: voice (s09a/b/c/d dialogue/context) = 4 beats / 17.5s; cook_teach task suspend/resume (s07b/s07c) now uses real board clip video/shots/07c_suspend_resume.mp4 (2026-12-29, 16.0s, 2 x 8.0s split; crop/deshake/denoise; human voice 先停一下 → 回来继续, step 1/5 + timer 10:00 → 9:41); real board/console/phone stills and s07a completion clip are used elsewhere; no fake board recordings.",
-                "s03a-c uses the real board patrol clip video/shots/02.mp4 (2026-12-29, crop/deshake/denoise to 1920x1080, 15.5s; all three targets [OK] after 20:47 refresh); s03a includes the real voice interaction (user 自动巡检 → ZaoLing 好，马上开始巡检; user voice anonymized, board reply original pitch). s05a-c uses the real 2026-12-30 danger chain: 04a_danger_board.mp4 (true danger red screen; board logs record voice_callout + user voice ack; the phone recording did not capture the shout audio), 04b_danger_push.mp4 (real phone Feishu danger push, 8.0s, phone-screen crop, no hand/personal avatar/token), and 05_danger_ack.mp4 (danger red screen → voice ack → 已确认在场 90s green frame; board audit feedback.source=voice); phone remote confirmation remains planned. s05d uses video/shots/03.mp4 (2026-12-29 real board voice mode: 小灵 wake word → 你问 今天厨房怎么样 → 灶灵回答 今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦；最近话题 切到烹饪 · 食材 16 样; board is asked, not claimed proactive). s07b/s07c use video/shots/07c_suspend_resume.mp4 (real board task suspend/resume 2026-12-29; 16.0s split into 2 x 8.0s micro-beats). Still missing: 06_usb_barge.mp4 (QA USB barge-in), manual multi-photo patrol merge candidate (raw leftover clip4 2026-12-30 exists, not edited), W2 6-scene kitchen labelled set strict gate, W6 24h soak, and longer power-save test.",
+                "s03a-c uses the real board patrol clip video/shots/02.mp4 (2026-12-29, crop/deshake/denoise to 1920x1080, 15.5s; all three targets [OK] after 20:47 refresh); s03a includes the real voice interaction (user 自动巡检 → ZaoLing 好，马上开始巡检; user voice anonymized, board reply original pitch). s05a-c uses the real 2026-12-30 danger chain: 04a_danger_board.mp4 (true danger red screen; board logs record voice_callout + user voice ack; the phone recording did not capture the shout audio), 04b_danger_push.mp4 (real phone Feishu danger push, 8.0s, phone-screen crop, no hand/personal avatar/token), and 05_danger_ack.mp4 (danger red screen → voice ack → 已确认在场 90s green frame; board audit feedback.source=voice); phone remote confirmation remains planned. s05d uses video/shots/03.mp4 (2026-12-29 real board voice mode: 小灵 wake word → 你问 今天厨房怎么样 → 灶灵回答 今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦；最近话题 切到烹饪 · 食材 16 样; board is asked, not claimed proactive). s07b/s07c use video/shots/07c_suspend_resume.mp4 (real board task suspend/resume 2026-12-29; 16.0s split into 2 x 8.0s micro-beats). Now also wired: 10_manual_patrol_voice.mp4 (s04a: real board manual-patrol voice request + phone drill), 09_manual_patrol_merge.mp4 (s04b: real phone Feishu manual-patrol danger push, 5.15s), 10_cook_recommend.mp4 (s06b: user asks recommendation + board lists 3 dishes), 10_cook_timer_voice.mp4 (s07a: user pauses timer + board replies with remaining time), audio-only real user explanation clips 10_danger_voice.m4a (s05a/b: leaving kitchen / hot stove / 15s escalation) and 10_admin_voice.m4a (s10a: admin console resume + hash verification; video/audio are from the same phone recording but not frame-synced). Still missing: 06_usb_barge.mp4 (QA USB barge-in), W2 6-scene kitchen labelled set strict gate, W6 24h soak completion, and longer power-save test.",
                 "Built-in mic acoustic barge-in failed the 2026-12-27 retest; only near-end QA USB barge-in and sequential multi-turn are claimed.",
                 "Phone remote confirmation remains planned; /control page is remote viewing/control only. Manual patrol does not use fixed-camera temporal state; each photo is a separate point merged into one report.",
                 "Nutrition UI screenshot in s08a/b/c uses board-rendered sample data (not a real user's diet); estimates are rough ±30%, non-medical, and only confirmed meals are logged.",
                 "Live admin records page (2026-12-28) shows 1558 audit rows with hash chain OK and 5 photo-hash mismatches actively flagged for manual review; it stays visible, not staged.",
-                "Timeline is 175.9s total (<=180s); s01 split is 2.8s + 3.2s so the identity hook lands in <=3s; s05d adds 7.4s real board voice/memory clip (03.mp4) after s05c; s07b/s07c add 8.0s over the prior 8.0s mimic beat by replacing it with 2 x 8.0s real board task-suspend/resume micro-beats (07c_suspend_resume.mp4).",
-                "2027-01-01 audio v2.1 speaker-aware + s03a voice interaction: restored real clip audio on s03a (02.mp4 0.75-7.75s video; user 自动巡检 1.95-3.35s anonymized ~1.21x cumulative + ZaoLing reply 好，马上开始巡检 5.70-7.80s original pitch 1.0x; user laugh 4.9-5.6s omitted from the film and replaced with same-clip room tone 7.95-10.25s; source 02.mp4 audio rebuilt speaker-aware, user segments 1.12x, board reply untouched), s05c (05_danger_ack.mp4 3.7-5.2s user voice ack + 7.0-11.8s green 已确认在场 ambient, 1.8s silent wait trimmed, 6.3s total), s05d (03.mp4 16.5-23.9s: ZaoLing answer 16.5-21.5s original pitch + user thanks 21.5-23.9s), s07b (07c_suspend_resume.mp4 0-8.0s: user 先停一下 0-1.25s + board reply 1.25-8.0s), s07c (07c_suspend_resume.mp4 8.0-16.0s: user 回来继续 8.0-9.4s + board reply 9.4-16.0s); only user-voice segments carry pitch/formant anonymization (~1.21x cumulative; source shots rebuilt at 1.12x user only + extra 1.08x), while ZaoLing app/board reply segments keep original pitch/formant (1.0x). TTS narration is skipped on s03a/s05c/s05d and shortened to non-overlapping bridges on s07b/s07c. s05d clip window does not contain the earlier wake-word/question audio (covered by UI/sidecard context), and s05a phone audio did not capture the board shout.",
+                "Timeline is 174.85s target / 174.703s muxed (<=180s); s01 split is 2.8s + 3.2s so the identity hook lands in <=3s; s04a/s04b/s05a/s05b/s06b/s07a/s10a were tightened to 6.5s/5.15s/3.1s/3.8s/6.2s/7.5s/7.5s to make room for the added real-voice interactions while s07b/s07c keep 2 x 8.0s real board task-suspend/resume micro-beats (07c_suspend_resume.mp4).",
+                "2027-01-01 audio v2.1 speaker-aware + s03a voice interaction (historical baseline; superseded by the v3 real-voice expansion bullet below): restored real clip audio on s03a (02.mp4 0.75-7.75s video; user 自动巡检 1.95-3.35s anonymized ~1.21x cumulative + ZaoLing reply 好，马上开始巡检 5.70-7.80s original pitch 1.0x; user laugh 4.9-5.6s omitted from the film and replaced with same-clip room tone 7.95-10.25s; source 02.mp4 audio rebuilt speaker-aware, user segments 1.12x, board reply untouched), s05c (05_danger_ack.mp4 3.7-5.2s user voice ack + 7.0-11.8s green 已确认在场 ambient, 1.8s silent wait trimmed, 6.3s total), s05d (03.mp4 16.5-23.9s: ZaoLing answer 16.5-21.5s original pitch + user thanks 21.5-23.9s), s07b (07c_suspend_resume.mp4 0-8.0s: user 先停一下 0-1.25s + board reply 1.25-8.0s), s07c (07c_suspend_resume.mp4 8.0-16.0s: user 回来继续 8.0-9.4s + board reply 9.4-16.0s); only user-voice segments carry pitch/formant anonymization (~1.21x cumulative; source shots rebuilt at 1.12x user only + extra 1.08x), while ZaoLing app/board reply segments keep original pitch/formant (1.0x). TTS narration is skipped on s03a/s05c/s05d and shortened to non-overlapping bridges on s07b/s07c. s05d clip window does not contain the earlier wake-word/question audio (covered by UI/sidecard context), and s05a phone audio did not capture the board shout.",
+                "2027-01-01 audio v3 real-voice expansion: 12 real-audio beats now carry genuine user↔ZaoLing interactions (s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s10a) vs 5 in audio v2.1; 20 beats use Edge-TTS narration (skipped TTS: s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s10a) and NO real-audio beat carries a TTS bridge (zero overlapping narration/voices). New derived shots: 10_manual_patrol_voice.mp4 (s04a), 10_cook_recommend.mp4 (s06b), 10_cook_timer_voice.mp4 (s07a); new audio-only clips 10_danger_voice.m4a (s05a 0-3.1s + s05b 3.1-6.9s) and 10_admin_voice.m4a (s10a). All user-voice segments are anonymized (~1.21x cumulative pitch/formant), ZaoLing app/board replies stay at original pitch/formant 1.0x; s10a audio/video are cut from the same phone recording but are not frame-synced. Multiple voices are sequenced, never played in parallel, so each user request and app reply stays intelligible. Deliverables and docs must be synced to the new 174.703s / 36,004,876B / SHA-256 16dc9620de94234722efa34eba00a303a155623e689d53ac6a17455bfe8ee19d cut; VXO/audit packages final/ and attic/ stay local-only (gitignored), not pushed to GitHub.",
             ],
         }
         META_JSON.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

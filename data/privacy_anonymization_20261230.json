@@ -59,18 +59,49 @@
       "note": "still from 04b danger push (phone screen only)"
     },
     "video/zaoling_showcase_20261230_final.mp4": {
-      "sha256": "419dd2710d8a6781825b5df4ee5947abde4e52c037a45a9fd6cfdefc7b2325b1",
-      "size_bytes": 35375007,
-      "duration_s": 175.875,
-      "note": "final speaker-aware rebuild 2027-01-01: 29 Edge-TTS narration beats + real clip audio on s03a/s05c/s05d/s07b/s07c where ONLY user voice is pitch/formant anonymized (~1.21x cumulative) and ZaoLing app/board replies keep original pitch/formant (1.0x); s03a includes real voice interaction (user 自动巡检 → 小灵 好，马上开始巡检; user laugh omitted from film); s05c user ack + green confirmation (no app reply); s05b silent/cropped screen only; s12a/s12b CTA + animated logo retained; details in data/audio_anonymization_audiov2_20270101.json, data/audio_speaker_split_revision_20270101.json, data/audio_s03a_voice_revision_20270101.json"
+      "sha256": "16dc9620de94234722efa34eba00a303a155623e689d53ac6a17455bfe8ee19d",
+      "size_bytes": 36004876,
+      "duration_s": 174.703,
+      "note": "audio v3 real-voice expansion 2027-01-01: 12 real-audio beats (s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s10a) + 20 Edge-TTS beats, zero TTS bridges/overlap; only user voice pitch/formant anonymized (~1.21x cumulative), ZaoLing app/board replies original pitch/formant 1.0x; new derived clips hashes listed above; details in data/audio_real_voice_expansion_v3_20270101.json"
     },
     "video/shots/09_manual_patrol_merge.mp4": {
       "sha256": "a4ed0f559333c18de80f7c74e926af6788c65fa93225ea2edbd89a4abff1ef4c",
-      "note": "phone message-screen crop (no hand/avatar/token); human narration pitch 1.12x; 8.7s 1080x1920"
+      "size_bytes": 12193713,
+      "note": "manual-patrol Feishu alert phone-screen clip (user voice 1.12x; no avatar/hand/token) (audio v3, 2027-01-01)"
     },
     "video/shots/02.mp4": {
       "sha256": "dc5b62e07d71cb0879f4e7b4d460d796858713829aa46648604f7898c6f7ead7",
       "note": "speaker-aware 2027-01-01 rebuild: only user-voice segments 1.92–3.38s (自动巡检) and 4.90–5.60s (laugh) shifted 1.12x; ZaoLing board reply 好，马上开始巡检 (5.60–15.5s area) original pitch; video stream unchanged packet-for-packet"
+    },
+    "video/shots/10_manual_patrol_voice.mp4": {
+      "sha256": "74a069dc237c49cf3b5a593cb64d85de5d0321daccfce28d2e7871ef44f3fda4",
+      "size_bytes": 6923769,
+      "note": "user 手动巡检 + ZaoLing 请用手机拍灶台和水槽 (speaker-aware: user 1.12x in shot, app 1.0x) (audio v3, 2027-01-01)"
+    },
+    "video/shots/10_cook_recommend.mp4": {
+      "sha256": "34e1fee98a37333845e8fd2673c6c3749b2cc768d3dd35bff020d9e5496ee76a",
+      "size_bytes": 3532365,
+      "note": "user 先看推荐 + ZaoLing 3-dish recommendation (speaker-aware: user 1.12x, app 1.0x) (audio v3, 2027-01-01)"
+    },
+    "video/shots/10_cook_timer_voice.mp4": {
+      "sha256": "1cc40b9af948c56a727e58aabea0b2f703b16508661e20d62b52907364245a01",
+      "size_bytes": 4260604,
+      "note": "user 暂停一下 + ZaoLing timer-paused reply (speaker-aware: user 1.12x, app 1.0x) (audio v3, 2027-01-01)"
+    },
+    "video/shots/audio/10_danger_voice.m4a": {
+      "sha256": "858cd44beff79336a24a1f5e5d5b818ec4bb758a67633bb4731c29db0dadec85",
+      "size_bytes": 168005,
+      "note": "user-only explanation of leaving-kitchen escalation (user 1.12x, no app voice) (audio v3, 2027-01-01)"
+    },
+    "video/shots/audio/10_admin_voice.m4a": {
+      "sha256": "8a2b1372edc73a9088ec4e5fe171f5906ce2a6a8896c428e018be7105563aac3",
+      "size_bytes": 182274,
+      "note": "user-only explanation of admin resume + hash verification (user 1.12x, no app voice) (audio v3, 2027-01-01)"
+    },
+    "video/shots/08_a.mp4": {
+      "sha256": "ceb6701e9a49053944f5d84db8e13ae77f621974e8fb2ea57d543635811755ee",
+      "size_bytes": 11563061,
+      "note": "admin evidence-chain screen recording (no human voice; used for s10a video) (audio v3, 2027-01-01)"
     }
   },
   "not_modified_explained": {
@@ -79,5 +110,12 @@
     "video/zaoling_demo_animatic_draft.mp4": "TTS 合成旁白，无真人声。",
     "video/w2_frames/": "私有 W2 候选帧（gitignore，不公开）；人进出类需要可见人手作为标签信号，未做匿名化；沸腾第12帧右上角有手已在 manifest 备注。若公开必须模糊。"
   },
-  "backups": "/Users/jace/cowork/scratch/zaoling-p0-214730/originals_shots and originals_legacy"
+  "backups": "/Users/jace/cowork/scratch/zaoling-p0-214730/originals_shots and originals_legacy",
+  "revisions": [
+    {
+      "date": "2027-01-01",
+      "record": "data/audio_real_voice_expansion_v3_20270101.json",
+      "note": "current final film audio v3 expansion; prior entries for shots remain valid"
+    }
+  ]
 }

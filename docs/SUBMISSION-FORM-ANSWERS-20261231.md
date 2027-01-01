@@ -2,7 +2,7 @@
 
 > 问卷：<https://modelbest.feishu.cn/share/base/form/shrcnmHMTNWMrPKwNVX6mgv4F2b>
 > 用法：直接复制「推荐答案」列；标注 **【你填】** 的字段、官方传播选项和授权书必须本人确认，Agent 不代填、不代选。
-> 终稿：`video/zaoling_showcase_20261230_final.mp4`（175.875s / 32 拍 / 1080p / 35,375,007B / SHA-256 `419dd2710d8a6781825b5df4ee5947abde4e52c037a45a9fd6cfdefc7b2325b1`）；audio v2.1 speaker-aware：29 拍含 Edge-TTS 旁白/桥接，s03a/s05c/s05d/s07b/s07c 真实交互原声（s03a：用户「自动巡检」→ 小灵「好，马上开始巡检」）（仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0×）+ 原创 BGM，-14.4 LUFS / -1.3 dBTP；s12a/s12b 含板载同源 App 动态图标，s12b 口播为“搜索灶灵 / 看屏幕网址”（不再让 TTS 拼读用户名，屏幕保留完整 URL）。
+> 终稿：`video/zaoling_showcase_20261230_final.mp4`（174.703s / 32 拍 / 1080p / 36,004,876B / SHA-256 `16dc9620de94234722efa34eba00a303a155623e689d53ac6a17455bfe8ee19d`）；audio v3：12 拍真实交互原声 + 20 拍 Edge-TTS 旁白，零 TTS 桥接；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；-14.6 LUFS / -1.9 dBTP；s12a/s12b 含板载同源 App 动态图标。
 > 当前状态总表：`docs/SUBMISSION-READINESS-2027-01-01.md`；提交清单：`docs/SUBMISSION.md`；硬数字：`docs/METRICS.md`。
 
 ## 1. 问卷字段与推荐答案
@@ -28,8 +28,8 @@
 | **希望获得哪些支持** | 【建议选：`官方传播`、`产品化或商业化对接`；可加 `内容优化`】 |
 | **对我们的模型或者社区有什么建议** | `建议松果 CAM 官方补一路可用的本地声学打断/回声消除参考实现，并开放板端电池电流/功率采样接口；这样“真实厨房 + 24h 省电”的评测社区可以直接复现。` |
 | **是否已阅读并同意《火种计划个人信息处理授权书》** | 【你本人阅读后选：`已阅读并同意`】 |
-| **演示视频 / 截图（必传附件）** | 上传 `video/zaoling_showcase_20261230_final.mp4`（175.875s / 1080p / 32 拍 / audio v2.1 speaker-aware / SHA-256 `419dd271…`）；可另附 `assets/demo/w2_strict_20261231_sheet.jpg` 作为截图。 |
-| **演示视频 / 截图 2（可选附件）** | 可传 `assets/demo/w2_strict_20261231_sheet.jpg`；补充视频 `video/shots/09_manual_patrol_merge.mp4`（8.7s 手机屏，手动巡检合并报告候选，**不在主片内**）。 |
+| **演示视频 / 截图（必传附件）** | 上传 `video/zaoling_showcase_20261230_final.mp4`（174.703s / 1080p / 32 拍 / audio v3 12 拍真实原声 / SHA-256 `16dc9620…`）；可另附 `assets/demo/w2_strict_20261231_sheet.jpg` 作为截图。 |
+| **演示视频 / 截图 2（可选附件）** | 可传 `assets/demo/w2_strict_20261231_sheet.jpg`；`09_manual_patrol_merge.mp4` 已接入终稿 s04b，无需单列。 |
 | **作品链接（第二栏）** | `https://github.com/JaceHo/ZaoLing/blob/main/docs/JUDGE-QUICKSTART.md`（评委一页纸）或 `https://github.com/JaceHo/ZaoLing/blob/main/docs/REVIEW-PACKET.md`（证据包） |
 
 ## 2. 如果字数受限：各字段短版

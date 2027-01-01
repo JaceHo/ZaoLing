@@ -1,0 +1,152 @@
+{
+  "schema": "zaoling.audio_real_voice_expansion.v3.20270101",
+  "date": "2027-01-01",
+  "reason": "User asked to mine all raw video/images for more real interactive voice scenes and improve vividness; use more real user↔ZaoLing audio from sources and avoid TTS bridges/overlap.",
+  "final_video": {
+    "path": "video/zaoling_showcase_20261230_final.mp4",
+    "sha256": "16dc9620de94234722efa34eba00a303a155623e689d53ac6a17455bfe8ee19d",
+    "size_bytes": 36004876,
+    "duration_s": 174.703,
+    "frames": 4192,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "lufs": -14.6,
+    "true_peak_dbtp": -1.9,
+    "audio_mix": {
+      "vo_in_lufs": -18.5,
+      "vo_true_peak_db": -2.0,
+      "bed_in_lufs": -17.1,
+      "bed_true_peak_db": -4.0,
+      "bed_target_lufs": -20.5,
+      "voice_target_lufs": -16.0,
+      "final_lufs": -14.6,
+      "final_true_peak_db": -2.2,
+      "final_master": "loudnorm=I=-14.1:TP=-2.2:LRA=9 (pre-AAC; extra headroom holds muxed AAC true peak to -1.9 dBFS)",
+      "gain_vo_db": 2.5,
+      "gain_bed_db": -3.4,
+      "ducking": "sidechaincompress threshold=0.022 ratio=4 attack=18ms release=420ms",
+      "muxed_ffmpeg_ebur128_lufs": -14.6,
+      "muxed_ffmpeg_true_peak_dbfs": -1.9
+    }
+  },
+  "beat_audio": {
+    "total_beats": 32,
+    "real_audio_beats": [
+      "s03a",
+      "s04a",
+      "s04b",
+      "s05a",
+      "s05b",
+      "s05c",
+      "s05d",
+      "s06b",
+      "s07a",
+      "s07b",
+      "s07c",
+      "s10a"
+    ],
+    "edge_tts_beats": [
+      "s01a",
+      "s01b",
+      "s02a",
+      "s02b",
+      "s03b",
+      "s03c",
+      "s04c",
+      "s06a",
+      "s08a",
+      "s08b",
+      "s08c",
+      "s09a",
+      "s09b",
+      "s09c",
+      "s09d",
+      "s10b",
+      "s11a",
+      "s11b",
+      "s12a",
+      "s12b"
+    ],
+    "tts_line_count": 20,
+    "skipped_tts_beats": [
+      "s03a",
+      "s04a",
+      "s04b",
+      "s05a",
+      "s05b",
+      "s05c",
+      "s05d",
+      "s06b",
+      "s07a",
+      "s07b",
+      "s07c",
+      "s10a"
+    ],
+    "tts_bridges": [],
+    "overlap": false,
+    "rule": "Voices are sequenced per beat; never play parallel overlapping speech. Only user voice is anonymized (~1.21x cumulative: source shot 1.12x + final 1.08x); ZaoLing app/board replies stay at original pitch/formant 1.0x."
+  },
+  "new_assets": {
+    "video/shots/10_manual_patrol_voice.mp4": {
+      "sha256": "74a069dc237c49cf3b5a593cb64d85de5d0321daccfce28d2e7871ef44f3fda4",
+      "size_bytes": 6923769,
+      "note": "user 手动巡检 + ZaoLing 请用手机拍灶台和水槽 (speaker-aware: user 1.12x in shot, app 1.0x)"
+    },
+    "video/shots/10_cook_recommend.mp4": {
+      "sha256": "34e1fee98a37333845e8fd2673c6c3749b2cc768d3dd35bff020d9e5496ee76a",
+      "size_bytes": 3532365,
+      "note": "user 先看推荐 + ZaoLing 3-dish recommendation (speaker-aware: user 1.12x, app 1.0x)"
+    },
+    "video/shots/10_cook_timer_voice.mp4": {
+      "sha256": "1cc40b9af948c56a727e58aabea0b2f703b16508661e20d62b52907364245a01",
+      "size_bytes": 4260604,
+      "note": "user 暂停一下 + ZaoLing timer-paused reply (speaker-aware: user 1.12x, app 1.0x)"
+    },
+    "video/shots/audio/10_danger_voice.m4a": {
+      "sha256": "858cd44beff79336a24a1f5e5d5b818ec4bb758a67633bb4731c29db0dadec85",
+      "size_bytes": 168005,
+      "note": "user-only explanation of leaving-kitchen escalation (user 1.12x, no app voice)"
+    },
+    "video/shots/audio/10_admin_voice.m4a": {
+      "sha256": "8a2b1372edc73a9088ec4e5fe171f5906ce2a6a8896c428e018be7105563aac3",
+      "size_bytes": 182274,
+      "note": "user-only explanation of admin resume + hash verification (user 1.12x, no app voice)"
+    },
+    "video/shots/09_manual_patrol_merge.mp4": {
+      "sha256": "a4ed0f559333c18de80f7c74e926af6788c65fa93225ea2edbd89a4abff1ef4c",
+      "size_bytes": 12193713,
+      "note": "manual-patrol Feishu alert phone-screen clip (user voice 1.12x; no avatar/hand/token)"
+    },
+    "video/shots/08_a.mp4": {
+      "sha256": "ceb6701e9a49053944f5d84db8e13ae77f621974e8fb2ea57d543635811755ee",
+      "size_bytes": 11563061,
+      "note": "admin evidence-chain screen recording (no human voice; used for s10a video)"
+    }
+  },
+  "source_raw_videos": [
+    "Weixin Videos2026-12-30_223344_636.mp4",
+    "Weixin Videos2026-12-29_234535_195.mp4",
+    "Weixin Videos2026-12-30_222659_518.mp4",
+    "Weixin Videos2026-12-30_213048_062.mp4"
+  ],
+  "asr_qc": {
+    "s04a": "final-cut ASR recognized user 手动巡检 + ZaoLing 请用手机拍灶台和水槽，拍完…",
+    "s04b": "final-cut ASR recognized partial alert narration; screen message readable",
+    "s06b": "final-cut ASR recognized 先看推荐 + 推荐 3 dishes (ASR variants 琥珀核桃仁/醋溜白菜/玉米炒虾仁)",
+    "s07a": "final-cut ASR recognized 暂停一下 + 本步计时先暂停，还剩约9分33秒，回来说继续计时接着走",
+    "s05a_b_s10a": "Whisper-base weak on far-field/enhanced speech; plot/loudness checks via metadata; script text recorded in SRT"
+  },
+  "gates_snapshot": {
+    "claims_lint": "PASS (19 files, 0 violations)",
+    "review_packet_strict": "PASS (tests=2312 / pending=0 / fail=0)",
+    "pytest": "PASS (2241 passed / 71 skipped / 0 failed)",
+    "submission_link_check_online": "PASS (19/19 docs, 38 local links broken=0, 8 external URLs ok, 0 broken)",
+    "vxo": "L_VXO=0.0782 / gate=PASS / coverage=0.9955 (technical/structure archive; VXO scene text still based on 2026-12-30 manifest)"
+  },
+  "limitations": [
+    "s10a audio and video come from the same phone recording but are not frame-synced; disclosed in beat source/footer.",
+    "s05a/s05b use real user explanation audio from a wide shot; phone recording did not capture the board voice callout.",
+    "W6 24h soak is still running; no deployment/shooting/restart during soak window.",
+    "Audit packages final/ and attic/ are local-only/gitignored and were removed from the public GitHub tree."
+  ]
+}

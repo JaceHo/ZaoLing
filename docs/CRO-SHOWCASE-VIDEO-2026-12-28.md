@@ -1,6 +1,6 @@
 # CRO Audit — 灶灵 ZaoLing 竞赛演示视频（3 技能厨房 Agent · 32 拍 VXO 版）
 
-> **2027-01-01 audio v2.1 speaker-aware 复审**：当前终稿为 `video/zaoling_showcase_20261230_final.mp4`（175.875s / 32 拍 / 35,375,007B / SHA `419dd271…`；-14.4 LUFS / -1.3 dBTP；s03a/s05c/s05d/s07b/s07c 真实交互原声（s03a：用户「自动巡检」→ 小灵「好，马上开始巡检」；仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0×），其余 29 拍 Edge-TTS `zf_xiaoxiao` 旁白 + 原创 BGM；`review_packet.py --strict` PASS tests=2312）。本文 12-29 的 `hybrid_draft` / `07cb3b40…` / 32/32 TTS 口径为历史审计；当前状态以 `docs/SUBMISSION-READINESS-2027-01-01.md` 为准。
+> **2027-01-01 audio v3 真实原声扩展（当前最新，优先于以下历史正文）**：终稿 `video/zaoling_showcase_20261230_final.mp4`（174.703s / 32 拍 / 1920×1080 / 24fps / 36,004,876B / SHA-256 `16dc9620de94234722efa34eba00a303a155623e689d53ac6a17455bfe8ee19d`；-14.6 LUFS / -1.9 dBTP）。12 拍真实交互原声（s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s10a）+ 20 拍 Edge-TTS `zf_xiaoxiao` 旁白；所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×。新增真实场景：s04a 手动巡检语音→手机补拍、s04b 真手机飞书巡检告警、s05a/b 15 秒危险升级讲解、s06b 推荐菜、s07a 暂停计时、s10a 管理台恢复/哈希校验（同源手机录像，音画非同帧同步）。4 拍 MOTION MIMIC 仍为 s09a–d（17.5s / 9.9%，画面内标注）。VXO 对当前终稿重测 `L_VXO=0.0782` / `gate=PASS` / `coverage=0.9955`（技术/结构留档，场景文本沿用 2026-12-30 manifest）。审计包 `final/` 与 `attic/` 已从 GitHub 取消跟踪并 gitignore，仅本地保留；W6 v2 24h soak 运行中（非 PASS）。
 
 > 日期：2026-12-28（2026-12-29 更新 s03 + s05 + s05d + s07b/s07c 真板实拍）· 审计对象：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（175.9s / 32 micro-beats / 12 个父场景）
 > 方法：`cro` skill（CRO-AUDIT 8 步、ATF 5 秒、IA/JTBD、LIFT、证据分级 E1–E5、L_stage、No silent loss）
