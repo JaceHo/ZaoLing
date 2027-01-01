@@ -4,11 +4,11 @@
 
 <h1 align="center">灶灵 ZaoLing</h1>
 
-<p align="center"><strong>一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。</strong></p>
-<p align="center">松果 CAM 上的厨房 Agent · 帮你守好厨房 · MiniCPM 火种计划 S2 · 智能硬件赛道</p>
-<p align="center"><sub>One agent to look after your kitchen: safety patrol, cooking guidance, and voice Q&A.</sub></p>
+<p align="center"><strong>多功能厨房 Agent，巡检、烹饪、语音助理。灶灵，您的家庭厨房智能助理。</strong></p>
+<p align="center">松果 CAM 上的多功能厨房 Agent · 巡检 / 烹饪 / 语音助理 · MiniCPM 火种计划 S2 · 智能硬件赛道</p>
+<p align="center"><sub>Multi-purpose kitchen agent: patrol, cooking, and voice assistant. ZaoLing, your smart home-kitchen assistant — safety patrol, cooking guidance, and voice Q&A.</sub></p>
 
-> **灶灵是松果 CAM 上的厨房 Agent：帮你守好厨房——安全巡检，烹饪教学，语音问答；语音问答后会自动回到进入前的模式，电磁炉也能用。**
+> **灶灵是松果 CAM 上的多功能厨房 Agent：巡检、烹饪、语音助理——安全巡检，烹饪教学，语音问答；语音问答后会自动回到进入前的模式，电磁炉也能用。**
 > 一块 640×480 触屏的松果 CAM，把「看 → 判 → 做 → 留痕」跑成真机闭环：
 > **MiniCPM-V 看画面 → 在家/离开双状态时序状态机做决策 → 语音 / 屏幕 / 推送执行 → SHA-256 哈希链留痕。**
 > 看不清或断网不猜：报 `unknown` 转人工，绝不假报 `safe`。
@@ -29,13 +29,13 @@
 | 5 分钟本地复现 | [5 分钟快速复现](#5-分钟快速复现) — 黄金路径、口径守门、全量测试 |
 | 数字与边界真源 | [docs/METRICS.md](docs/METRICS.md) · [docs/EVAL.md](docs/EVAL.md) · [docs/PITCH.md](docs/PITCH.md) |
 | 当前投稿状态 | [docs/SUBMISSION-READINESS-2027-01-01.md](docs/SUBMISSION-READINESS-2027-01-01.md)（唯一状态真源） |
-| 版本变更 | [CHANGELOG.md](CHANGELOG.md)（v19 当前终稿） |
+| 版本变更 | [CHANGELOG.md](CHANGELOG.md)（v20 当前终稿） |
 
 | 项 | 内容 |
 |---|---|
 | 赛事 | MiniCPM 火种计划 S2 · 智能硬件赛道（2026.12.11–2027.01.15；计划 2027-01-10 前提交） |
 | 硬件 | 松果 CAM AI 开发板（摄像头 / 640×480 触屏 / 麦克风 / 扬声器 / 按键） |
-| 当前状态 | 真板已部署验收（`maixcam2-943c`，`qa` profile）；**终稿视频 v19 已封版**（174.803s / 31 拍 / 37,793,721B / SHA-256 `583230cc…`）；**W6 v2 24h soak 运行中**（预计 2027-01-02 07:40 CST 出终态，终态前不写 PASS）；**投稿问卷待本人提交** |
+| 当前状态 | 真板已部署验收（`maixcam2-943c`，`qa` profile）；**终稿视频 v20 已封版**（176.903s / 31 拍 / 38,307,423B / SHA-256 `1442f0a5…`）；**W6 v2 24h soak 运行中**（预计 2027-01-02 07:40 CST 出终态，终态前不写 PASS）；**投稿问卷待本人提交** |
 | 仓库与许可 | 公开仓库 [JaceHo/ZaoLing](https://github.com/JaceHo/ZaoLing) · MIT（[`LICENSE`](LICENSE)） |
 | 硬数字唯一真源 | [`docs/METRICS.md`](docs/METRICS.md)（`scripts/metrics_report.py` 自动生成；本页不手写散落计数） |
 
@@ -59,7 +59,7 @@
 | 场景具体、结果可验证 | 两个黄金闭环：**灶台哨兵**（人不在 + 灶热 → warn → danger → 喊话/推送）+ **灶台私厨**（盘点 → 确认 → 推荐 → 分步/计时） | `scripts/golden_path_demo.py`、`scripts/board_run.py`、[docs/EVAL.md](docs/EVAL.md) |
 | 过程可查、材料可复现 | 公开仓库 / 测试与数字真源 / 口径守卫 / 评审证据包 / 原始失败证据保留 | [docs/METRICS.md](docs/METRICS.md)、`scripts/claims_lint.py`、[docs/REVIEW-PACKET.md](docs/REVIEW-PACKET.md) |
 | 终评 · 成熟度与质量 | 板端 MAP p50 1.29s / max 1.62s；预筛省 58.3–75.0%；看门狗 3.523s 自恢复；真实厨房 W2 72 帧严格采集 READY（accuracy 0.7083，漏报如实披露）；默认 30/90 省电复测 212.87s；W6 v2 24h soak 运行中（不预写 PASS）；断网 → unknown | [docs/EVAL.md](docs/EVAL.md)、[docs/METRICS.md](docs/METRICS.md)、`data/board_watchdog_restart_test.json`、`data/board_power_retest_default30_90_20261230.json` |
-| 终评 · 传播与创新 | 一句钩子「一个 Agent，帮你守好厨房」；机制「离画框 ≠ 离开厨房」；「先盘点后推荐」；「unknown 不猜」；哈希链证据 | [docs/PITCH.md](docs/PITCH.md)、[docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md)、`video/` |
+| 终评 · 传播与创新 | 一句钩子「多功能厨房 Agent，巡检、烹饪、语音助理；灶灵，您的家庭厨房智能助理」；机制「离画框 ≠ 离开厨房」；「先盘点后推荐」；「unknown 不猜」；哈希链证据 | [docs/PITCH.md](docs/PITCH.md)、[docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md)、`video/` |
 
 ## 真机实测（摘要）
 
@@ -149,10 +149,10 @@
 
 ▶ **[打开终稿视频 `video/zaoling_showcase_20261230_final.mp4`](video/zaoling_showcase_20261230_final.mp4)**
 
-- **规格**：174.803s / 31 拍 / 1920×1080 @ 24fps / 37,793,721B / SHA-256 `583230cc6dc5e787f093634c73f120f1009434f73f3af9079017855dc0c05ea2`
+- **规格**：176.903s / 31 拍 / 1920×1080 @ 24fps / 38,307,423B / SHA-256 `1442f0a5edf8feb3209dde61a5fbdf5c1f74621dfbf841fa160a393a25c55a24`
 - **真实素材**：0 拍 MOTION MIMIC；14 拍真实交互人声 + 1 拍真板画面/环境声 + 16 拍 Edge-TTS 旁白；仅用户语音匿名化（累计 ~1.21×），小灵/板端回答保留原声（1.0×，不做音高/共振峰变调）
 - **内容**：三个本事（安全巡检 / 烹饪教学 / 语音问答）→ 管理台/补食材/远程运维 → 巡检（安全巡检）→ 烹饪（烹饪教学）→ 语音（语音问答，问完自动回进入前模式）→ 证据链 → 架构 → 品牌片尾
-- **当前版本**：v17（s01b 合并原 s02a 总览，删掉重复的「三个本事，一个厨房帮手」页；口播与卡面恢复自然短句「巡检看安全，烹饪管一餐，语音随时问」，7.6s 慢读；品牌主句仍为「一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。」）；逐拍脚本见 [docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md)，完整历史见 [CHANGELOG.md](CHANGELOG.md)，v17 记录见 `data/showcase_slogan_unification_v17_20270101.json`
+- **当前版本**：v20（片头 slogan「多功能厨房 Agent / 巡检 · 烹饪 · 语音助理」，口播 4.39s；片尾 slogan「灶灵，您的家庭厨房智能助理」，口播 3.00s；s01b 4.8s「三样本事，各管一件事」、s12b 4.5s CTA 兼顾；全片 31 拍 / 176.903s）
 
 ## 5 分钟快速复现
 
@@ -211,7 +211,7 @@ ssh camai 'cd /maixapp/zaoling && KITCHEN_ENV=qa \
 | `kitchen/` | 核心实现：`kitchen/vision.py`、`kitchen/patrol.py`、`kitchen/state.py`、`kitchen/prefilter.py`、`kitchen/briefing.py`、`kitchen/camera.py`、`kitchen/board_ui.py`、`kitchen/omni_realtime.py`、`kitchen/cooking.py`、`kitchen/nutrition.py`、`kitchen/diet_memory.py`、`kitchen/agent_harness.py`、`kitchen/experience_memory.py`、`kitchen/relation_index.py`、`kitchen/events.py`、`kitchen/console.py` |
 | `board_app/` | 松果 CAM 板端入口与 launcher（`board_app/main.py` 等） |
 | `scripts/` | 复现与证据：`scripts/fetch_recipes.py`、`board_run.py`、`board_preflight.py`、`board_dynamic_eval.py`、`board_watchdog.py`、`board_soak.py`、`collect_remote_control_evidence.py`、`build_showcase_film_microbeats.py`、`metrics_report.py`、`coverage_report.py`、`claims_lint.py`、`review_packet.py`、`relation_eval.py`、`deploy_zaoling.sh` |
-| `assets/demo/` · `data/` · `video/` | 真板/管理台/手机页面素材与真机证据 JSON；原始审计图不进公开仓；`video/zaoling_showcase_20261230_final.mp4` 为 174.803s 终稿 |
+| `assets/demo/` · `data/` · `video/` | 真板/管理台/手机页面素材与真机证据 JSON；原始审计图不进公开仓；`video/zaoling_showcase_20261230_final.mp4` 为 176.903s 终稿 |
 
 ## 已知限制（诚实清单）
 

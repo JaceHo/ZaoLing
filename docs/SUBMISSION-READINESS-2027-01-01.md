@@ -3,7 +3,7 @@
 > 目标：MiniCPM 火种计划 S2 · 智能硬件赛道；截止 **2027-01-15**，计划 **2027-01-10 前**提交。
 > 结论：**可提交版本已齐**（终稿视频、项目说明、公开仓库、证据包、门禁全绿）；**还差本人填写问卷并提交**。W6 v2 24h soak 正在跑，终态前不写 PASS；W2 严格采集已 READY 但暴露明火离人漏报，如实披露；P1 补充镜头不阻塞。
 >
-> **2027-01-01 v19 片头+片尾收口（当前最新）**：s01b 4.8s 左标题「三样本事，各管一件事」不再复述卡片、卡片头「具体分工」（旁白 3.91s，收尾留 0.8s）；片尾 s12a/s12b 去掉重复顶栏/页脚/进度条与重复 URL，s12a 2.9s 口播与主句统一「一个 Agent，帮你守好厨房。」（2.57s），s12b 4.5s 只留 CTA 卡并口播「GitHub 搜 JaceHo 斜杠 ZaoLing，或直接搜灶灵。」（4.13s）；成片 174.803s / 31 拍 / 4193 帧 / 1920×1080 / 37,793,721B / SHA-256 `583230cc6dc5e787f093634c73f120f1009434f73f3af9079017855dc0c05ea2` / VXO `L_VXO=0.0911`（L_top 0.0665 / L_bottom 0.1158）/ gate PASS / healthy / coverage 0.9955；TTS run `zaoling-microbeats-edge-zf-xiaoxiao-slogan-v19`。
+> **2027-01-01 v20 口号刷新（当前最新）**：片头 s01a 4.6s，左标题「多功能厨房 Agent / 巡检 · 烹饪 · 语音助理」+ 副句「安全巡检 · 烹饪教学 · 语音问答」，口播「多功能厨房 Agent，巡检、烹饪、语音助理。」（4.39s，收尾约 0.6s）；片尾 s12a 3.2s，品牌名 +「您的家庭厨房智能助理」，口播「灶灵，您的家庭厨房智能助理。」（3.00s），小字「一块松果 CAM · 电磁炉也能用 · 语音问完自动回原模式」；s01b 4.8s、s12b 4.5s CTA 不变；全片 31 拍 / 176.903s / 4245 帧 / 1920×1080 / 38,307,423B / SHA-256 `1442f0a5edf8feb3209dde61a5fbdf5c1f74621dfbf841fa160a393a25c55a24` / VXO `L_VXO=0.1006`（L_top 0.0868 / L_bottom 0.1145）/ gate PASS / healthy / coverage 0.9955；TTS run `zaoling-microbeats-edge-zf-xiaoxiao-slogan-v20`。
 
 > **2027-01-01 v14 s09a 去掉多余「小灵」语音（历史基线 v14，已被 v15 取代）**：s09a 真板原声里用户问「小灵你好，今天该吃什么了」后，小灵回答开头多重复了一次「小灵」；已从素材 `10_voice_meal_memory.mp4` 的 2.9–4.22s（raw d7cb 约 42.0–43.2s）切掉重复唤醒词，保留用户「小灵你好」与干净回答「今天刚做好…可以去热吃哦」（2.92s 起播），尾部静音保持 7.5s 槽位；总时长 178.403s、其余 31 拍与音频隐私规则未改；成片 178.403s / 38,417,633B / SHA-256 `18073313d9b839a7d256aa9c819a7e5860e332d4a5f31bf2d4cec91fc0ff21b6`；VXO `L_VXO=0.0863` / `gate=PASS` / `coverage=0.9955` / `E1-measured`；记录 `data/showcase_xiaoling_trim_v14_20270101.json`。
 
@@ -25,7 +25,7 @@
 
 | 项 | 当前状态 | 证据 / 链接 | 备注 |
 |---|---|---|---|
-| 演示视频（≤3min） | ✅ 已封版 | `video/zaoling_showcase_20261230_final.mp4`（v17：174.803s / 31 拍 / 1080p / 37,793,721B / SHA-256 `583230cc6dc5e787f093634c73f120f1009434f73f3af9079017855dc0c05ea2`；主句「一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。」） | audio v4 s09 真实原声替换：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS 旁白，零 TTS 桥接，0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；-14.65 LUFS / -1.93 dBTP；s09a–c 真板原声（饮食记忆/巡检模式/连续换菜）、s09d 真板语音界面截图 + 边界卡；s12a/s12b 为居中品牌片尾，含板载同源 App 动态图标 + 唯一 CTA 口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到；`review_packet.py --strict` PASS |
+| 演示视频（≤3min） | ✅ 已封版 | `video/zaoling_showcase_20261230_final.mp4`（v17：176.903s / 31 拍 / 1080p / 38,307,423B / SHA-256 `1442f0a5edf8feb3209dde61a5fbdf5c1f74621dfbf841fa160a393a25c55a24`；主句「多功能厨房 Agent，巡检、烹饪、语音助理。安全巡检，烹饪教学，语音问答。灶灵，您的家庭厨房智能助理。」） | audio v4 s09 真实原声替换：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS 旁白，零 TTS 桥接，0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；-14.65 LUFS / -1.93 dBTP；s09a–c 真板原声（饮食记忆/巡检模式/连续换菜）、s09d 真板语音界面截图 + 边界卡；s12a/s12b 为居中品牌片尾，含板载同源 App 动态图标 + 唯一 CTA 口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到；`review_packet.py --strict` PASS |
 | 项目说明 | ✅ 当前口径已统一 | `README.md`、`docs/JUDGE-QUICKSTART.md`、`docs/PITCH.md`、`docs/PROJECT.md`、`docs/EVAL.md`、`docs/METRICS.md` | 旧版历史快照（R3 / GAPS）只在文末作为历史保留，不再作为当前入口 |
 | 开源仓库（提示词+Skill+配置+日志样本） | ✅ 已公开；本轮文档更新后 push | <https://github.com/JaceHo/ZaoLing> | `main` 分支含本轮清理后的文档、`scripts/submission_link_check.py`、`data/w2_steam_compromise_20261231.json` |
 | 事件日志与证据链 | ✅ | `kitchen/events.py`；`scripts/golden_path_demo.py`（chain ok, 9 事件）；`docs/REVIEW-PACKET.md` | 动作 ← 判定；断网 unknown → manual_confirm |

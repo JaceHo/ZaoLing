@@ -385,7 +385,7 @@ def render_packet(res: dict) -> str:
     a("| W4 传播钩子 | `docs/PITCH.md` / `docs/STRATEGY-DISTRIBUTION.md` | PASS |")
     a(f"| W5 隐私一处不漏 | claims_lint ok={claims.get('ok')}；隐私精确版见 `docs/PITCH.md` §0.1 | "
       f"{'PASS' if claims.get('ok') else 'FAIL'} |")
-    a("| W6 叙事分散 | 一条主线：一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答（巡检/烹饪/语音）；材料入口 `docs/SUBMISSION-CHEATSHEET.md` + `docs/SUBMISSION-READINESS-2027-01-01.md` | PASS |")
+    a("| W6 叙事分散 | 一条主线：多功能厨房 Agent，巡检、烹饪、语音助理；灶灵，您的家庭厨房智能助理。安全巡检，烹饪教学，语音问答（巡检/烹饪/语音）；材料入口 `docs/SUBMISSION-CHEATSHEET.md` + `docs/SUBMISSION-READINESS-2027-01-01.md` | PASS |")
     a("")
     a("## 3. 实测数字（dev）")
     a("")

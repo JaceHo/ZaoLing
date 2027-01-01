@@ -2,7 +2,7 @@
   "schema": "zaoling.showcase_ops_clarity.v1",
   "date": "2027-01-01",
   "version": "v19",
-  "status": "current",
+  "status": "historical",
   "user_feedback": "前两页（s01a/s01b）左标题与卡片文字一模一样、旁白播完停顿不自然；最后片尾 CTA 语音与设计有问题，「一个 Agent」处停顿怪、双页顶栏/页脚/进度条/URL 重复。",
   "changes": {
     "s01b": {
@@ -54,5 +54,6 @@
       "coverage": 0.9955
     }
   },
-  "notes": "仅在 31 拍内重排片头片尾时长（176.6→175.0s 目标，成片 174.803s）；其余拍与真实原声未改；0 拍 MOTION MIMIC；主句/短描述 4 字口径不变。"
+  "notes": "仅在 31 拍内重排片头片尾时长（176.6→175.0s 目标，成片 174.803s）；其余拍与真实原声未改；0 拍 MOTION MIMIC；主句/短描述 4 字口径不变。",
+  "superseded_by": "v20 slogan refresh (2027-01-01; 176.903s)"
 }

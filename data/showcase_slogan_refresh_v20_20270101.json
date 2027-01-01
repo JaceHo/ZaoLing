@@ -1,0 +1,67 @@
+{
+  "schema": "zaoling.showcase_slogan_refresh.v1",
+  "date": "2027-01-01",
+  "version": "v20",
+  "status": "current",
+  "user_feedback": "第一和最后 slide 的 slogan 不好：开头用「多功能厨房 agent，巡检、烹饪、语音助理」；结尾用「灶灵，您的家庭厨房智能助理」。",
+  "copy": {
+    "opening_headline": "多功能厨房 Agent / 巡检 · 烹饪 · 语音助理",
+    "opening_vo": "多功能厨房 Agent，巡检、烹饪、语音助理。",
+    "opening_sublines": [
+      "安全巡检 · 烹饪教学 · 语音问答"
+    ],
+    "closing_on_screen": "灶灵 ZaoLing / 您的家庭厨房智能助理",
+    "closing_vo": "灶灵，您的家庭厨房智能助理。",
+    "closing_footnote": "一块松果 CAM · 电磁炉也能用 · 语音问完自动回原模式",
+    "three_modes_still": "安全巡检 / 烹饪教学 / 语音问答（4 字对齐）"
+  },
+  "beats": {
+    "s01a": {
+      "duration_s": 4.6,
+      "vo_duration_s": 4.392,
+      "note": "开场 slogan 改为多功能厨房 Agent + 三大助理；TTS 试音 4.39s，收尾约 0.6s"
+    },
+    "s12a": {
+      "duration_s": 3.2,
+      "vo_duration_s": 3.0,
+      "note": "收尾 slogan 改为家庭厨房智能助理；TTS 3.00s，3.2s 内收住；品牌名已单列，画面小字省略重复的灶灵"
+    },
+    "s01b": {
+      "duration_s": 4.8,
+      "unchanged": true
+    },
+    "s12b": {
+      "duration_s": 4.5,
+      "unchanged": true
+    }
+  },
+  "video": {
+    "output": "video/zaoling_showcase_20261230_final.mp4",
+    "duration_s": 176.903,
+    "timeline_target_s": 177.1,
+    "frames": 4245,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "size_bytes": 38307423,
+    "sha256": "1442f0a5edf8feb3209dde61a5fbdf5c1f74621dfbf841fa160a393a25c55a24",
+    "loudness_lufs": -14.65,
+    "true_peak_dbtp": -2.06,
+    "beats": 31,
+    "motion_mimic_beats": 0,
+    "tts_run_dir": ".vxo/tools/tts/zaoling-microbeats-edge-zf-xiaoxiao-slogan-v20",
+    "tts_voice": "zf_xiaoxiao",
+    "tts_speed": 1.1,
+    "tts_line_count": 18,
+    "tts_overflow_count": 0,
+    "vxo": {
+      "engine": "vxo-loss/1.2",
+      "L_VXO": 0.1006,
+      "L_top": 0.0868,
+      "L_bottom": 0.1145,
+      "grade": "healthy",
+      "gate": "PASS",
+      "coverage": 0.9955
+    }
+  },
+  "notes": "开头/结尾 slogan 换新；s01b/s12b 内容与时长不变；全片 31 拍、0 拍 MOTION MIMIC、真实原声拍未改；总时长 176.903s (<3min)。品牌主句同步写入 kitchen/brand.py、README、PITCH、BRAND、THREE-MODES 与投稿材料。"
+}

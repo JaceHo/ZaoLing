@@ -43,7 +43,7 @@ TTS_SERVICE = "http://127.0.0.1:8882"
 TTS_VOICE = "zf_xiaoxiao"
 TTS_SPEED = 1.10
 TTS_MODEL = "zh-CN-XiaoxiaoNeural"
-TTS_RUN_ID = "zaoling-microbeats-edge-zf-xiaoxiao-slogan-v19"
+TTS_RUN_ID = "zaoling-microbeats-edge-zf-xiaoxiao-slogan-v20"
 TTS_LINES = ROOT / ".vxo" / "tools" / "tts" / "lines_microbeats_zaoling.json"
 TTS_DIR = ROOT / ".vxo" / "tools" / "tts" / TTS_RUN_ID
 VO_LEAD = 0.06
@@ -88,25 +88,25 @@ def V(name: str) -> Path:
 
 
 N_BEATS = 31
-TOTAL_S = 175.0
+TOTAL_S = 177.1
 
 
 # ---------------------------------------------------------------------------
-# Micro-beat specs: 31 beats, 175.0s total (12 scenes + s05d real-board voice/memory + s07b/s07c real task stack).
+# Micro-beat specs: 31 beats, 177.1s total (12 scenes + s05d real-board voice/memory + s07b/s07c real task stack).
 # s01a 2.8s + s01b 4.8s: hook <=3s gives identity, then one lively three-jobs overview with no on-screen duplicate copy and no dead pause.
 # ---------------------------------------------------------------------------
 BEATS = [
     {
-        "id": "s01a", "parent": "s01_hook", "title": "片头 · 一个 Agent，帮你守好厨房", "duration": 2.8,
+        "id": "s01a", "parent": "s01_hook", "title": "片头 · 多功能厨房 Agent", "duration": 4.6,
         "role": "hook", "kicker": "HOOK", "accent": ACCENT, "layout": "hook",
-        "headline": "一个 Agent，\n帮你守好厨房", "vo": "一个 Agent，帮你守好厨房。",
-        "tts_text": "一个 Agent 帮你守好厨房",
+        "headline": "多功能厨房 Agent\n巡检 · 烹饪 · 语音助理", "vo": "多功能厨房 Agent，巡检、烹饪、语音助理。",
+        "tts_text": "多功能厨房 Agent，巡检、烹饪、语音助理",
         "subline": "安全巡检 · 烹饪教学 · 语音问答",
-        "on_screen_text": "一个 Agent，帮你守好厨房：安全巡检，烹饪教学，语音问答",
+        "on_screen_text": "多功能厨房 Agent：巡检、烹饪、语音助理；安全巡检，烹饪教学，语音问答",
         "bg": A("kitchen_hero_nostand_20270101.png"), "images": [A("kitchen_hero_nostand_20270101.png")],
-        "source_label": "真实厨房 · 2026-12-27", "footer": "首 3 秒给身份：一个 Agent，帮你守好厨房；下一拍给三个本事",
+        "source_label": "真实厨房 · 2026-12-27", "footer": "开场给身份：多功能厨房 Agent，巡检 / 烹饪 / 语音助理；下一拍讲三样本事怎么分工",
         "mimic": False, "material": "real kitchen still + typography",
-        "takeaway": "3 秒内知道灶灵是一个帮你守好厨房的 Agent，三个本事是安全巡检、烹饪教学、语音问答", "notes": "真实厨房静帧 + 两行首屏大标题（一个 Agent / 帮你守好厨房）+ 副句三个本事",
+        "takeaway": "灶灵是多功能厨房 Agent：巡检、烹饪、语音助理；三样本事是安全巡检、烹饪教学、语音问答", "notes": "真实厨房静帧 + 两行首屏大标题（多功能厨房 Agent / 巡检 · 烹饪 · 语音助理）+ 副句三个 4 字本事；4.6s 内旁白 4.39s（收尾约 0.6s）",
     },
     {
         "id": "s01b", "parent": "s01_hook", "title": "片头 · 三样本事，各管一件事", "duration": 4.8,
@@ -551,16 +551,17 @@ BEATS = [
         "takeaway": "确定性工程承接菜谱/计时/任务栈/兜底，三个本事稳定闭环", "notes": "架构图 + 4 个确定性工程标签",
     },
     {
-        "id": "s12a", "parent": "s12_outro", "title": "片尾 · 一个 Agent，帮你守好厨房", "duration": 2.9,
+        "id": "s12a", "parent": "s12_outro", "title": "片尾 · 灶灵，您的家庭厨房智能助理", "duration": 3.2,
         "role": "payoff", "kicker": "OUTRO", "accent": ACCENT, "layout": "brand_outro", "variant": "brand",
-        "headline": "灶灵 ZaoLing\n一个 Agent，帮你守好厨房", "vo": "一个 Agent，帮你守好厨房。",
-        "tts_text": "一个 Agent 帮你守好厨房",
-        "on_screen_text": "一个 Agent，帮你守好厨房：安全巡检 · 烹饪教学 · 语音问答",
+        "slogan": "您的家庭厨房智能助理",
+        "headline": "灶灵 ZaoLing\n您的家庭厨房智能助理", "vo": "灶灵，您的家庭厨房智能助理。",
+        "tts_text": "灶灵，您的家庭厨房智能助理",
+        "on_screen_text": "灶灵，您的家庭厨房智能助理：安全巡检 · 烹饪教学 · 语音问答",
         "bg": A("kitchen_hero_nostand_20270101.png"), "images": [A("kitchen_hero_nostand_20270101.png")],
         "source_label": "品牌片尾",
-        "footer": "品牌记忆：一个 Agent，帮你守好厨房",
+        "footer": "品牌记忆：灶灵，您的家庭厨房智能助理",
         "mimic": False, "material": "centered brand end card over dark teal vignette + animated app icon",
-        "takeaway": "记住一个 Agent，帮你守好厨房：安全巡检、烹饪教学、语音问答", "notes": "居中品牌收尾卡：去页眉页脚/进度条，只保留大号 App 动态图标（入场辉光 + 呼吸）→ 品牌名 → 与 s01a 同一句主 slogan 口播 → 三个 4 字本事 pill；2.9s，旁白与主句一致不再说“的 Agent”；与 s12b 同中心连续",
+        "takeaway": "记住灶灵是您的家庭厨房智能助理：安全巡检、烹饪教学、语音问答", "notes": "居中品牌收尾卡：去页眉页脚/进度条，大号 App 动态图标 → 品牌名「灶灵 ZaoLing」→ 新收尾 slogan「您的家庭厨房智能助理」（口播「灶灵，您的家庭厨房智能助理。」3.00s 落在 3.2s 内）→ 三个 4 字本事 pill；s12b 同中心连续",
     },
     {
         "id": "s12b", "parent": "s12_outro", "title": "片尾 · 唯一 CTA：开源仓库", "duration": 4.5,
@@ -594,7 +595,7 @@ def micro_header(canvas: Image.Image, idx: int, total: int, beat: dict) -> None:
     d = ImageDraw.Draw(canvas)
     accent = beat.get("accent", ACCENT)
     d.text((118, 24), "灶灵 ZaoLing", font=base.font(27, True), fill=FG)
-    d.text((120, 60), f"{N_BEATS} micro-beats · 一个 Agent，帮你守好厨房", font=base.font(16), fill=DIM)
+    d.text((120, 60), f"{N_BEATS} micro-beats · 多功能厨房 Agent，巡检 / 烹饪 / 语音助理", font=base.font(16), fill=DIM)
     right_text = f"{idx:02d}/{total:02d} · {beat['kicker']}"
     rf = base.font(18, True)
     rw = d.textlength(right_text, font=rf)
@@ -1014,7 +1015,7 @@ def render_visual(canvas: Image.Image, beat: dict) -> None:
         center_text("灶灵 ZaoLing", 432, base.font(74, True), FG)
         d.rounded_rectangle((cx - 62, 532, cx + 62, 540), radius=4, fill=accent)
         if beat.get("variant", "brand") == "brand":
-            center_text("一个 Agent，帮你守好厨房", 558, base.font(33), MUTED)
+            center_text(beat.get("slogan", "您的家庭厨房智能助理"), 558, base.font(36, True), FG)
             labels = [("安全巡检", AMBER), ("烹饪教学", COOK), ("语音问答", ACCENT)]
             widths = []
             for label, col in labels:
@@ -1025,7 +1026,7 @@ def render_visual(canvas: Image.Image, beat: dict) -> None:
             for (label, col), w in zip(labels, widths):
                 base.pill(canvas, x, 662, label, size=28, fg=col, fill=(13, 38, 36), outline=col, bold=True)
                 x += w + 24
-            center_text("同一块松果 CAM · 同一个 Agent · 一套确定性工程闭环", 754, base.font(22), DIM)
+            center_text("一块松果 CAM · 电磁炉也能用 · 语音问完自动回原模式", 754, base.font(22), DIM)
         else:
             # CTA is its own focal card; s12a already carried the slogan, so no repeated tagline/footer/URL.
             panel = (300, 604, 1620, 900)
@@ -1483,7 +1484,7 @@ def make_contact_sheet(video: Path, tmp: Path, total_dur: float, beats: list[dic
         lg = Image.open(logo).convert("RGBA").resize((44, 44), Image.LANCZOS)
         sheet.paste(lg, (gap + 4, 24), lg)
     d.text((gap + 60, 20), f"灶灵 ZaoLing · {total_dur:.1f}s · {N_BEATS} micro-beats（手动微切版）", font=base.font(26, True), fill=FG)
-    d.text((gap + 62, 60), "2027-01-01 · 一个 Agent，帮你守好厨房 · 安全巡检 / 烹饪教学 / 语音问答 · 每拍 <=8s", font=base.font(17), fill=MUTED)
+    d.text((gap + 62, 60), "2027-01-01 · 多功能厨房 Agent，巡检 / 烹饪 / 语音助理 · 安全巡检 / 烹饪教学 / 语音问答 · 每拍 <=8s", font=base.font(17), fill=MUTED)
     for i, b in enumerate(beats):
         t = b["start"] + b["duration"] / 2
         fp = tmp / f"mid_{i:02d}.jpg"
@@ -1777,7 +1778,8 @@ def main() -> int:
                 "2027-01-01 v16 slogan unification (historical; superseded by v17 beat merge & pacing): master line 「一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。」; tagline 「替你守灶，也教你开小灶，还能随时问答。」; short description adds voice auto-return to previous mode and induction-cooktop support; s01a/s01b/s02a/s09d/s12a visual + VO updated (17 Edge-TTS lines regenerated under run zaoling-microbeats-edge-zf-xiaoxiao-slogan-v16), s09d 5.2s explains automatic return to prior mode plus built-in-mic acoustic barge-in boundary, s12b adjusted 6.0s->5.4s to hold total unchanged; 0 MOTION MIMIC and all 15 real-audio/ambient beats untouched; final film 179.203s / 38,664,870B / SHA-256 7f761ae3c204be7a4940d40720e117b37326e8262b81ff490e0c36e0dd1d4eba.",
                 "2027-01-01 v17 s01b merge + natural pacing (historical; superseded by v18 opening polish): removed duplicate old s02a overview beat (32->31 beats); merged its useful detail into s01b cards; restored natural 5-char action phrasing 「巡检看安全，烹饪管一餐，语音随时问。」 with VO slowed inside 7.6s, card badges 看安全/管一餐/随时问; s02b and later beats unchanged; 0 MOTION MIMIC and all 15 real-audio/ambient beats untouched; final film duration/sha refreshed in metadata.",
                 "2027-01-01 v18 opening polish (historical; superseded by v19 end-card cleanup): s01a/s01b pair optimized with VXO: s01b left headline changed from verbatim card labels to 「三样本事，各管一件事」, card header pill → 「具体分工」, s01b duration 7.6s→4.8s so 3.91s VO ends with 0.8s tail instead of 3.6s dead hold; total timeline 179.4s→176.6s; all later beats shifted earlier by 2.8s intact; 0 MOTION MIMIC and all 15 real-audio/ambient beats untouched.",
-                "2027-01-01 v19 end-card cleanup (current): s12a/s12b brand_outro now hides regular micro header/footer/progress chrome and duplicate footer URL; s12b drops repeated tagline and promotes the CTA card; s12a voice matches s01a master slogan 「一个 Agent，帮你守好厨房。」 (2.57s in 2.9s, no awkward “的 Agent” tail), s12b voice 「GitHub 搜 JaceHo 斜杠 ZaoLing，或直接搜灶灵。」 (4.13s in 4.5s); total timeline 176.6s→175.0s; earlier beats intact; 0 MOTION MIMIC; 15 real-audio beats untouched.",
+                "2027-01-01 v19 end-card cleanup (historical; superseded by v20 slogan refresh): s12a/s12b brand_outro now hides regular micro header/footer/progress chrome and duplicate footer URL; s12b drops repeated tagline and promotes the CTA card; s12a voice matches s01a master slogan 「一个 Agent，帮你守好厨房。」 (2.57s in 2.9s, no awkward “的 Agent” tail), s12b voice 「GitHub 搜 JaceHo 斜杠 ZaoLing，或直接搜灶灵。」 (4.13s in 4.5s); total timeline 176.6s→175.0s; earlier beats intact; 0 MOTION MIMIC; 15 real-audio beats untouched.",
+                "2027-01-01 v20 slogan refresh (current): s01a opening slogan is now 「多功能厨房 Agent / 巡检 · 烹饪 · 语音助理」 with VO 「多功能厨房 Agent，巡检、烹饪、语音助理。」 (4.39s in 4.6s); s12a closing slogan is now 「灶灵，您的家庭厨房智能助理。」 (3.00s in 3.2s, on-screen brand name + 「您的家庭厨房智能助理」) and footnote 「一块松果 CAM · 电磁炉也能用 · 语音问完自动回原模式」; s12b CTA unchanged; total timeline 175.0s→177.1s; VXO re-ingested, 31 beats, 0 MOTION MIMIC, real-audio beats untouched.",
             ],
         }
         META_JSON.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

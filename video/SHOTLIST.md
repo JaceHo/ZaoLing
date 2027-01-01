@@ -1,10 +1,10 @@
-# 《灶灵 ZaoLing》演示视频镜头表（2027-01-01 · 31 拍三个本事版；v19 当前口径见顶部横幅）
+# 《灶灵 ZaoLing》演示视频镜头表（2027-01-01 · 31 拍三个本事版；v20 当前口径见顶部横幅）
 
-> **⚠️ 2027-01-01 v19 片头+片尾收口（当前最新，优先于本文历史内容）**：s02a 总览已合并进 s01b（32→31 拍），s01b 7.6s 内自然短句「巡检看安全，烹饪管一餐，语音随时问」+ 三卡「看安全 / 管一餐 / 随时问」；成片 174.803s / 37,793,721B / SHA-256 `583230cc6dc5e787f093634c73f120f1009434f73f3af9079017855dc0c05ea2` / VXO `L_VXO=0.0911 gate PASS`；其余拍（含 s09d 语音自动回原模式、s12a/s12b 片尾）不变。
+> **⚠️ 2027-01-01 v20 口号刷新（当前最新，优先于本文历史内容）**：片头 s01a 4.6s「多功能厨房 Agent / 巡检 · 烹饪 · 语音助理」+ 副句「安全巡检 · 烹饪教学 · 语音问答」，口播 4.39s；片尾 s12a 3.2s「灶灵，您的家庭厨房智能助理」口播 3.00s；s01b 4.8s、s12b 4.5s 不变；成片 31 拍 / 176.903s / 38,307,423B / SHA-256 `1442f0a5edf8feb3209dde61a5fbdf5c1f74621dfbf841fa160a393a25c55a24` / VXO `L_VXO=0.1006 gate PASS`。
 
 
 > 当前产物：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（**175.9s / 32 拍 / 1920×1080 / 24fps / 37,126,975B / SHA-256 `07cb3b40…`**，2026-12-29 23:59 重渲：s03a–c 真板巡检 `video/shots/02.mp4`；s05a–c 真板警告/真飞书推送/板端确认 `04a_alert_board.mp4 / 04b_phone_push.mp4 / 05.mp4`；s05d 真板语音模式 `03.mp4`（小灵唤醒 + 记忆汇报）；s07b/s07c 真板任务挂起/恢复 `07c_suspend_resume.mp4`（16.0s 拆 2×8.0s）；2026-12-30 对 32 拍 / 175.9s 新主成片（SHA `07cb3b40…`，37,126,975B）重跑 VXO `ingest + loss`（`vxo-loss/1.2`）：`L_VXO=0.0856`、`L_top=0.0554`、`L_bottom=0.1164`、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`；旧 30 拍 / 160.5s 读数 `0.0757` 对应旧 hash `e27204ab…`（`vxo-loss/1.1`），仅作历史记录）；字幕 32 条；接触表 `video/storyboard_showcase_contact_sheet_20261228.png`（6×6）。
-> **当前终稿（v17）**：`video/zaoling_showcase_20261230_final.mp4`（174.803s / 31 拍 / 1920×1080 / 37,793,721B / SHA `583230cc…`）已封版，`review_packet.py --strict` PASS；s02a 总览已并入 s01b；s09a–c 真板原声裁切接入、s09d 真实板端语音界面截图 + 边界卡，**0 拍 `MOTION MIMIC`**；s05 true danger 链（`04a_danger_board.mp4` / `04b_danger_push.mp4` / `05_danger_ack.mp4`）、s03 真板巡检 `02.mp4`、s05d 语音模式 `03.mp4`、s07b/s07c 任务挂起/恢复 `07c_suspend_resume.mp4` 均真板/真机实拍。`hybrid_draft`/旧 175.9s/`07cb3b40…` 为历史快照，不再代表当前终稿。
+> **当前终稿（v20）**：`video/zaoling_showcase_20261230_final.mp4`（176.903s / 31 拍 / 1920×1080 / 38,307,423B / SHA `1442f0a5…`）已封版，`review_packet.py --strict` PASS；s02a 总览已并入 s01b；s09a–c 真板原声裁切接入、s09d 真实板端语音界面截图 + 边界卡，**0 拍 `MOTION MIMIC`**；s05 true danger 链（`04a_danger_board.mp4` / `04b_danger_push.mp4` / `05_danger_ack.mp4`）、s03 真板巡检 `02.mp4`、s05d 语音模式 `03.mp4`、s07b/s07c 任务挂起/恢复 `07c_suspend_resume.mp4` 均真板/真机实拍。`hybrid_draft`/旧 175.9s/`07cb3b40…` 为历史快照，不再代表当前终稿。
 > 历史产物（只作存档）：170s 分镜草稿 `video/zaoling_demo_animatic_draft.mp4`、66s 原声预剪 `video/zaoling_real_footage_preview_draft_20261227.mp4`、`video/shots/01/07/09.mp4`。这三段真实素材仍被 `scripts/ingest_desktop_media.py` 自动检测并接入历史动画草稿 v3；32 拍成片另用 `video/clips/d7_*_20261227.mp4` 与 live 静帧，下表保留自动检测登记。
 
 | 镜号 | 真实素材文件 | 取代 | 状态 |

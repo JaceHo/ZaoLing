@@ -3,10 +3,10 @@
 > 硬数字统一以 [`docs/METRICS.md`](METRICS.md) 为准（`scripts/metrics_report.py` 自动生成）；完整清单见 [`docs/SUBMISSION.md`](SUBMISSION.md)，当前状态总表见 [`docs/SUBMISSION-READINESS-2027-01-01.md`](SUBMISSION-READINESS-2027-01-01.md)。
 
 ## 项目名称
-**灶灵 ZaoLing —— 一个 Agent，帮你守好厨房：安全巡检，烹饪教学，语音问答**
+**灶灵 ZaoLing —— 多功能厨房 Agent，巡检、烹饪、语音助理；您的家庭厨房智能助理**
 
 ## 一句话
-一个 Agent 帮你守好厨房：安全巡检（自动 + 手机多图补拍）盯台面安全，烹饪教学（三源食材池 + 163 道本地菜谱）教做菜，语音问答带当前厨房上下文自由问答、问完自动回到进入前的模式；电磁炉也能用。判定 → 动作 → 验证 → 带图事件写入 SHA-256 哈希链，可回看可复核；看不清或断网报 `unknown` 转人工，不假报 `safe`。
+多功能厨房 Agent，巡检、烹饪、语音助理：安全巡检（自动 + 手机多图补拍）盯台面安全，烹饪教学（三源食材池 + 163 道本地菜谱）教做菜，语音问答带当前厨房上下文自由问答、问完自动回到进入前的模式；电磁炉也能用。判定 → 动作 → 验证 → 带图事件写入 SHA-256 哈希链，可回看可复核；看不清或断网报 `unknown` 转人工，不假报 `safe`。
 
 ## 官方四方向命中
 ① 智能家居/家庭中枢 = 巡检模式正命中；③ 教学/学习助手 = 烹饪模式骨架同构（识别 → 分步 → 问答，语音模式带上下文追问）；② 工作台/巡检、④ 门店/现场接待 = 扩展位预留或未覆盖，不冒充已做（`docs/PITCH.md` §4）。
@@ -20,10 +20,10 @@
 ## 三组硬证据
 - **真实厨房/真板**：板上 MAP 视觉 3/3 成功，p50 **1.29s** / max **1.62s**（含网络，`data/map_latency.json`）；真实厨房静态机位预筛省 VLM 调用 **12→5（58.3%）** 与 **12→3（75.0%）**；断网 MAP → `risk=unknown` + `screen_alert + manual_confirm`，不假报 safe（`data/board_offline_failure.json`）。
 - **评测与边界**：真实厨房 W2 6 场景 72 帧严格采集 READY（`data/board_dynamic_eval_real_kitchen_strict_20261231.json`）；板端 qa VLM `risk_accuracy=0.7083`、`unknown_rate=0`；明火离人 12 帧中 **3 danger / 2 warn / 7 safe 漏报**，不写成通过；板端俯拍沸腾段无可见白汽、人进出 07/10 帧头部马赛克、弱光噪点明显（`docs/EVAL.md`）。省电默认 30/90 参数复测 **212.87s / 2 轮**，预览 fps 3.75→1.93→0.27、CPU 34.83→27.45→17.58%、首帧唤醒 563/621ms；无功率计，不报瓦数。W6 v2 24h soak **RUNNING**（2027-01-01 07:40:36 → 2027-01-02 07:40:36 CST），终态前不写 PASS。
-- **终稿与证据**：`video/zaoling_showcase_20261230_final.mp4`（174.803s / 31 拍 / 1920×1080 / 37,793,721B / SHA-256 `583230cc6dc5e787f093634c73f120f1009434f73f3af9079017855dc0c05ea2`）；`review_packet.py --strict` PASS；audio v7：14 拍真实交互人声（s03a/s04a/s04b/s05a/s05b/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 1 拍真板画面/环境声（s05c）+ 16 拍 Edge-TTS 旁白，零 TTS 桥接/无叠音；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；**0 拍 MOTION MIMIC**（s09a–c 真板原声裁切，s09d 真板语音界面截图 + 边界卡）；VXO `L_VXO=0.0863 / gate=PASS / coverage=0.9955`（技术/结构留档）；s12a/s12b 为居中品牌片尾，含板载同源 App 动态图标 + 唯一 CTA 口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到；审计包 `final/`、`attic/` 仅本地保留（已从 GitHub 移除）。
+- **终稿与证据**：`video/zaoling_showcase_20261230_final.mp4`（176.903s / 31 拍 / 1920×1080 / 38,307,423B / SHA-256 `1442f0a5edf8feb3209dde61a5fbdf5c1f74621dfbf841fa160a393a25c55a24`）；`review_packet.py --strict` PASS；audio v7：14 拍真实交互人声（s03a/s04a/s04b/s05a/s05b/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 1 拍真板画面/环境声（s05c）+ 16 拍 Edge-TTS 旁白，零 TTS 桥接/无叠音；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；**0 拍 MOTION MIMIC**（s09a–c 真板原声裁切，s09d 真板语音界面截图 + 边界卡）；VXO `L_VXO=0.0863 / gate=PASS / coverage=0.9955`（技术/结构留档）；s12a/s12b 为居中品牌片尾，含板载同源 App 动态图标 + 唯一 CTA 口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到；审计包 `final/`、`attic/` 仅本地保留（已从 GitHub 移除）。
 
 ## 撞车结论（历史扫描）
-2026-12-18 对 B站/小红书/GitHub/公开网页扫描「厨房/灶台监控」0 命中；Discord `#showcase` 为盲区待人工复核（`docs/COLLISION-SCAN-2026-12-18.md`）。差异点：一个 Agent 帮你守好厨房（安全巡检 / 烹饪教学 / 语音问答），双模式时序状态机、unknown 不猜、动作验证与哈希链证据。
+2026-12-18 对 B站/小红书/GitHub/公开网页扫描「厨房/灶台监控」0 命中；Discord `#showcase` 为盲区待人工复核（`docs/COLLISION-SCAN-2026-12-18.md`）。差异点：多功能厨房 Agent，巡检、烹饪、语音助理（安全巡检 / 烹饪教学 / 语音问答），双模式时序状态机、unknown 不猜、动作验证与哈希链证据。
 
 ## 提交前最终闸门
 
