@@ -43,7 +43,7 @@ TTS_SERVICE = "http://127.0.0.1:8882"
 TTS_VOICE = "zf_xiaoxiao"
 TTS_SPEED = 1.10
 TTS_MODEL = "zh-CN-XiaoxiaoNeural"
-TTS_RUN_ID = "zaoling-microbeats-edge-zf-xiaoxiao-slogan-v20"
+TTS_RUN_ID = "zaoling-microbeats-edge-zf-xiaoxiao-redesign-v21b"
 TTS_LINES = ROOT / ".vxo" / "tools" / "tts" / "lines_microbeats_zaoling.json"
 TTS_DIR = ROOT / ".vxo" / "tools" / "tts" / TTS_RUN_ID
 VO_LEAD = 0.06
@@ -88,37 +88,44 @@ def V(name: str) -> Path:
 
 
 N_BEATS = 31
-TOTAL_S = 177.1
+TOTAL_S = 178.58
 
 
 # ---------------------------------------------------------------------------
-# Micro-beat specs: 31 beats, 177.1s total (12 scenes + s05d real-board voice/memory + s07b/s07c real task stack).
-# s01a 2.8s + s01b 4.8s: hook <=3s gives identity, then one lively three-jobs overview with no on-screen duplicate copy and no dead pause.
+# Micro-beat specs: 31 beats, 178.58s total (12 scenes + s05d real-board voice/memory + s07b/s07c real task stack).
+# s01a + s01b: full-bleed brand hook (natural spoken benefit line) -> three real-board capability cards with evidence photos.
 # ---------------------------------------------------------------------------
 BEATS = [
     {
-        "id": "s01a", "parent": "s01_hook", "title": "片头 · 多功能厨房 Agent", "duration": 4.6,
-        "role": "hook", "kicker": "HOOK", "accent": ACCENT, "layout": "hook",
-        "headline": "多功能厨房 Agent\n巡检 · 烹饪 · 语音助理", "vo": "多功能厨房 Agent，巡检、烹饪、语音助理。",
-        "tts_text": "多功能厨房 Agent，巡检、烹饪、语音助理",
+        "id": "s01a", "parent": "s01_hook", "title": "片头 · 多功能厨房 Agent", "duration": 4.98,
+        "role": "hook", "kicker": "厨房 Agent", "accent": ACCENT, "layout": "hook_hero",
+        "headline": "多功能厨房 Agent\n巡检 · 烹饪 · 语音助理",
+        "vo": "多功能厨房 Agent，盯火、教做菜、随时搭把手。",
+        "tts_text": "多功能厨房 Agent，盯火、教做菜、随时搭把手",
         "subline": "安全巡检 · 烹饪教学 · 语音问答",
-        "on_screen_text": "多功能厨房 Agent：巡检、烹饪、语音助理；安全巡检，烹饪教学，语音问答",
+        "on_screen_text": "多功能厨房 Agent：巡检、烹饪、语音助理",
         "bg": A("kitchen_hero_nostand_20270101.png"), "images": [A("kitchen_hero_nostand_20270101.png")],
-        "source_label": "真实厨房 · 2026-12-27", "footer": "开场给身份：多功能厨房 Agent，巡检 / 烹饪 / 语音助理；下一拍讲三样本事怎么分工",
-        "mimic": False, "material": "real kitchen still + typography",
-        "takeaway": "灶灵是多功能厨房 Agent：巡检、烹饪、语音助理；三样本事是安全巡检、烹饪教学、语音问答", "notes": "真实厨房静帧 + 两行首屏大标题（多功能厨房 Agent / 巡检 · 烹饪 · 语音助理）+ 副句三个 4 字本事；4.6s 内旁白 4.39s（收尾约 0.6s）",
+        "source_label": "真实厨房 · 2026-12-27",
+        "footer": "开场钩子：身份（多功能厨房 Agent）+ 三样本事的口语利益句「盯火、教做菜、随时搭把手」；下一拍看三样本事怎么分工",
+        "mimic": False, "material": "real kitchen still, edge-to-edge hero treatment + bold editorial typography (no framed card)",
+        "takeaway": "灶灵是多功能厨房 Agent：盯火（安全巡检）、教做菜（烹饪教学）、随时搭把手（语音问答）",
+        "notes": "v21 重设计：真实厨房照全幅右侧 + 左侧暗场渐变 + 超大两行标题「多功能厨房 / Agent」；口播改成自然利益钩子「多功能厨房 Agent，盯火、教做菜、随时搭把手」(4.87s, 4.98s 拍内收尾)，不再念功能清单；去掉副句避免与下一拍卡片重复",
     },
     {
-        "id": "s01b", "parent": "s01_hook", "title": "片头 · 三样本事，各管一件事", "duration": 4.8,
-        "role": "context", "kicker": "三个本事", "accent": ACCENT, "layout": "skills",
-        "headline": "三样本事，\n各管一件事", "vo": "巡检看安全，烹饪管一餐，语音随时问。",
-        "tts_text": "巡检看安全，烹饪管一餐，语音随时问。",
-        "on_screen_text": "三样本事，各管一件事：巡检 看安全 · 烹饪 管一餐 · 语音 随时问",
-        "bg": A("kitchen_hero_nostand_20270101.png"), "images": [A("kitchen_hero_nostand_20270101.png")],
-        "source_label": "真实厨房 + 3 张本事卡", "footer": "左句给分工，右卡给细节：巡检 看安全 / 烹饪 管一餐 / 语音 随时问；语音问完自动回原模式",
-        "mimic": False, "material": "real kitchen still (phone-stand retouched out 2027-01-01) + 3 capability cards with natural 3-char action descriptors; left headline gives the division of labor instead of repeating card labels",
-        "takeaway": "三样本事各管一件事：巡检看安全，烹饪管一餐，语音随时问；语音问完自动回原模式",
-        "notes": "s01b 合并旧 s02a 总览：左标题写「三样本事，各管一件事」不再复述卡片文字；右卡 看安全（自动巡检/手机补拍）、管一餐（食材池/分步教学）、随时问（带上下文/问完自动回原模式）；旁白 3.91s 落在 4.8s 内，留 0.8s 自然收尾不加空停顿",
+        "id": "s01b", "parent": "s01_hook", "title": "片头 · 三样本事，各管一件事", "duration": 5.9,
+        "role": "context", "kicker": "三个本事", "accent": ACCENT, "layout": "skills_rail",
+        "headline": "三样本事，\n各管一件事",
+        "vo": "巡检盯安全，烹饪管一餐；语音随时问，问完就回原模式。",
+        "tts_text": "巡检盯安全，烹饪管一餐；语音随时问，问完就回原模式",
+        "on_screen_text": "三样本事：巡检盯安全 · 烹饪管一餐 · 语音随时问",
+        "bg": A("kitchen_hero_nostand_20270101.png"),
+        "images": [A("board_patrol_safe_20261229.jpg"), A("board_cook_walnut_raw_20270101.jpg"),
+                   A("board_voice_memory_20261229.jpg")],
+        "source_label": "真板实拍 · 巡检 / 烹饪 / 语音",
+        "footer": "三样本事，各管一件事：巡检盯安全 / 烹饪管一餐 / 语音随时问；语音问完自动回原模式，电磁炉也能用",
+        "mimic": False, "material": "3 real board screenshots (patrol safe screen, walnut cooking board, voice memory board) as card evidence photos; no repeated kitchen hero frame",
+        "takeaway": "三样本事各管一件事：巡检盯安全，烹饪管一餐，语音随时问；语音问完自动回原模式，电磁炉也能用",
+        "notes": "v21 重设计：去掉与 s01a 重复的厨房大图，改为三张纵向真板证据卡（巡检安全屏 / 琥珀核桃仁 / 语音记忆界面），每卡有独立色条、编号、动作大字「盯安全 / 管一餐 / 随时问」和两行能力细目；口播 5.69s 落在 5.9s 内，补上「问完就回原模式」",
     },
     {
         "id": "s02b", "parent": "s02_overview", "title": "总览 · 管理台 / 补食材 / 远程运维", "duration": 7.6,
@@ -724,10 +731,114 @@ def draw_bottom_cards(canvas: Image.Image, box: tuple[int, int, int, int], items
         draw_wrapped_lines(d, desc, xx0 + 18, y0 + 86, base.font(18), MUTED, w - 36, 26)
 
 
+def _horizontal_fade(w: int, h: int, x_solid: int, x_zero: int, *, color=(4, 10, 11), max_alpha: int = 255) -> Image.Image:
+    sw = 480
+    strip = Image.new("RGBA", (sw, 1), (0, 0, 0, 0))
+    px = strip.load()
+    for i in range(sw):
+        x = i * w / (sw - 1)
+        if x <= x_solid:
+            a = max_alpha
+        elif x >= x_zero:
+            a = 0
+        else:
+            a = int(round(max_alpha * (1.0 - (x - x_solid) / (x_zero - x_solid))))
+        px[i, 0] = color + (a,)
+    return strip.resize((w, h), Image.BILINEAR)
+
+
+def _vertical_vignette(w: int, h: int, *, top=(0, 195, 230), bottom=(835, 1080, 240), color=(4, 10, 11)) -> Image.Image:
+    sh = 270
+    strip = Image.new("RGBA", (1, sh), (0, 0, 0, 0))
+    px = strip.load()
+    for j in range(sh):
+        y = j * h / (sh - 1)
+        a = 0
+        if top:
+            sy, zy, ma = top
+            if y <= sy:
+                a = max(a, ma)
+            elif y < zy:
+                a = max(a, int(round(ma * (1.0 - (y - sy) / (zy - sy)))))
+        if bottom:
+            zy, sy, ma = bottom
+            if y >= sy:
+                a = max(a, ma)
+            elif y > zy:
+                a = max(a, int(round(ma * ((y - zy) / (sy - zy)))))
+        px[0, j] = color + (a,)
+    return strip.resize((w, h), Image.BILINEAR)
+
+
+def render_hook_hero(canvas: Image.Image, beat: dict) -> None:
+    """v21 full-bleed opening: real kitchen photo on the right, editorial type on the left."""
+    img = Image.open(beat["images"][0]).convert("RGB")
+    photo_box = (420, 0, W, H)
+    canvas.paste(base.cover(img, photo_box[2] - photo_box[0], photo_box[3] - photo_box[1]), (photo_box[0], photo_box[1]))
+    canvas.alpha_composite(_horizontal_fade(W, H, 450, 1380))
+    canvas.alpha_composite(_vertical_vignette(W, H))
+    d = ImageDraw.Draw(canvas)
+    x = 88
+    base.draw_pill(d, x, 232, "厨房里的新帮手", size=22, fg=ACCENT, fill=(8, 30, 29), outline=ACCENT, bold=True)
+    d.text((x - 4, 294), "多功能厨房", font=base.font(124, True), fill=FG)
+    d.text((x - 7, 422), "Agent", font=base.font(152, True), fill=FG)
+    d.rounded_rectangle((x, 614, x + 230, 624), radius=5, fill=ACCENT)
+    d.text((x, 660), "巡检 · 烹饪 · 语音助理", font=base.font(52, True), fill=FG)
+    p1 = base.draw_pill(d, x, 780, "真实厨房实拍", size=19, fg=FG, fill=(8, 18, 20), outline=LINE)
+    base.draw_pill(d, x + p1 + 12, 780, "电磁炉也能用", size=19, fg=COOK, fill=(40, 30, 18), outline=COOK)
+
+
+def render_skills_rail(canvas: Image.Image, beat: dict) -> None:
+    """v21 skills slide: three real-board evidence cards, no repeated kitchen hero."""
+    d = ImageDraw.Draw(canvas)
+    x = 88
+    d.text((x, 222), "三样本事，", font=base.font(88, True), fill=FG)
+    d.text((x, 326), "各管一件事", font=base.font(88, True), fill=FG)
+    d.rounded_rectangle((x, 452, x + 178, 460), radius=4, fill=ACCENT)
+    d.text((x, 492), "盯火 · 教做菜", font=base.font(40, True), fill=FG)
+    d.text((x, 550), "随时搭把手", font=base.font(40, True), fill=FG)
+    d.text((x, 636), "一个 Agent，三件事都替你想着", font=base.font(25), fill=MUTED)
+    base.draw_pill(d, x, 700, "一块松果 CAM · 电磁炉也能用", size=21, fg=AMBER, fill=(38, 29, 17), outline=AMBER, bold=True)
+
+    cards = [
+        ("巡检", "盯安全", "火没关、线太乱，替你盯着",
+         ["自动巡检 · 离厨告警", "手机多图补拍", "看不清会直说，不瞎猜"], AMBER),
+        ("烹饪", "管一餐", "看你有什么，推荐一道菜",
+         ["食材池 · 分步教学", "计时、暂停、继续", "忌口和份量，它记得"], COOK),
+        ("语音", "随时问", "随口问，它接得住",
+         ["带厨房上下文", "问完自动回原模式", "接着刚才的话问"], ACCENT),
+    ]
+    x0, y0, y1, gap, cw = 752, 158, 902, 20, 356
+    for i, (name, action, sub, bullets, col) in enumerate(cards):
+        cx = x0 + i * (cw + gap)
+        base.card(canvas, (cx, y0, cx + cw, y1), fill=(13, 24, 26), outline=col, width=2, radius=24)
+        base.paste_image(canvas, beat["images"][i], (cx + 14, y0 + 16, cx + cw - 14, y0 + 332),
+                         fit="cover", radius=16, pad=2, outline=LINE)
+        d = ImageDraw.Draw(canvas)
+        base.draw_pill(d, cx + 26, y0 + 30, f"0{i + 1} · {name}", size=20, fg=col,
+                       fill=(8, 18, 20), outline=col, bold=True)
+        d.text((cx + 20, y0 + 352), action, font=base.font(62, True), fill=col)
+        d.text((cx + 20, y0 + 436), sub, font=base.font(22), fill=FG)
+        d.line((cx + 20, y0 + 476, cx + cw - 20, y0 + 476), fill=LINE, width=1)
+        by = y0 + 498
+        for line in bullets:
+            d.ellipse((cx + 22, by + 10, cx + 30, by + 18), fill=col)
+            d.text((cx + 42, by), line, font=base.font(22), fill=MUTED)
+            by += 44
+        base.draw_pill(d, cx + 20, y1 - 64, "真实板端画面", size=17, fg=DIM,
+                       fill=(8, 18, 20), outline=LINE)
+
+
 def render_visual(canvas: Image.Image, beat: dict) -> None:
     layout = beat["layout"]
     accent = beat.get("accent", ACCENT)
     mimic_badge = "MOTION MIMIC · 示意补位" if beat.get("mimic") else None
+    if layout == "hook_hero":
+        render_hook_hero(canvas, beat)
+        return
+    if layout == "skills_rail":
+        render_skills_rail(canvas, beat)
+        return
     if layout in ("hook", "outro"):
         img_box = (1010, 146, 1856, 950)
         image_card(canvas, beat["images"][0], img_box, label=beat.get("source_label"), fit="cover", accent=accent)
@@ -1086,11 +1197,16 @@ def render_beat_plate(beat: dict, idx: int, total: int, out_png: Path) -> None:
         canvas = brand_outro_canvas()
     else:
         canvas = base.base_canvas(beat["bg"])
-    if beat["layout"] != "brand_outro":
+    if beat["layout"] == "brand_outro":
+        render_visual(canvas, beat)
+    elif beat["layout"] in ("hook_hero", "skills_rail"):
+        render_visual(canvas, beat)
+        micro_header(canvas, idx, total, beat)
+        micro_footer(canvas, max(0.0, min(1.0, beat.get("start", 0.0) / TOTAL_S)), beat.get("footer", ""))
+    else:
         micro_header(canvas, idx, total, beat)
         draw_left_text(canvas, beat)
-    render_visual(canvas, beat)
-    if beat["layout"] != "brand_outro":
+        render_visual(canvas, beat)
         micro_footer(canvas, max(0.0, min(1.0, beat.get("start", 0.0) / TOTAL_S)), beat.get("footer", ""))
     canvas.convert("RGB").save(out_png, optimize=True)
 

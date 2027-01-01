@@ -2,7 +2,7 @@
   "schema": "zaoling.showcase_slogan_refresh.v1",
   "date": "2027-01-01",
   "version": "v20",
-  "status": "current",
+  "status": "historical",
   "user_feedback": "第一和最后 slide 的 slogan 不好：开头用「多功能厨房 agent，巡检、烹饪、语音助理」；结尾用「灶灵，您的家庭厨房智能助理」。",
   "copy": {
     "opening_headline": "多功能厨房 Agent / 巡检 · 烹饪 · 语音助理",
@@ -63,5 +63,6 @@
       "coverage": 0.9955
     }
   },
-  "notes": "开头/结尾 slogan 换新；s01b/s12b 内容与时长不变；全片 31 拍、0 拍 MOTION MIMIC、真实原声拍未改；总时长 176.903s (<3min)。品牌主句同步写入 kitchen/brand.py、README、PITCH、BRAND、THREE-MODES 与投稿材料。"
+  "notes": "开头/结尾 slogan 换新；s01b/s12b 内容与时长不变；全片 31 拍、0 拍 MOTION MIMIC、真实原声拍未改；总时长 176.903s (<3min)。品牌主句同步写入 kitchen/brand.py、README、PITCH、BRAND、THREE-MODES 与投稿材料。",
+  "superseded_by": "v21 opening redesign (2027-01-01; 178.383s)"
 }

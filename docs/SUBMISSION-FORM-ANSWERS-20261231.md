@@ -2,7 +2,7 @@
 
 > 问卷：<https://modelbest.feishu.cn/share/base/form/shrcnmHMTNWMrPKwNVX6mgv4F2b>
 > 用法：直接复制「推荐答案」列；标注 **【你填】** 的字段、官方传播选项和授权书必须本人确认，Agent 不代填、不代选。
-> 终稿（v16 三本事 4 字对齐 + 语音自动返回版）：`video/zaoling_showcase_20261230_final.mp4`（176.903s / 31 拍 / 1080p / 38,307,423B / SHA-256 `1442f0a5edf8feb3209dde61a5fbdf5c1f74621dfbf841fa160a393a25c55a24`）；audio v7：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 16 拍 Edge-TTS 旁白，零 TTS 桥接，0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；-14.6 LUFS / -1.9 dBTP；s09a–c 真板原声、s09d 真板语音界面截图 + 边界卡；s12a/s12b 为居中品牌片尾，含板载同源 App 动态图标 + 唯一 CTA 口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到。
+> 终稿（v21 开头两拍重设计版）：`video/zaoling_showcase_20261230_final.mp4`（178.383s / 31 拍 / 1080p / 39,518,197B / SHA-256 `9e6ea366b5672cc536f03e6a8dda5297d09d9a33212e20f673219eb4e13ec940`；s01a 4.98s 真实厨房全幅钩子「多功能厨房 Agent，盯火、教做菜、随时搭把手。」+ s01b 5.9s「三样本事，各管一件事」三张真板证据卡「巡检盯安全，烹饪管一餐；语音随时问，问完就回原模式。」；片尾 s12a/s12b 不变）；audio v7：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 16 拍 Edge-TTS 旁白，零 TTS 桥接，0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；-14.5 LUFS / -2.1 dBTP；s09a–c 真板原声、s09d 真板语音界面截图 + 边界卡；VXO 显式主蓝图 `L_VXO=0.0824 / healthy / gate=PASS`。
 > 当前状态总表：`docs/SUBMISSION-READINESS-2027-01-01.md`；提交清单：`docs/SUBMISSION.md`；硬数字：`docs/METRICS.md`。
 
 ## 1. 问卷字段与推荐答案
@@ -28,7 +28,7 @@
 | **希望获得哪些支持** | 【建议选：`官方传播`、`产品化或商业化对接`；可加 `内容优化`】 |
 | **对我们的模型或者社区有什么建议** | `建议松果 CAM 官方补一路可用的本地声学打断/回声消除参考实现，并开放板端电池电流/功率采样接口；这样“真实厨房 + 24h 省电”的评测社区可以直接复现。` |
 | **是否已阅读并同意《火种计划个人信息处理授权书》** | 【你本人阅读后选：`已阅读并同意`】 |
-| **演示视频 / 截图（必传附件）** | 上传 `video/zaoling_showcase_20261230_final.mp4`（v16：176.903s / 1080p / 31 拍 / 主句「多功能厨房 Agent，巡检、烹饪、语音助理。安全巡检，烹饪教学，语音问答。灶灵，您的家庭厨房智能助理。」/ audio v7 隐私修复：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c 用户确认语音已移除） / 0 拍 MOTION MIMIC / SHA-256 `1442f0a5…`）；可另附 `assets/demo/w2_strict_20261231_sheet.jpg` 作为截图。 |
+| **演示视频 / 截图（必传附件）** | 上传 `video/zaoling_showcase_20261230_final.mp4`（v21：178.383s / 1080p / 31 拍 / 开头「多功能厨房 Agent，盯火、教做菜、随时搭把手。」+「三样本事，各管一件事」三张真板证据卡 / 片尾「灶灵，您的家庭厨房智能助理。」/ audio v7：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c 用户确认语音已移除） / 0 拍 MOTION MIMIC / SHA-256 `9e6ea366…`）；可另附 `assets/demo/w2_strict_20261231_sheet.jpg` 作为截图。 |
 | **演示视频 / 截图 2（可选附件）** | 可传 `assets/demo/w2_strict_20261231_sheet.jpg`；`09_manual_patrol_merge.mp4` 已接入终稿 s04b，无需单列。 |
 | **作品链接（第二栏）** | `https://github.com/JaceHo/ZaoLing/blob/main/docs/JUDGE-QUICKSTART.md`（评委一页纸）或 `https://github.com/JaceHo/ZaoLing/blob/main/docs/REVIEW-PACKET.md`（证据包） |
 
