@@ -15,13 +15,13 @@
   },
   "output": {
     "path": "video/shots/05_danger_ack.mp4",
-    "sha256": "eeeac0fdb670e155aa903dd501ec922af0d11f55cc8fa5017178501b0d296053",
+    "sha256": "5d816056dcb9af6b67d26e90931d486446366ae1b7119254b738ef14f31ce1e0",
     "duration_s": 22.0,
     "resolution": "1920x1080",
     "fps": 30,
-    "size_bytes": 6120000,
+    "size_bytes": 6366576,
     "video_filter": "crop=500:380:25:0,deshake=rx=16:ry=16:edge=mirror:blocksize=16:contrast=125:search=exhaustive,scale=1920:1080:flags=lanczos:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0a1416,hqdn3d=1.1:1.1:2.2:2.2,unsharp=5:5:0.35:5:5:0.0,fps=30",
-    "audio_filter": "aresample=48000,highpass=f=80,afftdn=nr=14:nf=-40:tn=1,asetrate=48000*1.12,atempo=0.892857,loudnorm=I=-20:TP=-2:LRA=11"
+    "audio_filter": "speaker-aware 2027-01-01 rebuild from raw source 88–110s: user ack segment (3.7–5.2s) highpass/afftdn/loudnorm + asetrate 48000*1.12/atempo 0.892857; ambient and board reply kept at original pitch (gain-only processing); video stream unchanged"
   },
   "observed": {
     "source_ui": [
@@ -39,12 +39,20 @@
   "privacy": {
     "human_voice_anonymized": true,
     "audio_pitch_shift": 1.12,
-    "hand_or_face_visible": false
+    "hand_or_face_visible": false,
+    "user_voice_only": true,
+    "board_reply_shift": 1.0
   },
   "why_not_wired": [],
   "stills": [
     "assets/demo/board_danger_ack_voice_20261230.jpg"
   ],
   "next": "已接入终稿；重跑 review_packet.py --strict",
-  "wired": "05_danger_ack.mp4"
+  "wired": "05_danger_ack.mp4",
+  "speaker_split_revision_20270101": {
+    "old_sha256": "eeeac0fdb670e155aa903dd501ec922af0d11f55cc8fa5017178501b0d296053",
+    "new_sha256": "5d816056dcb9af6b67d26e90931d486446366ae1b7119254b738ef14f31ce1e0",
+    "reason": "restore ambient/board reply to original pitch while keeping user ack anonymized 1.12x",
+    "record": "data/audio_speaker_split_revision_20270101.json"
+  }
 }

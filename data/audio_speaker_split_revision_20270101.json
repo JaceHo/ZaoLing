@@ -1,0 +1,186 @@
+{
+  "schema": "zaoling.audio_speaker_split_revision.v1",
+  "date": "2027-01-01",
+  "reason": "Audio v2 (08:10) accidentally applied the extra 1.08x user-voice shift to whole real-audio beats, on top of source shots whose entire track had been shifted 1.12x; ZaoLing app/board replies thus reached ~1.21x cumulative pitch/formant shift. User ruled: only the user's own voice is anonymized; ZaoLing / board replies must stay at original voice.",
+  "fix": {
+    "scope": "speaker-aware: rebuild 03 / 07c_suspend_resume / 05_danger_ack source shots so only user-voice segments are 1.12x; ZaoLing board replies keep original pitch/formant; in final beat mix only user-voice segments receive the extra 1.08x (cumulative ~1.21x); app/ambient segments use extra_shift=1.0; beat loudnorm changes gain only.",
+    "script": "scripts/build_showcase_film_microbeats.py",
+    "source_shot_rebuild_script": "/tmp/zaoling_audio_v3_work/build_fixed_shots.py",
+    "source_shots": {
+      "video/shots/03.mp4": {
+        "old_sha256": "4fe856fc92332649e83f8c4ea9e52aae5665633505513098fa013549ea5697e2",
+        "new_sha256": "d90b9d430572166dcb66e0f3ba83525ff1dea8519b42562fb2aab511a1f17638",
+        "size_bytes": 17177785,
+        "segments": "user 0–4.9s + 21.5–24.0s: 1.12x; ZaoLing answer 4.9–21.5s: 1.0x",
+        "video_stream": "unchanged packet-for-packet (video md5 f80f7126bdf2c753831f1fa7d2bc1461)"
+      },
+      "video/shots/07c_suspend_resume.mp4": {
+        "old_sha256": "eb1ed6c58e1d162141953b4c72da003e368c27bc3e3c4662d00ebad7e8664563",
+        "new_sha256": "66d4ccfa1430dd83d0c20d9f19875844874180a42d51c9483165a8246dcec255",
+        "size_bytes": 10586297,
+        "segments": "user 0–1.25s + 8.0–9.4s: 1.12x; board replies 1.25–8.0s + 9.4–16.0s: 1.0x",
+        "video_stream": "unchanged packet-for-packet (video md5 04aa6ba882f34f6b9d948c66762b887a)"
+      },
+      "video/shots/05_danger_ack.mp4": {
+        "old_sha256": "eeeac0fdb670e155aa903dd501ec922af0d11f55cc8fa5017178501b0d296053",
+        "new_sha256": "5d816056dcb9af6b67d26e90931d486446366ae1b7119254b738ef14f31ce1e0",
+        "size_bytes": 6366576,
+        "segments": "rebuilt from raw Desktop source 88–110s; user ack 3.7–5.2s: 1.12x; ambient + board reply: 1.0x; beat s05c uses user ack 3.7–5.2s + green-frame ambient 7.0–11.8s",
+        "video_stream": "unchanged packet-for-packet (video md5 7fe6aee5ebb3f7abb94554770962396e)"
+      }
+    }
+  },
+  "final_video": {
+    "path": "video/zaoling_showcase_20261230_final.mp4",
+    "sha256": "30f7981b69ed72e3875f6029767751abf51fcc78e91c3274207a1a685f872e25",
+    "size_bytes": 35324883,
+    "duration_s": 175.875,
+    "frames": 4221,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "lufs": -14.24,
+    "true_peak_dbtp": -1.17,
+    "supersedes": {
+      "sha256": "58fa7665d506e9d49d5bb069e93875ec94f0167cb45499d1ff10fa12d5c98a55",
+      "size_bytes": 35313577,
+      "duration_s": 175.794
+    },
+    "same_timeline": "32 beats / picture timeline unchanged; only real-audio beat audio rebuilt (container duration 175.875s, +0.081s vs old audio mux; still under 180s; final SRT cue unchanged 170.560–175.336s)"
+  },
+  "beat_audio_parts": {
+    "policy": "speaker-aware segments recorded in data/showcase_film_20261228.json; only speaker=user has extra_shift 1.08 (cumulative 1.21x); speaker=zaoling_app/ambient has extra_shift 1.0",
+    "s05c": [
+      {
+        "speaker": "user",
+        "source_range_s": [
+          3.7,
+          5.2
+        ],
+        "vox_extra_shift": 1.08,
+        "cumulative": 1.21
+      },
+      {
+        "speaker": "ambient",
+        "source_range_s": [
+          7.0,
+          11.8
+        ],
+        "vox_extra_shift": 1.0,
+        "cumulative": 1.0
+      }
+    ],
+    "s05d": [
+      {
+        "speaker": "zaoling_app",
+        "source_range_s": [
+          16.5,
+          21.5
+        ],
+        "vox_extra_shift": 1.0,
+        "cumulative": 1.0
+      },
+      {
+        "speaker": "user",
+        "source_range_s": [
+          21.5,
+          23.9
+        ],
+        "vox_extra_shift": 1.08,
+        "cumulative": 1.21
+      }
+    ],
+    "s07b": [
+      {
+        "speaker": "user",
+        "source_range_s": [
+          0.0,
+          1.25
+        ],
+        "vox_extra_shift": 1.08,
+        "cumulative": 1.21
+      },
+      {
+        "speaker": "zaoling_app",
+        "source_range_s": [
+          1.25,
+          8.0
+        ],
+        "vox_extra_shift": 1.0,
+        "cumulative": 1.0
+      }
+    ],
+    "s07c": [
+      {
+        "speaker": "user",
+        "source_range_s": [
+          8.0,
+          9.4
+        ],
+        "vox_extra_shift": 1.08,
+        "cumulative": 1.21
+      },
+      {
+        "speaker": "zaoling_app",
+        "source_range_s": [
+          9.4,
+          16.0
+        ],
+        "vox_extra_shift": 1.0,
+        "cumulative": 1.0
+      }
+    ]
+  },
+  "verification": {
+    "pitch_check": {
+      "method": "Welch spectral peak comparison, old final (whole-beat extra 1.08x -> app at ~1.21x) vs new final (app at 1.0x), 800–4000 Hz; plus source-shot comparison against pre-anonymization backup",
+      "app_harmonic_ratio_old_over_new": {
+        "s05d_app": {
+          "old_peak_hz": 2097.7,
+          "new_peak_hz": 1734.4,
+          "ratio": 1.209
+        },
+        "s07b_app": {
+          "old_peak_hz": 2828.1,
+          "new_peak_hz": 2335.9,
+          "ratio": 1.211
+        },
+        "s07c_app": {
+          "old_peak_hz": 2476.6,
+          "new_peak_hz": 2046.9,
+          "ratio": 1.21
+        }
+      },
+      "user_harmonic_ratio_old_over_new": "~1.0 (user voice unchanged between old/new: both cumulative ~1.21x)",
+      "source_shot_03_board_check": "new shot 03 board 18–21s spectral peaks (2156.2 Hz etc.) match the pre-anonymization backup exactly; old shot peaks were ~1.12x higher (2406.2 Hz)",
+      "rms_db_old_new": {
+        "s05d_app": [
+          -18.9,
+          -18.7
+        ],
+        "s07b_app": [
+          -21.3,
+          -21.0
+        ],
+        "s07c_app": [
+          -19.4,
+          -19.5
+        ],
+        "note": "level essentially unchanged by pitch restoration; loudnorm gain only"
+      }
+    },
+    "asr_qc_new_final": {
+      "tool": "whisper.cpp ggml-base.bin, zh",
+      "s05c_54.7_61.0": "謝忍在床! (confirmation speech audible; machine misrecognition)",
+      "s05d_61.0_68.4": "今天家裡切整場 / 不過做台電線有點亂 / 記得收拾一下喔 / 好的 謝謝你 (ZaoLing reply + user thanks audible)",
+      "s07b_91.4_99.4": "再停一下 / 真版立即掛起原步驟 (user + TTS bridge); isolated app window 95.4–99.3s (+12dB): 好 先大起给你吵下人 / 第五分之一 (board reply audible, homophones expected)",
+      "s07c_99.4_107.4": "回来继续 原步骤和继续继续走 (user + TTS bridge); isolated app window 102.6–107.3s (+12dB): 本部即使按现在重新击10分钟 (board reply audible, homophones expected)"
+    }
+  },
+  "gates": {
+    "vxo": "L_VXO=0.0782 / L_top=0.0540 / L_bottom=0.1024 / grade=healthy / gate=PASS / coverage=0.9955 / E1-measured (re-run ingest+loss+export on new final 30f7981b...)",
+    "review_packet": "PASS tests=2312 pending=0 fail=0",
+    "claims_lint": "PASS 19 files / 0 violations",
+    "pytest": "2241 passed / 71 skipped / 0 failed (200.75s)",
+    "submission_link_check": "PASS (19 docs / 38 local links / 8 external URLs / 0 broken)"
+  }
+}

@@ -43,7 +43,8 @@ TTS_RUN_ID = "zaoling-microbeats-edge-zf-xiaoxiao-audiov2"
 TTS_LINES = ROOT / ".vxo" / "tools" / "tts" / "lines_microbeats_zaoling.json"
 TTS_DIR = ROOT / ".vxo" / "tools" / "tts" / TTS_RUN_ID
 VO_LEAD = 0.06
-REAL_AUDIO_EXTRA_SHIFT = 1.08  # processed clips are already 1.12x; cumulative pitch/formant shift ~1.21x
+REAL_AUDIO_EXTRA_SHIFT = 1.08  # user-voice parts: shot audio already 1.12x; cumulative pitch/formant shift ~1.21x
+APP_VOICE_SHIFT = 1.0  # ZaoLing app/board replies stay original pitch/formant (no anonymization)
 REAL_AUDIO_TARGET_LUFS = -18.0
 BRAND_LOGO_GIF = base.BRAND / "zaoling-icon-animated.gif"
 BRAND_LOGO_LOOP_FPS = 25  # GIF: 60 frames x 40ms = 2.4s, exported from board_app/icon.json
@@ -241,30 +242,38 @@ BEATS = [
     {
         "id": "s05c", "parent": "s05_patrol_loop", "title": "巡检闭环 · 设备旁语音确认，手机远程确认未上线", "duration": 6.3,
         "role": "proof", "kicker": "巡检 · 闭环", "accent": ACCENT, "layout": "board_video_bottom",
-        "headline": "设备旁语音「确认在场」\n90 秒内降级", "vo": "设备旁语音确认 → 已确认在场（90 秒内有效）；手机远程确认未上线。（原声，已匿名化）", "tts_text": None,
+        "headline": "设备旁语音「确认在场」\n90 秒内降级", "vo": "设备旁语音确认 → 已确认在场（90 秒内有效）；手机远程确认未上线。（用户语音已匿名化；本拍无小灵语音回答）", "tts_text": None,
         "on_screen_text": "设备旁语音确认在场 → 90s 内降级",
         "bg": A("board_danger_ack_voice_20261230.jpg"), "images": [A("board_danger_ack_voice_20261230.jpg")],
         "video": V("05_danger_ack.mp4"), "video_start": 0.0, "video_segments": [[3.7, 5.2], [7.0, 11.8]], "real_audio": True,
+        "audio_parts": [
+            {"start": 3.7, "end": 5.2, "extra_shift": REAL_AUDIO_EXTRA_SHIFT, "speaker": "user"},
+            {"start": 7.0, "end": 11.8, "extra_shift": 1.0, "speaker": "ambient"},
+        ],
         "subline": "真板实拍原声：danger 红屏 → 语音确认在场 → 已确认在场（90s 内有效）",
         "sidecards": [("板端语音确认", "说「确认在场」→ 90s 内降级", ACCENT), ("手机远程确认", "规划中 · 未上线", AMBER), ("手机 /control", "仅远程查看与控制", BLUE)],
         "source_label": "真板巡检屏实拍原声 · 2026-12-30",
-        "footer": "真板实拍原声：danger 红屏下语音确认在场 → 已确认在场（90s 内有效）；手机远程确认未上线；对话人声已匿名化处理",
-        "mimic": False, "material": "real board danger→voice ack clip with anonymized real audio (2026-12-30, board audit feedback.source=voice; danger red screen → 已确认在场 green; cumulative pitch/formant shift ~1.21x)",
-        "takeaway": "设备旁语音确认 90s 内降级；手机远程确认未上线", "notes": "05_danger_ack.mp4 取 3.7–5.2s（匿名化语音确认）+ 7.0–11.8s（绿框 已确认在场 90s 内有效），跳过 5.2–7.0s 无声等待，共 6.3s；原声在已 1.12x 片段上再做 1.08x 音高/共振峰处理",
+        "footer": "真板实拍原声：danger 红屏下用户说「确认在场」→ 已确认在场（90s 内有效）；手机远程确认未上线；用户语音已匿名化处理",
+        "mimic": False, "material": "real board danger→voice ack clip (2026-12-30, board audit feedback.source=voice; danger red screen → 已确认在场 green); only the user voice-ack segment is pitch/formant anonymized (cumulative ~1.21x); green-screen segment is ambient only, no app voice",
+        "takeaway": "设备旁语音确认 90s 内降级；手机远程确认未上线", "notes": "05_danger_ack.mp4 取 3.7–5.2s（用户语音确认，按源片 1.12x 再追加 1.08x，累计 ~1.21x）+ 7.0–11.8s（绿框 已确认在场 90s 内有效，仅环境声，不做额外变调），跳过 5.2–7.0s 无声等待，共 6.3s",
     },
     {
         "id": "s05d", "parent": "s05_voice_report", "title": "语音 · 小灵唤醒 + 记忆汇报（真板实拍）", "duration": 7.4,
         "role": "proof", "kicker": "语音 · 记忆", "accent": ACCENT, "layout": "board_video_bottom",
-        "headline": "小灵唤醒\n→ 厨房语音汇报", "vo": "灶灵：今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦。用户：好的，谢谢你。（原声，已匿名化）", "tts_text": None,
+        "headline": "小灵唤醒\n→ 厨房语音汇报", "vo": "灶灵：今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦。用户：好的，谢谢你。（小灵回答保留原声；用户语音已匿名化）", "tts_text": None,
         "on_screen_text": "小灵唤醒 → 今天厨房怎么样 → 家里一切正常，灶台电线有点乱",
         "bg": A("board_voice_memory_20261229.jpg"), "images": [A("board_voice_memory_20261229.jpg")],
         "video": V("03.mp4"), "video_start": 16.5, "real_audio": True,
-        "subline": "真板实拍原声：灶灵语音回答（含最近话题）",
+        "audio_parts": [
+            {"start": 16.5, "end": 21.5, "extra_shift": APP_VOICE_SHIFT, "speaker": "zaoling_app"},
+            {"start": 21.5, "end": 23.9, "extra_shift": REAL_AUDIO_EXTRA_SHIFT, "speaker": "user"},
+        ],
+        "subline": "真板实拍原声：小灵回答保留原声；用户致谢已匿名化",
         "sidecards": [("小灵唤醒", "语音模式 · 真板实拍", ACCENT), ("问厨房怎么样", "自由问答 · 带当前上下文", BLUE), ("记忆 / 上下文", "最近话题 · 食材 16 样", AMBER)],
         "source_label": "真板语音模式实拍原声 · 2026-12-29",
-        "footer": "真板实拍原声：灶灵回答「今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦」；用户「好的，谢谢你」；最近话题：食材 16 样；对话人声已匿名化处理",
-        "mimic": False, "material": "real board voice mode clip with anonymized real audio (2026-12-29, answer + recent-topic memory + user thanks; cumulative pitch/formant shift ~1.21x) + status cards",
-        "takeaway": "小灵唤醒后语音汇报厨房状态，并带最近话题上下文", "notes": "03.mp4 取 16.5–23.9s：保留匿名化真板回答与用户「好的，谢谢你」原声；不再用 TTS 覆盖",
+        "footer": "真板实拍原声：小灵回答「今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦」保留原声；用户「好的，谢谢你」已匿名化；最近话题：食材 16 样",
+        "mimic": False, "material": "real board voice mode clip (2026-12-29, answer + recent-topic memory + user thanks) + status cards; ZaoLing app answer kept at original pitch/formant (no shift); only the user thanks segment is pitch/formant anonymized (cumulative ~1.21x)",
+        "takeaway": "小灵唤醒后语音汇报厨房状态，并带最近话题上下文", "notes": "03.mp4 取 16.5–23.9s：16.5–21.5s 小灵回答保留原声不变调；21.5–23.9s 用户「好的，谢谢你」按源片 1.12x 再追加 1.08x（累计 ~1.21x）；不再用 TTS 覆盖",
     },
     {
         "id": "s06a", "parent": "s06_cook_pool", "title": "烹饪 · 三源汇成食材池", "duration": 7.3,
@@ -305,30 +314,38 @@ BEATS = [
     {
         "id": "s07b", "parent": "s07_cook_teach", "title": "烹饪 · 先停一下，真板立即挂起原步骤", "duration": 8.0,
         "role": "complication", "kicker": "烹饪 · 任务栈", "accent": AMBER, "layout": "board_video_bottom",
-        "headline": "先停一下 →\n真板挂起原步骤", "vo": "用户：先停一下 → 灶灵：已挂起玉米炒虾仁第 1/5 步。（原声，已匿名化）", "tts_text": "真板立即挂起原步骤。", "vo_start": 1.15, "vo_max_dur": 2.75,
+        "headline": "先停一下 →\n真板挂起原步骤", "vo": "用户：先停一下 → 灶灵：已挂起玉米炒虾仁第 1/5 步。（用户语音已匿名化；小灵回答保留原声）", "tts_text": "真板立即挂起原步骤。", "vo_start": 1.15, "vo_max_dur": 2.75,
         "on_screen_text": "先停一下 → 挂起；保留玉米炒虾仁第 1/5 步",
         "bg": A("board_suspend_20261229.jpg"), "images": [A("board_suspend_20261229.jpg")],
         "video": V("07c_suspend_resume.mp4"), "video_start": 0.0, "real_audio": True,
-        "subline": "真板实拍原声：真人说先停一下 → 顶部 ⏸ 挂起 1 项 · 回来继续",
+        "audio_parts": [
+            {"start": 0.0, "end": 1.25, "extra_shift": REAL_AUDIO_EXTRA_SHIFT, "speaker": "user"},
+            {"start": 1.25, "end": 8.0, "extra_shift": APP_VOICE_SHIFT, "speaker": "zaoling_app"},
+        ],
+        "subline": "真板实拍原声：真人说先停一下 → 顶部 ⏸ 挂起 1 项 · 回来继续；小灵应答保留原声",
         "sidecards": [("先停一下", "真人语音 → 立即挂起", AMBER), ("⏸ 挂起 1 项", "玉米炒虾仁 · 第 1/5 步", AMBER), ("回来继续", "任务栈保留原步骤", ACCENT)],
         "source_label": "真板实拍原声 · 任务挂起 · 2026-12-29",
-        "footer": "真板实拍原声 2026-12-29：真人说先停一下 → 顶部 ⏸ 挂起 1 项 · 回来继续；保留玉米炒虾仁第 1/5 步；对话人声已匿名化处理",
-        "mimic": False, "material": "real board task-suspend clip with anonymized real audio (2026-12-29, human voice 先停一下 + board reply + suspended badge/step retained; cumulative pitch/formant shift ~1.21x)",
-        "takeaway": "真板实拍任务挂起：保留原步骤与任务栈", "notes": "07c_suspend_resume.mp4 前 8.0s：保留匿名化真人「先停一下」+ 板端应答原声；短旁白在 1.15s 插入",
+        "footer": "真板实拍原声 2026-12-29：真人说先停一下（已匿名化）→ 顶部 ⏸ 挂起 1 项 · 回来继续；小灵应答保留原声；保留玉米炒虾仁第 1/5 步",
+        "mimic": False, "material": "real board task-suspend clip (2026-12-29, human voice 先停一下 + board reply + suspended badge/step retained); user command only is pitch/formant anonymized (~1.21x cumulative); ZaoLing board reply kept at original pitch/formant",
+        "takeaway": "真板实拍任务挂起：保留原步骤与任务栈", "notes": "07c_suspend_resume.mp4 前 8.0s：0–1.25s 真人「先停一下」匿名化（源片 1.12x + 1.08x，累计 ~1.21x）；1.25–8.0s 含小灵应答，保留原声不变调；短旁白在 1.15s 插入",
     },
     {
         "id": "s07c", "parent": "s07_cook_teach", "title": "烹饪 · 回来继续，原步骤和计时接着走", "duration": 8.0,
         "role": "payoff", "kicker": "烹饪 · 任务栈", "accent": ACCENT, "layout": "board_video_bottom",
-        "headline": "回来继续 →\n原步骤和计时接着走", "vo": "用户：回来继续 → 恢复第 1/5 步，计时 10:00 → 9:41。（原声，已匿名化）", "tts_text": "原步骤和计时接着走。", "vo_start": 1.15, "vo_max_dur": 3.15,
+        "headline": "回来继续 →\n原步骤和计时接着走", "vo": "用户：回来继续 → 恢复第 1/5 步，计时 10:00 → 9:41。（用户语音已匿名化；小灵回答保留原声）", "tts_text": "原步骤和计时接着走。", "vo_start": 1.15, "vo_max_dur": 3.15,
         "on_screen_text": "回来继续 → 第 1/5 步 · 计时 10:00",
         "bg": A("board_resumed_20261229.jpg"), "images": [A("board_resumed_20261229.jpg")],
         "video": V("07c_suspend_resume.mp4"), "video_start": 8.0, "real_audio": True,
-        "subline": "真板实拍原声：已恢复挂起任务 · 玉米炒虾仁 第 1/5 步 · 计时重新 10:00",
+        "audio_parts": [
+            {"start": 8.0, "end": 9.4, "extra_shift": REAL_AUDIO_EXTRA_SHIFT, "speaker": "user"},
+            {"start": 9.4, "end": 16.0, "extra_shift": APP_VOICE_SHIFT, "speaker": "zaoling_app"},
+        ],
+        "subline": "真板实拍原声：已恢复挂起任务 · 玉米炒虾仁 第 1/5 步 · 计时重新 10:00；小灵应答保留原声",
         "sidecards": [("回来继续", "真人语音 → 立即恢复", ACCENT), ("第 1/5 步", "玉米炒虾仁 · 不丢进度", COOK), ("计时 10:00", "重计 10 分钟 → 9:41 继续走", AMBER)],
         "source_label": "真板实拍原声 · 任务恢复 · 2026-12-29",
-        "footer": "真板实拍原声 2026-12-29：说回来继续 → 自动恢复第 1/5 步；计时按现在重计 10 分钟（随后 9:41 继续倒数）；对话人声已匿名化处理",
-        "mimic": False, "material": "real board task-resume clip with anonymized real audio (2026-12-29, human voice 回来继续 + board reply + restored step 1/5 and restarted timer 10:00 → 9:41; cumulative pitch/formant shift ~1.21x)",
-        "takeaway": "真板实拍任务恢复：回到原步骤，计时重新走", "notes": "07c_suspend_resume.mp4 后 8.0s：保留匿名化真人「回来继续」+ 板端应答原声；短旁白在 1.15s 插入",
+        "footer": "真板实拍原声 2026-12-29：用户说回来继续（已匿名化）→ 自动恢复第 1/5 步；小灵应答保留原声；计时按现在重计 10 分钟（随后 9:41 继续倒数）",
+        "mimic": False, "material": "real board task-resume clip (2026-12-29, human voice 回来继续 + board reply + restored step 1/5 and restarted timer 10:00 → 9:41); user command only is pitch/formant anonymized (~1.21x cumulative); ZaoLing board reply kept at original pitch/formant",
+        "takeaway": "真板实拍任务恢复：回到原步骤，计时重新走", "notes": "07c_suspend_resume.mp4 后 8.0s：8.0–9.4s 真人「回来继续」匿名化（源片 1.12x + 1.08x，累计 ~1.21x）；9.4–16.0s 含小灵应答，保留原声不变调；短旁白在 1.15s 插入",
     },
     {
         "id": "s08a", "parent": "s08_cook_home", "title": "烹饪 · 家庭档案 / 忌口 / 份量", "duration": 5.2,
@@ -1114,34 +1131,62 @@ def build_trimmed_clip(clip: Path, segments: list[list[float]], out: Path) -> No
 
 
 def extract_real_beat_audio(clip: Path, start: float, dur: float, out_wav: Path,
-                           *, segments: list[list[float]] | None = None) -> None:
-    """Extract real clip audio and apply a second pitch/formant anonymization pass.
+                           *, segments: list[list[float]] | None = None,
+                           parts: list[dict] | None = None) -> None:
+    """Mix speaker-aware real clip audio for one beat.
 
-    Processed shot clips already carry 1.12x pitch/formant shift; applying
-    1.08x here yields a cumulative ~1.21x shift (duration preserved, no raw
-    voice enters the final mix). Denoise + loudnorm to -18 LUFS per beat.
-    Optional ``segments`` joins source ranges (e.g. s05c voice ack + green UI).
+    Source shots were rebuilt speaker-aware: user-voice segments carry one
+    1.12x pitch/formant anonymization pass; ZaoLing app/board reply segments
+    keep original pitch/formant. Here only ``speaker == "user"`` parts get the
+    extra 1.08x pass (cumulative ~1.21x); app/ambient parts use extra_shift=1.0
+    and are only resampled/level-matched. Beat-level loudnorm changes gain
+    only, never pitch. Parts are concatenated in timeline order; their
+    durations must sum to the beat duration.
     """
-    shift = REAL_AUDIO_EXTRA_SHIFT
-    tempo = 1.0 / shift
-    tail = (
-        f"highpass=f=80,afftdn=nr=14:nf=-40:tn=1,"
-        f"asetrate=48000*{shift:.4f},atempo={tempo:.6f},"
-        f"loudnorm=I={REAL_AUDIO_TARGET_LUFS}:TP=-2:LRA=11,aresample=48000,"
-        f"apad=whole_dur={dur:.3f},atrim=0:{dur:.3f},"
-        f"afade=t=in:st=0:d=0.03,afade=t=out:st={max(0.0, dur - 0.05):.3f}:d=0.05[aout]"
-    )
-    if segments:
-        k = len(segments)
-        seg_parts = [f"[0:a]atrim=start={float(st):.3f}:end={float(en):.3f},asetpts=PTS-STARTPTS[a{i}]"
-                     for i, (st, en) in enumerate(segments)]
-        fc = (";".join(seg_parts) + ";" + "".join(f"[a{i}]" for i in range(k)) +
-              f"concat=n={k}:v=0:a=1,aresample=48000,{tail}")
-    else:
-        fc = f"[0:a]aresample=48000,atrim=start={start:.3f}:duration={dur:.3f},asetpts=PTS-STARTPTS,{tail}"
+    if not parts:
+        raise RuntimeError("real_audio beat requires explicit audio_parts")
+    part_files: list[Path] = []
+    total = 0.0
+    for idx, part in enumerate(parts):
+        src = Path(part.get("source", clip))
+        if not src.is_absolute():
+            src = ROOT / src
+        st, en = float(part["start"]), float(part["end"])
+        seg_dur = round(en - st, 6)
+        if seg_dur <= 0:
+            raise RuntimeError(f"invalid audio part: {part}")
+        total += seg_dur
+        extra = float(part.get("extra_shift", 1.0))
+        pf = out_wav.parent / f"{out_wav.stem}_part{idx}.wav"
+        filt = (f"[0:a]aresample=48000,atrim=start={st:.3f}:end={en:.3f},"
+                f"asetpts=PTS-STARTPTS")
+        if extra > 1.000001:
+            filt += (f",highpass=f=80,afftdn=nr=14:nf=-40:tn=1,"
+                     f"asetrate=48000*{extra:.4f},atempo={1.0 / extra:.6f}")
+        filt += (f",apad=whole_dur={seg_dur:.3f},atrim=0:{seg_dur:.3f},"
+                 f"afade=t=in:st=0:d=0.008,"
+                 f"afade=t=out:st={max(0.0, seg_dur - 0.008):.3f}:d=0.008[a]")
+        subprocess.run([
+            "ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-vn",
+            "-filter_complex", filt, "-map", "[a]", "-ar", "48000", "-ac", "2",
+            "-c:a", "pcm_s16le", str(pf),
+        ], check=True)
+        part_files.append(pf)
+    if abs(total - dur) > 0.03:
+        raise RuntimeError(f"audio_parts total {total:.3f}s != beat {dur:.3f}s")
+    inputs: list[str] = []
+    for pf in part_files:
+        inputs += ["-i", str(pf)]
+    concat = "".join(f"[{i}:a]" for i in range(len(part_files)))
+    fc = (concat + f"concat=n={len(part_files)}:v=0:a=1,"
+          f"loudnorm=I={REAL_AUDIO_TARGET_LUFS}:TP=-2:LRA=11,aresample=48000,"
+          f"apad=whole_dur={dur:.3f},atrim=0:{dur:.3f},"
+          f"afade=t=in:st=0:d=0.03,"
+          f"afade=t=out:st={max(0.0, dur - 0.05):.3f}:d=0.05[aout]")
     subprocess.run([
-        "ffmpeg", "-y", "-loglevel", "error", "-i", str(clip), "-vn", "-filter_complex", fc,
-        "-map", "[aout]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(out_wav),
+        "ffmpeg", "-y", "-loglevel", "error"] + inputs + [
+        "-filter_complex", fc, "-map", "[aout]", "-ar", "48000", "-ac", "2",
+        "-c:a", "pcm_s16le", str(out_wav),
     ], check=True)
 
 
@@ -1328,7 +1373,7 @@ def main() -> int:
             if b.get("real_audio"):
                 real_wav = tmp / f"real_{i:02d}_{bid}.wav"
                 extract_real_beat_audio(b["video"], float(b.get("video_start", 0.0)), b["duration"], real_wav,
-                                        segments=b.get("video_segments"))
+                                        segments=b.get("video_segments"), parts=b.get("audio_parts"))
             wav = tmp / f"vo_{i:02d}_{bid}.wav"
             tts_lead = 0.0
             tts_dur_actual = None
@@ -1352,26 +1397,50 @@ def main() -> int:
             else:
                 srt_duration, srt_lead = float(tts_dur_actual or 0.0), float(tts_lead)
             vo_report.append((bid, TTS_SPEED if tts is not None else "real-anon", srt_duration, srt_lead))
+            audio_parts_meta = []
+            part_cursor = 0.0
+            src_rel = str(b["video"].relative_to(ROOT)) if b.get("video") else None
+            for part in (b.get("audio_parts") or []):
+                extra = float(part.get("extra_shift", 1.0))
+                speaker = part.get("speaker", "real")
+                part_dur = round(float(part["end"]) - float(part["start"]), 3)
+                audio_parts_meta.append({
+                    "speaker": speaker,
+                    "source": part.get("source", src_rel),
+                    "source_range_s": [round(float(part["start"]), 3), round(float(part["end"]), 3)],
+                    "beat_offset_s": round(part_cursor, 3),
+                    "beat_end_s": round(part_cursor + part_dur, 3),
+                    "duration_s": part_dur,
+                    "extra_shift": extra,
+                    "cumulative_shift": round(1.12 * extra, 3) if speaker == "user" else 1.0,
+                    "anonymized": speaker == "user",
+                })
+                part_cursor += part_dur
             beat_audio_info[bid] = {
                 "tts": tts is not None,
                 "tts_text": _tts_text(b),
                 "tts_lead_s": round(tts_lead, 3) if tts is not None else None,
                 "tts_duration_s": round(tts_dur_actual, 3) if tts_dur_actual is not None else None,
                 "real_audio": bool(b.get("real_audio")),
-                "audio_source": str(b["video"].relative_to(ROOT)) if b.get("real_audio") and b.get("video") else None,
+                "audio_source": src_rel if b.get("real_audio") else None,
                 "audio_window_s": (([float(b["video_segments"][0][0]), float(b["video_segments"][-1][1])] if b.get("video_segments") else
                                     [round(float(b.get("video_start", 0.0)), 3),
                                      round(float(b.get("video_start", 0.0)) + float(b["duration"]), 3)])
                                    if b.get("real_audio") else None),
                 "video_segments_s": b.get("video_segments"),
+                "audio_parts": audio_parts_meta,
+                "anon_scope": "user_voice_only" if b.get("real_audio") else None,
                 "anon_extra_shift": REAL_AUDIO_EXTRA_SHIFT if b.get("real_audio") else None,
                 "cumulative_anon_shift": round(1.12 * REAL_AUDIO_EXTRA_SHIFT, 3) if b.get("real_audio") else None,
+                "app_voice_shift": APP_VOICE_SHIFT if b.get("real_audio") else None,
             }
             wavs.append(wav)
             if b.get("real_audio") and tts is not None:
-                desc = f"real-anon({b['duration']:.2f}s) + TTS bridge({tts_dur_actual:.2f}s @ {tts_lead:.2f}s)"
+                desc = (f"real-speaker-split({b['duration']:.2f}s; user~{1.12 * REAL_AUDIO_EXTRA_SHIFT:.2f}x, "
+                        f"app={APP_VOICE_SHIFT:.2f}x) + TTS bridge({tts_dur_actual:.2f}s @ {tts_lead:.2f}s)")
             elif b.get("real_audio"):
-                desc = f"real-anon only ({b['duration']:.2f}s, cumulative shift {1.12 * REAL_AUDIO_EXTRA_SHIFT:.2f}x)"
+                desc = (f"real-speaker-split only ({b['duration']:.2f}s; user voice ~"
+                        f"{1.12 * REAL_AUDIO_EXTRA_SHIFT:.2f}x, app voice original {APP_VOICE_SHIFT:.2f}x)")
             else:
                 desc = f"voice={TTS_VOICE} speed={TTS_SPEED:.2f} dur={tts_dur_actual:.2f}s"
             print(f"AUDIO {bid:5s} {desc} / beat={b['duration']:.2f}s")
@@ -1399,7 +1468,7 @@ def main() -> int:
                 "material": b["material"], "vo": b["vo"], "tts_text": ai["tts_text"],
                 "on_screen_text": b["on_screen_text"],
                 "takeaway": b.get("takeaway", ""), "notes": b.get("notes", ""),
-                "vo_voice": TTS_VOICE if ai["tts"] else "real-clip-anonymized",
+                "vo_voice": TTS_VOICE if ai["tts"] else "real-clip-speaker-aware",
                 "vo_speed": TTS_SPEED if ai["tts"] else None,
                 "vo_start_s": ai["tts_lead_s"],
                 "vo_duration_s": ai["tts_duration_s"],
@@ -1407,8 +1476,11 @@ def main() -> int:
                 "audio_source": ai["audio_source"],
                 "audio_window_s": ai["audio_window_s"],
                 "video_segments_s": ai["video_segments_s"],
+                "audio_parts": ai["audio_parts"],
+                "anon_scope": ai["anon_scope"],
                 "anon_extra_shift": ai["anon_extra_shift"],
                 "cumulative_anon_shift": ai["cumulative_anon_shift"],
+                "app_voice_shift": ai["app_voice_shift"],
                 "brand_logo_animated": b["id"] in BRAND_LOGO_OVERLAY,
             }
 
@@ -1426,7 +1498,7 @@ def main() -> int:
             "timeline_target_s": round(total, 2),
             "resolution": "1920x1080",
             "fps": FPS,
-            "voice": f"edge-tts-local {TTS_VOICE} ({TTS_MODEL}, speed {TTS_SPEED:.2f}) narration on {len(tts_lines)} beats (skips s05c/s05d; s07b/s07c use short TTS bridges) + anonymized real clip audio on s05c/s05d/s07b/s07c (cumulative pitch/formant shift ~{1.12 * REAL_AUDIO_EXTRA_SHIFT:.2f}x, duration preserved); neural, not system TTS",
+            "voice": f"edge-tts-local {TTS_VOICE} ({TTS_MODEL}, speed {TTS_SPEED:.2f}) narration on {len(tts_lines)} beats (skips s05c/s05d; s07b/s07c use short TTS bridges) + speaker-aware real clip audio on s05c/s05d/s07b/s07c: user voice pitch/formant anonymized ~{1.12 * REAL_AUDIO_EXTRA_SHIFT:.2f}x cumulative; ZaoLing app/board replies kept at original pitch/formant (shift 1.0x); neural, not system TTS",
             "music_bed": "original deterministic layered BGM (warm pad + felt keys + pluck arpeggio + round bass + soft shaker/kick); bed target -20.5 LUFS, sidechain ducked under VO; final -14 LUFS target",
             "brand_animation": {
                 "asset": str(BRAND_LOGO_GIF.relative_to(ROOT)),
@@ -1453,8 +1525,11 @@ def main() -> int:
             },
             "real_audio": {
                 "beats": [b["id"] for b in BEATS if b.get("real_audio")],
-                "method": "processed shot audio (already 1.12x pitch/formant) + extra 1.08x via aresample=48000, highpass=f=80, afftdn=nr=14:nf=-40:tn=1, asetrate=48000*1.08, atempo=0.925926, loudnorm=I=-18:TP=-2:LRA=11, aresample=48000 (cumulative ~1.21x, duration preserved)",
-                "privacy_note": "only anonymized clip audio enters the final mix; subtitles mark 原声（已匿名化）; no raw voice added",
+                "speaker_aware": True,
+                "user_voice_shift": round(1.12 * REAL_AUDIO_EXTRA_SHIFT, 3),
+                "app_voice_shift": APP_VOICE_SHIFT,
+                "method": "speaker-aware segment mix from rebuilt source shots: user-voice parts get an extra 1.08x pass via aresample=48000, highpass=f=80, afftdn=nr=14:nf=-40:tn=1, asetrate=48000*1.08, atempo=0.925926 on top of the shot's 1.12x (cumulative ~1.21x, duration preserved); ZaoLing app/board reply parts use extra_shift=1.0 on original-pitch shot audio (no pitch/formant processing); beat-level loudnorm=I=-18:TP=-2:LRA=11 changes gain only",
+                "privacy_note": "only the user's own voice is pitch/formant anonymized; ZaoLing app responses keep original pitch/formant; no raw un-anonymized user voice enters the final mix",
             },
             "audio_mix": mix_stats,
             "contact_sheet": str(CONTACT_PNG.relative_to(ROOT)),
@@ -1476,7 +1551,7 @@ def main() -> int:
                 "Nutrition UI screenshot in s08a/b/c uses board-rendered sample data (not a real user's diet); estimates are rough ±30%, non-medical, and only confirmed meals are logged.",
                 "Live admin records page (2026-12-28) shows 1558 audit rows with hash chain OK and 5 photo-hash mismatches actively flagged for manual review; it stays visible, not staged.",
                 "Timeline is 175.9s total (<=180s); s01 split is 2.8s + 3.2s so the identity hook lands in <=3s; s05d adds 7.4s real board voice/memory clip (03.mp4) after s05c; s07b/s07c add 8.0s over the prior 8.0s mimic beat by replacing it with 2 x 8.0s real board task-suspend/resume micro-beats (07c_suspend_resume.mp4).",
-                "2027-01-01 audio v2: restored anonymized real clip audio on s05c (05_danger_ack.mp4 3.7-5.2s voice ack + 7.0-11.8s green 已确认在场, 1.8s silent wait trimmed, 6.3s total), s05d (03.mp4 16.5-23.9s: board answer + user thanks), s07b (07c_suspend_resume.mp4 0-8.0s: user 先停一下 + board reply), s07c (07c_suspend_resume.mp4 8.0-16.0s: user 回来继续 + board reply); cumulative pitch/formant shift ~1.21x (source clips 1.12x + extra 1.08x), TTS narration is skipped on s05c/s05d and shortened to non-overlapping bridges on s07b/s07c. s05d clip window does not contain the earlier wake-word/question audio (covered by UI/sidecard context), and s05a phone audio did not capture the board shout.",
+                "2027-01-01 audio v2.1 speaker-aware: restored real clip audio on s05c (05_danger_ack.mp4 3.7-5.2s user voice ack + 7.0-11.8s green 已确认在场 ambient, 1.8s silent wait trimmed, 6.3s total), s05d (03.mp4 16.5-23.9s: ZaoLing answer 16.5-21.5s original pitch + user thanks 21.5-23.9s), s07b (07c_suspend_resume.mp4 0-8.0s: user 先停一下 0-1.25s + board reply 1.25-8.0s), s07c (07c_suspend_resume.mp4 8.0-16.0s: user 回来继续 8.0-9.4s + board reply 9.4-16.0s); only user-voice segments carry pitch/formant anonymization (~1.21x cumulative; source shots rebuilt at 1.12x user only + extra 1.08x), while ZaoLing app/board reply segments keep original pitch/formant (1.0x). TTS narration is skipped on s05c/s05d and shortened to non-overlapping bridges on s07b/s07c. s05d clip window does not contain the earlier wake-word/question audio (covered by UI/sidecard context), and s05a phone audio did not capture the board shout.",
             ],
         }
         META_JSON.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

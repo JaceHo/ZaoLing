@@ -3,9 +3,9 @@
   "date": "2027-01-01",
   "final_video": {
     "path": "video/zaoling_showcase_20261230_final.mp4",
-    "sha256": "58fa7665d506e9d49d5bb069e93875ec94f0167cb45499d1ff10fa12d5c98a55",
-    "size_bytes": 35313577,
-    "duration_s": 175.794,
+    "sha256": "30f7981b69ed72e3875f6029767751abf51fcc78e91c3274207a1a685f872e25",
+    "size_bytes": 35324883,
+    "duration_s": 175.875,
     "resolution": "1920x1080",
     "fps": 24,
     "loudness_lufs": -14.2,

@@ -1,18 +1,19 @@
 {
-  "schema": "zaoling.audio_anonymization.v2",
+  "schema": "zaoling.audio_anonymization.v2.1",
   "date": "2027-01-01",
   "final_video": {
     "path": "video/zaoling_showcase_20261230_final.mp4",
-    "sha256": "58fa7665d506e9d49d5bb069e93875ec94f0167cb45499d1ff10fa12d5c98a55",
-    "size_bytes": 35313577,
-    "duration_s": 175.794,
+    "sha256": "30f7981b69ed72e3875f6029767751abf51fcc78e91c3274207a1a685f872e25",
+    "size_bytes": 35324883,
+    "duration_s": 175.875,
     "resolution": "1920x1080",
     "fps": 24,
     "audio_mix": {
       "final_lufs": -14.2,
       "final_true_peak_db": -1.3,
       "master": "loudnorm=I=-14.1:TP=-1.3:LRA=9 (true-peak-safe)"
-    }
+    },
+    "frames": 4221
   },
   "change": "Restored anonymized real interaction audio for beats s05c/s05d/s07b/s07c while keeping 32 beats / <=180s timeline and existing TTS narration on the other beats.",
   "tts": {
@@ -39,12 +40,12 @@
     }
   },
   "real_audio": {
-    "privacy_method": "source shots already carry 1.12x pitch/formant anonymization; second pass adds 1.08x via ffmpeg aresample=48000,highpass=f=80,afftdn=nr=14:nf=-40:tn=1,asetrate=48000*1.08,atempo=0.925926,loudnorm=I=-18:TP=-2:LRA=11,aresample=48000; cumulative ~1.21x, duration preserved; raw voices never enter final mix",
-    "cumulative_shift": 1.21,
+    "privacy_method": "speaker-aware segment mix from rebuilt source shots (2027-01-01): only user-voice segments are pitch/formant anonymized — source shots already carry 1.12x on user voice, and final beat mix adds an extra 1.08x via aresample=48000,highpass=f=80,afftdn=nr=14:nf=-40:tn=1,asetrate=48000*1.08,atempo=0.925926 (cumulative ~1.21x, duration preserved); ZaoLing app/board reply segments and ambient segments use extra_shift=1.0 on original-pitch source audio (no pitch/formant processing); beat-level loudnorm=I=-18:TP=-2:LRA=11 changes gain only; raw un-anonymized user voice never enters the final mix",
+    "cumulative_shift": "user only ~1.21x; app 1.0x",
     "beats": {
       "s05c": {
         "source": "video/shots/05_danger_ack.mp4",
-        "source_sha256": "eeeac0fdb670e155aa903dd501ec922af0d11f55cc8fa5017178501b0d296053",
+        "source_sha256": "5d816056dcb9af6b67d26e90931d486446366ae1b7119254b738ef14f31ce1e0",
         "video_segments_s": [
           [
             3.7,
@@ -56,102 +57,189 @@
           ]
         ],
         "beat_s": 6.3,
-        "content": "anonymized voice ack (source 3.7-5.2s) + green 已确认在场 90s 内有效 UI (source 7.0-11.8s); 1.8s silent wait trimmed",
-        "disclosure": "剪辑：跳过 5.2–7.0s 无声等待；对话人声已匿名化处理"
+        "content": "user voice ack (source 3.7–5.2s, anonymized) + green 已确认在场 90s 内有效 UI (source 7.0–11.8s ambient; 1.8s silent wait trimmed); no ZaoLing spoken reply in this beat",
+        "disclosure": "剪辑：跳过 5.2–7.0s 无声等待；仅用户语音已匿名化；本拍无小灵语音回答",
+        "source_window_s": [
+          3.7,
+          11.8
+        ],
+        "audio_parts": [
+          {
+            "speaker": "user",
+            "source_range_s": [
+              3.7,
+              5.2
+            ],
+            "extra_shift": 1.08,
+            "cumulative_shift": 1.21,
+            "anonymized": true
+          },
+          {
+            "speaker": "ambient",
+            "source_range_s": [
+              7.0,
+              11.8
+            ],
+            "extra_shift": 1.0,
+            "cumulative_shift": 1.0,
+            "anonymized": false
+          }
+        ]
       },
       "s05d": {
         "source": "video/shots/03.mp4",
-        "source_sha256": "4fe856fc92332649e83f8c4ea9e52aae5665633505513098fa013549ea5697e2",
+        "source_sha256": "d90b9d430572166dcb66e0f3ba83525ff1dea8519b42562fb2aab511a1f17638",
         "source_window_s": [
           16.5,
           23.9
         ],
         "beat_s": 7.4,
-        "content": "board answer (今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦) + user thanks (好的，谢谢你); no TTS overlay",
-        "disclosure": "该 7.4s 窗口不含更早的唤醒词/提问；唤醒/提问由画面与状态卡表达；对话人声已匿名化处理"
+        "content": "ZaoLing answer (16.5–21.5s, original pitch) + user thanks 好的，谢谢你 (21.5–23.9s, anonymized); no TTS overlay",
+        "disclosure": "该 7.4s 窗口不含更早的唤醒词/提问；唤醒/提问由画面与状态卡表达；仅用户语音已匿名化；小灵回答保留原声",
+        "audio_parts": [
+          {
+            "speaker": "zaoling_app",
+            "source_range_s": [
+              16.5,
+              21.5
+            ],
+            "extra_shift": 1.0,
+            "cumulative_shift": 1.0,
+            "anonymized": false
+          },
+          {
+            "speaker": "user",
+            "source_range_s": [
+              21.5,
+              23.9
+            ],
+            "extra_shift": 1.08,
+            "cumulative_shift": 1.21,
+            "anonymized": true
+          }
+        ]
       },
       "s07b": {
         "source": "video/shots/07c_suspend_resume.mp4",
-        "source_sha256": "eb1ed6c58e1d162141953b4c72da003e368c27bc3e3c4662d00ebad7e8664563",
+        "source_sha256": "66d4ccfa1430dd83d0c20d9f19875844874180a42d51c9483165a8246dcec255",
         "source_window_s": [
           0.0,
           8.0
         ],
         "beat_s": 8.0,
-        "content": "user 先停一下 + board reply (已挂起 玉米炒虾仁 第 1/5 步) + TTS bridge at 1.15s",
-        "disclosure": "对话人声已匿名化处理；短旁白桥接"
+        "content": "user 先停一下 (0–1.25s, anonymized) + board reply 已挂起 玉米炒虾仁 第 1/5 步 (1.25–8.0s, original pitch) + TTS bridge at 1.15s",
+        "disclosure": "仅用户语音已匿名化；小灵应答保留原声；短旁白桥接",
+        "audio_parts": [
+          {
+            "speaker": "user",
+            "source_range_s": [
+              0.0,
+              1.25
+            ],
+            "extra_shift": 1.08,
+            "cumulative_shift": 1.21,
+            "anonymized": true
+          },
+          {
+            "speaker": "zaoling_app",
+            "source_range_s": [
+              1.25,
+              8.0
+            ],
+            "extra_shift": 1.0,
+            "cumulative_shift": 1.0,
+            "anonymized": false
+          }
+        ]
       },
       "s07c": {
         "source": "video/shots/07c_suspend_resume.mp4",
-        "source_sha256": "eb1ed6c58e1d162141953b4c72da003e368c27bc3e3c4662d00ebad7e8664563",
+        "source_sha256": "66d4ccfa1430dd83d0c20d9f19875844874180a42d51c9483165a8246dcec255",
         "source_window_s": [
           8.0,
           16.0
         ],
         "beat_s": 8.0,
-        "content": "user 回来继续 + board reply (已恢复/计时 10:00 → 9:41) + TTS bridge at 1.15s",
-        "disclosure": "对话人声已匿名化处理；短旁白桥接"
+        "content": "user 回来继续 (8.0–9.4s, anonymized) + board reply 已恢复/计时 10:00 → 9:41 (9.4–16.0s, original pitch) + TTS bridge at 1.15s",
+        "disclosure": "仅用户语音已匿名化；小灵应答保留原声；短旁白桥接",
+        "audio_parts": [
+          {
+            "speaker": "user",
+            "source_range_s": [
+              8.0,
+              9.4
+            ],
+            "extra_shift": 1.08,
+            "cumulative_shift": 1.21,
+            "anonymized": true
+          },
+          {
+            "speaker": "zaoling_app",
+            "source_range_s": [
+              9.4,
+              16.0
+            ],
+            "extra_shift": 1.0,
+            "cumulative_shift": 1.0,
+            "anonymized": false
+          }
+        ]
       }
-    }
+    },
+    "user_cumulative_shift": 1.21,
+    "app_voice_shift": 1.0
   },
   "asr_qc": {
     "tool": "whisper.cpp ggml-base.bin, zh",
-    "segments": [
-      {
-        "window_s": [
-          54.64,
-          60.88
-        ],
-        "text": "确认在床 [确认在场]",
-        "note": "real voice ack audible"
-      },
-      {
-        "window_s": [
-          60.88,
-          68.28
-        ],
-        "text": "今天家铃确诊长 不过造台链线有点乱 几个收拾销 / 好的 谢谢你",
-        "note": "board answer + user thanks audible (ASR misrecognitions expected)"
-      },
-      {
-        "window_s": [
-          91.12,
-          95.12
-        ],
-        "text": "再评一下 真板立即挂起原步骤",
-        "note": "user 先停一下 + TTS bridge"
-      },
-      {
-        "window_s": [
-          95.12,
-          99.12
-        ],
-        "text": "好 先挂起电梯炒家人第五分之一",
-        "note": "board reply audible after bridge"
-      },
-      {
-        "window_s": [
-          99.12,
-          104.12
-        ],
-        "text": "回来继续 原步骤和即时接着走",
-        "note": "user 回来继续 + TTS bridge"
-      },
-      {
-        "window_s": [
-          104.12,
-          107.12
-        ],
-        "text": "本部即时按现在重新进十分钟",
-        "note": "board reply audible after bridge"
-      }
-    ],
-    "summary": "ASR confirms anonymized real audio is present and understandable on s05c/s05d/s07b/s07c; machine transcription contains expected homophone errors."
+    "s05c_54.7_61.0": "謝忍在床! (confirmation speech audible; machine misrecognition)",
+    "s05d_61.0_68.4": "今天家裡切整場 / 不過做台電線有點亂 / 記得收拾一下喔 / 好的 謝謝你 (ZaoLing reply + user thanks audible)",
+    "s07b_91.4_99.4": "再停一下 / 真版立即掛起原步驟 (user + TTS bridge); isolated app window 95.4–99.3s (+12dB): 好 先大起给你吵下人 / 第五分之一 (board reply audible, homophones expected)",
+    "s07c_99.4_107.4": "回来继续 原步骤和继续继续走 (user + TTS bridge); isolated app window 102.6–107.3s (+12dB): 本部即使按现在重新击10分钟 (board reply audible, homophones expected)"
   },
   "limits": [
-    "s05c visual uses two segments from 05_danger_ack.mp4; 1.8s silent wait removed (disclosed in beat note).",
-    "s05d 7.4s window has board answer + user thanks; earlier wake word/question audio is outside the window and represented by UI/sidecard context.",
+    "s05c visual uses two segments from 05_danger_ack.mp4; 1.8s silent wait removed (disclosed in beat note); this beat has user ack + ambient only, no ZaoLing spoken reply.",
+    "s05d 7.4s window has ZaoLing answer + user thanks; earlier wake word/question audio is outside the window and represented by UI/sidecard context.",
     "s05a phone recording did not pick up the board shout; unchanged limitation.",
-    "Voice anonymization is pitch/formant shift (~1.21x cumulative), not TTS replacement; this reduces but does not mathematically eliminate re-identification risk."
-  ]
+    "Anonymization applies only to the user's own voice (pitch/formant shift ~1.21x cumulative); ZaoLing app/board replies keep original pitch/formant (1.0x). This reduces but does not mathematically eliminate re-identification risk for the user voice."
+  ],
+  "revision": "speaker_split_20270101",
+  "supersedes_note": "v2 (2027-01-01 08:10) applied extra 1.08x to whole real-audio beats; v2.1 is speaker-aware: only user-voice segments are anonymized (~1.21x cumulative); ZaoLing app/board replies keep original pitch/formant (1.0x). See data/audio_speaker_split_revision_20270101.json",
+  "pitch_qc": {
+    "method": "Welch spectral peak comparison, old final (whole-beat extra 1.08x -> app at ~1.21x) vs new final (app at 1.0x), 800–4000 Hz; plus source-shot comparison against pre-anonymization backup",
+    "app_harmonic_ratio_old_over_new": {
+      "s05d_app": {
+        "old_peak_hz": 2097.7,
+        "new_peak_hz": 1734.4,
+        "ratio": 1.209
+      },
+      "s07b_app": {
+        "old_peak_hz": 2828.1,
+        "new_peak_hz": 2335.9,
+        "ratio": 1.211
+      },
+      "s07c_app": {
+        "old_peak_hz": 2476.6,
+        "new_peak_hz": 2046.9,
+        "ratio": 1.21
+      }
+    },
+    "user_harmonic_ratio_old_over_new": "~1.0 (user voice unchanged between old/new: both cumulative ~1.21x)",
+    "source_shot_03_board_check": "new shot 03 board 18–21s spectral peaks (2156.2 Hz etc.) match the pre-anonymization backup exactly; old shot peaks were ~1.12x higher (2406.2 Hz)",
+    "rms_db_old_new": {
+      "s05d_app": [
+        -18.9,
+        -18.7
+      ],
+      "s07b_app": [
+        -21.3,
+        -21.0
+      ],
+      "s07c_app": [
+        -19.4,
+        -19.5
+      ],
+      "note": "level essentially unchanged by pitch restoration; loudnorm gain only"
+    }
+  },
+  "revision_record": "data/audio_speaker_split_revision_20270101.json"
 }

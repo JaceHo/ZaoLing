@@ -3,13 +3,13 @@
   "date": "2026-12-30",
   "scope": "submission materials + legacy drafts tracked in repo",
   "method": {
-    "audio": "ffmpeg highpass=f=80,afftdn=nr=14:nf=-40:tn=1,asetrate=48000*1.12,atempo=0.892857,loudnorm=I=-20:TP=-2:LRA=11 (pitch/formant shift 1.12, duration preserved)",
+    "audio": "legacy shots: pitch/formant 1.12x; 2027-01-01 speaker-aware rebuild: only user-voice segments 1.12x; ZaoLing app/board replies keep original pitch/formant (1.0x); gain/loudnorm only",
     "video": "old 05.mp4 bottom strip y=820..1080 gblur sigma=18 to hide hand; new danger candidates use screen-only crop (no hand/face)"
   },
   "files": {
     "video/shots/03.mp4": {
-      "sha256": "4fe856fc92332649e83f8c4ea9e52aae5665633505513098fa013549ea5697e2",
-      "note": "human voice shifted; video stream unchanged"
+      "sha256": "d90b9d430572166dcb66e0f3ba83525ff1dea8519b42562fb2aab511a1f17638",
+      "note": "speaker-aware 2027-01-01 rebuild: only user speech (0–4.9s, 21.5–24.0s) shifted 1.12x; ZaoLing answer (4.9–21.5s) original pitch; video stream unchanged"
     },
     "video/shots/04a_alert_board.mp4": {
       "sha256": "f8e3fa0afac1d240494669f8d2d97c08758d81ac6f27a557f7b6c1ac6dfc921d",
@@ -24,16 +24,16 @@
       "note": "human voice shifted; bottom hand region blurred"
     },
     "video/shots/07c_suspend_resume.mp4": {
-      "sha256": "eb1ed6c58e1d162141953b4c72da003e368c27bc3e3c4662d00ebad7e8664563",
-      "note": "human voice '先停一下/回来继续' shifted; video stream unchanged"
+      "sha256": "66d4ccfa1430dd83d0c20d9f19875844874180a42d51c9483165a8246dcec255",
+      "note": "speaker-aware 2027-01-01 rebuild: only user commands 先停一下/回来继续 shifted 1.12x; board replies 1.25–8.0s & 9.4–16.0s original pitch; video stream unchanged"
     },
     "video/shots/04a_danger_board.mp4": {
       "sha256": "65867efb0bcddd78f58a6c0693dfd524a50d53588ac1d1f56fc0803f238cafd4",
       "note": "human narration shifted; screen-only crop"
     },
     "video/shots/05_danger_ack.mp4": {
-      "sha256": "eeeac0fdb670e155aa903dd501ec922af0d11f55cc8fa5017178501b0d296053",
-      "note": "human voice shifted; screen-only crop"
+      "sha256": "5d816056dcb9af6b67d26e90931d486446366ae1b7119254b738ef14f31ce1e0",
+      "note": "speaker-aware 2027-01-01 rebuild from raw 88–110s: only user ack (3.7–5.2s) shifted 1.12x; ambient/board reply original pitch; screen-only crop; video stream unchanged"
     },
     "video/zaoling_showcase_hybrid_draft_20261228.mp4": {
       "sha256": "7d71999d52b5ed6a424c111487e975eec00e5572f58ee6536a9a7b6267489a6d",
@@ -59,8 +59,10 @@
       "note": "still from 04b danger push (phone screen only)"
     },
     "video/zaoling_showcase_20261230_final.mp4": {
-      "sha256": "58fa7665d506e9d49d5bb069e93875ec94f0167cb45499d1ff10fa12d5c98a55",
-      "note": "final audio-v2 rebuild 2027-01-01: 30 Edge-TTS narration beats + anonymized real clip audio on s05c/s05d/s07b/s07c (source shots already 1.12x; extra 1.08x => cumulative ~1.21x pitch/formant, duration preserved); s05c voice ack + green confirmation with 1.8s silent wait trimmed; s05b silent/cropped screen only; details in data/audio_anonymization_audiov2_20270101.json 2027-01-01 后续重渲修正 s12b CTA 口播（改说“搜索灶灵 / 看屏幕网址”）并在 s12a/s12b 加入板载同源动态图标；真实交互原声匿名化处理不变，见 data/showcase_cta_logo_revision_20270101.json。"
+      "sha256": "30f7981b69ed72e3875f6029767751abf51fcc78e91c3274207a1a685f872e25",
+      "size_bytes": 35324883,
+      "duration_s": 175.875,
+      "note": "final speaker-aware rebuild 2027-01-01: 30 Edge-TTS narration beats + real clip audio on s05c/s05d/s07b/s07c where ONLY user voice is pitch/formant anonymized (~1.21x cumulative) and ZaoLing app/board replies keep original pitch/formant (1.0x); s05c user ack + green confirmation (1.8s silent wait trimmed, no app reply); s05b silent/cropped screen only; s12a/s12b CTA + animated logo retained; details in data/audio_anonymization_audiov2_20270101.json and data/audio_speaker_split_revision_20270101.json"
     },
     "video/shots/09_manual_patrol_merge.mp4": {
       "sha256": "a4ed0f559333c18de80f7c74e926af6788c65fa93225ea2edbd89a4abff1ef4c",

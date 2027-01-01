@@ -1,6 +1,6 @@
 # VXO 审计 — 灶灵 ZaoLing 竞赛投稿展示视频（2026-12-28 初版；2027-01-01 audio v2 终稿复测）
 
-> **2027-01-01 08:10 复审（当前最新，优先）**：当前终稿是 `video/zaoling_showcase_20261230_final.mp4`（35,313,577B / 175.794s / 1920×1080 / SHA-256 `58fa7665d506e9d49d5bb069e93875ec94f0167cb45499d1ff10fa12d5c98a55`；2027-01-01 audio v2：30 条 Edge-TTS 旁白 + s05c/s05d/s07b/s07c 匿名化真实交互原声 ~1.21× 累计变调 + 原创 BGM；-14.2 LUFS / -1.3 dBTP）。已对当前终稿重新跑 `vxo.py ingest + loss + export`：**L_VXO=0.0782 / L_top=0.0540 / L_bottom=0.1024 / grade=healthy / gate=PASS / coverage=0.9955 / E1-measured**；`final/zaoling-showcase-vxo-audit-20261228/final.mp4` 与主成片同 SHA，`provenance.json` / `report.md` / `after_loss.json` / `README.md` 已指向当前终稿。说明：VXO 优化 manifest 的 s05 文本仍是 12-30 版（warn 口径），本次是成片技术/结构复测留档，不作为投稿主材料；比赛投稿以终稿视频 + `review_packet.py --strict` 为准。`storyboard.md` / `blueprint.md` 中的旧文本仅作历史留档。下文旧编号、07cb3b40 / 1e047adf / ecaf20c8 / 37.1MB / 175.9s / 175.875s 都是历史口径。
+> **2027-01-01 audio v2.1 speaker-aware 复审（当前最新，优先）**：当前终稿是 `video/zaoling_showcase_20261230_final.mp4`（35,324,883B / 175.875s / 1920×1080 / SHA-256 `30f7981b69ed72e3875f6029767751abf51fcc78e91c3274207a1a685f872e25`；2027-01-01 audio v2.1 speaker-aware：30 条 Edge-TTS 旁白 + s05c/s05d/s07b/s07c 真实交互原声（仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0×）+ 原创 BGM；-14.2 LUFS / -1.3 dBTP）。已对当前终稿重新跑 `vxo.py ingest + loss + export`：**L_VXO=0.0782 / L_top=0.0540 / L_bottom=0.1024 / grade=healthy / gate=PASS / coverage=0.9955 / E1-measured**；`final/zaoling-showcase-vxo-audit-20261228/final.mp4` 与主成片同 SHA，`provenance.json` / `report.md` / `after_loss.json` / `README.md` 已指向当前终稿。说明：VXO 优化 manifest 的 s05 文本仍是 12-30 版（warn 口径），本次是成片技术/结构复测留档，不作为投稿主材料；比赛投稿以终稿视频 + `review_packet.py --strict` 为准。`storyboard.md` / `blueprint.md` 中的旧文本仅作历史留档。下文旧编号、07cb3b40 / 1e047adf / ecaf20c8 / 37.1MB / 175.9s / 175.875s 都是历史口径。
 
 > 历史说明（2026-12-30/31，仅存档）：2026-12-31 22:45 复审的 `ecaf20c8…`（175.875s / 35,253,994B）已被 2027-01-01 audio v2 终稿覆盖；更早的 2026-12-30 复测对应 32 拍 hybrid 候选 `07cb3b40…`（37,126,975B / 175.875s），旧 30 拍读数 0.0757 对应 `e27204ab…` / `vxo-loss/1.1`。这些只作历史，不与当前终稿读数混用。
 
@@ -33,16 +33,16 @@
 
 | 项 | 实测值 |
 |---|---|
-| 时长 / 分辨率 / 帧率 | 175.794s / 4218 帧 / 1920×1080 / 24fps |
+| 时长 / 分辨率 / 帧率 | 175.875s / 4221 帧 / 1920×1080 / 24fps |
 | 编码 | h264 + aac 48k stereo |
-| 文件大小 / SHA-256 | 35,313,577 bytes / `58fa7665d506e9d49d5bb069e93875ec94f0167cb45499d1ff10fa12d5c98a55` |
-| Loudness / True Peak / LRA | -14.2 LUFS / -1.3 dBTP（VXO ingest 报 TP -1.2 dBTP）/ master `loudnorm=I=-14.1:TP=-1.3:LRA=9` |
+| 文件大小 / SHA-256 | 35,324,883 bytes / `30f7981b69ed72e3875f6029767751abf51fcc78e91c3274207a1a685f872e25` |
+| Loudness / True Peak / LRA | -14.2 LUFS / -1.3 dBTP（VXO ingest 报 -14.24 LUFS / -1.17 dBTP）/ master `loudnorm=I=-14.1:TP=-1.3:LRA=9` |
 | 字幕 | 外挂 SRT 32 条；`captions_burned=false`；`caption_safe_zone=true` |
-| 音频轨 | 30 条 Edge-TTS `zf_xiaoxiao` 旁白/桥接 + s05c/s05d/s07b/s07c 匿名化真实交互原声（累计 ~1.21× 音高/共振峰变调）+ 原创 BGM/ducking；详见 `data/audio_anonymization_audiov2_20270101.json` |
+| 音频轨 | 30 条 Edge-TTS `zf_xiaoxiao` 旁白/桥接 + s05c/s05d/s07b/s07c 真实交互原声（仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0×）+ 原创 BGM/ducking；详见 `data/audio_anonymization_audiov2_20270101.json` / `data/audio_speaker_split_revision_20270101.json` |
 | av_offset_ms | 未提供（未知） |
 | 场景检测 | 自动场景检测仍仅识别 2 大段；按 `data/showcase_film_20261228.json` 重建 32 拍 manifest 并 re-ingest；抽 32 张 beat 中点帧人工评审（`.vxo/ingest/beat_frames_32/contact_sheet_32.jpg`） |
 
-32 拍总长 175.794s；MOTION MIMIC 仅 4 条：s09a/b/c/d（17.5s / 9.9%），画面内明确标注。s03a–c 真板巡检 `02.mp4`、s05a–c 真板 danger 红屏/真飞书推送/语音确认 `04a_danger_board / 04b_danger_push / 05_danger_ack`、s05d 真板语音模式 `03.mp4`（16.5–23.9s 板端回答+用户致谢，不含更早唤醒/提问）、s07b/s07c 真板任务挂起/恢复 `07c_suspend_resume.mp4`（真人对话 + 短 TTS 桥接）均为真板/实拍；s07a 使用真实板端完成态 clip `CLIPS/d7_board_done_20261227.mp4`。
+32 拍总长 175.875s；MOTION MIMIC 仅 4 条：s09a/b/c/d（17.5s / 9.9%），画面内明确标注。s03a–c 真板巡检 `02.mp4`、s05a–c 真板 danger 红屏/真飞书推送/语音确认 `04a_danger_board / 04b_danger_push / 05_danger_ack`、s05d 真板语音模式 `03.mp4`（16.5–23.9s 板端回答+用户致谢，不含更早唤醒/提问）、s07b/s07c 真板任务挂起/恢复 `07c_suspend_resume.mp4`（真人对话 + 短 TTS 桥接）均为真板/实拍；s07a 使用真实板端完成态 clip `CLIPS/d7_board_done_20261227.mp4`。
 
 ## 3. 优化前蓝图审计（Baseline 12 场）
 
@@ -138,7 +138,7 @@
 
 新片 `vxo-loss/1.2` 逐维度 loss：idea_strength 0.2324、promise_clarity 0.0450、hook_strength 0.0191、story_arc 0、pacing_retention 0.0422、proof_truth 0.0104、cta_end 0.1425、platform_fit 0、audio_design 0.0234（权重后各贡献见 `.vxo/loss/loss.json`）；tech loss 0.0 / coverage 0.94，残余 info 仅结尾 5.4s；材料重复率 0.125（4 次复用、13 未用素材），无素材场景 0。32 拍中真板/实拍 28 拍，MOTION MIMIC 4 拍（s09a–d，17.5s / 9.9%）。
 
-产物已同步：`.vxo/ingest/manifest.with-evidence.json`（32 beats / 175.794s / 50 resources；audio v2 终稿）、`.vxo/loss/loss.json`、`.vxo/loss/report.md`、`.vxo/optimize/optimized_manifest.json`、`.vxo/optimize/after_loss.json`、`.vxo/optimize/after_report.md`、`.vxo/optimize/storyboard.md`、`.vxo/optimize/blueprint.md`、`.vxo/optimize/changes.json`；评审包已重新 export（`final.mp4` 与主成片 SHA 一致）。旧 30 拍过程与评审包备份在 `.vxo/*_30beats_20261228.*` 与 `.vxo/final_backup_30beats_20261228/`（gitignored）。
+产物已同步：`.vxo/ingest/manifest.with-evidence.json`（32 beats / 175.875s / 50 resources；audio v2 终稿）、`.vxo/loss/loss.json`、`.vxo/loss/report.md`、`.vxo/optimize/optimized_manifest.json`、`.vxo/optimize/after_loss.json`、`.vxo/optimize/after_report.md`、`.vxo/optimize/storyboard.md`、`.vxo/optimize/blueprint.md`、`.vxo/optimize/changes.json`；评审包已重新 export（`final.mp4` 与主成片 SHA 一致）。旧 30 拍过程与评审包备份在 `.vxo/*_30beats_20261228.*` 与 `.vxo/final_backup_30beats_20261228/`（gitignored）。
 
 ## 6. 诚实边界与缺口（不得越界宣称）
 

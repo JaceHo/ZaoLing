@@ -1,6 +1,6 @@
 # CRO Audit — 灶灵 ZaoLing 竞赛演示视频（3 技能厨房 Agent · 32 拍 VXO 版）
 
-> **2027-01-01 audio v2 复审**：当前终稿为 `video/zaoling_showcase_20261230_final.mp4`（175.794s / 32 拍 / 35,313,577B / SHA `58fa7665…`；-14.2 LUFS / -1.3 dBTP；s05c/s05d/s07b/s07c 匿名化真实交互原声累计 ~1.21×，其余 30 拍 Edge-TTS `zf_xiaoxiao` 旁白 + 原创 BGM；`review_packet.py --strict` PASS tests=2312）。本文 12-29 的 `hybrid_draft` / `07cb3b40…` / 32/32 TTS 口径为历史审计；当前状态以 `docs/SUBMISSION-READINESS-2027-01-01.md` 为准。
+> **2027-01-01 audio v2.1 speaker-aware 复审**：当前终稿为 `video/zaoling_showcase_20261230_final.mp4`（175.875s / 32 拍 / 35,324,883B / SHA `30f7981b…`；-14.2 LUFS / -1.3 dBTP；s05c/s05d/s07b/s07c 真实交互原声（仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0×），其余 30 拍 Edge-TTS `zf_xiaoxiao` 旁白 + 原创 BGM；`review_packet.py --strict` PASS tests=2312）。本文 12-29 的 `hybrid_draft` / `07cb3b40…` / 32/32 TTS 口径为历史审计；当前状态以 `docs/SUBMISSION-READINESS-2027-01-01.md` 为准。
 
 > 日期：2026-12-28（2026-12-29 更新 s03 + s05 + s05d + s07b/s07c 真板实拍）· 审计对象：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（175.9s / 32 micro-beats / 12 个父场景）
 > 方法：`cro` skill（CRO-AUDIT 8 步、ATF 5 秒、IA/JTBD、LIFT、证据分级 E1–E5、L_stage、No silent loss）

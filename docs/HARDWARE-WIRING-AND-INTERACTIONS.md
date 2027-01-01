@@ -69,7 +69,7 @@
 | 手机只读回看 | HTTP `:8770/capture` 历史/状态 | 上传状态、历史缩略图 | 真板与手机实测 | 只读本人上传图；看不到设备机位画面；不改状态机 |
 | 远程控制 | HTTP `:8770/control`（同一站） | 开启态约 0.4–0.5s 上报、关闭 5s 最小心跳；截屏只存 `/dev/shm` | 真板开启/控制/安全拦截/截屏/关闭 + 4 条审计哈希（`docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`） | 仅私网；**远程点「确认在场/解除告警」被拦截并写审计**；手机远程确认仍规划中 |
 | 视觉模型（云） | HTTPS → `api.modelbest.cn/v1` | `MAP_API_BASE` / `MAP_MODEL=MiniCPM-V-4.7-1B` / `MAP_API_KEY` | 板上 3/3 成功，p50 1.29s / max 1.62s；真实厨房 W2 72 帧严格采集 | 出网为推理帧 + 结构化事件；缺配置拒绝启动（prod）；断网报 unknown 转人工 |
-| 语音问答（云） | MAP `MiniCPM-o` 实时 | 语音模式 | 真板小灵唤醒 + 对话（视频 s05d，匿名化原声） | 用户先唤醒再问答；不宣称无条件主动播报；声学打断边界见上 |
+| 语音问答（云） | MAP `MiniCPM-o` 实时 | 语音模式 | 真板小灵唤醒 + 对话（视频 s05d，小灵回答保留原声；用户语音已匿名化） | 用户先唤醒再问答；不宣称无条件主动播报；声学打断边界见上 |
 | 视觉模型（LAN） | HTTP `:18081`（Mac 侧 llama.cpp） | `MAP_API_BASE=http://<mac-lan-ip>:18081/v1`、`MAP_MODEL=MiniCPM-V-4_7-1B-Q4_K_M.gguf` | dev 默认同款；板端可显式覆写为 LAN 本地（`data/lan_local_vlm_board.json`） | 仅视觉可切 LAN；MiniCPM-o 语音仍走 MAP；Mac 与板必须同 LAN |
 | 推送 | HTTPS → 飞书机器人私聊（默认）；Server酱/WxPusher 回退 | `FEISHU_APP_ID/SECRET/OPEN_ID` | 真板 danger 告警 → 真手机飞书推送，屏裁图无头像/token（视频 s05b） | 只推结构化告警 + 现场截图；凭据不入库；推送失败 sink 返回 False，不记已执行 |
 | 证据链 | 板端本地 JSONL | `events.jsonl` / `audit.jsonl` / `ui_events.jsonl`，SHA-256 链 | 黄金路径 9 事件 chain ok；真板审计链校验通过 | 只存哈希/结构化事件与必要截图；公开仓只放聚合数字与脱敏截图 |

@@ -12,18 +12,18 @@
   },
   "output": {
     "path": "video/shots/03.mp4",
-    "sha256": "4fe856fc92332649e83f8c4ea9e52aae5665633505513098fa013549ea5697e2",
+    "sha256": "d90b9d430572166dcb66e0f3ba83525ff1dea8519b42562fb2aab511a1f17638",
     "duration_s": 24.0,
     "resolution": "1920x1080",
     "fps": 30,
     "codec": "h264/aac",
-    "size_bytes": 17167785,
+    "size_bytes": 17177785,
     "trim": {
       "start_s": 0.8,
       "duration_s": 24.0
     },
     "video_filter": "crop=720:440:0:310,deshake,hqdn3d=1.5:1.5:3:3,unsharp=3:3:0.4:3:3:0.0,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0a1416,fps=30",
-    "audio_filter": "highpass=f=80,afftdn=nr=14:nf=-40:tn=1,loudnorm=I=-20:TP=-2:LRA=11,aresample=48000"
+    "audio_filter": "speaker-aware 2027-01-01 rebuild: user-voice segments only (0–4.9s, 21.5–24.0s) highpass/afftdn/loudnorm + asetrate 48000*1.12/atempo 0.892857; ZaoLing answer segment 4.9–21.5s kept at original pitch/formant (denoise/gain only); video stream unchanged"
   },
   "observed": {
     "source_ui": [
@@ -63,8 +63,14 @@
   ],
   "privacy_anonymization_20261230": {
     "applied": true,
-    "audio": "pitch/formant shift 1.12x + denoise + loudnorm; duration unchanged",
-    "video": "old 05 bottom hand region gblur sigma=18; others unchanged video stream",
+    "audio": "speaker-aware: only user voice pitch/formant shift 1.12x; ZaoLing answer original pitch/formant 1.0x; duration unchanged",
+    "video": "video stream unchanged",
     "record": "data/privacy_anonymization_20261230.json"
+  },
+  "speaker_split_revision_20270101": {
+    "old_sha256": "4fe856fc92332649e83f8c4ea9e52aae5665633505513098fa013549ea5697e2",
+    "new_sha256": "d90b9d430572166dcb66e0f3ba83525ff1dea8519b42562fb2aab511a1f17638",
+    "reason": "restore ZaoLing answer to original pitch while keeping user voice anonymized 1.12x",
+    "record": "data/audio_speaker_split_revision_20270101.json"
   }
 }
