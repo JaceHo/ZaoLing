@@ -42,4 +42,9 @@ python3 scripts/submission_link_check.py
 pytest tests/test_competition_ready.py tests/test_z_delivery.py tests/test_brand.py tests/test_p0_feedback_console_metrics.py -q
 ```
 
-结果见本轮交付记录；README 本地链接/图片全部存在，口径守卫通过，关键测试通过。
+结果（2027-01-01，本机实测）：
+
+- `python3 scripts/claims_lint.py` → **PASS**（19 files，0 violations）
+- `python3 scripts/submission_link_check.py --online` → **PASS**（19/19 docs，47 个本地链接 0 broken，8 个外链 0 broken）
+- `pytest tests/test_competition_ready.py tests/test_z_delivery.py tests/test_brand.py tests/test_p0_feedback_console_metrics.py -q` → **47 passed**
+- README：37,782B → 24,399B（历史变更 8,905B 原样移入 `CHANGELOG.md`）；GitHub `main` 已推送。
