@@ -2,7 +2,7 @@
 
 > 问卷：<https://modelbest.feishu.cn/share/base/form/shrcnmHMTNWMrPKwNVX6mgv4F2b>
 > 用法：直接复制「推荐答案」列；标注 **【你填】** 的字段、官方传播选项和授权书必须本人确认，Agent 不代填、不代选。
-> 终稿：`video/zaoling_showcase_20261230_final.mp4`（178.403s / 32 拍 / 1080p / 38,413,369B / SHA-256 `c5ed07f397333a9781b5bf7a08859239a1c7d7499b225fd97e187f43cc6f7b98`）；audio v7：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS 旁白，零 TTS 桥接，0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；-14.6 LUFS / -2.0 dBTP；s09a–c 真板原声、s09d 真板语音界面截图 + 边界卡；s12a/s12b 为居中品牌片尾，含板载同源 App 动态图标 + 唯一 CTA 口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到。
+> 终稿：`video/zaoling_showcase_20261230_final.mp4`（178.403s / 32 拍 / 1080p / 38,409,567B / SHA-256 `fb5cf972c0fadcc49cf9d4829f4498c38e485791fbfa2682990970b759c937c0`）；audio v7：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS 旁白，零 TTS 桥接，0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；-14.6 LUFS / -2.0 dBTP；s09a–c 真板原声、s09d 真板语音界面截图 + 边界卡；s12a/s12b 为居中品牌片尾，含板载同源 App 动态图标 + 唯一 CTA 口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到。
 > 当前状态总表：`docs/SUBMISSION-READINESS-2027-01-01.md`；提交清单：`docs/SUBMISSION.md`；硬数字：`docs/METRICS.md`。
 
 ## 1. 问卷字段与推荐答案
@@ -28,7 +28,7 @@
 | **希望获得哪些支持** | 【建议选：`官方传播`、`产品化或商业化对接`；可加 `内容优化`】 |
 | **对我们的模型或者社区有什么建议** | `建议松果 CAM 官方补一路可用的本地声学打断/回声消除参考实现，并开放板端电池电流/功率采样接口；这样“真实厨房 + 24h 省电”的评测社区可以直接复现。` |
 | **是否已阅读并同意《火种计划个人信息处理授权书》** | 【你本人阅读后选：`已阅读并同意`】 |
-| **演示视频 / 截图（必传附件）** | 上传 `video/zaoling_showcase_20261230_final.mp4`（178.403s / 1080p / 32 拍 / audio v7 隐私修复：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c 用户确认语音已移除） / 0 拍 MOTION MIMIC / SHA-256 `c5ed07f3…`）；可另附 `assets/demo/w2_strict_20261231_sheet.jpg` 作为截图。 |
+| **演示视频 / 截图（必传附件）** | 上传 `video/zaoling_showcase_20261230_final.mp4`（178.403s / 1080p / 32 拍 / audio v7 隐私修复：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c 用户确认语音已移除） / 0 拍 MOTION MIMIC / SHA-256 `fb5cf972…`）；可另附 `assets/demo/w2_strict_20261231_sheet.jpg` 作为截图。 |
 | **演示视频 / 截图 2（可选附件）** | 可传 `assets/demo/w2_strict_20261231_sheet.jpg`；`09_manual_patrol_merge.mp4` 已接入终稿 s04b，无需单列。 |
 | **作品链接（第二栏）** | `https://github.com/JaceHo/ZaoLing/blob/main/docs/JUDGE-QUICKSTART.md`（评委一页纸）或 `https://github.com/JaceHo/ZaoLing/blob/main/docs/REVIEW-PACKET.md`（证据包） |
 

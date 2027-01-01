@@ -3,6 +3,7 @@
   "date": "2027-01-01",
   "title": "终稿 v12：s02b 旁白/屏幕文案修正为「5 分钟无操作自动关闭」",
   "changes_vs": "v11（s01b 3 技能各管一件事）",
+  "superseded_by": "data/showcase_auto_close_wording_v13_20270101.json",
   "user_request": "截图 s02b：这个地方5分钟没有操作自动关闭吧？？写错了吧?!?!",
   "fact_check": {
     "source": "kitchen/hw_test.py: RC_IDLE_CLOSE_SEC = 5 * 60；kitchen/console.py: RC_IDLE_CLOSE_MS = 5 * 60 * 1000；服务端 remote.json last_active_ts 与客户端 HW.lastActivity 共同判断",

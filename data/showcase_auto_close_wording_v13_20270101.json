@@ -1,0 +1,63 @@
+{
+  "schema": "zaoling.showcase_auto_close_wording.v13",
+  "date": "2027-01-01",
+  "title": "终稿 v13：s02b 旁白按用户口径「能随时关闭，五分钟没操作也能自动关闭」",
+  "changes_vs": "v12（五分钟没操作自动关闭，也能随时手关）",
+  "user_request": "不对，能随时关闭，5分钟没操作也能自动关闭，这样说！！",
+  "change": {
+    "vo_old": "手机拍照补食材；远程运维省电刷新，五分钟没操作自动关闭，也能随时手关。",
+    "vo_new": "手机拍照补食材；远程运维省电刷新，能随时关闭，五分钟没操作也能自动关闭。",
+    "vo_duration_old_s": 7.272,
+    "vo_duration_new_s": 7.488,
+    "slot_s": 7.6,
+    "on_screen_old": "5 分钟无操作自动关闭 · 可随时手关",
+    "on_screen_new": "可随时关闭 · 5 分钟没操作也能自动关闭",
+    "tts_note": "旁白用中文「五分钟」保证自然停顿并落入 7.6s 槽位；用阿拉伯数字 5 的试合成 7.70s 超槽，已弃用（scratch/ops_clarity/v13 试听记录）",
+    "scope": "仅 s02b 旁白与左侧第 4 行文案；总时长仍 178.403s、其余 31 拍/画面素材/音频隐私不变"
+  },
+  "final_video": {
+    "path": "video/zaoling_showcase_20261230_final.mp4",
+    "duration_s": 178.403,
+    "bytes": 38409567,
+    "sha256": "fb5cf972c0fadcc49cf9d4829f4498c38e485791fbfa2682990970b759c937c0",
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "frames": 4281,
+    "cdn_url": "https://aka.doubaocdn.com/s/LNK825O1vl"
+  },
+  "evidence": {
+    "frame_s02b": "scratch/ops_clarity/v13/s02b_12s.png",
+    "build_log": "scratch/ops_clarity/v13/build.log",
+    "s02b_tts_manifest": ".vxo/tools/tts/ops-clarity-s02b-v7/tts_manifest.json"
+  },
+  "gates": {
+    "render": {
+      "result": "PASS",
+      "detail": "rc=0; duration 178.403s / 4281 frames / 1920x1080@24fps; TTS 7.488s strict-fit ok; frame at 12.0s visually verified"
+    },
+    "claims_lint": {
+      "result": "PASS",
+      "detail": "19 files, 0 violations"
+    },
+    "review_packet_strict": {
+      "result": "PASS",
+      "detail": "tests=2312, chain ok count=9, pending=0, fail=0"
+    },
+    "submission_link_check_online": {
+      "result": "PASS",
+      "detail": "external broken=0"
+    },
+    "vxo_loss": {
+      "result": "healthy / gate PASS",
+      "L_VXO": 0.0863,
+      "L_top": 0.0555,
+      "L_bottom": 0.1171,
+      "coverage": 0.9955,
+      "evidence_grade": "E1-measured",
+      "loudness_lufs": -14.63,
+      "true_peak_db": -1.81,
+      "base_manifest": ".vxo/ingest/base_manifest_v13.json"
+    }
+  }
+}
