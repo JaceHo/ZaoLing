@@ -1,13 +1,15 @@
-# VXO 审计 — 灶灵 ZaoLing 竞赛投稿展示视频（2026-12-28 初版；2027-01-01 audio v3 终稿复测）
+# VXO 审计 — 灶灵 ZaoLing 竞赛投稿展示视频（2026-12-28 初版；2027-01-01 audio v4 终稿复测）
 
-> **2027-01-01 audio v3 真实原声扩展（当前最新，优先于以下历史正文）**：终稿 `video/zaoling_showcase_20261230_final.mp4`（174.703s / 32 拍 / 1920×1080 / 24fps / 36,004,876B / SHA-256 `16dc9620de94234722efa34eba00a303a155623e689d53ac6a17455bfe8ee19d`；-14.6 LUFS / -1.9 dBTP）。12 拍真实交互原声（s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s10a）+ 20 拍 Edge-TTS `zf_xiaoxiao` 旁白；所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×。新增真实场景：s04a 手动巡检语音→手机补拍、s04b 真手机飞书巡检告警、s05a/b 15 秒危险升级讲解、s06b 推荐菜、s07a 暂停计时、s10a 管理台恢复/哈希校验（同源手机录像，音画非同帧同步）。4 拍 MOTION MIMIC 仍为 s09a–d（17.5s / 9.9%，画面内标注）。VXO 对当前终稿重测 `L_VXO=0.0782` / `gate=PASS` / `coverage=0.9955`（技术/结构留档，场景文本沿用 2026-12-30 manifest）。审计包 `final/` 与 `attic/` 已从 GitHub 取消跟踪并 gitignore，仅本地保留；W6 v2 24h soak 运行中（非 PASS）。
+> **2027-01-01 audio v4 s09 真实原声替换（当前最新，优先于以下历史正文）**：终稿 `video/zaoling_showcase_20261230_final.mp4`（177.803s / 32 拍 / 1920×1080 / 24fps / 38,085,340B / SHA-256 `995991e1046ea07014a7ac3a260bc23159182e6db70a51e44c3fbab30de38e94`；-14.6 LUFS / -1.9 dBTP）。15 拍真实交互原声（s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 17 拍 Edge-TTS `zf_xiaoxiao` 旁白；所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×。**0 拍 MOTION MIMIC**：原 s09a–d 4 拍 17.5s 示意已全部替换为真实原始素材——s09a 7.5s 饮食记忆问答（raw d7cb 原声 + 同源 61.0–68.5s 真板屏 B-roll 显示「饭团刚做好…趁热吃」）、s09b 3.65s 巡检模式切换（raw 223344）、s09c 5.7s 连续换菜+开始教学（raw 234535）、s09d 3.8s 真实板端语音界面截图 + 内置麦声学打断未通过边界卡。VXO 对当前终稿重测 `L_VXO=0.0782` / `gate=PASS` / `coverage=0.9955`。记录 `data/audio_real_voice_replacement_s09_v4_20270101.json`；旧 v3 174.703s / 16dc9620… 为历史基线。审计包 `final/` 与 `attic/` 仅本地保留、gitignore；W6 v2 24h soak 运行中（非 PASS）。
+
+> **历史正文说明**：以下 §2–§5 及逐维度 loss 为 2026-12-30 对 175.9s 片段的审计文本；2027-01-01 v4 成片已重新 ingest+loss（`L_VXO=0.0782 / gate=PASS / coverage=0.9955`），当前 s09 口径以顶部横幅为准。
 
 > 历史说明（2026-12-30/31，仅存档）：2026-12-31 22:45 复审的 `ecaf20c8…`（175.875s / 35,253,994B）已被 2027-01-01 audio v2 终稿覆盖；更早的 2026-12-30 复测对应 32 拍 hybrid 候选 `07cb3b40…`（37,126,975B / 175.875s），旧 30 拍读数 0.0757 对应 `e27204ab…` / `vxo-loss/1.1`。这些只作历史，不与当前终稿读数混用。
 
 > 当前投稿状态与缺口以 [`SUBMISSION-READINESS-2027-01-01.md`](SUBMISSION-READINESS-2027-01-01.md) 为准。
 
 > 范围：对竞赛投稿成片跑完 VXO 9 步流程（init → classify → ingest → blueprint → loss → optimize → 手动微切重渲 → re-ingest/loss 复测 → export）。
-> **状态：已完成 12 场基线 → 30 拍（12-28）→ 32 拍（12-29 重渲）→ 终稿 danger 链（12-30）→ audio v2 → audio v3 真实原声扩展终稿（2027-01-01）的迭代与本轮 `vxo-loss/1.2` 实测复测。** 自动 optimizer 的 67s 方案仍拒绝。
+> **状态：已完成 12 场基线 → 30 拍（12-28）→ 32 拍（12-29 重渲）→ 终稿 danger 链（12-30）→ audio v2 → audio v3 真实原声扩展 → audio v4 s09 真实原声替换（2027-01-01，0 拍 MOTION MIMIC）的迭代与本轮 `vxo-loss/1.2` 实测复测。** 自动 optimizer 的 67s 方案仍拒绝。
 
 > **2026-12-30 复测更新**：已对 32 拍 / 175.875s 新主成片（`video/zaoling_showcase_hybrid_draft_20261228.mp4`，4221 帧 / 37,126,975B / SHA-256 `07cb3b40f6fa8a979acbbc48b8e0425b969f007e61cc818c385e0da5dc07b910`）重新 `ingest → blueprint → loss → export`，当前引擎 `vxo-loss/1.2`，实测 **`L_VXO=0.0782`、`L_top=0.0540`、`L_bottom=0.1024`、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`**；评审包 `final/zaoling-showcase-vxo-audit-20261228/final.mp4` 已覆盖为同一新主成片。旧 30 拍 / 160.5s 读数 `0.0757` 对应旧 hash `e27204ab…`（`vxo-loss/1.1`），仅作历史，不与新片读数混用。
 
@@ -19,7 +21,7 @@
 | 字段 | 值 |
 |---|---|
 | video_category | `product_demo`（产品演示） |
-| content_format | `mixed`（混合形式：实拍 + live 屏幕演示 + 示意补位） |
+| content_format | `mixed`（混合形式：实拍 + live 屏幕演示 + 真实板端语音界面边界卡；0 拍 MIMIC） |
 | duration_band | `60-300`（1–5 分钟） |
 | platform / ratio | `competition` / `16:9` |
 | truth_policy | `real_demo_only` |
@@ -27,22 +29,22 @@
 | one_line_promise | 灶灵用一个 Agent、3 个技能帮你打理厨房，真实 live 页面与证据链可复核 |
 | ai_disclosed | true |
 
-口径已由用户确认：`product_demo + mixed` 符合本片“真实 live 页面 + 真板/真实食材 + 局部 MOTION MIMIC 示意补位”的实际形态。
+口径已由用户确认：`product_demo + mixed` 符合本片“真实 live 页面 + 真板/真实食材 + 真实板端语音界面/边界卡”的实际形态；当前 v4 终稿 0 拍 MOTION MIMIC。
 
-## 2. Ingest 技术实测（最终 32 拍 audio v3 成片，2027-01-01 复测）
+## 2. Ingest 技术实测（最终 32 拍 audio v4 成片，2027-01-01 复测）
 
 | 项 | 实测值 |
 |---|---|
-| 时长 / 分辨率 / 帧率 | 174.703s / 4192 帧 / 1920×1080 / 24fps |
+| 时长 / 分辨率 / 帧率 | 177.803s / 4267 帧 / 1920×1080 / 24fps |
 | 编码 | h264 + aac 48k stereo |
-| 文件大小 / SHA-256 | 36,004,876 bytes / `16dc9620de94234722efa34eba00a303a155623e689d53ac6a17455bfe8ee19d` |
+| 文件大小 / SHA-256 | 38,085,340 bytes / `995991e1046ea07014a7ac3a260bc23159182e6db70a51e44c3fbab30de38e94` |
 | Loudness / True Peak / LRA | -14.6 LUFS / -1.9 dBTP（VXO ingest 实测 -14.67 LUFS / -1.94 dBTP / LRA 3.5）/ master `loudnorm=I=-14.1:TP=-2.2:LRA=9`（pre-AAC headroom；AAC 后真峰值 -1.9 dBFS） |
 | 字幕 | 外挂 SRT 32 条；`captions_burned=false`；`caption_safe_zone=true` |
-| 音频轨 | 20 条 Edge-TTS `zf_xiaoxiao` 旁白 + 12 拍真实交互原声（s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s10a），所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0× + 原创 BGM/ducking；详见 `data/audio_real_voice_expansion_v3_20270101.json` |
+| 音频轨 | 17 条 Edge-TTS `zf_xiaoxiao` 旁白 + 15 拍真实交互原声（s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a），所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0× + 原创 BGM/ducking；详见 `data/audio_real_voice_replacement_s09_v4_20270101.json`（v3 为历史基线） |
 | av_offset_ms | 未提供（未知） |
 | 场景检测 | 自动场景检测仍仅识别 2 大段；按 `data/showcase_film_20261228.json` 重建 32 拍 manifest 并 re-ingest；抽 32 张 beat 中点帧人工评审（`.vxo/ingest/beat_frames_32/contact_sheet_32.jpg`） |
 
-32 拍总长 174.703s；MOTION MIMIC 仅 4 条：s09a/b/c/d（17.5s / 9.9%），画面内明确标注。12 拍真实原声：s03a–c 真板巡检 `02.mp4`；s04a 手动巡检语音+手机补拍 `10_manual_patrol_voice.mp4`；s04b 真手机飞书巡检告警 `09_manual_patrol_merge.mp4`；s05a–c 真板 danger 红屏 → 真飞书推送 → 设备旁语音确认 `04a_danger_board / 04b_danger_push / 05_danger_ack`（s05a/b 叠真实用户 15 秒升级讲解 `10_danger_voice.m4a`）；s05d 真板语音模式 `03.mp4`；s06b 推荐菜 `10_cook_recommend.mp4`；s07a 分步教学+暂停计时 `10_cook_timer_voice.mp4`；s07b/s07c 真板任务挂起/恢复 `07c_suspend_resume.mp4`；s10a 管理台恢复/哈希校验 `08_a.mp4` + `10_admin_voice.m4a`（同源手机录像，非同帧同步）。
+32 拍总长 177.803s；**MOTION MIMIC 0 条**（原 s09a–d 17.5s 已换为 s09a 饮食记忆问答 raw d7cb + 同源板屏 B-roll、s09b 巡检模式 raw 223344、s09c 连续换菜/开始教学 raw 234535、s09d 真实板端语音界面截图 + 内置麦未通过边界卡）。15 拍真实原声：s03a–c 真板巡检 `02.mp4`；s04a 手动巡检语音+手机补拍 `10_manual_patrol_voice.mp4`；s04b 真手机飞书巡检告警 `09_manual_patrol_merge.mp4`；s05a–c 真板 danger 红屏 → 真飞书推送 → 设备旁语音确认 `04a_danger_board / 04b_danger_push / 05_danger_ack`（s05a/b 叠真实用户 15 秒升级讲解 `10_danger_voice.m4a`）；s05d 真板语音模式 `03.mp4`；s06b 推荐菜 `10_cook_recommend.mp4`；s07a 分步教学+暂停计时 `10_cook_timer_voice.mp4`；s07b/s07c 真板任务挂起/恢复 `07c_suspend_resume.mp4`；s10a 管理台恢复/哈希校验 `08_a.mp4` + `10_admin_voice.m4a`（同源手机录像，非同帧同步）。
 
 ## 3. 优化前蓝图审计（Baseline 12 场）
 
@@ -136,18 +138,18 @@
 | gate / grade | PASS / healthy | **PASS / healthy** | 未降 |
 | coverage / evidence | 0.9955 / E1-measured | **0.9955 / E1-measured** | 未降 |
 
-新片 `vxo-loss/1.2` 逐维度 loss：idea_strength 0.2324、promise_clarity 0.0450、hook_strength 0.0191、story_arc 0、pacing_retention 0.0422、proof_truth 0.0104、cta_end 0.1425、platform_fit 0、audio_design 0.0234（权重后各贡献见 `.vxo/loss/loss.json`）；tech loss 0.0 / coverage 0.94，残余 info 仅结尾 5.4s；材料重复率 0.125（4 次复用、13 未用素材），无素材场景 0。32 拍中真板/实拍 28 拍，MOTION MIMIC 4 拍（s09a–d，17.5s / 9.9%）。
+新片 `vxo-loss/1.2` 逐维度 loss：idea_strength 0.2324、promise_clarity 0.0450、hook_strength 0.0191、story_arc 0、pacing_retention 0.0422、proof_truth 0.0104、cta_end 0.1425、platform_fit 0、audio_design 0.0234（权重后各贡献见 `.vxo/loss/loss.json`）；tech loss 0.0 / coverage 0.94，残余 info 仅结尾 5.4s；材料重复率 0.125（4 次复用、13 未用素材），无素材场景 0。32 拍全部使用真实素材/真实 live 页面/真实板端语音界面截图，MOTION MIMIC 0 拍。
 
 产物已同步：`.vxo/ingest/manifest.with-evidence.json`（32 beats / 175.875s / 50 resources；audio v2 终稿）、`.vxo/loss/loss.json`、`.vxo/loss/report.md`、`.vxo/optimize/optimized_manifest.json`、`.vxo/optimize/after_loss.json`、`.vxo/optimize/after_report.md`、`.vxo/optimize/storyboard.md`、`.vxo/optimize/blueprint.md`、`.vxo/optimize/changes.json`；评审包已重新 export（`final.mp4` 与主成片 SHA 一致）。旧 30 拍过程与评审包备份在 `.vxo/*_30beats_20261228.*` 与 `.vxo/final_backup_30beats_20261228/`（gitignored）。
 
 ## 6. 诚实边界与缺口（不得越界宣称）
 
-- F5 成片仍 `pending=1`：32 拍已接入真板巡检 `02.mp4`、真板警告/真飞书推送/板端确认 `04a_alert_board / 04b_phone_push / 05`、真板语音模式 `03.mp4`、真板任务挂起/恢复 `07c_suspend_resume.mp4`（warn 级，不冒充 danger）；余 s09a–d 4 拍 MOTION MIMIC（17.5s / 9.9%）；true danger 红屏/喊话 `04a_danger_board.mp4` 仍缺，文件名保留 `hybrid_draft`。
+- F5 成片 `pending=0`（`review_packet.py --strict` PASS）：32 拍使用真实素材/真实 live 页面/真实板端语音界面截图，0 拍 MOTION MIMIC；真板巡检 `02.mp4`、真板 danger 链 `04a_danger_board / 04b_danger_push / 05_danger_ack`、真板语音模式 `03.mp4`、真板任务挂起/恢复 `07c_suspend_resume.mp4`、s09a–c 真实原声裁切均已接入；仍披露 s05a 手机录像未拾取板端喊话。
 - 内置麦声学打断 2026-12-27 复测未通过；仅顺序多轮 + QA USB 近端打断已验证；旁白/字幕不得宣称「随时打断」。
 - 手机远程确认未上线：`/control` 仅查看/控制。
 - 营养示例数据 ±30% 非医疗建议，只记确认餐次；旁白保留边界句。
 - live 管理台 1558 条审计记录与 5 条照片不一致标红保留在画面，不剪切隐藏。
-- W6 24h soak 仍 FAIL / 作废；12-28 新省电仅 10.91s 短测；`board_soak.py` 采样器缺陷已修复并有 19 项单测，但真板当前网络不可达，尚未重跑 24h（不宣称通过）。
+- W6 24h soak v2 运行中（2027-01-01 07:40:36 → 2027-01-02 07:40:36 CST），终态前不写 PASS；省电默认 30/90 参数 212.87s / 2 轮长测保留，无功率计不写瓦数。
 
 ## 7. 产物位置
 

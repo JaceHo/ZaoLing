@@ -63,7 +63,7 @@
 | 补光灯 | 板内 `maix.light.Light`（pin B25） | 统一 cue 脉冲（`kitchen/feedback.py`） | 规范表与单测；真机灯默认关闭，休眠/唤醒状态恢复 | 真机实测中未点亮演示强依赖，按 `docs/FEEDBACK-SPEC.md` 规范 |
 | 扬声器 | 板载 card 0 → `aplay -q -D plughw:0,1` | VoxCPM2 告警/教学/语音播报 + 本地提示音兜底 | 真板播报/告警实测 | 默认设备会报 `audio open error`；必须显式 `plughw:0,1`；TTS 失败降级提示音 |
 | 内置麦 | 板载音频输入 | SenseVoice ASR、小灵唤醒 | 真板顺序多轮 / 语音模式实测 | **内置麦声学打断未通过（2026-12-27 复测）**：AEC 抑制不足，降 gate 会回声自触发；不宣称内置麦可打断 |
-| 近端 QA 音频 | Mac USB 麦 → QA 注入 | `scripts/qa_usb_capture.py` → 16k S16 PCM | 3 轮 USB 输入打断通过（AEC 160ms、VAD 触发、重放、新回答） | 仅近端输入路径；不是内置麦效果；`06_usb_barge.mp4` 仍缺，视频用标注示意说明 |
+| 近端 QA 音频 | Mac USB 麦 → QA 注入 | `scripts/qa_usb_capture.py` → 16k S16 PCM | 3 轮 USB 输入打断通过（AEC 160ms、VAD 触发、重放、新回答） | 仅近端输入路径；不是内置麦效果；`06_usb_barge.mp4` 仍缺（不阻塞）；视频 s09a–c 已用真实原声裁切、s09d 用真实语音界面截图 + 红色边界卡，0 拍 MOTION MIMIC |
 | 局域网管理台 | HTTP `:8770/` | `zaoling-console.service`（systemd，Restart=always） | 真板管理台 + 6 Tab + 统一 token | 仅私网/局域网；开启 `--lan` 必须配 `--token`；不要直接暴露公网 |
 | 手机补拍 | HTTP `:8770/capture` | 手机浏览器一次多图上传；`batch` + 场景 `patrol`/`pantry` | 真板 + 手机实拍（视频 s04a–c） | 仅同一 Wi-Fi；照片只写入收件箱，分析与合并只在板端；两场景严格隔离 |
 | 手机只读回看 | HTTP `:8770/capture` 历史/状态 | 上传状态、历史缩略图 | 真板与手机实测 | 只读本人上传图；看不到设备机位画面；不改状态机 |

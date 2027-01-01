@@ -1,6 +1,6 @@
 # 评审证据包 · REVIEW-PACKET（dev 实跑生成）
 
-> 生成：2027-01-01T11:20:40+08:00 · commit `db6ead7`（working tree dirty） · host=dev · 闸门：**PASS** · strict
+> 生成：2027-01-01T11:42:46+08:00 · commit `f6f2384`（working tree dirty） · host=dev · 闸门：**PASS** · strict
 > 用途：把《COMPETITION-LOSS-AUDIT-2026-12-20》的 F1–F6 / W1–W6 逐条对到可复算证据。
 > 边界：本文件由 Mac dev 环境生成；标 PENDING 的项**必须**板到后在板上闭环，不能用 dev 冒充。
 
@@ -15,7 +15,7 @@
 | 防线 | 证据（本包/脚本可复算） | 状态 |
 |---|---|---|
 | F1 模型判定驱动动作（非 API 换皮） | 黄金路径：away 灶热 → `risk=danger`，实际动作 `['log_only', 'push', 'screen_alert', 'voice_callout']`（push×2，voice×2）；事件行 `actions` 字段可回放 | PASS |
-| F2 硬件参与 + 材料可复现 | commit `db6ead7`；pytest 收集 2312 例；`./scripts/dev_setup.sh --full` 一键复跑；板端证据=**已采**（`data/board_evidence.json`，hostkind=board） | PASS(dev+board) |
+| F2 硬件参与 + 材料可复现 | commit `f6f2384`；pytest 收集 2312 例；`./scripts/dev_setup.sh --full` 一键复跑；板端证据=**已采**（`data/board_evidence.json`，hostkind=board） | PASS(dev+board) |
 | F3 一条故事线走通 | 盘点 `['西红柿', '鸡蛋', '土豆']` → 推荐 `西红柿炒鸡蛋`（2人份/7步）→ 计时 1/1 → 离家 danger → 断网 unknown → 折返 safe → 简报 | PASS |
 | F4 失败路径 / 证据链 | 断网事件「灶台判定失败转人工」(未知) 动作 ['screen_alert', 'manual_confirm']；链校验 ok=True count=9 | PASS |
 | F5 必交材料清单 | 必查文件 20/20；板上证据已采；视频已就位 | PASS |
@@ -50,15 +50,15 @@
 
 | # | 事件（hazard） | 置信 | 实际执行动作 | hash8 |
 |---|---|---|---|---|
-| 1 | 明火离人 | 高 | `['screen_alert', 'voice_callout', 'push']` | `add5e73d` |
-| 2 |  | 低 | `['log_only']` | `e057a0a0` |
-| 3 |  | 低 | `['log_only']` | `34c4c6c3` |
-| 4 | 风险danger：离开厨房期间无人看管，灶台仍热（视觉判断，非实测温度） | 高 | `['screen_alert', 'voice_callout', 'push']` | `55d47920` |
-| 5 | 灶台判定失败转人工 | 未知 | `['screen_alert', 'manual_confirm']` | `68a399dd` |
-| 6 |  | 低 | `['log_only']` | `5931e916` |
-| 7 |  | 低 | `['log_only']` | `78a3cc51` |
-| 8 |  | 低 | `['log_only']` | `026a6f60` |
-| 9 | 风险解除（原danger） | 中 | `['log_only']` | `4d770d5b` |
+| 1 | 明火离人 | 高 | `['screen_alert', 'voice_callout', 'push']` | `e41fff2e` |
+| 2 |  | 低 | `['log_only']` | `6587c35d` |
+| 3 |  | 低 | `['log_only']` | `df51736f` |
+| 4 | 风险danger：离开厨房期间无人看管，灶台仍热（视觉判断，非实测温度） | 高 | `['screen_alert', 'voice_callout', 'push']` | `2f85501d` |
+| 5 | 灶台判定失败转人工 | 未知 | `['screen_alert', 'manual_confirm']` | `e152c120` |
+| 6 |  | 低 | `['log_only']` | `79a7ab4e` |
+| 7 |  | 低 | `['log_only']` | `9fa341cf` |
+| 8 |  | 低 | `['log_only']` | `6fd81221` |
+| 9 | 风险解除（原danger） | 中 | `['log_only']` | `052f8bd6` |
 
 ## 5. 仍需板端 / 人工闭环（PENDING）
 

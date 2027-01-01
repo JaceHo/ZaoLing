@@ -1,0 +1,99 @@
+{
+  "schema": "zaoling.audio_real_voice_replacement.v4",
+  "date": "2027-01-01",
+  "status": "current",
+  "supersedes": "data/audio_real_voice_expansion_v3_20270101.json (v3 cut 174.703s / 36,004,876B / sha256 16dc9620de94234722efa34eba00a303a155623e689d53ac6a17455bfe8ee19d; historical baseline)",
+  "final": {
+    "path": "video/zaoling_showcase_20261230_final.mp4",
+    "sha256": "995991e1046ea07014a7ac3a260bc23159182e6db70a51e44c3fbab30de38e94",
+    "size_bytes": 38085340,
+    "duration_s": 177.803,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "beats": 32,
+    "real_audio_beats": [
+      "s03a",
+      "s04a",
+      "s04b",
+      "s05a",
+      "s05b",
+      "s05c",
+      "s05d",
+      "s06b",
+      "s07a",
+      "s07b",
+      "s07c",
+      "s09a",
+      "s09b",
+      "s09c",
+      "s10a"
+    ],
+    "real_audio_count": 15,
+    "edge_tts_count": 17,
+    "mimic_count": 0,
+    "mimic_seconds": 0.0,
+    "loudness": "-14.6 LUFS / -1.9 dBTP (measured at mux; build audio_mix -14.6 / -2.1 pre-AAC)",
+    "vxo": {
+      "L_VXO": 0.0782,
+      "grade": "healthy",
+      "gate": "PASS",
+      "coverage": 0.9955,
+      "note": "re-run ingest+loss on v4 final; base manifest technical fields retained as historical, score/gate recomputed"
+    }
+  },
+  "changes": {
+    "s09a": {
+      "duration_s": 7.5,
+      "audio_source": "raw d7cb75f7e9e41189a7bef31eb1dcc794.mp4: user 29.00-31.90s + ZaoLing reply 42.00-46.60s",
+      "video_source": "same raw clip 61.00-68.50s board-screen B-roll showing 饭团刚做好…趁热吃 answer card, crop 720:405:0:380",
+      "user_shift": "1.12x source + 1.08x beat = ~1.21x cumulative",
+      "app_shift": "1.0x original pitch/formant",
+      "derived_clip": "video/shots/10_voice_meal_memory.mp4",
+      "derived_sha256": "c21ca28df3918dfc9d991f6fd57819d64c984d993337bb9e2d481591e87b0066",
+      "derived_size_bytes": 8071075,
+      "asr_qc": "user 小灵你好今天该吃什么了 -> app 今天刚做好一盘饭团…可以去热吃哦 (dish name from screen 饭团; ASR imperfect)"
+    },
+    "s09b": {
+      "duration_s": 3.65,
+      "audio_source": "raw Weixin Videos2026-12-30_223344_636.mp4: user 22.30-23.45s + ZaoLing reply 27.70-30.20s",
+      "video_source": "same raw clip board patrol screen, crop 512:288:16:282",
+      "user_shift": "1.12x + 1.08x = ~1.21x",
+      "app_shift": "1.0x",
+      "derived_clip": "video/shots/10_voice_patrol_mode.mp4",
+      "derived_sha256": "893488662e68c0968091b5af93e2f1ad649e40bcdac576d4a8ad0cc3a2682dba",
+      "derived_size_bytes": 4069086,
+      "asr_qc": "巡检模式 -> 好嘞，回到巡检模式"
+    },
+    "s09c": {
+      "duration_s": 5.7,
+      "audio_source": "raw Weixin Videos2026-12-29_234535_195.mp4: user 24.45-30.15s continuous commands",
+      "video_source": "same raw clip board screen recipe switch, crop 512:288:16:282",
+      "user_shift": "1.12x + 1.08x = ~1.21x",
+      "app_shift": "n/a",
+      "derived_clip": "video/shots/10_voice_recipe_switch.mp4",
+      "derived_sha256": "ef512b6a19d2fe9b5cb4c3c1aaa614310554fe423ee2bc43dae209423ea349e5",
+      "derived_size_bytes": 3200125,
+      "asr_qc": "换到醋溜白菜 -> 换到玉米炒虾仁 -> 开始教学"
+    },
+    "s09d": {
+      "duration_s": 3.8,
+      "material": "real board voice-mode screenshot assets/demo/board_voice_memory_20261229.jpg + honest boundary cards",
+      "layout": "voice_boundary_wide",
+      "mimic": false,
+      "note": "no mimic dialogue; built-in mic barge-in still not passed; no claim of walk-away interruption"
+    }
+  },
+  "privacy": {
+    "scope": "only the user's own voice is pitch/formant anonymized (~1.21x cumulative); ZaoLing app/board replies keep original pitch/formant (1.0x); no raw un-anonymized user voice enters final mix",
+    "video": "real raw phone recordings cropped to board screen/hardware; no new gen/AI footage"
+  },
+  "raw_sources": [
+    "/Users/jace/Desktop/d7cb75f7e9e41189a7bef31eb1dcc794.mp4",
+    "/Users/jace/Desktop/Weixin Videos2026-12-30_223344_636.mp4",
+    "/Users/jace/Desktop/Weixin Videos2026-12-29_234535_195.mp4"
+  ],
+  "notes": [
+    "s09a video is B-roll from the same raw clip at 61.0-68.5s where the board screen displays the meal-memory answer; audio is from the real 29.0-46.6s exchange, so audio and video are intentionally not frame-synced.",
+    "MOTION MIMIC count is 0; former 17.5s of voice mimic is replaced by 20.65s of real derived voice/screenshot beats, final length 177.803s."
+  ]
+}

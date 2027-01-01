@@ -22,7 +22,7 @@
 |---|---|
 | 赛事 | MiniCPM 火种计划 S2 · 智能硬件赛道（2026.12.11–2027.01.15） |
 | 硬件 | 松果 CAM AI 开发板（摄像头 / 640×480 触屏 / 麦克风 / 扬声器 / 按键） |
-| 当前状态 | **真板已部署验收**（`maixcam2-943c`，`qa` profile；launcher、8770 管理台/手机补拍、Omni、语音在线）；**终稿 2027-01-01 audio v3（12 拍真实交互原声）已封版**；**W6 v2 24h soak 运行中**（至 2027-01-02 07:40 CST 出终态）；**投稿问卷尚未提交**（须本人填姓名/联系方式与授权选项） |
+| 当前状态 | **真板已部署验收**（`maixcam2-943c`，`qa` profile；launcher、8770 管理台/手机补拍、Omni、语音在线）；**终稿 2027-01-01 audio v4（15 拍真实交互原声 + 0 拍 MOTION MIMIC）已封版**；**W6 v2 24h soak 运行中**（至 2027-01-02 07:40 CST 出终态）；**投稿问卷尚未提交**（须本人填姓名/联系方式与授权选项） |
 | 仓库与许可 | 公开仓库 [JaceHo/ZaoLing](https://github.com/JaceHo/ZaoLing) · MIT（`LICENSE`） |
 | 硬数字唯一真源 | [`docs/METRICS.md`](docs/METRICS.md)（`scripts/metrics_report.py` 自动生成；本页不手写散落计数） |
 | 先看这几份 | [`docs/JUDGE-QUICKSTART.md`](docs/JUDGE-QUICKSTART.md) · [`docs/EVAL.md`](docs/EVAL.md) · [`docs/PITCH.md`](docs/PITCH.md) · [`docs/METRICS.md`](docs/METRICS.md) · [`docs/HARDWARE-WIRING-AND-INTERACTIONS.md`](docs/HARDWARE-WIRING-AND-INTERACTIONS.md) · 当前状态总表 [`docs/SUBMISSION-READINESS-2027-01-01.md`](docs/SUBMISSION-READINESS-2027-01-01.md) |
@@ -38,7 +38,7 @@
 | 终评 · 成熟度与质量 | 板端 MAP p50 1.29s / max 1.62s；预筛省 58.3–75.0%；看门狗 3.523s 自恢复；真实厨房 W2 72 帧严格采集 READY（accuracy 0.7083，漏报如实披露）；默认 30/90 省电复测 212.87s；W6 v2 24h soak 运行中（2027-01-02 07:40 CST 终态，不预写 PASS）；断网 → unknown | `docs/EVAL.md`、`docs/METRICS.md`、`data/board_watchdog_restart_test.json`、`data/board_power_retest_default30_90_20261230.json` |
 | 终评 · 传播与创新 | 一句钩子「一块板，三种模式」；机制「离画框 ≠ 离开厨房」；「先盘点后推荐」；「unknown 不猜」；哈希链证据 | `docs/PITCH.md`、`docs/DEMO-SCRIPT.md`、`video/` |
 
-> **2027-01-01 audio v3 真实原声扩展（当前最新，优先于以下历史正文）**：终稿 `video/zaoling_showcase_20261230_final.mp4`（174.703s / 32 拍 / 1920×1080 / 24fps / 36,004,876B / SHA-256 `16dc9620de94234722efa34eba00a303a155623e689d53ac6a17455bfe8ee19d`；-14.6 LUFS / -1.9 dBTP）。12 拍真实交互原声（s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s10a）+ 20 拍 Edge-TTS `zf_xiaoxiao` 旁白；所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×。新增真实场景：s04a 手动巡检语音→手机补拍、s04b 真手机飞书巡检告警、s05a/b 15 秒危险升级讲解、s06b 推荐菜、s07a 暂停计时、s10a 管理台恢复/哈希校验（同源手机录像，音画非同帧同步）。4 拍 MOTION MIMIC 仍为 s09a–d（17.5s / 9.9%，画面内标注）。VXO 对当前终稿重测 `L_VXO=0.0782` / `gate=PASS` / `coverage=0.9955`（技术/结构留档，场景文本沿用 2026-12-30 manifest）。记录 `data/audio_real_voice_expansion_v3_20270101.json`；审计包 `final/` 与 `attic/` 已从 GitHub 取消跟踪并 gitignore，仅本地保留；W6 v2 24h soak 运行中（非 PASS）。
+> **2027-01-01 audio v4 s09 真实原声替换（当前最新，优先于以下历史正文）**：终稿 `video/zaoling_showcase_20261230_final.mp4`（177.803s / 32 拍 / 1920×1080 / 24fps / 38,085,340B / SHA-256 `995991e1046ea07014a7ac3a260bc23159182e6db70a51e44c3fbab30de38e94`；-14.6 LUFS / -1.9 dBTP）。15 拍真实交互原声（s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 17 拍 Edge-TTS `zf_xiaoxiao` 旁白；所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×。**0 拍 MOTION MIMIC**：原 s09a–d 4 拍 17.5s 示意已全部替换为真实原始素材——s09a 7.5s 饮食记忆问答（raw d7cb 原声 + 同源 61.0–68.5s 真板屏 B-roll 显示「饭团刚做好…趁热吃」）、s09b 3.65s 巡检模式切换（raw 223344）、s09c 5.7s 连续换菜+开始教学（raw 234535）、s09d 3.8s 真实板端语音界面截图 + 内置麦声学打断未通过边界卡。VXO 对当前终稿重测 `L_VXO=0.0782` / `gate=PASS` / `coverage=0.9955`。记录 `data/audio_real_voice_replacement_s09_v4_20270101.json`；旧 v3 174.703s / 16dc9620… 为历史基线。审计包 `final/` 与 `attic/` 仅本地保留、gitignore；W6 v2 24h soak 运行中（非 PASS）。
 
 ## 它能做什么（效果）
 
@@ -205,7 +205,7 @@ ssh camai 'cd /maixapp/zaoling && KITCHEN_ENV=qa \
 | `kitchen/recipes.json` | 本地菜谱库（163 道：44 道 HowToCook Unlicense + 119 道 ZaoLing clean-room 原创；无 UGC URL；来源见 `docs/RECIPE-LICENSES.md`） |
 | `scripts/` | `scripts/fetch_recipes.py`、`board_run.py`、`board_preflight.py`、`board_dynamic_eval.py`、`board_watchdog.py`、`board_soak.py`、`collect_remote_control_evidence.py`、`build_showcase_film_microbeats.py`、`metrics_report.py`、`coverage_report.py`、`claims_lint.py`、`review_packet.py`、`relation_eval.py`、`deploy_zaoling.sh` |
 | `assets/demo/` · `docs/README-IMAGE-AUDIT-2026-12-31.md` | 真板/管理台/手机页面截图（含 2026-12-28 live 素材、远程控制截屏与 12-27 真素材派生图）；README 首屏图片审计与选图口径见该审计文档；`data/*.json` 为真板证据（audit 原图不进公开仓） |
-| `video/zaoling_showcase_20261230_final.mp4` | 终稿演示视频（174.703s / 32 拍 / 1920×1080 / 36,004,876B / SHA-256 `16dc9620…`；2027-01-01 audio v3 真实原声扩展：12 拍真实交互原声 s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s10a，20 拍 Edge-TTS 旁白、零 TTS 桥接；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；s05a–c 真 danger 链，s04a/b 手动巡检真声，s06b 推荐菜，s07a 暂停计时，s10a 管理台恢复/哈希校验；s09a–d 4 拍 MOTION MIMIC 共 17.5s 画面标注；s12a/s12b 含板载同源 App 动态图标）；`review_packet.py --strict` PASS；VXO `L_VXO=0.0782 / gate=PASS`（技术/结构留档） |
+| `video/zaoling_showcase_20261230_final.mp4` | 终稿演示视频（177.803s / 32 拍 / 1920×1080 / 38,085,340B / SHA-256 `995991e1…`；2027-01-01 audio v4 s09 真实原声替换：15 拍真实交互原声 s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a + 17 拍 Edge-TTS 旁白、零 TTS 桥接、0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；s09a 饮食记忆问答 + s09b 巡检模式 + s09c 连续换菜/开始教学为真板原声裁切接入，s09d 为真实板端语音界面截图 + 内置麦未通过边界卡；s12a/s12b 含板载同源 App 动态图标）；`review_packet.py --strict` PASS；VXO `L_VXO=0.0782 / gate=PASS / coverage=0.9955`（v4 重测） |
 
 ## 已知限制（诚实清单）
 

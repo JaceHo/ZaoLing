@@ -6,9 +6,12 @@ and splits each scene into <=8s micro-beats with concise on-screen text (<=20 un
 per-beat visual focus, and the same honest boundaries (s05 uses the real
 2026-12-30 danger/push/ack chain: 04a_danger_board.mp4 + 04b_danger_push.mp4 +
 05_danger_ack.mp4; s07b/s07c use the real 2026-12-29
-task-suspend/resume clip 07c_suspend_resume.mp4; labeled MOTION MIMIC remains on
-beats s09a-d; 5 photo-hash mismatches visible, built-in mic barge-in not
-passed, phone remote confirmation not shipped, nutrition sample data ±30%).
+task-suspend/resume clip 07c_suspend_resume.mp4; s09a-c now use real derived
+voice clips from raw phone recordings (10_voice_meal_memory /
+10_voice_patrol_mode / 10_voice_recipe_switch) and s09d is a real board voice UI
+still with honest boundary cards, so no MOTION MIMIC beats remain; 5 photo-hash
+mismatches visible, built-in mic barge-in not passed, phone remote confirmation
+not shipped, nutrition sample data ±30%).
 
 Outputs (same paths as the 12-scene builder, final non-draft export):
   video/zaoling_showcase_20261230_final.mp4
@@ -82,7 +85,7 @@ def V(name: str) -> Path:
 
 
 N_BEATS = 32
-TOTAL_S = 174.85
+TOTAL_S = 178.0
 
 
 # ---------------------------------------------------------------------------
@@ -423,52 +426,69 @@ BEATS = [
         "takeaway": "记录可改可删，不编造", "notes": "可改 / 可删 / 不编造三卡",
     },
     {
-        "id": "s09a", "parent": "s09_voice", "title": "语音 · 带上下文的自由问答", "duration": 6.7,
-        "role": "proof", "kicker": "语音 · 问答", "accent": ACCENT, "layout": "voice_questions",
-        "headline": "带上下文：\n烹饪 / 饮食记忆 / 巡检", "vo": "语音不只是问菜谱：鸡蛋煎多久、今天吃了什么、刚才巡检怎么样，",
-        "on_screen_text": "带上下文：烹饪 / 饮食记忆 / 巡检",
-        "bg": A("board_hardware_hero_20261227.png"), "images": [A("board_hardware_hero_20261227.png")],
-        "questions": ["鸡蛋煎多久？", "今天吃了什么？", "刚才巡检怎么样？"],
-        "source_label": "真实板端硬件 + 对话示意",
-        "footer": "MOTION MIMIC · 对话为示意补位，真拍待补",
-        "mimic": True, "material": "real board still + labeled dialogue mimic",
-        "takeaway": "语音是不限菜谱的事实问答，自动带入上下文", "notes": "三个问题气泡示意",
+        "id": "s09a", "parent": "s09_voice", "title": "语音 · 饮食记忆真板原声", "duration": 7.5,
+        "role": "proof", "kicker": "语音 · 饮食记忆", "accent": ACCENT, "layout": "board_video_bottom",
+        "headline": "今天该吃什么？\n它记得刚做好的菜", "vo": "用户：小灵你好，今天该吃什么了？ → 小灵：今天刚做好一盘菜，可以去热吃哦。（用户语音已匿名化；小灵回答保留原声）", "tts_text": None,
+        "on_screen_text": "用户：今天该吃什么了？ → 小灵：今天刚做好一盘菜，可以去热吃哦",
+        "bg": A("board_voice_memory_20261229.jpg"), "images": [A("board_voice_memory_20261229.jpg")],
+        "video": V("10_voice_meal_memory.mp4"), "video_start": 0.0, "real_audio": True,
+        "audio_parts": [
+            {"start": 0.0, "end": 2.9, "extra_shift": REAL_AUDIO_EXTRA_SHIFT, "speaker": "user"},
+            {"start": 2.9, "end": 7.5, "extra_shift": APP_VOICE_SHIFT, "speaker": "zaoling_app"},
+        ],
+        "subline": "真板原声：用户问吃什么，小灵按饮食记忆回答",
+        "sidecards": [("饮食记忆", "记得刚做好的菜，提醒可以热来吃", ACCENT), ("带上下文", "不是通用菜谱，回答接上最近一餐", ACCENT)],
+        "source_label": "真板硬件实拍原声 · 2026-12-27",
+        "footer": "真板实拍原声：用户问「今天该吃什么」→ 小灵按饮食记忆答「今天刚做好一盘菜，可以去热吃哦」（用户语音已匿名化；小灵回答保留原声）",
+        "mimic": False, "material": "real board hardware clip with voice interaction from raw d7cb (2026-12-27, 29.0-31.9s user + 42.0-46.6s ZaoLing reply; user voice anonymized ~1.21x cumulative, app reply original pitch 1.0x); cropped from raw portrait video",
+        "takeaway": "语音不只答菜谱，还会按饮食记忆回答今天吃什么", "notes": "10_voice_meal_memory.mp4：源 d7cb 29.0–31.9s 用户「小灵你好今天该吃什么了」+ 42.0–46.6s 小灵饮食记忆回答；真板硬件实拍裁切 1920×1080；用户 1.12x + 成片 1.08x，小灵原调 1.0x",
     },
     {
-        "id": "s09b", "parent": "s09_voice", "title": "语音 · 自动带入当前厨房状态", "duration": 2.5,
-        "role": "proof", "kicker": "语音 · 上下文", "accent": ACCENT, "layout": "voice_chips",
-        "headline": "自动带入\n当前厨房状态", "vo": "顺着当前上下文答。",
-        "on_screen_text": "自动带入当前厨房状态",
-        "bg": A("board_hardware_hero_20261227.png"), "images": [A("board_hardware_hero_20261227.png")],
-        "chips": ["当前菜/步骤", "食材池", "计时", "巡检状态", "饮食记忆"],
-        "source_label": "真实板端 + 上下文示意",
-        "footer": "MOTION MIMIC · 对话为示意补位，真拍待补",
-        "mimic": True, "material": "real board still + labeled context chips",
-        "takeaway": "问答自动带入当前菜、食材池、计时、巡检、饮食记忆", "notes": "5 个上下文标签",
+        "id": "s09b", "parent": "s09_voice", "title": "语音 · 一句话切回巡检模式", "duration": 3.65,
+        "role": "proof", "kicker": "语音 · 模式切换", "accent": ACCENT, "layout": "board_video_bottom",
+        "headline": "一句话，\n切回巡检模式", "vo": "用户：巡检模式 → 灶灵：好嘞，回到巡检模式。（用户语音已匿名化；小灵回答保留原声）", "tts_text": None,
+        "on_screen_text": "用户说「巡检模式」→ 小灵「好嘞，回到巡检模式」",
+        "bg": A("board_patrol_safe_20261229.jpg"), "images": [A("board_patrol_safe_20261229.jpg")],
+        "video": V("10_voice_patrol_mode.mp4"), "video_start": 0.0, "real_audio": True,
+        "audio_parts": [
+            {"start": 0.0, "end": 1.15, "extra_shift": REAL_AUDIO_EXTRA_SHIFT, "speaker": "user"},
+            {"start": 1.15, "end": 3.65, "extra_shift": APP_VOICE_SHIFT, "speaker": "zaoling_app"},
+        ],
+        "subline": "真板原声：用户一句「巡检模式」，屏幕切回巡检页",
+        "sidecards": [("模式切换", "烹饪页 → 巡检页，语音直接切", ACCENT), ("继续看护", "切回后继续看灶台与水槽", ACCENT)],
+        "source_label": "真板原声 · 模式切换 · 2026-12-30",
+        "footer": "真板实拍原声：用户说「巡检模式」→ 小灵「好嘞，回到巡检模式」，屏幕同步切回巡检安全页",
+        "mimic": False, "material": "real board mode-switch clip with voice interaction from raw 223344 (2026-12-30, 22.3-23.45s user 巡检模式 + 27.7-30.2s ZaoLing 好嘞回到巡检模式; user voice anonymized ~1.21x cumulative, app reply original pitch 1.0x); cropped from raw portrait video",
+        "takeaway": "说一句「巡检模式」就切回巡检页，模式上下文跟着切换", "notes": "10_voice_patrol_mode.mp4：源 223344 22.3–23.45s 用户「巡检模式」+ 27.7–30.2s 小灵「好嘞，回到巡检模式」；板端屏裁切 1920×1080；用户 1.12x + 1.08x，小灵原调 1.0x",
     },
     {
-        "id": "s09c", "parent": "s09_voice", "title": "语音 · 顺序多轮 + USB 近端打断已验证", "duration": 4.5,
-        "role": "proof", "kicker": "语音 · 已验边界", "accent": ACCENT, "layout": "voice_verified",
-        "headline": "顺序多轮 +\nUSB 近端打断已验证", "vo": "顺序多轮和 USB 近端随时打断已验证；",
-        "on_screen_text": "顺序多轮 + USB 近端打断已验证",
-        "bg": A("board_hardware_hero_20261227.png"), "images": [A("board_hardware_hero_20261227.png")],
-        "sidecards": [("顺序多轮", "多轮对话已验证", ACCENT), ("USB 近端打断", "QA USB 近端随时打断已验证", ACCENT), ("不是内置麦", "内置麦声学打断另见下拍", AMBER)],
-        "source_label": "真实板端 + 验证状态卡",
-        "footer": "MOTION MIMIC · 对话示意；已验证范围为顺序多轮 + QA USB 近端打断",
-        "mimic": True, "material": "real board still + verification cards",
-        "takeaway": "已验证：顺序多轮 + QA USB 近端打断", "notes": "两卡打勾，标明不是内置麦",
+        "id": "s09c", "parent": "s09_voice", "title": "语音 · 连续改菜并开始教学", "duration": 5.7,
+        "role": "proof", "kicker": "语音 · 连续指令", "accent": ACCENT, "layout": "board_video_bottom",
+        "headline": "连着换菜，\n直接开始教学", "vo": "用户：换到醋溜白菜 → 换到玉米炒虾仁 → 开始教学。（用户语音已匿名化）", "tts_text": None,
+        "on_screen_text": "用户：换到醋溜白菜 → 换到玉米炒虾仁 → 开始教学",
+        "bg": A("board_recipe_dish_ref_20261228.png"), "images": [A("board_recipe_dish_ref_20261228.png")],
+        "video": V("10_voice_recipe_switch.mp4"), "video_start": 0.0, "real_audio": True,
+        "audio_parts": [
+            {"start": 0.0, "end": 5.7, "extra_shift": REAL_AUDIO_EXTRA_SHIFT, "speaker": "user"},
+        ],
+        "subline": "真板原声：连续两句换菜，再说「开始教学」",
+        "sidecards": [("连续指令", "换到醋溜白菜 → 换到玉米炒虾仁", ACCENT), ("接下一步", "说「开始教学」直接进入步骤", ACCENT)],
+        "source_label": "真板原声 · 连续换菜 · 2026-12-29",
+        "footer": "真板实拍原声：用户连续说「换到醋溜白菜」「换到玉米炒虾仁」「开始教学」，屏幕同步切菜谱并进入教学",
+        "mimic": False, "material": "real board multi-turn voice-command clip from raw 234535 (2026-12-29, 24.45-30.15s continuous user commands: 换到醋溜白菜 -> 换到玉米炒虾仁 -> 开始教学; user voice anonymized ~1.21x cumulative); board screen crop 1920x1080",
+        "takeaway": "语音连续改菜并直接开始教学，屏幕同步切换", "notes": "10_voice_recipe_switch.mp4：源 234535 24.45–30.15s 用户连续指令「换到醋溜白菜」「换到玉米炒虾仁」「开始教学」；板端屏裁切 1920×1080；用户语音 1.12x + 1.08x",
     },
     {
         "id": "s09d", "parent": "s09_voice", "title": "语音 · 内置麦声学打断未通过", "duration": 3.8,
-        "role": "proof", "kicker": "语音 · 边界", "accent": AMBER, "layout": "voice_boundary",
+        "role": "proof", "kicker": "语音 · 边界", "accent": AMBER, "layout": "voice_boundary_wide",
         "headline": "内置麦声学打断\n未通过，如实说明", "vo": "内置麦声学打断还没通过，如实说明。",
         "on_screen_text": "内置麦声学打断未通过，如实说明",
-        "bg": A("board_hardware_hero_20261227.png"), "images": [A("board_hardware_hero_20261227.png")],
+        "bg": A("board_hardware_hero_20261227.png"), "images": [A("board_voice_memory_20261229.jpg")],
         "sidecards": [("内置麦声学打断", "2026-12-27 复测未通过 · 不宣称随时打断", RED), ("已验证替代", "顺序多轮 + QA USB 近端打断", ACCENT)],
-        "source_label": "真实板端 + 边界说明",
-        "footer": "MOTION MIMIC · 对话示意；内置麦声学打断未通过，如实标注",
-        "mimic": True, "material": "real board still + honest boundary card",
-        "takeaway": "内置麦声学打断未通过，不对外宣称随时打断", "notes": "红色未通过边界卡",
+        "source_label": "真实板端语音界面 · 2026-12-29",
+        "footer": "真实语音界面截图 + 边界说明：内置麦声学打断未通过，不宣称随时打断",
+        "mimic": False, "material": "real board voice-mode screenshot (2026-12-29) + honest boundary cards; no mimic dialogue and no claimed built-in-mic barge-in",
+        "takeaway": "内置麦声学打断未通过，不对外宣称随时打断", "notes": "真实板端语音模式截图 + 红色未通过边界卡（非示意对话）",
     },
     {
         "id": "s10a", "parent": "s10_evidence", "title": "证据链 · 真管理台原声：恢复挂起任务 → 校验通过", "duration": 7.5,
@@ -923,6 +943,13 @@ def render_visual(canvas: Image.Image, beat: dict) -> None:
             d.ellipse((1392, y + 38, 1414, y + 60), fill=col)
             d.text((1434, y + 30), label, font=base.font(28, True), fill=FG)
             y += 116
+    elif layout == "voice_boundary_wide":
+        box = (900, 146, 1848, 952)
+        base.card(canvas, box, fill=CARD, outline=accent, radius=24, width=2)
+        d = ImageDraw.Draw(canvas)
+        base.draw_pill(d, 930, 168, beat.get("source_label", "真实板端语音界面"), size=19, fg=ACCENT, fill=(15, 48, 44))
+        base.paste_image(canvas, beat["images"][0], (924, 226, 1828, 734), fit="cover", radius=16, pad=0)
+        draw_bottom_cards(canvas, (900, 756, 1848, 942), beat.get("sidecards", []), gap=14)
     elif layout in ("voice_verified", "voice_boundary"):
         left_box = (904, 146, 1330, 952)
         image_card(canvas, beat["images"][0], left_box, label="真实板端硬件 · 2026-12-27", fit="cover", accent=accent,
@@ -1323,7 +1350,7 @@ def make_contact_sheet(video: Path, tmp: Path, total_dur: float, beats: list[dic
         lg = Image.open(logo).convert("RGBA").resize((44, 44), Image.LANCZOS)
         sheet.paste(lg, (gap + 4, 24), lg)
     d.text((gap + 60, 20), f"灶灵 ZaoLing · {total_dur:.1f}s · {N_BEATS} micro-beats（手动微切版）", font=base.font(26, True), fill=FG)
-    d.text((gap + 62, 60), "2026-12-29 · 一个 Agent，3 个技能，帮你打理厨房 · 每拍 <=8s · 保留全部 live / MIMIC 边界", font=base.font(17), fill=MUTED)
+    d.text((gap + 62, 60), "2026-12-29 · 一个 Agent，3 个技能，帮你打理厨房 · 每拍 <=8s · 真实语音交互 + 如实边界", font=base.font(17), fill=MUTED)
     for i, b in enumerate(beats):
         t = b["start"] + b["duration"] / 2
         fp = tmp / f"mid_{i:02d}.jpg"
@@ -1588,15 +1615,16 @@ def main() -> int:
             "mimic_segments": mimic_segments,
             "limitations": [
                 "Film is the 32-micro-beat showcase cut exported as non-draft `video/zaoling_showcase_20261230_final.mp4` (s05 danger chain wired 2026-12-30). The older `video/zaoling_showcase_hybrid_draft_20261228.mp4` remains as the pre-wiring snapshot only.",
-                "Labeled MOTION MIMIC beats remain: voice (s09a/b/c/d dialogue/context) = 4 beats / 17.5s; cook_teach task suspend/resume (s07b/s07c) now uses real board clip video/shots/07c_suspend_resume.mp4 (2026-12-29, 16.0s, 2 x 8.0s split; crop/deshake/denoise; human voice 先停一下 → 回来继续, step 1/5 + timer 10:00 → 9:41); real board/console/phone stills and s07a completion clip are used elsewhere; no fake board recordings.",
+                "No labeled MOTION MIMIC beats remain: former voice mimics s09a/b/c/d (17.5s) are replaced by real raw-derived voice clips (s09a 7.5s meal-memory Q&A from d7cb; s09b 3.65s 巡检模式 switch from 223344; s09c 5.7s sequential dish change + 开始教学 from 234535) and s09d 3.8s is a real board voice-mode UI screenshot with honest boundary cards (built-in-mic barge-in still not passed). Total 15 real-audio beats + 17 Edge-TTS narration beats; no TTS bridge on real-audio beats; user voice anonymized ~1.21x cumulative, ZaoLing replies original pitch 1.0x. s07b/s07c use real board clip video/shots/07c_suspend_resume.mp4 (2026-12-29, 16.0s, 2 x 8.0s split; crop/deshake/denoise; human voice 先停一下 → 回来继续, step 1/5 + timer 10:00 → 9:41); real board/console/phone stills and s07a completion clip are used elsewhere; no fake board recordings.",
                 "s03a-c uses the real board patrol clip video/shots/02.mp4 (2026-12-29, crop/deshake/denoise to 1920x1080, 15.5s; all three targets [OK] after 20:47 refresh); s03a includes the real voice interaction (user 自动巡检 → ZaoLing 好，马上开始巡检; user voice anonymized, board reply original pitch). s05a-c uses the real 2026-12-30 danger chain: 04a_danger_board.mp4 (true danger red screen; board logs record voice_callout + user voice ack; the phone recording did not capture the shout audio), 04b_danger_push.mp4 (real phone Feishu danger push, 8.0s, phone-screen crop, no hand/personal avatar/token), and 05_danger_ack.mp4 (danger red screen → voice ack → 已确认在场 90s green frame; board audit feedback.source=voice); phone remote confirmation remains planned. s05d uses video/shots/03.mp4 (2026-12-29 real board voice mode: 小灵 wake word → 你问 今天厨房怎么样 → 灶灵回答 今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦；最近话题 切到烹饪 · 食材 16 样; board is asked, not claimed proactive). s07b/s07c use video/shots/07c_suspend_resume.mp4 (real board task suspend/resume 2026-12-29; 16.0s split into 2 x 8.0s micro-beats). Now also wired: 10_manual_patrol_voice.mp4 (s04a: real board manual-patrol voice request + phone drill), 09_manual_patrol_merge.mp4 (s04b: real phone Feishu manual-patrol danger push, 5.15s), 10_cook_recommend.mp4 (s06b: user asks recommendation + board lists 3 dishes), 10_cook_timer_voice.mp4 (s07a: user pauses timer + board replies with remaining time), audio-only real user explanation clips 10_danger_voice.m4a (s05a/b: leaving kitchen / hot stove / 15s escalation) and 10_admin_voice.m4a (s10a: admin console resume + hash verification; video/audio are from the same phone recording but not frame-synced). Still missing: 06_usb_barge.mp4 (QA USB barge-in), W2 6-scene kitchen labelled set strict gate, W6 24h soak completion, and longer power-save test.",
                 "Built-in mic acoustic barge-in failed the 2026-12-27 retest; only near-end QA USB barge-in and sequential multi-turn are claimed.",
                 "Phone remote confirmation remains planned; /control page is remote viewing/control only. Manual patrol does not use fixed-camera temporal state; each photo is a separate point merged into one report.",
                 "Nutrition UI screenshot in s08a/b/c uses board-rendered sample data (not a real user's diet); estimates are rough ±30%, non-medical, and only confirmed meals are logged.",
                 "Live admin records page (2026-12-28) shows 1558 audit rows with hash chain OK and 5 photo-hash mismatches actively flagged for manual review; it stays visible, not staged.",
-                "Timeline is 174.85s target / 174.703s muxed (<=180s); s01 split is 2.8s + 3.2s so the identity hook lands in <=3s; s04a/s04b/s05a/s05b/s06b/s07a/s10a were tightened to 6.5s/5.15s/3.1s/3.8s/6.2s/7.5s/7.5s to make room for the added real-voice interactions while s07b/s07c keep 2 x 8.0s real board task-suspend/resume micro-beats (07c_suspend_resume.mp4).",
+                "Timeline is 178.0s target / ~177.85s muxed (<=180s); s01 split is 2.8s + 3.2s so the identity hook lands in <=3s; s04a/s04b/s05a/s05b/s06b/s07a/s10a were tightened to 6.5s/5.15s/3.1s/3.8s/6.2s/7.5s/7.5s; s09a-d real-voice replacement is 7.5s/3.65s/5.7s/3.8s, while s07b/s07c keep 2 x 8.0s real board task-suspend/resume micro-beats (07c_suspend_resume.mp4).",
                 "2027-01-01 audio v2.1 speaker-aware + s03a voice interaction (historical baseline; superseded by the v3 real-voice expansion bullet below): restored real clip audio on s03a (02.mp4 0.75-7.75s video; user 自动巡检 1.95-3.35s anonymized ~1.21x cumulative + ZaoLing reply 好，马上开始巡检 5.70-7.80s original pitch 1.0x; user laugh 4.9-5.6s omitted from the film and replaced with same-clip room tone 7.95-10.25s; source 02.mp4 audio rebuilt speaker-aware, user segments 1.12x, board reply untouched), s05c (05_danger_ack.mp4 3.7-5.2s user voice ack + 7.0-11.8s green 已确认在场 ambient, 1.8s silent wait trimmed, 6.3s total), s05d (03.mp4 16.5-23.9s: ZaoLing answer 16.5-21.5s original pitch + user thanks 21.5-23.9s), s07b (07c_suspend_resume.mp4 0-8.0s: user 先停一下 0-1.25s + board reply 1.25-8.0s), s07c (07c_suspend_resume.mp4 8.0-16.0s: user 回来继续 8.0-9.4s + board reply 9.4-16.0s); only user-voice segments carry pitch/formant anonymization (~1.21x cumulative; source shots rebuilt at 1.12x user only + extra 1.08x), while ZaoLing app/board reply segments keep original pitch/formant (1.0x). TTS narration is skipped on s03a/s05c/s05d and shortened to non-overlapping bridges on s07b/s07c. s05d clip window does not contain the earlier wake-word/question audio (covered by UI/sidecard context), and s05a phone audio did not capture the board shout.",
-                "2027-01-01 audio v3 real-voice expansion: 12 real-audio beats now carry genuine user↔ZaoLing interactions (s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s10a) vs 5 in audio v2.1; 20 beats use Edge-TTS narration (skipped TTS: s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s10a) and NO real-audio beat carries a TTS bridge (zero overlapping narration/voices). New derived shots: 10_manual_patrol_voice.mp4 (s04a), 10_cook_recommend.mp4 (s06b), 10_cook_timer_voice.mp4 (s07a); new audio-only clips 10_danger_voice.m4a (s05a 0-3.1s + s05b 3.1-6.9s) and 10_admin_voice.m4a (s10a). All user-voice segments are anonymized (~1.21x cumulative pitch/formant), ZaoLing app/board replies stay at original pitch/formant 1.0x; s10a audio/video are cut from the same phone recording but are not frame-synced. Multiple voices are sequenced, never played in parallel, so each user request and app reply stays intelligible. Deliverables and docs must be synced to the new 174.703s / 36,004,876B / SHA-256 16dc9620de94234722efa34eba00a303a155623e689d53ac6a17455bfe8ee19d cut; VXO/audit packages final/ and attic/ stay local-only (gitignored), not pushed to GitHub.",
+                "2027-01-01 audio v3 real-voice expansion (historical baseline, superseded by the v4 s09 real-voice replacement below): 12 real-audio beats carried genuine user↔ZaoLing interactions (s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s10a) vs 5 in audio v2.1; 20 beats used Edge-TTS narration; the v3 cut was 174.703s / 36,004,876B / SHA-256 16dc9620de94234722efa34eba00a303a155623e689d53ac6a17455bfe8ee19d. All user-voice segments are anonymized (~1.21x cumulative pitch/formant), ZaoLing app/board replies stay at original pitch/formant 1.0x; s10a audio/video are cut from the same phone recording but are not frame-synced. Multiple voices are sequenced, never played in parallel, so each user request and app reply stays intelligible. VXO/audit packages final/ and attic/ stay local-only (gitignored), not pushed to GitHub.",
+                "2027-01-01 audio v4 s09 real-voice replacement (current): 15 real-audio beats (s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a) + 17 Edge-TTS narration beats, zero MOTION MIMIC segments. s09a 7.5s = real meal-memory Q&A audio from raw d7cb (user 29.0-31.9s + ZaoLing reply 42.0-46.6s) with real board-screen B-roll from the same raw clip 61.0-68.5s (screen shows 饭团刚做好…趁热吃); s09b 3.65s = raw 223344 巡检模式 -> 好嘞，回到巡检模式 with board patrol screen; s09c 5.7s = raw 234535 continuous 换到醋溜白菜 -> 换到玉米炒虾仁 -> 开始教学 with board screen; s09d 3.8s = real board voice-mode screenshot + honest built-in-mic barge-in failure cards (no mimic dialogue). User voice anonymized ~1.21x cumulative; ZaoLing replies original pitch/formant 1.0x. Current rendered cut metadata (duration/size/hash) is measured from the output file at export time and mirrored in README/docs/data records.",
             ],
         }
         META_JSON.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
