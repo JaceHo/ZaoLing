@@ -6,10 +6,10 @@
   "user_feedback": "用 sota skill 审计整支视频蓝图并重新设计前两张 slide；当前开头旁白/音频/脚本不自然、不吸引人；左标题与卡片字不能一模一样，播完停顿要自然。",
   "changes": {
     "s01a": {
-      "duration_s": 4.58,
-      "vo": "多功能厨房 Agent，巡检、烹饪、语音问答。",
-      "vo_duration_s": 4.39,
-      "visual": "真实厨房全幅海报式构图：右侧去手机支架厨房实拍（左缘羽化融入暗场），左侧超大两行标题「多功能厨房 / Agent」+「巡检 · 烹饪 · 语音问答」（去掉「助理」）+ 两个小标签「真实厨房实拍」「电磁炉也能用」；旁白直接读出标题，不再用只适合明火的「盯火」；页脚「真实厨房实拍 · 电磁炉也能用 · 语音问完自动回原模式」"
+      "duration_s": 4.98,
+      "vo": "多功能厨房 Agent，巡检、烹饪、语音三技能助理。",
+      "vo_duration_s": 4.87,
+      "visual": "真实厨房全幅海报式构图：右侧去手机支架厨房实拍（左缘羽化融入暗场），左侧超大两行标题「多功能厨房 / Agent」+「巡检 · 烹饪 · 语音三技能助理」（去掉「助理」）+ 两个小标签「真实厨房实拍」「电磁炉也能用」；旁白直接读出标题，不再用只适合明火的「盯火」；页脚「真实厨房实拍 · 电磁炉也能用 · 语音问完自动回原模式」"
     },
     "s01b": {
       "duration_s": 5.9,
@@ -19,8 +19,8 @@
     }
   },
   "copy": {
-    "opening_headline": "多功能厨房 Agent / 巡检 · 烹饪 · 语音问答",
-    "opening_vo": "多功能厨房 Agent，巡检、烹饪、语音问答。",
+    "opening_headline": "多功能厨房 Agent / 巡检 · 烹饪 · 语音三技能助理",
+    "opening_vo": "多功能厨房 Agent，巡检、烹饪、语音三技能助理。",
     "opening_kicker": "厨房里的新帮手",
     "opening_pills": [
       "真实厨房实拍",
@@ -37,37 +37,37 @@
   },
   "video": {
     "output": "video/zaoling_showcase_20261230_final.mp4",
-    "duration_s": 177.983,
-    "timeline_target_s": 178.18,
-    "frames": 4270,
+    "duration_s": 178.383,
+    "timeline_target_s": 178.58,
+    "frames": 4280,
     "resolution": "1920x1080",
     "fps": 24,
-    "size_bytes": 39390382,
-    "sha256": "400706847bf0e6b2179f06ee60ac952db45d0bfdd3e5e05842ed1ab321f1b27d",
+    "size_bytes": 39534430,
+    "sha256": "6600c44420275be410c9533cff744aaee7e51a26e88261fee7c3c05669575b6d",
     "loudness_lufs": -14.6,
     "true_peak_dbtp": -2.1,
     "beats": 31,
     "motion_mimic_beats": 0,
-    "tts_run_dir": ".vxo/tools/tts/zaoling-microbeats-edge-zf-xiaoxiao-redesign-v21c",
+    "tts_run_dir": ".vxo/tools/tts/zaoling-microbeats-edge-zf-xiaoxiao-redesign-v21d",
     "tts_voice": "zf_xiaoxiao",
     "tts_speed": 1.1,
     "vxo": {
       "engine": "vxo-loss/1.2",
-      "L_VXO": 0.0824,
+      "L_VXO": 0.0823,
       "L_top": 0.0505,
-      "L_bottom": 0.1142,
+      "L_bottom": 0.1141,
       "grade": "healthy",
       "gate": "PASS",
       "coverage": 0.9955,
       "main_blueprint": "explicit",
-      "idea_strength": 0.941,
+      "idea_strength": 0.9413,
       "promise_clarity": 0.955,
-      "hook_strength": 0.929,
-      "pacing_retention": 0.896,
+      "hook_strength": 0.9287,
+      "pacing_retention": 0.8965,
       "s01a_loss": 0.054,
       "s01b_loss": 0.096
     }
   },
-  "notes": "v21c 修订：开头两拍重设计——4.58s 全幅标题钩子（旁白直接读出「巡检、烹饪、语音问答」，去掉「助理」与「盯火」）+ 5.9s 真板三卡（看安全 / 管一餐 / 随时问，电磁炉也适用）；总时长 177.983s (<3min)；31 拍、0 拍 MOTION MIMIC；VXO 显式主蓝图 L_VXO=0.0824 / healthy / gate PASS；其余 29 拍随开头缩短相对 v21b 整体前移 0.40s，内容未改。",
-  "revision": "v21c"
+  "notes": "v21d 修订：开头两拍重设计——4.98s 全幅标题钩子（标题行与旁白统一为「巡检、烹饪、语音三技能助理」，去掉「助理」与「盯火」）+ 5.9s 真板三卡（看安全 / 管一餐 / 随时问，电磁炉也适用）；总时长 178.383s (<3min)；31 拍、0 拍 MOTION MIMIC；VXO 显式主蓝图 L_VXO=0.0823 / healthy / gate PASS；其余 29 拍随开头加长相对 v21c 后移 0.40s（回到 v21b 位置），内容未改。",
+  "revision": "v21d"
 }
