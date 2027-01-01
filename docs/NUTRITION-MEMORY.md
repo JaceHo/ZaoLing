@@ -88,3 +88,4 @@
 - dev 演示脚本：`/opt/homebrew/bin/python3 scripts/diet_memory_demo.py` 已跑通（空态→记一顿→汇总→缺口推荐→加老人→档案→改份数→查记录→删除→清空），输出为 dev/内存生成，不代替真机实测。
 - 全量测试与口径守卫：提交前运行 `KITCHEN_TEST_HARDWARE=0 pytest tests/ -q` 与 `scripts/claims_lint.py`（结果见 REVIEW-PACKET；`NUTRITION-MEMORY.md` 已纳入 claims_lint 医疗/精确承诺禁词守卫）。
 - 真机：已部署到 `maixcam2-943c` 并通过板端 import 检查；真实 640×480 烹饪页渲染「今日粗估：369千卡 · 蛋白16/60g · 蔬菜300g」条（`data/board_nutrition_ui.png`；脚本预置 1 顿、无实时帧占位）验证不遮主 CTA；厨房实景下的 ASR 语音识别/真实做菜完成记账仍未在本轮验证。
+- 视频用营养 UI 画面（2027-01-01）：`data/board_nutrition_ui_live_20270101.png`（640×480）由当前 `kitchen/board_ui.py` 经 `scripts/render_board_nutrition_live_still.py` 离屏渲染，实时台面格填入 W2 真板相机帧 `video/w2_frames/w2_feiteng_zhengqi_06.jpg`（不是空占位）；营养条仍为预置 1 顿示例数据，画面标签写「板端 UI 渲染 · 营养示例数据」，溯源见 `data/board_nutrition_ui_live_20270101.json`。旧 `data/board_nutrition_ui.png` 保留为 2026-12-22 真板回归证据，不再用于成片。

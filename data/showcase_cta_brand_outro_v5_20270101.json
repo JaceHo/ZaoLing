@@ -5,8 +5,8 @@
   "supersedes": "data/audio_real_voice_replacement_s09_v4_20270101.json (audio v4 cut 177.803s / 38,085,340B / sha256 995991e1046ea07014a7ac3a260bc23159182e6db70a51e44c3fbab30de38e94; historical baseline)",
   "final": {
     "path": "video/zaoling_showcase_20261230_final.mp4",
-    "sha256": "8dc3cd6ffdb4c154d7939e9bd7c7991308675d46a3d93606afa588da93af221c",
-    "size_bytes": 37641666,
+    "sha256": "41fec12ff57e17c244863e5a8c5325c2f5dcf1e96431ae22a732806fe513d758",
+    "size_bytes": 37923835,
     "duration_s": 178.403,
     "timeline_target_s": 178.6,
     "resolution": "1920x1080",

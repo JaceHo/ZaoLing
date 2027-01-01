@@ -59,8 +59,8 @@
       "note": "still from 04b danger push (phone screen only)"
     },
     "video/zaoling_showcase_20261230_final.mp4": {
-      "sha256": "8dc3cd6ffdb4c154d7939e9bd7c7991308675d46a3d93606afa588da93af221c",
-      "size_bytes": 37641666,
+      "sha256": "41fec12ff57e17c244863e5a8c5325c2f5dcf1e96431ae22a732806fe513d758",
+      "size_bytes": 37923835,
       "duration_s": 178.403,
       "note": "audio privacy fix v7 (current, 2027-01-01): actual other-family-member speech at ~00:50 in s05a narration source 10_danger_voice.m4a 2.10–2.72s removed by splicing user narration 0–2.10s + clean room tone 05_danger_ack.mp4 5.20–5.82s + user narration 2.72–3.10s; s05c user voice-ack audio remains fully removed (clean room 5.2–6.7s + 7.0–11.8s); s03a environment fill remains clean same-clip room tone 12.0–14.3s from v6; 14 real-audio voice beats + 1 real-screen ambient-only beat (s05c) + 17 Edge-TTS beats, 0 MOTION MIMIC; only user voice pitch/formant anonymized (~1.21x cumulative), ZaoLing app/board replies original 1.0x; s12a/s12b centered brand_outro unchanged; details in data/audio_privacy_fix_v7_20270101.json"
     },

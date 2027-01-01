@@ -11,6 +11,7 @@
 |---|---|---|---|
 | `assets/demo/board_patrol_ui.png` | 640×480 / 2026-12-23 / 199,228B | 旧版巡检页：底栏「立即巡检 / 切到离家 / 我在这里」已过时；左侧实时画面为昏暗线缆，文案「待判定」；与当前「自动巡检 / 手动巡检 / 切到离开厨房」布局不一致 | 从 README 首屏移除；文件保留作历史素材 |
 | `data/board_nutrition_ui.png` | 640×480 / 2026-12-22 / 55,854B | 旧版「菜谱」标签（现为「烹饪」）；相机区空态占位；仅用于营养条回归证据，不适合作为产品首图 | 从 README 首屏移除；继续作为营养 UI 证据引用（`docs/EVAL.md` / `docs/NUTRITION-MEMORY.md`） |
+| `data/board_nutrition_ui_live_20270101.png` | 640×480 / 2027-01-01 / 156,509B | 当前 `KitchenUI` 离屏渲染的烹饪页：实时台面格为 W2 真板相机帧 `video/w2_frames/w2_feiteng_zhengqi_06.jpg`，营养条为预置 1 顿示例数据；顶栏为当前「烹饪/记录」；标签「板端 UI 渲染 · 营养示例数据」 | 仅用于视频 s08a–c，不冒充真板截图、不做 README 首图；溯源 `data/board_nutrition_ui_live_20270101.json` |
 
 ## 2. 候选资产对比
 

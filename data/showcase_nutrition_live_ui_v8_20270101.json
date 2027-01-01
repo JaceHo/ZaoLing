@@ -1,0 +1,76 @@
+{
+  "schema": "zaoling.showcase_nutrition_live_ui.v8",
+  "date": "2027-01-01",
+  "title": "终稿 v8 视觉修复：s08 营养 UI 卡改用当前 KitchenUI 离屏渲染 + W2 真板实时台面帧",
+  "changes_vs": "v7（音频隐私修复版，视觉仅 s08 三拍变化；音频内容不变）",
+  "final_video": {
+    "path": "video/zaoling_showcase_20261230_final.mp4",
+    "duration_s": 178.403,
+    "bytes": 37923835,
+    "sha256": "41fec12ff57e17c244863e5a8c5325c2f5dcf1e96431ae22a732806fe513d758",
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "frames": 4281,
+    "audio_decoded_pcm_md5": "64c149a5c8b58fd86fe5531550b29411",
+    "prev_v7_audio_decoded_pcm_md5": "64c149a5c8b58fd86fe5531550b29411",
+    "audio_unchanged": true
+  },
+  "problem_fixed": {
+    "user_report": "s08b 营养 UI 卡的实时画面区为空占位「把食材放到镜头下…」，没有实时台面",
+    "old_asset": "data/board_nutrition_ui.png",
+    "old_asset_sha256": "aa7039503f36aaed59c757912c7c86ee758eb229e26d57acbb78fef2cc77be6b",
+    "old_asset_issue": "2026-12-22 真板快照，无实时帧占位，顶栏为旧「菜谱」标签；保留作历史证据，不再用于成片"
+  },
+  "new_asset": {
+    "path": "data/board_nutrition_ui_live_20270101.png",
+    "bytes": 156509,
+    "width": 640,
+    "height": 480,
+    "sha256": "ca57397e972048ccefb60c8c0c1bf12288e65a5d868935e0cbca0e45f8f601b2",
+    "provenance": "当前仓库 KitchenUI（kitchen/board_ui.py）在本地用 PIL 显示适配器离屏驱动渲染（640×480，食谱页，预置 1 顿「西红柿炒鸡蛋 x2.0」，食材 西红柿/鸡蛋/青菜/豆腐），实时台面格填入 W2 真板相机帧；不是真板现场截图",
+    "beats": [
+      "s08a",
+      "s08b",
+      "s08c"
+    ],
+    "visible_label": "板端 UI 渲染 · 营养示例数据",
+    "source_label": "当前板端 UI 渲染（营养示例数据）+ 真板台面帧",
+    "nutrition_numbers_are_example_data": true
+  },
+  "render_script": "scripts/render_board_nutrition_live_still.py",
+  "live_frame_source": {
+    "path": "video/w2_frames/w2_feiteng_zhengqi_06.jpg",
+    "sha256": "86c29c45993101d88dfd3910e3544d0177d33fb5cef908254059ea33e2f002a6",
+    "description": "W2 真板俯拍相机帧（灶台/电磁炉/锅中食物，无隐私人物）"
+  },
+  "gates": {
+    "pytest": {
+      "rc": 0,
+      "result": "2241 passed, 71 skipped, 2 warnings in 200.81s"
+    },
+    "claims_lint": {
+      "result": "PASS（19 files, 0 violations）"
+    },
+    "review_packet_strict": {
+      "result": "PASS · tests=2312 · chain ok count=9 · pending=0 · fail=0"
+    },
+    "submission_link_check_online": {
+      "result": "PASS · 19 docs · 38 local links 0 broken · 8 external URLs HTTP 200"
+    },
+    "vxo_loss": {
+      "L_VXO": 0.0862,
+      "gate": "PASS",
+      "grade": "healthy",
+      "coverage": 0.9955,
+      "evidence_grade": "E1-measured",
+      "loudness_lufs": -14.6,
+      "true_peak_db": -2.01
+    }
+  },
+  "honest_boundaries": [
+    "新营养 UI 图为当前 KitchenUI 代码的本地离屏渲染，不是真板现场截图；视频标签已注明「板端 UI 渲染 · 营养示例数据」。",
+    "实时台面格内容来自 W2 真板相机帧，是真实板端画面素材；营养数字为预置示例数据。",
+    "仅 s08a/s08b/s08c 画面变化；其余 29 拍与旁白、音轨与 v7 一致（解码 PCM MD5 相同）。"
+  ]
+}

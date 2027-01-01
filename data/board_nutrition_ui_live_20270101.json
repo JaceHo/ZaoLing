@@ -1,0 +1,47 @@
+{
+  "record": "board_nutrition_ui_live_20270101",
+  "date": "2027-01-01",
+  "reason": "用户指出终稿视频 s08（只记确认餐次；营养粗估 ±30%）中板端营养 UI 卡的实时台面区是空的「把食材放到镜头下…」占位，要求 wire 更新为带实时台面的最佳资源",
+  "output": {
+    "path": "data/board_nutrition_ui_live_20270101.png",
+    "bytes": 156509,
+    "sha256": "ca57397e972048ccefb60c8c0c1bf12288e65a5d868935e0cbca0e45f8f601b2",
+    "size": [
+      640,
+      480
+    ],
+    "role": "视频 s08a/s08b/s08c 的板端营养 UI 画面（带实时台面）"
+  },
+  "change": {
+    "old_asset": "data/board_nutrition_ui.png",
+    "old_asset_sha256": "aa7039503f36aaed59c757912c7c86ee758eb229e26d57acbb78fef2cc77be6b",
+    "old_issue": "2026-12-22 真板快照，实时台面区无帧（显示「把食材放到镜头下…」占位），且顶栏为旧「菜谱」标签；仅保留作营养 UI 历史回归证据，不再用于成片",
+    "beats": [
+      "s08a",
+      "s08b",
+      "s08c"
+    ]
+  },
+  "render": {
+    "method": "scripts/render_board_nutrition_live_still.py：加载仓库内当前 kitchen/board_ui.py 的 KitchenUI，以 PIL 显示适配器渲染 640×480 烹饪页（离屏渲染，未连真板、未部署）",
+    "ui_page": "recipe",
+    "live_frame": "video/w2_frames/w2_feiteng_zhengqi_06.jpg",
+    "live_frame_sha256": "86c29c45993101d88dfd3910e3544d0177d33fb5cef908254059ea33e2f002a6",
+    "live_frame_source": "W2 严格采集真板相机帧（640×480，2026-12-31；真板台面：灶台、电磁炉、燃气灶与锅中食物）",
+    "sample_data": {
+      "note": "营养条与菜谱为示例数据，非真实用户记录",
+      "preset_meal": "西红柿炒鸡蛋 x2.0 份（diet_memory.DietMemory.log_meal(source=voice)）",
+      "summary": "今日粗估：369千卡 · 蛋白16/60g · 蔬菜300g",
+      "ingredients": [
+        "西红柿",
+        "鸡蛋",
+        "青菜",
+        "豆腐"
+      ],
+      "dish": "西红柿炒鸡蛋",
+      "recommended": "1/1 · 约15分钟",
+      "source_label": "当前板端 UI 渲染（营养示例数据）+ 真板台面帧"
+    }
+  },
+  "honesty": "画面是当前 KitchenUI 代码的本地离屏渲染，不是真板截图；实时台面格使用真实 W2 真板相机帧；营养数字为预置示例数据（画面标签已写「板端 UI 渲染 · 营养示例数据」），不声称是真机现场记录。"
+}
