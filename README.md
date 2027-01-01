@@ -35,7 +35,7 @@
 |---|---|
 | 赛事 | MiniCPM 火种计划 S2 · 智能硬件赛道（2026.12.11–2027.01.15；计划 2027-01-10 前提交） |
 | 硬件 | 松果 CAM AI 开发板（摄像头 / 640×480 触屏 / 麦克风 / 扬声器 / 按键） |
-| 当前状态 | 真板已部署验收（`maixcam2-943c`，`qa` profile）；**终稿视频 v21 已封版**（178.383s / 31 拍 / 39,534,430B / SHA-256 `6600c444…`）；**W6 v2 24h soak 运行中**（预计 2027-01-02 07:40 CST 出终态，终态前不写 PASS）；**投稿问卷待本人提交** |
+| 当前状态 | 真板已部署验收（`maixcam2-943c`，`qa` profile）；**终稿视频 v21 已封版**（179.163s / 31 拍 / 39,730,918B / SHA-256 `6b19d174…`）；**W6 v2 24h soak 运行中**（预计 2027-01-02 07:40 CST 出终态，终态前不写 PASS）；**投稿问卷待本人提交** |
 | 仓库与许可 | 公开仓库 [JaceHo/ZaoLing](https://github.com/JaceHo/ZaoLing) · MIT（[`LICENSE`](LICENSE)） |
 | 硬数字唯一真源 | [`docs/METRICS.md`](docs/METRICS.md)（`scripts/metrics_report.py` 自动生成；本页不手写散落计数） |
 
@@ -149,10 +149,10 @@
 
 ▶ **[打开终稿视频 `video/zaoling_showcase_20261230_final.mp4`](video/zaoling_showcase_20261230_final.mp4)**
 
-- **规格**：178.383s / 31 拍 / 1920×1080 @ 24fps / 39,534,430B / SHA-256 `6600c44420275be410c9533cff744aaee7e51a26e88261fee7c3c05669575b6d`
+- **规格**：179.163s / 31 拍 / 1920×1080 @ 24fps / 39,730,918B / SHA-256 `6b19d17424684009b3b47ae7e99bbdd4c91e548d4370f5ec34117c38c41f98e0`
 - **真实素材**：0 拍 MOTION MIMIC；14 拍真实交互人声 + 1 拍真板画面/环境声 + 16 拍 Edge-TTS 旁白；仅用户语音匿名化（累计 ~1.21×），小灵/板端回答保留原声（1.0×，不做音高/共振峰变调）
 - **内容**：三个本事（安全巡检 / 烹饪教学 / 语音问答）→ 管理台/补食材/远程运维 → 巡检（安全巡检）→ 烹饪（烹饪教学）→ 语音（语音问答，问完自动回进入前模式）→ 证据链 → 架构 → 品牌片尾
-- **当前版本**：v21（开头两拍重设计：s01a 4.98s 真实厨房全幅海报钩子，口播「多功能厨房 Agent，巡检、烹饪、语音三技能助理。」4.87s；s01b 5.9s「三样本事，各管一件事」+ 三张真板证据卡，口播「巡检看安全，烹饪管一餐；语音随时问，问完就回原模式。」5.69s；片尾 slogan「灶灵，您的家庭厨房智能助理」3.00s、s12b 4.5s 唯一 CTA 不变；全片 31 拍 / 178.383s）；VXO `L_VXO=0.0823`（healthy / gate PASS / 显式主蓝图）
+- **当前版本**：v21（开头两拍重设计：s01a 5.76s 真实厨房全幅海报钩子，口播「多功能厨房 Agent，巡检、烹饪、语音。三技能助理。」5.64s；s01b 5.9s「三样本事，各管一件事」+ 三张真板证据卡，口播「巡检看安全，烹饪管一餐；语音随时问，问完就回原模式。」5.69s；片尾 slogan「灶灵，您的家庭厨房智能助理」3.00s、s12b 4.5s 唯一 CTA 不变；全片 31 拍 / 179.163s）；VXO `L_VXO=0.0895`（healthy / gate PASS / 显式主蓝图）
 
 ## 5 分钟快速复现
 
@@ -211,7 +211,7 @@ ssh camai 'cd /maixapp/zaoling && KITCHEN_ENV=qa \
 | `kitchen/` | 核心实现：`kitchen/vision.py`、`kitchen/patrol.py`、`kitchen/state.py`、`kitchen/prefilter.py`、`kitchen/briefing.py`、`kitchen/camera.py`、`kitchen/board_ui.py`、`kitchen/omni_realtime.py`、`kitchen/cooking.py`、`kitchen/nutrition.py`、`kitchen/diet_memory.py`、`kitchen/agent_harness.py`、`kitchen/experience_memory.py`、`kitchen/relation_index.py`、`kitchen/events.py`、`kitchen/console.py` |
 | `board_app/` | 松果 CAM 板端入口与 launcher（`board_app/main.py` 等） |
 | `scripts/` | 复现与证据：`scripts/fetch_recipes.py`、`board_run.py`、`board_preflight.py`、`board_dynamic_eval.py`、`board_watchdog.py`、`board_soak.py`、`collect_remote_control_evidence.py`、`build_showcase_film_microbeats.py`、`metrics_report.py`、`coverage_report.py`、`claims_lint.py`、`review_packet.py`、`relation_eval.py`、`deploy_zaoling.sh` |
-| `assets/demo/` · `data/` · `video/` | 真板/管理台/手机页面素材与真机证据 JSON；原始审计图不进公开仓；`video/zaoling_showcase_20261230_final.mp4` 为 178.383s 终稿 |
+| `assets/demo/` · `data/` · `video/` | 真板/管理台/手机页面素材与真机证据 JSON；原始审计图不进公开仓；`video/zaoling_showcase_20261230_final.mp4` 为 179.163s 终稿 |
 
 ## 已知限制（诚实清单）
 

@@ -3,7 +3,7 @@
 > 目标：MiniCPM 火种计划 S2 · 智能硬件赛道；截止 **2027-01-15**，计划 **2027-01-10 前**提交。
 > 结论：**可提交版本已齐**（终稿视频、项目说明、公开仓库、证据包、门禁全绿）；**还差本人填写问卷并提交**。W6 v2 24h soak 正在跑，终态前不写 PASS；W2 严格采集已 READY 但暴露明火离人漏报，如实披露；P1 补充镜头不阻塞。
 >
-> **2027-01-01 v21 开头两拍重设计（当前最新）**：用 VXO 审计整支蓝图并重设计前两拍：s01a 4.98s 真实厨房全幅海报钩子（右侧去手机支架实拍 + 左侧超大「多功能厨房 / Agent」+「巡检 · 烹饪 · 语音三技能助理」+「真实厨房实拍」「电磁炉也能用」），口播「多功能厨房 Agent，巡检、烹饪、语音三技能助理。」（4.87s）；s01b 5.9s「三样本事，各管一件事」+ 三张真板证据卡（巡检安全屏 / 琥珀核桃仁 / 语音记忆界面；看安全 / 管一餐 / 随时问；卡片细目与口播去重），口播「巡检看安全，烹饪管一餐；语音随时问，问完就回原模式。」（5.69s）；片尾 s12a/s12b 不变，其余 29 拍时间相对 v21c 后移 0.40s（回到 v21b 位置）；成片 31 拍 / 178.383s / 4280 帧 / 1080p / 39,534,430B / SHA-256 `6600c444…` / -14.6 LUFS / -2.1 dBTP；VXO 显式主蓝图 `L_VXO=0.0823`（L_top 0.0505 / L_bottom 0.1141；v20=0.1006）/ healthy / gate PASS / coverage 0.9955。
+> **2027-01-01 v21 开头两拍重设计（当前最新）**：用 VXO 审计整支蓝图并重设计前两拍：s01a 5.76s 真实厨房全幅海报钩子（右侧去手机支架实拍 + 左侧超大「多功能厨房 / Agent」+「巡检 · 烹饪 · 语音，三技能助理」+「真实厨房实拍」「电磁炉也能用」），口播「多功能厨房 Agent，巡检、烹饪、语音。三技能助理。」（5.64s）；s01b 5.9s「三样本事，各管一件事」+ 三张真板证据卡（巡检安全屏 / 琥珀核桃仁 / 语音记忆界面；看安全 / 管一餐 / 随时问；卡片细目与口播去重），口播「巡检看安全，烹饪管一餐；语音随时问，问完就回原模式。」（5.69s）；片尾 s12a/s12b 不变，其余 29 拍时间相对 v21c 后移 1.18s（相对 v21d 后移 0.78s）；成片 31 拍 / 179.163s / 4299 帧 / 1080p / 39,730,918B / SHA-256 `6b19d174…` / -14.6 LUFS / -2.1 dBTP；VXO 显式主蓝图 `L_VXO=0.0895`（L_top 0.0653 / L_bottom 0.1138；v20=0.1006）/ healthy / gate PASS / coverage 0.9955。
 >
 > **2027-01-01 v20 口号刷新（历史基线 v20，已被 v21 取代）**：片头 s01a 4.6s，左标题「多功能厨房 Agent / 巡检 · 烹饪 · 语音助理」+ 副句「安全巡检 · 烹饪教学 · 语音问答」，口播「多功能厨房 Agent，巡检、烹饪、语音助理。」（4.39s，收尾约 0.6s）；片尾 s12a 3.2s，品牌名 +「您的家庭厨房智能助理」，口播「灶灵，您的家庭厨房智能助理。」（3.00s），小字「一块松果 CAM · 电磁炉也能用 · 语音问完自动回原模式」；s01b 4.8s、s12b 4.5s CTA 不变；全片 31 拍 / 176.903s / 4245 帧 / 1920×1080 / 38,307,423B / SHA-256 `1442f0a5edf8feb3209dde61a5fbdf5c1f74621dfbf841fa160a393a25c55a24` / VXO `L_VXO=0.1006`（L_top 0.0868 / L_bottom 0.1145）/ gate PASS / healthy / coverage 0.9955；TTS run `zaoling-microbeats-edge-zf-xiaoxiao-slogan-v20`。
 
@@ -27,7 +27,7 @@
 
 | 项 | 当前状态 | 证据 / 链接 | 备注 |
 |---|---|---|---|
-| 演示视频（≤3min） | ✅ 已封版 | `video/zaoling_showcase_20261230_final.mp4`（v21：178.383s / 31 拍 / 1080p / 39,534,430B / SHA-256 `6600c44420275be410c9533cff744aaee7e51a26e88261fee7c3c05669575b6d`；v21 开头两拍：4.98s 真实厨房全幅钩子「多功能厨房 Agent，巡检、烹饪、语音三技能助理。」+ 5.9s「三样本事，各管一件事」三张真板证据卡「巡检看安全，烹饪管一餐；语音随时问，问完就回原模式。」；片尾「灶灵，您的家庭厨房智能助理。」） | audio v7：16 条 Edge-TTS + 14 拍真实交互人声 + 1 拍真板画面/环境声（s05c），零 TTS 桥接，0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；-14.6 LUFS / -2.1 dBTP；`review_packet.py --strict` PASS |
+| 演示视频（≤3min） | ✅ 已封版 | `video/zaoling_showcase_20261230_final.mp4`（v21：179.163s / 31 拍 / 1080p / 39,730,918B / SHA-256 `6b19d17424684009b3b47ae7e99bbdd4c91e548d4370f5ec34117c38c41f98e0`；v21 开头两拍：5.76s 真实厨房全幅钩子「多功能厨房 Agent，巡检、烹饪、语音。三技能助理。」+ 5.9s「三样本事，各管一件事」三张真板证据卡「巡检看安全，烹饪管一餐；语音随时问，问完就回原模式。」；片尾「灶灵，您的家庭厨房智能助理。」） | audio v7：16 条 Edge-TTS + 14 拍真实交互人声 + 1 拍真板画面/环境声（s05c），零 TTS 桥接，0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；-14.6 LUFS / -2.1 dBTP；`review_packet.py --strict` PASS |
 | 项目说明 | ✅ 当前口径已统一 | `README.md`、`docs/JUDGE-QUICKSTART.md`、`docs/PITCH.md`、`docs/PROJECT.md`、`docs/EVAL.md`、`docs/METRICS.md` | 旧版历史快照（R3 / GAPS）只在文末作为历史保留，不再作为当前入口 |
 | 开源仓库（提示词+Skill+配置+日志样本） | ✅ 已公开；本轮文档更新后 push | <https://github.com/JaceHo/ZaoLing> | `main` 分支含本轮清理后的文档、`scripts/submission_link_check.py`、`data/w2_steam_compromise_20261231.json` |
 | 事件日志与证据链 | ✅ | `kitchen/events.py`；`scripts/golden_path_demo.py`（chain ok, 9 事件）；`docs/REVIEW-PACKET.md` | 动作 ← 判定；断网 unknown → manual_confirm |
@@ -45,7 +45,7 @@
 | `scripts/metrics_report.py` | ✅ 已刷新 | 硬数字真源写入 `data/metrics.json` + `docs/METRICS.md` |
 | `pytest tests -q` | ✅ PASS | **2241 passed / 71 skipped**（2027-01-01 实跑）；旧预览草稿 manifest hash 已按音频变调后的当前文件同步；`relation_index` 性能用例单跑通过 |
 | `scripts/submission_link_check.py --online` | ✅（提交前重跑） | 本地 Markdown 链接 + GitHub/raw/视频/问卷 URL |
-| VXO（技术/结构留档） | ✅ gate=PASS | 对 v21 终稿以显式主蓝图重跑 ingest+loss：`L_VXO=0.0823`（v20=0.1006）、`L_top=0.0505`、`L_bottom=0.1141`、`coverage=0.9955`、gate=PASS/healthy、E1-measured；idea_strength 0.941 / promise_clarity 0.955 / hook_strength 0.929 / pacing_retention 0.896；前两拍已无 overlay_too_long / hook_too_long / resource_fit 告警；`final/`、`attic/` 审计包仅本地保留 |
+| VXO（技术/结构留档） | ✅ gate=PASS | 对 v21 终稿以显式主蓝图重跑 ingest+loss：`L_VXO=0.0895`（v20=0.1006）、`L_top=0.0653`、`L_bottom=0.1138`、`coverage=0.9955`、gate=PASS/healthy、E1-measured；idea_strength 0.941 / promise_clarity 0.955 / hook_strength 0.883 / pacing_retention 0.845；为讲清「三技能助理」并留出 0.58s 停顿，首拍 5.76s 触发 VXO `hook_too_long` 提醒（无 overlay_too_long / resource_fit 告警），gate=PASS / healthy；`final/`、`attic/` 审计包仅本地保留 |
 
 ## 3. 诚实边界（不得在问卷/答辩里越过）
 
