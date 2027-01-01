@@ -107,15 +107,15 @@ BEATS = [
         "takeaway": "3 秒内知道灶灵是帮你打理厨房的 Agent", "notes": "真实厨房静帧 + 首屏大标题",
     },
     {
-        "id": "s01b", "parent": "s01_hook", "title": "片头 · 3 个技能", "duration": 3.2,
+        "id": "s01b", "parent": "s01_hook", "title": "片头 · 3 个技能各管一件事", "duration": 3.2,
         "role": "context", "kicker": "3 技能", "accent": ACCENT, "layout": "skills",
-        "headline": "3 个技能：\n巡检 · 烹饪 · 语音", "vo": "巡检、烹饪、语音，都会。",
-        "on_screen_text": "3 个技能：巡检 · 烹饪 · 语音",
+        "headline": "3 个技能，\n各管一件事", "vo": "三个技能，各管一件事。",
+        "on_screen_text": "3 个技能，各管一件事：巡检（安全）· 烹饪（一餐）· 语音（对话）",
         "bg": A("kitchen_hero_nostand_20270101.png"), "images": [A("kitchen_hero_nostand_20270101.png")],
-        "source_label": "真实厨房 + 3 技能徽章", "footer": "巡检看安全 · 烹饪管一餐 · 语音带上下文对话",
+        "source_label": "真实厨房 + 3 技能卡", "footer": "真实厨房（AI 去手机支架修图）+ 3 技能卡",
         "mimic": False, "material": "real kitchen still (phone-stand retouched out 2027-01-01) + 3 skill cards with distinct descriptors",
-        "takeaway": "巡检 / 烹饪 / 语音是同一个 Agent 的 3 个技能；语音是带上下文的对话入口",
-        "notes": "3 技能卡：巡检=安全（自动巡检/手机补拍），烹饪=一餐（食材池/分步教学），语音=对话（小灵唤醒/带上下文）；不再三张卡重复「同一个 Agent」",
+        "takeaway": "巡检 / 烹饪 / 语音三样本事各管一件事：巡检=安全，烹饪=一餐，语音=对话；不是混在一起的同一件事",
+        "notes": "先讲清分工再逐项展开：巡检=安全（自动巡检/手机补拍），烹饪=一餐（食材池/分步教学），语音=对话（小灵唤醒/带上下文）；旁白不再说含糊的「都会」，改为「三个技能，各管一件事」",
     },
     {
         "id": "s02a", "parent": "s02_overview", "title": "总览 · 3 技能共用一块板", "duration": 4.4,
@@ -631,8 +631,7 @@ def draw_left_text(canvas: Image.Image, beat: dict) -> None:
     d = ImageDraw.Draw(canvas)
     accent = beat.get("accent", ACCENT)
     x = 84
-    if not beat.get("hide_kicker_pill"):
-        base.draw_pill(d, x, 142, beat["kicker"], size=19, fg=accent, fill=(16, 42, 41), bold=True)
+    # 左上 kicker pill 与右上章节 pill 永远重复同一句（如「3 技能」「语音 · 饮食记忆」），全片统一不画左上角。
     headline = beat["headline"]
     paras = headline.split("\n")
     chars = max(len(line) for line in paras)
@@ -654,7 +653,7 @@ def draw_left_text(canvas: Image.Image, beat: dict) -> None:
     lines = []
     for para in paras:
         lines.extend(base.wrap(d, para, f, 760))
-    y = 184 if beat.get("hide_kicker_pill") else 244
+    y = 184
     for line in lines[:5]:
         d.text((x, y), line, font=f, fill=FG)
         y += int(size * 1.24)

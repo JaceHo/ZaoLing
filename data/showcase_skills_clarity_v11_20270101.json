@@ -1,0 +1,77 @@
+{
+  "schema": "zaoling.showcase_skills_clarity.v11",
+  "date": "2027-01-01",
+  "title": "终稿 v11：s01b 讲清 3 个技能各管一件事 + 全片去掉左上重复 kicker pill",
+  "changes_vs": "v10（s09a 去重复语音标签与副标题）",
+  "user_request": "截图 02/32「3 技能」拍：这个地方说了个 巡检烹饪语音都混？？",
+  "change": {
+    "beats": "s01b + 全片 draw_left_text",
+    "removed": [
+      "全片左上 kicker pill（与右上 idx/32 · kicker 章节 pill 永远重复同一句，如 s01b 的「3 技能」、s09a 的「语音 · 饮食记忆」）",
+      "s01b 旧标题「3 个技能：巡检 · 烹饪 · 语音」",
+      "s01b 旧旁白「巡检、烹饪、语音，都会。」（含糊，被听成/说成三样都混在一起）",
+      "s01b 旧 footer「巡检看安全 · 烹饪管一餐 · 语音带上下文对话」重复三连句"
+    ],
+    "new": {
+      "headline": "3 个技能，各管一件事",
+      "vo": "三个技能，各管一件事。",
+      "vo_duration_s": 2.544,
+      "on_screen_text": "3 个技能，各管一件事：巡检（安全）· 烹饪（一餐）· 语音（对话）",
+      "cards": "巡检=安全（自动巡检 / 手机补拍）；烹饪=一餐（食材池 / 分步教学）；语音=对话（小灵唤醒 / 带上下文）",
+      "footer": "真实厨房（AI 去手机支架修图）+ 3 技能卡",
+      "source_label": "真实厨房 + 3 技能卡"
+    },
+    "implementation": "scripts/build_showcase_film_microbeats.py: draw_left_text 全片不再绘制左上 kicker pill、标题统一 y=184；s01b headline/vo/on_screen_text/footer/source_label/title/takeaway/notes 更新；TTS 缓存按新文本自动重合成",
+    "scope": "s01b 文字/旁白 + 全片左侧标题上移 60px（不再有左上重复 pill）；其余 31 拍文案、右侧画面、音频隐私与真声段未改"
+  },
+  "final_video": {
+    "path": "video/zaoling_showcase_20261230_final.mp4",
+    "duration_s": 178.403,
+    "bytes": 38394562,
+    "sha256": "f93dfb9c2fbb95c4bcace004ec54377bf30917caf60c06939d9c3b8129375048",
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "frames": 4281,
+    "cdn_url": "https://aka.doubaocdn.com/s/et7xgzcwDr",
+    "audio_note": "s01b 旁白重录为「三个技能，各管一件事。」（2.54s，槽位 3.2s）；其余 TTS/真声与 v10 相同"
+  },
+  "evidence": {
+    "frame_s01b": "scratch/ops_clarity/v11/t045_final.png",
+    "preview_s01b": "scratch/ops_clarity/v11/preview_s01b.png",
+    "build_log": "scratch/ops_clarity/build_v11.log"
+  },
+  "gates": {
+    "claims_lint": {
+      "result": "PASS",
+      "detail": "19 files, 0 violations"
+    },
+    "review_packet_strict": {
+      "result": "PASS",
+      "detail": "tests=2312, chain ok count=9, pending=0, fail=0"
+    },
+    "submission_link_check_online": {
+      "result": "PASS",
+      "detail": "external broken=0"
+    },
+    "vxo_loss": {
+      "result": "healthy / gate PASS",
+      "L_VXO": 0.0863,
+      "L_top": 0.0555,
+      "L_bottom": 0.1171,
+      "coverage": 0.9955,
+      "evidence_grade": "E1-measured",
+      "loudness_lufs": -14.63,
+      "true_peak_db": -1.81,
+      "base_manifest": ".vxo/ingest/base_manifest_v11.json"
+    },
+    "render": {
+      "result": "PASS",
+      "detail": "build rc=0, ffprobe 178.403s / 4281 frames / 1920x1080@24fps; frame t=4.5s visually verified (no duplicate kicker pill, headline 3 个技能，各管一件事, 3 cards distinct)"
+    },
+    "pytest": {
+      "result": "PASS",
+      "detail": "tests/ full suite: 2241 passed, 71 skipped in 201.82s"
+    }
+  }
+}

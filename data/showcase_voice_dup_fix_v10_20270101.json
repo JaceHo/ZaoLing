@@ -3,6 +3,7 @@
   "date": "2027-01-01",
   "title": "终稿 v10：s09a 去掉重复语音标签与重复 voice 小灵副标题",
   "changes_vs": "v9（ops clarity，s02b/s01b/无支架厨房图）",
+  "superseded_by": "data/showcase_skills_clarity_v11_20270101.json",
   "user_request": "截图 23/32 饮食记忆拍里有个重复多余的 voice 小灵，可以删掉",
   "change": {
     "beat": "s09a",

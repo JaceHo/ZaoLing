@@ -3,19 +3,21 @@
 > 目标：MiniCPM 火种计划 S2 · 智能硬件赛道；截止 **2027-01-15**，计划 **2027-01-10 前**提交。
 > 结论：**可提交版本已齐**（终稿视频、项目说明、公开仓库、证据包、门禁全绿）；**还差本人填写问卷并提交**。W6 v2 24h soak 正在跑，终态前不写 PASS；W2 严格采集已 READY 但暴露明火离人漏报，如实披露；P1 补充镜头不阻塞。
 >
-> **2027-01-01 v10 voice label cleanup（当前最新）**：s09a 饮食记忆拍去掉与右上章节 pill 重复的左上「语音 · 饮食记忆」kicker，并去掉与底部 provenance 重复的「真板原声：用户问吃什么，小灵按饮食记忆回答」副标题；右上 `23/32 · 语音 · 饮食记忆` 与底部完整原声/匿名化说明保留；仅 s09a 文字层变化，成片 178.403s / 38,714,623B / SHA-256 `266bea9915cd53a836b95eeaf4e6259a3a1f3d116c5c16cd178f7543946e9d9a`；记录 `data/showcase_voice_dup_fix_v10_20270101.json`。
+> **2027-01-01 v11 3 技能分工与全片去重复标签（当前最新）**：s01b 标题改为「3 个技能，各管一件事」、旁白重录为「三个技能，各管一件事。」（2.54s，替换含糊的「巡检、烹饪、语音，都会。」），三张卡保留明确分工（巡检=安全 / 烹饪=一餐 / 语音=对话）；全片去掉左上与右上章节 pill 重复的 kicker pill（s01b 的「3 技能」、s09a 的「语音 · 饮食记忆」等全部去重），s01b 底部 footer 改为素材溯源、不再重复三连句；成片 178.403s / 38,394,562B / SHA-256 `f93dfb9c2fbb95c4bcace004ec54377bf30917caf60c06939d9c3b8129375048`；VXO `L_VXO=0.0863` / `gate=PASS` / `coverage=0.9955` / `E1-measured`；记录 `data/showcase_skills_clarity_v11_20270101.json`。
+
+> **2027-01-01 v10 voice label cleanup（历史基线 v10，已被 v11 取代）**：s09a 饮食记忆拍去掉与右上章节 pill 重复的左上「语音 · 饮食记忆」kicker，并去掉与底部 provenance 重复的「真板原声：用户问吃什么，小灵按饮食记忆回答」副标题；右上 `23/32 · 语音 · 饮食记忆` 与底部完整原声/匿名化说明保留；仅 s09a 文字层变化，成片 178.403s / 38,714,623B / SHA-256 `266bea9915cd53a836b95eeaf4e6259a3a1f3d116c5c16cd178f7543946e9d9a`；记录 `data/showcase_voice_dup_fix_v10_20270101.json`。
 
 > **2027-01-01 v9 ops clarity（历史基线 v9，已被 v10 取代）**：s02b 总览页改为「管理台 · 补食材 / 远程运维」：capture 明示=手机补食材（拍冰箱/橱柜→记进食材本），control 明示=管理台「远程控制」Tab + 手机 /control 同套运维通道；补上省电刷新（关闭仅 5 秒最小心跳，0 截屏 / 0 轮询）、无操作 5 分钟自动关闭、可随时手动关、仅私网可用、点画面即点板端、远程不能确认在场；远程控制图改用管理台远程控制 Tab + 手机 /control 合成说明图 `assets/demo/live_remote_dual_20270101.png`；s01b 3 技能卡改为 巡检=安全（自动巡检/手机补拍）/ 烹饪=一餐（食材池/分步教学）/ 语音=对话（小灵唤醒/带上下文），去掉三张卡重复「同一个 Agent」；厨房主视觉 `assets/demo/kitchen_hero_nostand_20270101.png` 由原帧 AI 修图移除台面手机支架（原 `kitchen_hero_20261227.png` 保留作溯源）；s02b 旁白重录为「手机拍照补食材；远程运维省电刷新，五分钟不用自动关，也能随时手关。」（6.768s），其余 16 条 TTS 与 15 拍真实交互人声内容未改（整体响度归一使语音增益 2.3→2.2 dB）；终稿 178.403s / 38,718,297B / SHA-256 `75d4eb9e…`；记录 `data/showcase_ops_clarity_v9_20270101.json`、`data/kitchen_hero_nostand_20270101.json`。
 
 > **2027-01-01 v8 visual（历史基线）**：s08a/s08b/s08c 营养 UI 卡不再用无实时帧占位的旧真板快照，改为当前 KitchenUI 离屏渲染 `data/board_nutrition_ui_live_20270101.png`（640×480；实时台面格填入 W2 真板相机帧 `video/w2_frames/w2_feiteng_zhengqi_06.jpg`，非空占位；营养数字为预置 1 顿示例数据，标签「板端 UI 渲染 · 营养示例数据」，非真板截图）；仅 s08 画面变化，音频内容与 v7 一致（解码 PCM MD5 `64c149a5c8b58fd86fe5531550b29411`）；v8 终稿 178.403s / 37,923,835B / SHA-256 `41fec12f…`（已被 v9 替代）；记录 `data/board_nutrition_ui_live_20270101.json`、`data/showcase_nutrition_live_ui_v8_20270101.json`。
 
-> **2027-01-01 audio privacy fix v7（当前最新，优先于以下历史正文）**：按用户 00:50 截图定位，真正混入的其他家人聊天声在 s05a 口播源 `10_danger_voice.m4a` 约 2.10–2.72s（raw 222659 约 4.95–5.52s，约 260–294Hz 高基频声，位于「离开厨房模式」与「灶台还热的话」之间）；v7 在 s05a 把 2.10–2.72s 替换为 `05_danger_ack.mp4` 5.20–5.82s 干净环境底噪（0.62s），保留 0–2.10s 与 2.72–3.10s 用户讲解（匿名化 ~1.21×），s05b 不变。v6 误判的 s03a 环境底保持干净底噪 12.0–14.3s（不回滚），s05c「确认在场」两次用户语音仍全部移除（仅保留 danger 红屏→绿框画面 + 干净环境声 5.2–6.7s + 7.0–11.8s）。当前终稿 14 拍真实交互人声（s05a 已去家人声）+ 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS，仅用户语音匿名化 ~1.21×、小灵/板端原声 1.0×，最终混音无家人聊天声、无重复确认人声；记录 `data/audio_privacy_fix_v7_20270101.json`。
+> **2027-01-01 audio privacy fix v7（audio 现状，沿用至 v11；优先于以下历史正文）**：按用户 00:50 截图定位，真正混入的其他家人聊天声在 s05a 口播源 `10_danger_voice.m4a` 约 2.10–2.72s（raw 222659 约 4.95–5.52s，约 260–294Hz 高基频声，位于「离开厨房模式」与「灶台还热的话」之间）；v7 在 s05a 把 2.10–2.72s 替换为 `05_danger_ack.mp4` 5.20–5.82s 干净环境底噪（0.62s），保留 0–2.10s 与 2.72–3.10s 用户讲解（匿名化 ~1.21×），s05b 不变。v6 误判的 s03a 环境底保持干净底噪 12.0–14.3s（不回滚），s05c「确认在场」两次用户语音仍全部移除（仅保留 danger 红屏→绿框画面 + 干净环境声 5.2–6.7s + 7.0–11.8s）。当前终稿 14 拍真实交互人声（s05a 已去家人声）+ 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS，仅用户语音匿名化 ~1.21×、小灵/板端原声 1.0×，最终混音无家人聊天声、无重复确认人声；记录 `data/audio_privacy_fix_v7_20270101.json`。
 
 ## 1. 必交项与状态（P0）
 
 | 项 | 当前状态 | 证据 / 链接 | 备注 |
 |---|---|---|---|
-| 演示视频（≤3min） | ✅ 已封版 | `video/zaoling_showcase_20261230_final.mp4`（178.403s / 32 拍 / 1080p / 38,714,623B / SHA-256 `266bea9915cd53a836b95eeaf4e6259a3a1f3d116c5c16cd178f7543946e9d9a`） | audio v4 s09 真实原声替换：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS 旁白，零 TTS 桥接，0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；-14.6 LUFS / -2.0 dBTP；s09a–c 真板原声（饮食记忆/巡检模式/连续换菜）、s09d 真板语音界面截图 + 边界卡；s12a/s12b 为居中品牌片尾，含板载同源 App 动态图标 + 唯一 CTA 口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到；`review_packet.py --strict` PASS |
+| 演示视频（≤3min） | ✅ 已封版 | `video/zaoling_showcase_20261230_final.mp4`（178.403s / 32 拍 / 1080p / 38,394,562B / SHA-256 `f93dfb9c2fbb95c4bcace004ec54377bf30917caf60c06939d9c3b8129375048`） | audio v4 s09 真实原声替换：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS 旁白，零 TTS 桥接，0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；-14.6 LUFS / -2.0 dBTP；s09a–c 真板原声（饮食记忆/巡检模式/连续换菜）、s09d 真板语音界面截图 + 边界卡；s12a/s12b 为居中品牌片尾，含板载同源 App 动态图标 + 唯一 CTA 口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到；`review_packet.py --strict` PASS |
 | 项目说明 | ✅ 当前口径已统一 | `README.md`、`docs/JUDGE-QUICKSTART.md`、`docs/PITCH.md`、`docs/PROJECT.md`、`docs/EVAL.md`、`docs/METRICS.md` | 旧版历史快照（R3 / GAPS）只在文末作为历史保留，不再作为当前入口 |
 | 开源仓库（提示词+Skill+配置+日志样本） | ✅ 已公开；本轮文档更新后 push | <https://github.com/JaceHo/ZaoLing> | `main` 分支含本轮清理后的文档、`scripts/submission_link_check.py`、`data/w2_steam_compromise_20261231.json` |
 | 事件日志与证据链 | ✅ | `kitchen/events.py`；`scripts/golden_path_demo.py`（chain ok, 9 事件）；`docs/REVIEW-PACKET.md` | 动作 ← 判定；断网 unknown → manual_confirm |
@@ -33,7 +35,7 @@
 | `scripts/metrics_report.py` | ✅ 已刷新 | 硬数字真源写入 `data/metrics.json` + `docs/METRICS.md` |
 | `pytest tests -q` | ✅ PASS | **2241 passed / 71 skipped**（2027-01-01 实跑）；旧预览草稿 manifest hash 已按音频变调后的当前文件同步；`relation_index` 性能用例单跑通过 |
 | `scripts/submission_link_check.py --online` | ✅（提交前重跑） | 本地 Markdown 链接 + GitHub/raw/视频/问卷 URL |
-| VXO（技术/结构留档） | ✅ gate=PASS | 对当前终稿重跑 ingest+loss：`L_VXO=0.0862`、`L_top=0.0554`、`L_bottom=0.1171`、`coverage=0.9955`、gate=PASS/healthy；`final/`、`attic/` 审计包已从 GitHub 取消跟踪并 gitignore（仅本地保留）；VXO 场景文本仍沿用 2026-12-30 manifest，只作技术/结构留档 |
+| VXO（技术/结构留档） | ✅ gate=PASS | 对当前终稿重跑 ingest+loss：`L_VXO=0.0863`、`L_top=0.0555`、`L_bottom=0.1171`、`coverage=0.9955`、gate=PASS/healthy；`final/`、`attic/` 审计包已从 GitHub 取消跟踪并 gitignore（仅本地保留）；VXO 场景文本仍沿用 2026-12-30 manifest，只作技术/结构留档 |
 
 ## 3. 诚实边界（不得在问卷/答辩里越过）
 
