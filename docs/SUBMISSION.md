@@ -53,7 +53,7 @@ python3 scripts/submission_link_check.py --online  # 本地链接 + 关键公开
 ## 5. 提交动作（本人完成）
 
 1. 在问卷里填写姓名、联系方式（微信/飞书/邮箱至少一项）与身份；勾选是否同意官方传播、支持需求与个人信息授权书。
-2. 上传 `video/zaoling_showcase_20261230_final.mp4`（必传）；可选附 `assets/demo/w2_strict_20261231_sheet.jpg` 与 `video/shots/09_manual_patrol_merge.mp4`（补充材料，不进主片）。
+2. 上传 `video/zaoling_showcase_20261230_final.mp4`（必传）；可选附 `assets/demo/w2_strict_20261231_sheet.jpg`（W2 严格采集截图；`video/shots/09_manual_patrol_merge.mp4` 已接入终稿 s04b，无需再单传）。
 3. 核对公开链接：`https://github.com/JaceHo/ZaoLing`、终稿视频 GitHub 链接、`docs/REVIEW-PACKET.md` 均可访问。
 4. 提交后把回执截图存到 `~/cowork/scratch/pinecam-spark/`，看板 `t_bc46ac5e` 标 submitted；2 个工作日内反馈初审。
 

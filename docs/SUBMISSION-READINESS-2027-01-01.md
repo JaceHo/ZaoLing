@@ -45,7 +45,7 @@
 | `scripts/metrics_report.py` | ✅ 已刷新 | 硬数字真源写入 `data/metrics.json` + `docs/METRICS.md` |
 | `pytest tests -q` | ✅ PASS | **2241 passed / 71 skipped**（2027-01-01 实跑）；旧预览草稿 manifest hash 已按音频变调后的当前文件同步；`relation_index` 性能用例单跑通过 |
 | `scripts/submission_link_check.py --online` | ✅（提交前重跑） | 本地 Markdown 链接 + GitHub/raw/视频/问卷 URL |
-| VXO（技术/结构留档） | ✅ gate=PASS | 对 v21 终稿以显式主蓝图重跑 ingest+loss：`L_VXO=0.0899`（v20=0.1006）、`L_top=0.0653`、`L_bottom=0.1138`、`coverage=0.9955`、gate=PASS/healthy、E1-measured；idea_strength 0.941 / promise_clarity 0.955 / hook_strength 0.883 / pacing_retention 0.845；为讲清「三技能助理」并留出 0.58s 停顿，首拍 5.76s 触发 VXO `hook_too_long` 提醒（无 overlay_too_long / resource_fit 告警），gate=PASS / healthy；`final/`、`attic/` 审计包仅本地保留 |
+| VXO（技术/结构留档） | ✅ gate=PASS | 对 v22 终稿以显式主蓝图重跑 ingest+loss：`L_VXO=0.0899`（v20=0.1006）、`L_top=0.0653`、`L_bottom=0.1138`、`coverage=0.9955`、gate=PASS/healthy、E1-measured；idea_strength 0.941 / promise_clarity 0.955 / hook_strength 0.883 / pacing_retention 0.845；为讲清「三技能助理」并留出 0.58s 停顿，首拍 5.76s 触发 VXO `hook_too_long` 提醒（无 overlay_too_long / resource_fit 告警），gate=PASS / healthy；`final/`、`attic/` 审计包仅本地保留 |
 
 ## 3. 诚实边界（不得在问卷/答辩里越过）
 

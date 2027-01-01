@@ -2,7 +2,7 @@
 
 > 问卷：<https://modelbest.feishu.cn/share/base/form/shrcnmHMTNWMrPKwNVX6mgv4F2b>
 > 用法：直接复制「推荐答案」列；标注 **【你填】** 的字段、官方传播选项和授权书必须本人确认，Agent 不代填、不代选。
-> 终稿（v21 开头两拍重设计版）：`video/zaoling_showcase_20261230_final.mp4`（179.163s / 31 拍 / 1080p / 39,717,814B / SHA-256 `9db0d10640a9841a78b716d74569fff5e0ea5ad7e691470a709c2941a8d553bd`；s01a 5.76s 真实厨房全幅钩子「多功能厨房 Agent，巡检、烹饪、语音。三技能助理。」+ s01b 5.9s「三样本事，各管一件事」三张真板证据卡「巡检看安全，烹饪管一餐；语音随时问，问完就回原模式。」；片尾 s12a/s12b 不变）；audio v7：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 16 拍 Edge-TTS 旁白，零 TTS 桥接，0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；-14.6 LUFS / -1.9 dBTP；s09a–c 真板原声、s09d 真板语音界面截图 + 自动返回原模式说明；VXO 显式主蓝图 `L_VXO=0.0899 / healthy / gate=PASS`。
+> 终稿（v22 s09d 演示清理 + v21 开头两拍重设计版）：`video/zaoling_showcase_20261230_final.mp4`（179.163s / 31 拍 / 1080p / 39,717,814B / SHA-256 `9db0d10640a9841a78b716d74569fff5e0ea5ad7e691470a709c2941a8d553bd`；s01a 5.76s 真实厨房全幅钩子「多功能厨房 Agent，巡检、烹饪、语音。三技能助理。」+ s01b 5.9s「三样本事，各管一件事」三张真板证据卡「巡检看安全，烹饪管一餐；语音随时问，问完就回原模式。」；片尾 s12a/s12b 不变）；audio v7：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 16 拍 Edge-TTS 旁白，零 TTS 桥接，0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；-14.6 LUFS / -1.9 dBTP；s09a–c 真板原声、s09d 真板语音界面截图 + 自动返回原模式说明；VXO 显式主蓝图 `L_VXO=0.0899 / healthy / gate=PASS`。
 > 当前状态总表：`docs/SUBMISSION-READINESS-2027-01-01.md`；提交清单：`docs/SUBMISSION.md`；硬数字：`docs/METRICS.md`。
 
 ## 1. 问卷字段与推荐答案
