@@ -1,6 +1,6 @@
 # 投稿材料与初审对照（2026-12-28 更新）
 
-> **⚠️ 2026-12-31 22:40 复审更新（优先于本文历史内容）**：当前终稿为 `video/zaoling_showcase_20261230_final.mp4`（175.875s / 32 拍 / SHA `ecaf20c8…`；`review_packet.py --strict` PASS tests=2312 pending=0 fail=0）；s05a-c 已接真 danger 链。本文中关于 `hybrid_draft`、`07cb3b40…`、F5/W2 pending 的表述均为历史记录；最新缺口以 `docs/SUBMISSION-GAPS-AUDIT-2026-12-30.md` 顶部 2026-12-31 复审表为准。VXO `final/` 副本和 `provenance.json` 已同步终稿 SHA `ecaf20c8…`；其 manifest/storyboard/blueprint 仍含旧 warn 文本，仅作技术/结构留档，不作为投稿主材料，正式演示视频仍用 `video/zaoling_showcase_20261230_final.mp4`。
+> **⚠️ 2027-01-01 08:10 复审更新（优先于本文历史内容）**：当前终稿为 `video/zaoling_showcase_20261230_final.mp4`（175.794s / 32 拍 / 1920×1080 / 35,218,798B / SHA `8aa7c6d7…`；`review_packet.py --strict` PASS tests=2312 pending=0 fail=0）；2027-01-01 audio v2 重渲恢复 s05c/s05d/s07b/s07c 匿名化真实交互原声（累计 ~1.21× 音高/共振峰变调；其余 30 拍 Edge-TTS `zf_xiaoxiao` 旁白 + BGM；-14.2 LUFS / -1.3 dBTP）；s05a-c 已接真 danger 链。本文中关于 `hybrid_draft`、`07cb3b40…`、`ecaf20c8…`、F5/W2 pending 的表述均为历史记录；最新缺口以 `docs/SUBMISSION-GAPS-AUDIT-2026-12-30.md` 顶部 2027-01-01 复审表为准。VXO `final/` 副本和 `provenance.json` 已同步终稿 SHA `8aa7c6d7…`；其 manifest/storyboard/blueprint 仍含旧 warn 文本，仅作技术/结构留档，不作为投稿主材料，正式演示视频仍用 `video/zaoling_showcase_20261230_final.mp4`；音频匿名化记录见 `data/audio_anonymization_audiov2_20270101.json`。
 
 
 ## 入口与截止

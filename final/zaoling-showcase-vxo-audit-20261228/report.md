@@ -46,7 +46,7 @@
 | 视频类型（先判定） | ✅ ready | 产品演示 / 教程 / 混合形式 / 1–5 分钟：教程 / 测评 / 深度口播 | — |
 | Main Blueprint（主蓝图：Topic + Idea） | 🟡 partial | source=derived · status=derived · certainty=medium · topic=灶灵 ZaoLing 175.9s 竞赛投稿展示视频（32 拍微切版） · idea=一个 Agen… | 未提供显式 main_blueprint；已审计项目上下文（derived:title / derived:video:s01a.script.vo）推导 T… |
 | Timeline 时间线 | ✅ ready | 32 scenes · 175.90s · hook → context → context → proof → proof → proof → proof → proof → proof → proof → proo… | — |
-| Audio 声音 | ✅ ready | modes=voice+music · BGM · ducking 32/32 · -14.1 LUFS · TP -1.3 dBTP | — |
+| Audio 声音 | ✅ ready | modes=voice+music · BGM · ducking 32/32 · -14.2 LUFS · TP -1.2 dBTP | — |
 | Scripts 脚本 | ✅ ready | VO 32/32 · 屏幕文字 32/32 · 字幕 32/32 | — |
 | Scenes 文本 + Prompt | ✅ ready | text 32/32 · prompt 32/32 | — |
 | Storyboard 分镜 | ✅ ready | 镜头 32/32 · 转场 32/32 · s01a:closeup → s01b:closeup → s02a:screen → s02b:screen → s03a:screen → s03b:screen → s… | — |

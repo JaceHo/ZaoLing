@@ -1,0 +1,157 @@
+{
+  "schema": "zaoling.audio_anonymization.v2",
+  "date": "2027-01-01",
+  "final_video": {
+    "path": "video/zaoling_showcase_20261230_final.mp4",
+    "sha256": "8aa7c6d7ad7b68c25395579a923678ebd13fa72c4e3fb553c7a6d3248ff80094",
+    "size_bytes": 35218798,
+    "duration_s": 175.794,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "audio_mix": {
+      "final_lufs": -14.2,
+      "final_true_peak_db": -1.3,
+      "master": "loudnorm=I=-14.1:TP=-1.3:LRA=9 (true-peak-safe)"
+    }
+  },
+  "change": "Restored anonymized real interaction audio for beats s05c/s05d/s07b/s07c while keeping 32 beats / <=180s timeline and existing TTS narration on the other beats.",
+  "tts": {
+    "run_id": "zaoling-microbeats-edge-zf-xiaoxiao-audiov2",
+    "voice": "zf_xiaoxiao",
+    "model": "zh-CN-XiaoxiaoNeural",
+    "speed": 1.1,
+    "line_count": 30,
+    "skipped_tts_beats": [
+      "s05c",
+      "s05d"
+    ],
+    "bridge_beats": {
+      "s07b": {
+        "text": "真板立即挂起原步骤。",
+        "start_s": 1.15,
+        "duration_s": 2.23
+      },
+      "s07c": {
+        "text": "原步骤和计时接着走。",
+        "start_s": 1.15,
+        "duration_s": 2.38
+      }
+    }
+  },
+  "real_audio": {
+    "privacy_method": "source shots already carry 1.12x pitch/formant anonymization; second pass adds 1.08x via ffmpeg aresample=48000,highpass=f=80,afftdn=nr=14:nf=-40:tn=1,asetrate=48000*1.08,atempo=0.925926,loudnorm=I=-18:TP=-2:LRA=11,aresample=48000; cumulative ~1.21x, duration preserved; raw voices never enter final mix",
+    "cumulative_shift": 1.21,
+    "beats": {
+      "s05c": {
+        "source": "video/shots/05_danger_ack.mp4",
+        "source_sha256": "eeeac0fdb670e155aa903dd501ec922af0d11f55cc8fa5017178501b0d296053",
+        "video_segments_s": [
+          [
+            3.7,
+            5.2
+          ],
+          [
+            7.0,
+            11.8
+          ]
+        ],
+        "beat_s": 6.3,
+        "content": "anonymized voice ack (source 3.7-5.2s) + green 已确认在场 90s 内有效 UI (source 7.0-11.8s); 1.8s silent wait trimmed",
+        "disclosure": "剪辑：跳过 5.2–7.0s 无声等待；对话人声已匿名化处理"
+      },
+      "s05d": {
+        "source": "video/shots/03.mp4",
+        "source_sha256": "4fe856fc92332649e83f8c4ea9e52aae5665633505513098fa013549ea5697e2",
+        "source_window_s": [
+          16.5,
+          23.9
+        ],
+        "beat_s": 7.4,
+        "content": "board answer (今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦) + user thanks (好的，谢谢你); no TTS overlay",
+        "disclosure": "该 7.4s 窗口不含更早的唤醒词/提问；唤醒/提问由画面与状态卡表达；对话人声已匿名化处理"
+      },
+      "s07b": {
+        "source": "video/shots/07c_suspend_resume.mp4",
+        "source_sha256": "eb1ed6c58e1d162141953b4c72da003e368c27bc3e3c4662d00ebad7e8664563",
+        "source_window_s": [
+          0.0,
+          8.0
+        ],
+        "beat_s": 8.0,
+        "content": "user 先停一下 + board reply (已挂起 玉米炒虾仁 第 1/5 步) + TTS bridge at 1.15s",
+        "disclosure": "对话人声已匿名化处理；短旁白桥接"
+      },
+      "s07c": {
+        "source": "video/shots/07c_suspend_resume.mp4",
+        "source_sha256": "eb1ed6c58e1d162141953b4c72da003e368c27bc3e3c4662d00ebad7e8664563",
+        "source_window_s": [
+          8.0,
+          16.0
+        ],
+        "beat_s": 8.0,
+        "content": "user 回来继续 + board reply (已恢复/计时 10:00 → 9:41) + TTS bridge at 1.15s",
+        "disclosure": "对话人声已匿名化处理；短旁白桥接"
+      }
+    }
+  },
+  "asr_qc": {
+    "tool": "whisper.cpp ggml-base.bin, zh",
+    "segments": [
+      {
+        "window_s": [
+          54.64,
+          60.88
+        ],
+        "text": "确认在床 [确认在场]",
+        "note": "real voice ack audible"
+      },
+      {
+        "window_s": [
+          60.88,
+          68.28
+        ],
+        "text": "今天家铃确诊长 不过造台链线有点乱 几个收拾销 / 好的 谢谢你",
+        "note": "board answer + user thanks audible (ASR misrecognitions expected)"
+      },
+      {
+        "window_s": [
+          91.12,
+          95.12
+        ],
+        "text": "再评一下 真板立即挂起原步骤",
+        "note": "user 先停一下 + TTS bridge"
+      },
+      {
+        "window_s": [
+          95.12,
+          99.12
+        ],
+        "text": "好 先挂起电梯炒家人第五分之一",
+        "note": "board reply audible after bridge"
+      },
+      {
+        "window_s": [
+          99.12,
+          104.12
+        ],
+        "text": "回来继续 原步骤和即时接着走",
+        "note": "user 回来继续 + TTS bridge"
+      },
+      {
+        "window_s": [
+          104.12,
+          107.12
+        ],
+        "text": "本部即时按现在重新进十分钟",
+        "note": "board reply audible after bridge"
+      }
+    ],
+    "summary": "ASR confirms anonymized real audio is present and understandable on s05c/s05d/s07b/s07c; machine transcription contains expected homophone errors."
+  },
+  "limits": [
+    "s05c visual uses two segments from 05_danger_ack.mp4; 1.8s silent wait removed (disclosed in beat note).",
+    "s05d 7.4s window has board answer + user thanks; earlier wake word/question audio is outside the window and represented by UI/sidecard context.",
+    "s05a phone recording did not pick up the board shout; unchanged limitation.",
+    "Voice anonymization is pitch/formant shift (~1.21x cumulative), not TTS replacement; this reduces but does not mathematically eliminate re-identification risk."
+  ]
+}

@@ -3,7 +3,8 @@
 > 生成时间：2026-12-28 12:44 CST；12:58 CST 增补「真板实测推进」一段；对象：`/Users/jace/code/zaoling` 最新工作树（HEAD 以 `git log -1` 为准）。
 > 旧版：`docs/SUBMISSION-READINESS-2026-12-27-R2.md`（2026-12-27 R2，仅作历史快照；其中 main=45b004f / 2198 passed / 2269 collected / 170s 草稿 / 66s 预剪均已过期）。
 > 规则不变：未做的写未做、示意的写示意、未上线的写规划中；`hybrid_draft` 与 F5 `pending=1` 不删不改名。
-> 最新状态（2026-12-30 更新）：见 §0.7 —— **32 拍 / 175.9s 新主成片（SHA `07cb3b40…`）已重跑 VXO `ingest + loss`（`vxo-loss/1.2`）：`L_VXO=0.0782`、`L_top=0.0540`、`L_bottom=0.1024`、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`；评审包 `final/zaoling-showcase-vxo-audit-20261228/final.mp4` 已同步为新主成片；`board_soak.py` 采样器缺陷已修复（19 单测通过），真板当前网络不可达，W6 24h 仍 FAIL/作废重跑、新省电仍仅 10.91s 短测（不宣称通过）；F5 仍 `pending=1`（true danger 红屏/喊话仍缺）**。§0.6 为 12-29 23:59 快照，§0.5 为 22:00 快照，§0.4 为 21:35 快照，§0.3 为 21:05 快照，§0.2 为 12-28 23:13 快照，§0.1 为 17:45 历史快照。
+> **2027-01-01 更新（优先）**：当前终稿 `video/zaoling_showcase_20261230_final.mp4`（175.794s / 32 拍 / 35,218,798B / SHA `8aa7c6d7…`；audio v2 匿名化真实交互原声；`review_packet.py --strict` PASS tests=2312）；最新缺口以 `docs/SUBMISSION-GAPS-AUDIT-2026-12-30.md` 顶部 2027-01-01 复审表为准。以下 §0.7 及更早均为历史快照。
+> 历史状态（2026-12-30 更新）：见 §0.7 —— **32 拍 / 175.9s 新主成片（SHA `07cb3b40…`）已重跑 VXO `ingest + loss`（`vxo-loss/1.2`）：`L_VXO=0.0782`、`L_top=0.0540`、`L_bottom=0.1024`、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`；评审包 `final/zaoling-showcase-vxo-audit-20261228/final.mp4` 已同步为新主成片；`board_soak.py` 采样器缺陷已修复（19 单测通过），真板当前网络不可达，W6 24h 仍 FAIL/作废重跑、新省电仍仅 10.91s 短测（不宣称通过）；F5 仍 `pending=1`（true danger 红屏/喊话仍缺）**。§0.6 为 12-29 23:59 快照，§0.5 为 22:00 快照，§0.4 为 21:35 快照，§0.3 为 21:05 快照，§0.2 为 12-28 23:13 快照，§0.1 为 17:45 历史快照。
 
 
 ## 0.7 2026-12-30 更新：32 拍新成片 VXO 复测 + 评审包同步 + soak 采样器修复

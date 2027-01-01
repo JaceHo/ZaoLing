@@ -39,10 +39,12 @@ TTS_SERVICE = "http://127.0.0.1:8882"
 TTS_VOICE = "zf_xiaoxiao"
 TTS_SPEED = 1.10
 TTS_MODEL = "zh-CN-XiaoxiaoNeural"
-TTS_RUN_ID = "zaoling-microbeats-edge-zf-xiaoxiao"
+TTS_RUN_ID = "zaoling-microbeats-edge-zf-xiaoxiao-audiov2"
 TTS_LINES = ROOT / ".vxo" / "tools" / "tts" / "lines_microbeats_zaoling.json"
 TTS_DIR = ROOT / ".vxo" / "tools" / "tts" / TTS_RUN_ID
 VO_LEAD = 0.06
+REAL_AUDIO_EXTRA_SHIFT = 1.08  # processed clips are already 1.12x; cumulative pitch/formant shift ~1.21x
+REAL_AUDIO_TARGET_LUFS = -18.0
 
 ASSETS = base.ASSETS
 CLIPS = base.CLIPS
@@ -232,30 +234,30 @@ BEATS = [
     {
         "id": "s05c", "parent": "s05_patrol_loop", "title": "巡检闭环 · 设备旁语音确认，手机远程确认未上线", "duration": 6.3,
         "role": "proof", "kicker": "巡检 · 闭环", "accent": ACCENT, "layout": "board_video_bottom",
-        "headline": "设备旁语音「确认在场」\n90 秒内降级", "vo": "设备旁说「我在这里」，90 秒内降级；手机远程确认未上线。",
+        "headline": "设备旁语音「确认在场」\n90 秒内降级", "vo": "设备旁语音确认 → 已确认在场（90 秒内有效）；手机远程确认未上线。（原声，已匿名化）", "tts_text": None,
         "on_screen_text": "设备旁语音确认在场 → 90s 内降级",
         "bg": A("board_danger_ack_voice_20261230.jpg"), "images": [A("board_danger_ack_voice_20261230.jpg")],
-        "video": V("05_danger_ack.mp4"), "video_start": 4.5,
-        "subline": "真板实拍：danger 红屏 → 语音确认在场 → 已确认在场（90s 内有效）",
-        "sidecards": [("板端语音确认", "说「我在这里」→ 90s 内降级", ACCENT), ("手机远程确认", "规划中 · 未上线", AMBER), ("手机 /control", "仅远程查看与控制", BLUE)],
-        "source_label": "真板巡检屏实拍 · 2026-12-30",
-        "footer": "真板实拍：danger 红屏下语音确认在场 → 已确认在场（90s 内有效）；手机远程确认未上线",
-        "mimic": False, "material": "real board danger→voice ack clip (2026-12-30, board audit feedback.source=voice; danger red screen → 已确认在场 green)",
-        "takeaway": "设备旁语音确认 90s 内降级；手机远程确认未上线", "notes": "05_danger_ack.mp4 取 4.5s 起：danger 红屏 → 语音确认 → 绿框已确认在场",
+        "video": V("05_danger_ack.mp4"), "video_start": 0.0, "video_segments": [[3.7, 5.2], [7.0, 11.8]], "real_audio": True,
+        "subline": "真板实拍原声：danger 红屏 → 语音确认在场 → 已确认在场（90s 内有效）",
+        "sidecards": [("板端语音确认", "说「确认在场」→ 90s 内降级", ACCENT), ("手机远程确认", "规划中 · 未上线", AMBER), ("手机 /control", "仅远程查看与控制", BLUE)],
+        "source_label": "真板巡检屏实拍原声 · 2026-12-30",
+        "footer": "真板实拍原声：danger 红屏下语音确认在场 → 已确认在场（90s 内有效）；手机远程确认未上线；对话人声已匿名化处理",
+        "mimic": False, "material": "real board danger→voice ack clip with anonymized real audio (2026-12-30, board audit feedback.source=voice; danger red screen → 已确认在场 green; cumulative pitch/formant shift ~1.21x)",
+        "takeaway": "设备旁语音确认 90s 内降级；手机远程确认未上线", "notes": "05_danger_ack.mp4 取 3.7–5.2s（匿名化语音确认）+ 7.0–11.8s（绿框 已确认在场 90s 内有效），跳过 5.2–7.0s 无声等待，共 6.3s；原声在已 1.12x 片段上再做 1.08x 音高/共振峰处理",
     },
     {
         "id": "s05d", "parent": "s05_voice_report", "title": "语音 · 小灵唤醒 + 记忆汇报（真板实拍）", "duration": 7.4,
         "role": "proof", "kicker": "语音 · 记忆", "accent": ACCENT, "layout": "board_video_bottom",
-        "headline": "小灵唤醒\n→ 厨房语音汇报", "vo": "小灵唤醒，问今天厨房怎么样；它答：家里一切正常，灶台电线有点乱。",
+        "headline": "小灵唤醒\n→ 厨房语音汇报", "vo": "灶灵：今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦。用户：好的，谢谢你。（原声，已匿名化）", "tts_text": None,
         "on_screen_text": "小灵唤醒 → 今天厨房怎么样 → 家里一切正常，灶台电线有点乱",
         "bg": A("board_voice_memory_20261229.jpg"), "images": [A("board_voice_memory_20261229.jpg")],
-        "video": V("03.mp4"), "video_start": 16.5,
-        "subline": "真板实拍：小灵唤醒 → 语音模式 → 灶灵回答（含最近话题）",
+        "video": V("03.mp4"), "video_start": 16.5, "real_audio": True,
+        "subline": "真板实拍原声：灶灵语音回答（含最近话题）",
         "sidecards": [("小灵唤醒", "语音模式 · 真板实拍", ACCENT), ("问厨房怎么样", "自由问答 · 带当前上下文", BLUE), ("记忆 / 上下文", "最近话题 · 食材 16 样", AMBER)],
-        "source_label": "真板语音模式实拍 · 2026-12-29",
-        "footer": "真板实拍：小灵唤醒 → 今天厨房怎么样 → 家里一切正常，不过灶台电线有点乱（最近话题：食材 16 样）",
-        "mimic": False, "material": "real board voice mode clip (2026-12-29, 小灵 wake word + question + answer + recent-topic memory) + status cards",
-        "takeaway": "小灵唤醒后语音汇报厨房状态，并带最近话题上下文", "notes": "真板语音模式实拍：问今天厨房怎么样→答家里一切正常、灶台电线有点乱；最近话题食材16样",
+        "source_label": "真板语音模式实拍原声 · 2026-12-29",
+        "footer": "真板实拍原声：灶灵回答「今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦」；用户「好的，谢谢你」；最近话题：食材 16 样；对话人声已匿名化处理",
+        "mimic": False, "material": "real board voice mode clip with anonymized real audio (2026-12-29, answer + recent-topic memory + user thanks; cumulative pitch/formant shift ~1.21x) + status cards",
+        "takeaway": "小灵唤醒后语音汇报厨房状态，并带最近话题上下文", "notes": "03.mp4 取 16.5–23.9s：保留匿名化真板回答与用户「好的，谢谢你」原声；不再用 TTS 覆盖",
     },
     {
         "id": "s06a", "parent": "s06_cook_pool", "title": "烹饪 · 三源汇成食材池", "duration": 7.3,
@@ -296,30 +298,30 @@ BEATS = [
     {
         "id": "s07b", "parent": "s07_cook_teach", "title": "烹饪 · 先停一下，真板立即挂起原步骤", "duration": 8.0,
         "role": "complication", "kicker": "烹饪 · 任务栈", "accent": AMBER, "layout": "board_video_bottom",
-        "headline": "先停一下 →\n真板挂起原步骤", "vo": "做到一半说先停一下，真板立即挂起，保留玉米炒虾仁第 1/5 步。",
+        "headline": "先停一下 →\n真板挂起原步骤", "vo": "用户：先停一下 → 灶灵：已挂起玉米炒虾仁第 1/5 步。（原声，已匿名化）", "tts_text": "真板立即挂起原步骤。", "vo_start": 1.15, "vo_max_dur": 2.75,
         "on_screen_text": "先停一下 → 挂起；保留玉米炒虾仁第 1/5 步",
         "bg": A("board_suspend_20261229.jpg"), "images": [A("board_suspend_20261229.jpg")],
-        "video": V("07c_suspend_resume.mp4"), "video_start": 0.0,
-        "subline": "真板实拍：真人说先停一下 → 顶部 ⏸ 挂起 1 项 · 回来继续",
+        "video": V("07c_suspend_resume.mp4"), "video_start": 0.0, "real_audio": True,
+        "subline": "真板实拍原声：真人说先停一下 → 顶部 ⏸ 挂起 1 项 · 回来继续",
         "sidecards": [("先停一下", "真人语音 → 立即挂起", AMBER), ("⏸ 挂起 1 项", "玉米炒虾仁 · 第 1/5 步", AMBER), ("回来继续", "任务栈保留原步骤", ACCENT)],
-        "source_label": "真板实拍 · 任务挂起 · 2026-12-29",
-        "footer": "真板实拍 2026-12-29：真人说先停一下 → 顶部 ⏸ 挂起 1 项 · 回来继续；保留玉米炒虾仁第 1/5 步",
-        "mimic": False, "material": "real board task-suspend clip (2026-12-29, human voice 先停一下 + suspended badge/step retained)",
-        "takeaway": "真板实拍任务挂起：保留原步骤与任务栈", "notes": "07c_suspend_resume.mp4 前 8.0s：挂起前第 1/5 步 + 真人口令 + 挂起徽标",
+        "source_label": "真板实拍原声 · 任务挂起 · 2026-12-29",
+        "footer": "真板实拍原声 2026-12-29：真人说先停一下 → 顶部 ⏸ 挂起 1 项 · 回来继续；保留玉米炒虾仁第 1/5 步；对话人声已匿名化处理",
+        "mimic": False, "material": "real board task-suspend clip with anonymized real audio (2026-12-29, human voice 先停一下 + board reply + suspended badge/step retained; cumulative pitch/formant shift ~1.21x)",
+        "takeaway": "真板实拍任务挂起：保留原步骤与任务栈", "notes": "07c_suspend_resume.mp4 前 8.0s：保留匿名化真人「先停一下」+ 板端应答原声；短旁白在 1.15s 插入",
     },
     {
         "id": "s07c", "parent": "s07_cook_teach", "title": "烹饪 · 回来继续，原步骤和计时接着走", "duration": 8.0,
         "role": "payoff", "kicker": "烹饪 · 任务栈", "accent": ACCENT, "layout": "board_video_bottom",
-        "headline": "回来继续 →\n原步骤和计时接着走", "vo": "回来说回来继续，回到玉米炒虾仁第 1/5 步；本步计时按现在重新计十分钟。",
+        "headline": "回来继续 →\n原步骤和计时接着走", "vo": "用户：回来继续 → 恢复第 1/5 步，计时 10:00 → 9:41。（原声，已匿名化）", "tts_text": "原步骤和计时接着走。", "vo_start": 1.15, "vo_max_dur": 3.15,
         "on_screen_text": "回来继续 → 第 1/5 步 · 计时 10:00",
         "bg": A("board_resumed_20261229.jpg"), "images": [A("board_resumed_20261229.jpg")],
-        "video": V("07c_suspend_resume.mp4"), "video_start": 8.0,
-        "subline": "真板实拍：已恢复挂起任务 · 玉米炒虾仁 第 1/5 步 · 计时重新 10:00",
+        "video": V("07c_suspend_resume.mp4"), "video_start": 8.0, "real_audio": True,
+        "subline": "真板实拍原声：已恢复挂起任务 · 玉米炒虾仁 第 1/5 步 · 计时重新 10:00",
         "sidecards": [("回来继续", "真人语音 → 立即恢复", ACCENT), ("第 1/5 步", "玉米炒虾仁 · 不丢进度", COOK), ("计时 10:00", "重计 10 分钟 → 9:41 继续走", AMBER)],
-        "source_label": "真板实拍 · 任务恢复 · 2026-12-29",
-        "footer": "真板实拍 2026-12-29：说回来继续 → 自动恢复第 1/5 步；计时按现在重计 10 分钟（随后 9:41 继续倒数）",
-        "mimic": False, "material": "real board task-resume clip (2026-12-29, human voice 回来继续 + restored step 1/5 and restarted timer 10:00 → 9:41)",
-        "takeaway": "真板实拍任务恢复：回到原步骤，计时重新走", "notes": "07c_suspend_resume.mp4 后 8.0s：真人口令 + 已恢复挂起任务/第 1/5 步/计时 10:00 → 9:41",
+        "source_label": "真板实拍原声 · 任务恢复 · 2026-12-29",
+        "footer": "真板实拍原声 2026-12-29：说回来继续 → 自动恢复第 1/5 步；计时按现在重计 10 分钟（随后 9:41 继续倒数）；对话人声已匿名化处理",
+        "mimic": False, "material": "real board task-resume clip with anonymized real audio (2026-12-29, human voice 回来继续 + board reply + restored step 1/5 and restarted timer 10:00 → 9:41; cumulative pitch/formant shift ~1.21x)",
+        "takeaway": "真板实拍任务恢复：回到原步骤，计时重新走", "notes": "07c_suspend_resume.mp4 后 8.0s：保留匿名化真人「回来继续」+ 板端应答原声；短旁白在 1.15s 插入",
     },
     {
         "id": "s08a", "parent": "s08_cook_home", "title": "烹饪 · 家庭档案 / 忌口 / 份量", "duration": 5.2,
@@ -910,21 +912,40 @@ def _probe_duration(path: Path) -> float:
     return float(out)
 
 
-def synthesize_tts_lines(beats: list[dict]) -> dict[str, dict]:
-    """Synthesize 31 VO lines with local Edge-TTS (via VXO TTS client).
+def _tts_text(b: dict) -> str | None:
+    """Narration text spoken by Edge-TTS; explicit None = use real clip audio only."""
+    if "tts_text" in b:
+        return b["tts_text"]
+    return b["vo"]
 
-    Never falls back to macOS say/Tingting. Reuses the run folder only when
-    the cached tts_manifest matches the exact current text/voice/speed.
+
+def _tts_window(b: dict) -> tuple[float, float]:
+    """Relative TTS start/end window inside a beat (s)."""
+    start_rel = float(b.get("vo_start", VO_LEAD))
+    end_rel = float(b["duration"]) - 0.03
+    if b.get("vo_max_dur") is not None:
+        end_rel = min(end_rel, start_rel + float(b["vo_max_dur"]))
+    return start_rel, end_rel
+
+
+def synthesize_tts_lines(beats: list[dict]) -> dict[str, dict]:
+    """Synthesize TTS narration lines with local Edge-TTS (via VXO TTS client).
+
+    Beats with ``tts_text: None`` (real-dialogue beats) are skipped so the
+    anonymized original clip audio can play without narrator overlap. Never
+    falls back to macOS say/Tingting. Reuses the run folder only when the
+    cached tts_manifest matches the exact current text/voice/speed.
     """
-    lines = [
-        {
+    tts_beats = [b for b in beats if _tts_text(b)]
+    lines = []
+    for b in tts_beats:
+        start_rel, end_rel = _tts_window(b)
+        lines.append({
             "id": b["id"],
-            "text": b["vo"],
-            "start_s": round(float(b["start"]) + VO_LEAD, 3),
-            "slot_end_s": round(float(b["end"]) - 0.03, 3),
-        }
-        for b in beats
-    ]
+            "text": _tts_text(b),
+            "start_s": round(float(b["start"]) + start_rel, 3),
+            "slot_end_s": round(float(b["start"]) + end_rel, 3),
+        })
     TTS_LINES.parent.mkdir(parents=True, exist_ok=True)
     TTS_LINES.write_text(json.dumps(lines, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -937,11 +958,11 @@ def synthesize_tts_lines(beats: list[dict]) -> dict[str, dict]:
         except Exception:
             return None
         cached = {x["id"]: x for x in data.get("lines", [])}
-        if len(cached) != len(beats):
+        if len(cached) != len(tts_beats):
             return None
-        for b in beats:
+        for b in tts_beats:
             rec = cached.get(b["id"])
-            if not rec or rec.get("text") != b["vo"]:
+            if not rec or rec.get("text") != _tts_text(b):
                 return None
             if data.get("voice") != TTS_VOICE or abs(float(data.get("speed", 0)) - TTS_SPEED) > 1e-6:
                 return None
@@ -973,22 +994,79 @@ def synthesize_tts_lines(beats: list[dict]) -> dict[str, dict]:
         )
     manifest = json.loads((TTS_DIR / "tts_manifest.json").read_text(encoding="utf-8"))
     cached = {x["id"]: x for x in manifest["lines"]}
-    if len(cached) != len(beats) or manifest.get("overflow_count", 1) != 0:
+    if len(cached) != len(tts_beats) or manifest.get("overflow_count", 1) != 0:
         raise RuntimeError(f"TTS manifest incomplete/overflowed: {len(cached)} lines, overflow={manifest.get('overflow_count')}")
     print(f"TTS done: {len(cached)} lines -> {TTS_DIR.relative_to(ROOT)}")
     return cached
 
 
-def make_vo_beat_wav(tts_wav: Path, tts_dur: float, dur: float, out_wav: Path) -> tuple[float, float]:
-    if tts_dur > dur - 0.08:
-        raise RuntimeError(f"VO too long for beat ({tts_dur:.2f}s vs beat {dur:.2f}s): {tts_wav.name}")
-    delay_ms = int(round(VO_LEAD * 1000))
+def make_vo_beat_wav(tts_wav: Path, tts_dur: float, dur: float, out_wav: Path, *, lead: float = VO_LEAD,
+                     max_end: float | None = None) -> tuple[float, float]:
+    if tts_dur + lead > dur - 0.04:
+        raise RuntimeError(f"VO too long for beat ({tts_dur:.2f}s + lead {lead:.2f}s vs beat {dur:.2f}s): {tts_wav.name}")
+    if max_end is not None and lead + tts_dur > max_end + 0.02:
+        raise RuntimeError(f"VO overflows window ({tts_dur:.2f}s + lead {lead:.2f}s > {max_end:.2f}s): {tts_wav.name}")
+    delay_ms = int(round(lead * 1000))
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error", "-i", str(tts_wav),
         "-af", f"aresample=48000,adelay={delay_ms}:all=1,apad=whole_dur={dur:.3f},atrim=0:{dur:.3f}",
         "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(out_wav),
     ], check=True)
-    return VO_LEAD, tts_dur
+    return lead, tts_dur
+
+
+def build_trimmed_clip(clip: Path, segments: list[list[float]], out: Path) -> None:
+    """Build a video-only clip by joining source time ranges (silent gaps trimmed)."""
+    k = len(segments)
+    parts = [f"[0:v]trim=start={float(st):.3f}:end={float(en):.3f},setpts=PTS-STARTPTS[v{i}]"
+             for i, (st, en) in enumerate(segments)]
+    fc = ";".join(parts) + ";" + "".join(f"[v{i}]" for i in range(k)) + f"concat=n={k}:v=1:a=0[v]"
+    subprocess.run([
+        "ffmpeg", "-y", "-loglevel", "error", "-i", str(clip), "-filter_complex", fc,
+        "-map", "[v]", "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "18",
+        "-pix_fmt", "yuv420p", str(out),
+    ], check=True)
+
+
+def extract_real_beat_audio(clip: Path, start: float, dur: float, out_wav: Path,
+                           *, segments: list[list[float]] | None = None) -> None:
+    """Extract real clip audio and apply a second pitch/formant anonymization pass.
+
+    Processed shot clips already carry 1.12x pitch/formant shift; applying
+    1.08x here yields a cumulative ~1.21x shift (duration preserved, no raw
+    voice enters the final mix). Denoise + loudnorm to -18 LUFS per beat.
+    Optional ``segments`` joins source ranges (e.g. s05c voice ack + green UI).
+    """
+    shift = REAL_AUDIO_EXTRA_SHIFT
+    tempo = 1.0 / shift
+    tail = (
+        f"highpass=f=80,afftdn=nr=14:nf=-40:tn=1,"
+        f"asetrate=48000*{shift:.4f},atempo={tempo:.6f},"
+        f"loudnorm=I={REAL_AUDIO_TARGET_LUFS}:TP=-2:LRA=11,aresample=48000,"
+        f"apad=whole_dur={dur:.3f},atrim=0:{dur:.3f},"
+        f"afade=t=in:st=0:d=0.03,afade=t=out:st={max(0.0, dur - 0.05):.3f}:d=0.05[aout]"
+    )
+    if segments:
+        k = len(segments)
+        seg_parts = [f"[0:a]atrim=start={float(st):.3f}:end={float(en):.3f},asetpts=PTS-STARTPTS[a{i}]"
+                     for i, (st, en) in enumerate(segments)]
+        fc = (";".join(seg_parts) + ";" + "".join(f"[a{i}]" for i in range(k)) +
+              f"concat=n={k}:v=0:a=1,aresample=48000,{tail}")
+    else:
+        fc = f"[0:a]aresample=48000,atrim=start={start:.3f}:duration={dur:.3f},asetpts=PTS-STARTPTS,{tail}"
+    subprocess.run([
+        "ffmpeg", "-y", "-loglevel", "error", "-i", str(clip), "-vn", "-filter_complex", fc,
+        "-map", "[aout]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(out_wav),
+    ], check=True)
+
+
+def mix_beat_audio(tts_wav: Path, real_wav: Path, dur: float, out_wav: Path) -> None:
+    """Mix non-overlapping TTS bridge + real clip audio for one beat."""
+    subprocess.run([
+        "ffmpeg", "-y", "-loglevel", "error", "-i", str(tts_wav), "-i", str(real_wav),
+        "-filter_complex", "[0:a][1:a]amix=inputs=2:duration=first:normalize=0[a]",
+        "-map", "[a]", "-t", f"{dur:.3f}", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(out_wav),
+    ], check=True)
 
 
 def measure_ebur128(path: Path) -> tuple[float, float]:
@@ -1023,26 +1101,15 @@ def mix_audio_master(video_full: Path, audio_full: Path, bed: Path, out_mp4: Pat
         "ffmpeg", "-y", "-loglevel", "error", "-i", str(audio_full), "-i", str(bed),
         "-filter_complex", fc, "-map", "[aout]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(pre),
     ], check=True)
-    pre_i, pre_tp = measure_ebur128(pre)
-    gain_final = final_target_lufs - pre_i
     master = tmp / "mix_master.wav"
+    # Final true-peak-safe loudness normalization: aim -14.0 LUFS at <= -1.3 dBTP.
+    ln_target = final_target_lufs - 0.1
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error", "-i", str(pre),
-        "-af", f"volume={gain_final:.2f}dB,alimiter=limit=0.85:level=false",
+        "-af", f"loudnorm=I={ln_target:.1f}:TP=-1.3:LRA=9",
         "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(master),
     ], check=True)
     final_i, final_tp = measure_ebur128(master)
-    # If limiter shifted loudness noticeably, one corrective pass into a new file.
-    if abs(final_i - final_target_lufs) > 0.35:
-        gain2 = final_target_lufs - final_i
-        corrected = tmp / "mix_master_corrected.wav"
-        subprocess.run([
-            "ffmpeg", "-y", "-loglevel", "error", "-i", str(master),
-            "-af", f"volume={gain2:.2f}dB,alimiter=limit=0.85:level=false",
-            "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(corrected),
-        ], check=True)
-        master = corrected
-        final_i, final_tp = measure_ebur128(master)
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error", "-i", str(video_full), "-i", str(master),
         "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
@@ -1054,6 +1121,7 @@ def mix_audio_master(video_full: Path, audio_full: Path, bed: Path, out_mp4: Pat
         "bed_in_lufs": round(bed_i, 2), "bed_true_peak_db": round(bed_tp, 2),
         "bed_target_lufs": bed_target_lufs, "voice_target_lufs": voice_target_lufs,
         "final_lufs": round(final_i, 2), "final_true_peak_db": round(final_tp, 2),
+        "final_master": f"loudnorm=I={ln_target:.1f}:TP=-1.3:LRA=9 (true-peak-safe; supersedes volume+alimiter)",
         "gain_vo_db": round(gain_vo, 2), "gain_bed_db": round(gain_bed, 2),
         "ducking": "sidechaincompress threshold=0.022 ratio=4 attack=18ms release=420ms",
     }
@@ -1127,6 +1195,7 @@ def main() -> int:
         clips: list[Path] = []
         wavs: list[Path] = []
         vo_report: list[tuple] = []
+        beat_audio_info: dict[str, dict] = {}
         tts_lines = synthesize_tts_lines(BEATS)
         for i, b in enumerate(BEATS):
             bid = b["id"]
@@ -1134,13 +1203,19 @@ def main() -> int:
             fade_in = i == 0
             fade_out = i == len(BEATS) - 1
             nframes = int(round(b["end"] * FPS)) - int(round(b["start"] * FPS))
+            beat_clip = b.get("video")
+            beat_start = float(b.get("video_start", 0.0))
+            if b.get("video_segments"):
+                beat_clip = tmp / f"seg_{i:02d}_{bid}.mp4"
+                build_trimmed_clip(b["video"], b["video_segments"], beat_clip)
+                beat_start = 0.0
             if b["layout"] == "step_clip":
                 base.encode_video_plate(plates[bid], CLIPS / "d7_board_done_20261227.mp4", (1010, 250, 1790, 900),
                                         b["duration"], out_clip, frames=nframes)
             elif b["layout"] == "board_video_bottom":
-                base.encode_video_plate(plates[bid], b["video"], (920, 160, 1832, 672),
+                base.encode_video_plate(plates[bid], beat_clip, (920, 160, 1832, 672),
                                         b["duration"], out_clip, frames=nframes,
-                                        start=float(b.get("video_start", 0.0)))
+                                        start=beat_start)
             elif b["layout"] == "phone_video_sidecards":
                 base.encode_video_plate(plates[bid], b["video"], (1210, 150, 1772, 932),
                                         b["duration"], out_clip, frames=nframes,
@@ -1153,14 +1228,59 @@ def main() -> int:
             d = base.probe_duration(out_clip)
             if abs(d - b["duration"]) > 0.09:
                 print(f"WARNING beat {bid} duration {d:.3f} != target {b['duration']:.2f}")
-            tts = tts_lines[bid]
-            tts_wav = ROOT / tts["file"]
-            tts_dur = float(tts["duration_s"])
+
+            tts = tts_lines.get(bid)
+            real_wav = None
+            if b.get("real_audio"):
+                real_wav = tmp / f"real_{i:02d}_{bid}.wav"
+                extract_real_beat_audio(b["video"], float(b.get("video_start", 0.0)), b["duration"], real_wav,
+                                        segments=b.get("video_segments"))
             wav = tmp / f"vo_{i:02d}_{bid}.wav"
-            lead, vd = make_vo_beat_wav(tts_wav, tts_dur, b["duration"], wav)
-            vo_report.append((bid, TTS_SPEED, vd, lead))
+            tts_lead = 0.0
+            tts_dur_actual = None
+            if tts is not None:
+                tts_wav = ROOT / tts["file"]
+                tts_dur = float(tts["duration_s"])
+                start_rel, end_rel = _tts_window(b)
+                tts_only = tmp / f"tts_{i:02d}_{bid}.wav"
+                tts_lead, tts_dur_actual = make_vo_beat_wav(tts_wav, tts_dur, b["duration"], tts_only,
+                                                           lead=start_rel, max_end=end_rel)
+                if real_wav is not None:
+                    mix_beat_audio(tts_only, real_wav, b["duration"], wav)
+                else:
+                    wav = tts_only
+            elif real_wav is not None:
+                wav = real_wav
+            else:
+                raise RuntimeError(f"beat {bid} has neither TTS nor real audio")
+            if b.get("real_audio"):
+                srt_duration, srt_lead = float(b["duration"]), 0.0
+            else:
+                srt_duration, srt_lead = float(tts_dur_actual or 0.0), float(tts_lead)
+            vo_report.append((bid, TTS_SPEED if tts is not None else "real-anon", srt_duration, srt_lead))
+            beat_audio_info[bid] = {
+                "tts": tts is not None,
+                "tts_text": _tts_text(b),
+                "tts_lead_s": round(tts_lead, 3) if tts is not None else None,
+                "tts_duration_s": round(tts_dur_actual, 3) if tts_dur_actual is not None else None,
+                "real_audio": bool(b.get("real_audio")),
+                "audio_source": str(b["video"].relative_to(ROOT)) if b.get("real_audio") and b.get("video") else None,
+                "audio_window_s": (([float(b["video_segments"][0][0]), float(b["video_segments"][-1][1])] if b.get("video_segments") else
+                                    [round(float(b.get("video_start", 0.0)), 3),
+                                     round(float(b.get("video_start", 0.0)) + float(b["duration"]), 3)])
+                                   if b.get("real_audio") else None),
+                "video_segments_s": b.get("video_segments"),
+                "anon_extra_shift": REAL_AUDIO_EXTRA_SHIFT if b.get("real_audio") else None,
+                "cumulative_anon_shift": round(1.12 * REAL_AUDIO_EXTRA_SHIFT, 3) if b.get("real_audio") else None,
+            }
             wavs.append(wav)
-            print(f"VO {bid:5s} voice={TTS_VOICE} speed={TTS_SPEED:.2f} dur={vd:.2f}s / beat={b['duration']:.2f}s")
+            if b.get("real_audio") and tts is not None:
+                desc = f"real-anon({b['duration']:.2f}s) + TTS bridge({tts_dur_actual:.2f}s @ {tts_lead:.2f}s)"
+            elif b.get("real_audio"):
+                desc = f"real-anon only ({b['duration']:.2f}s, cumulative shift {1.12 * REAL_AUDIO_EXTRA_SHIFT:.2f}x)"
+            else:
+                desc = f"voice={TTS_VOICE} speed={TTS_SPEED:.2f} dur={tts_dur_actual:.2f}s"
+            print(f"AUDIO {bid:5s} {desc} / beat={b['duration']:.2f}s")
 
         video_full = tmp / "full_video.mp4"
         audio_full = tmp / "full_voice.wav"
@@ -1176,17 +1296,25 @@ def main() -> int:
         write_srt(BEATS, vo_report, SRT_PATH)
 
         def beat_meta(i: int, b: dict) -> dict:
+            ai = beat_audio_info[b["id"]]
             return {
                 "index": i + 1, "id": b["id"], "parent_scene": b["parent"], "title": b["title"],
                 "start_s": round(b["start"], 2), "end_s": round(b["end"], 2),
                 "duration_s": b["duration"], "role": b["role"], "kicker": b["kicker"],
                 "mimic": bool(b.get("mimic", False)), "layout": b["layout"],
-                "material": b["material"], "vo": b["vo"], "on_screen_text": b["on_screen_text"],
+                "material": b["material"], "vo": b["vo"], "tts_text": ai["tts_text"],
+                "on_screen_text": b["on_screen_text"],
                 "takeaway": b.get("takeaway", ""), "notes": b.get("notes", ""),
-                "vo_voice": TTS_VOICE,
-                "vo_speed": TTS_SPEED,
-                "vo_start_s": round(lead, 2),
-                "vo_duration_s": round(vo_report[i][2], 2) if vo_report[i][2] else None,
+                "vo_voice": TTS_VOICE if ai["tts"] else "real-clip-anonymized",
+                "vo_speed": TTS_SPEED if ai["tts"] else None,
+                "vo_start_s": ai["tts_lead_s"],
+                "vo_duration_s": ai["tts_duration_s"],
+                "real_audio": ai["real_audio"],
+                "audio_source": ai["audio_source"],
+                "audio_window_s": ai["audio_window_s"],
+                "video_segments_s": ai["video_segments_s"],
+                "anon_extra_shift": ai["anon_extra_shift"],
+                "cumulative_anon_shift": ai["cumulative_anon_shift"],
             }
 
         mimic_segments = [
@@ -1203,7 +1331,7 @@ def main() -> int:
             "timeline_target_s": round(total, 2),
             "resolution": "1920x1080",
             "fps": FPS,
-            "voice": f"edge-tts-local {TTS_VOICE} ({TTS_MODEL}, speed {TTS_SPEED:.2f}) via vxo_tts.py; neural, not system TTS",
+            "voice": f"edge-tts-local {TTS_VOICE} ({TTS_MODEL}, speed {TTS_SPEED:.2f}) narration on {len(tts_lines)} beats (skips s05c/s05d; s07b/s07c use short TTS bridges) + anonymized real clip audio on s05c/s05d/s07b/s07c (cumulative pitch/formant shift ~{1.12 * REAL_AUDIO_EXTRA_SHIFT:.2f}x, duration preserved); neural, not system TTS",
             "music_bed": "original deterministic layered BGM (warm pad + felt keys + pluck arpeggio + round bass + soft shaker/kick); bed target -20.5 LUFS, sidechain ducked under VO; final -14 LUFS target",
             "tts": {
                 "provider": "edge-tts-local",
@@ -1214,7 +1342,14 @@ def main() -> int:
                 "run_dir": str(TTS_DIR.relative_to(ROOT)),
                 "lines_json": str(TTS_LINES.relative_to(ROOT)),
                 "voice_lead_s": VO_LEAD,
+                "line_count": len(tts_lines),
+                "skipped_tts_beats": [b["id"] for b in BEATS if _tts_text(b) is None],
                 "overflow_count": 0,
+            },
+            "real_audio": {
+                "beats": [b["id"] for b in BEATS if b.get("real_audio")],
+                "method": "processed shot audio (already 1.12x pitch/formant) + extra 1.08x via aresample=48000, highpass=f=80, afftdn=nr=14:nf=-40:tn=1, asetrate=48000*1.08, atempo=0.925926, loudnorm=I=-18:TP=-2:LRA=11, aresample=48000 (cumulative ~1.21x, duration preserved)",
+                "privacy_note": "only anonymized clip audio enters the final mix; subtitles mark 原声（已匿名化）; no raw voice added",
             },
             "audio_mix": mix_stats,
             "contact_sheet": str(CONTACT_PNG.relative_to(ROOT)),
@@ -1236,6 +1371,7 @@ def main() -> int:
                 "Nutrition UI screenshot in s08a/b/c uses board-rendered sample data (not a real user's diet); estimates are rough ±30%, non-medical, and only confirmed meals are logged.",
                 "Live admin records page (2026-12-28) shows 1558 audit rows with hash chain OK and 5 photo-hash mismatches actively flagged for manual review; it stays visible, not staged.",
                 "Timeline is 175.9s total (<=180s); s01 split is 2.8s + 3.2s so the identity hook lands in <=3s; s05d adds 7.4s real board voice/memory clip (03.mp4) after s05c; s07b/s07c add 8.0s over the prior 8.0s mimic beat by replacing it with 2 x 8.0s real board task-suspend/resume micro-beats (07c_suspend_resume.mp4).",
+                "2027-01-01 audio v2: restored anonymized real clip audio on s05c (05_danger_ack.mp4 3.7-5.2s voice ack + 7.0-11.8s green 已确认在场, 1.8s silent wait trimmed, 6.3s total), s05d (03.mp4 16.5-23.9s: board answer + user thanks), s07b (07c_suspend_resume.mp4 0-8.0s: user 先停一下 + board reply), s07c (07c_suspend_resume.mp4 8.0-16.0s: user 回来继续 + board reply); cumulative pitch/formant shift ~1.21x (source clips 1.12x + extra 1.08x), TTS narration is skipped on s05c/s05d and shortened to non-overlapping bridges on s07b/s07c. s05d clip window does not contain the earlier wake-word/question audio (covered by UI/sidecard context), and s05a phone audio did not capture the board shout.",
             ],
         }
         META_JSON.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

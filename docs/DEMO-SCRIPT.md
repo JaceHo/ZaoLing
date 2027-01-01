@@ -1,5 +1,7 @@
 # 演示与投稿脚本（2026-12-29 更新 · 3 技能 32 拍版）
 
+> **2027-01-01 audio v2 复审**：当前终稿为 `video/zaoling_showcase_20261230_final.mp4`（175.794s / 32 拍 / 35,218,798B / SHA `8aa7c6d7…`；`review_packet.py --strict` PASS tests=2312）；s05c/s05d/s07b/s07c 已恢复匿名化真实交互原声（累计 ~1.21× 变调；其余 30 拍 Edge-TTS `zf_xiaoxiao` 旁白 + BGM）；s05a-c 为真 danger 链。下面旧正文的 `hybrid_draft` / 07cb3b40 / 32/32 TTS / warn 级 s05 均为历史口径；最新缺口见 `docs/SUBMISSION-GAPS-AUDIT-2026-12-30.md` 顶部 2027-01-01 表。
+
 > 口径约束：**手机端远程确认「我在这里」为规划中（未实现）**；当前确认降级只能通过设备旁语音/触屏完成。
 > 所有对外数字以 `docs/METRICS.md` / `docs/EVAL.md` 为准，`python3 scripts/claims_lint.py` 守门。
 > 语音边界：顺序多轮已实测；产品已接入本地近端 VAD + `force_listen` 停播重放，**QA USB 输入路径 3 轮通过**；统一口径**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**——视频拍打断只用已验证的 QA USB 近端路径，不把内置麦声学打断当卖点。

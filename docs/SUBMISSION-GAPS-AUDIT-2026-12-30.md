@@ -1,10 +1,29 @@
-# 灶灵 ZaoLing · 投稿缺口/复审总表（2026-12-30 创建 · 2026-12-31 22:40 CST 复审更新）
+# 灶灵 ZaoLing · 投稿缺口/复审总表（2026-12-30 创建 · 2027-01-01 audio v2 复审更新）
 
-## 2026-12-31 22:40 复审（优先，以下表为准）
+## 2027-01-01 08:10 复审（优先，以下表为准）
 
-> 复核命令：`review_packet.py --strict` → **PASS · tests=2312 · pending=0 · fail=0**；`claims_lint.py` → **PASS（19 files / 0 violations）**。
-> 终稿：`video/zaoling_showcase_20261230_final.mp4`（32 拍 / **175.875s** / 1920×1080 / 24fps / 35,253,994B / SHA-256 `ecaf20c8dec11da28dfb8b4f13f8d3fda50f31b1da3e07b620cd8b9a5484e042`；32 条 SRT；s05a-c 已是真 danger 红屏 → 真飞书推送 → 语音确认链；s09a-d 4 拍 MOTION MIMIC 共 17.5s）。
-> 一句话：**成片本身已封版可交；剩下不是“再剪片”，而是材料同步、投稿动作和 1 天后的 soak 终态。**
+> 复核命令：`review_packet.py --strict` → **PASS · tests=2312 · pending=0 · fail=0**；`claims_lint.py` → **PASS（19 files / 0 violations）**；`pytest tests -q` → 2239 passed / 71 skipped / 2 failed（既有 `test_desktop_media_evidence::test_derived_files_exist_and_hashes_match`，旧预览草稿 hash 与 manifest 不符；`test_relation_index::test_index_covers_all_recipes_and_perf_budget` 性能阈值在并发负载下偶发，单独重跑通过；更早一轮 2240 passed / 1 既有失败）。
+> 终稿：`video/zaoling_showcase_20261230_final.mp4`（32 拍 / **175.794s** / 1920×1080 / 24fps / 35,218,798B / SHA-256 `8aa7c6d7ad7b68c25395579a923678ebd13fa72c4e3fb553c7a6d3248ff80094`；32 条 SRT；s05a-c 真 danger 红屏 → 真飞书推送 → 语音确认链；2027-01-01 audio v2 已恢复 s05c/s05d/s07b/s07c 匿名化真实交互原声（累计 ~1.21× 变调；30 条 Edge-TTS `zf_xiaoxiao` 旁白/桥接）；-14.2 LUFS / -1.3 dBTP；s09a-d 4 拍 MOTION MIMIC 共 17.5s）。
+> 一句话：**成片已完成 audio v2 重渲并可交；剩下不是“再剪片”，而是材料同步完成后的 git push、投稿动作和 1 天后的 soak 终态。**
+
+| 方面 | Why | Current | Need what |
+|---|---|---|---|
+| **终稿视频（audio v2）** | 必交演示视频（≤3min，真实闭环 + 真实交互原声） | ✅ 已重渲封版：175.794s / 1080p / 32 拍 / 35,218,798B / SHA `8aa7c6d7…`；`review_packet.py --strict` PASS（tests=2312 / pending=0 / fail=0）；s05c/s05d/s07b/s07c 接入匿名化真实原声（累计 ~1.21×；s05c 剪 1.8s 无声等待、s05d 7.4s 为板端回答+致谢、s07b/s07c 真人口令/板端应答+短 TTS 桥接）；其余 30 拍 Edge-TTS `zf_xiaoxiao` 旁白 + BGM；s05a-c 真 danger 链；s09a-d 4 拍 MOTION MIMIC（17.5s / 9.9%） | 无需重剪/重拍；公开边界：s05d 窗口不含更早唤醒/提问、s05a 手机录像未拾取喊话；若想彻底去掉示意，补 P1 `06_usb_barge.mp4` 后重渲（非阻塞） |
+| **VXO 评审包 / 一致性** | 投稿包内不能混入旧片 | ✅ 已对当前终稿 `8aa7c6d7…` 重跑 `vxo ingest + loss + export`：L_VXO=0.0782 / L_top=0.0540 / L_bottom=0.1024 / gate=PASS / coverage=0.9955 / E1-measured；`final/zaoling-showcase-vxo-audit-20261228/final.mp4` 与 `provenance.json` 已同步终稿 SHA；`storyboard.md`/`blueprint.md` 仍含 12-30 旧 warn 文本，文档已标注只作技术/结构留档 | 无需再动；**提交主材料是终稿视频 + strict 报告**，不要拿 VXO 当正式评审结论 |
+| **音频匿名化记录** | 恢复真实原声同时必须保留隐私处理证据 | ✅ 新增 `data/audio_anonymization_audiov2_20270101.json`：逐拍源文件 SHA/窗口/剪辑披露/累计 1.21× 匿名化方法/ASR 核验/限制；`data/privacy_anonymization_20261230.json` 终稿条目已更新为新 SHA；metadata `voice/real_audio` 已同步 | 无需再动；公开口径不得写成“原始未处理原声” |
+| **GitHub 公开仓库** | 必交“提示词+Skill+配置+日志样本”，评委点链接看最新 | ⏳ 本轮 audio v2 改动（脚本/终稿/metadata/SRT/接触表/VXO 包/文档）尚未 commit/push；已 push HEAD 为 `62800fe`（旧终稿口径） | 按本仓习惯 commit + push（不要 add `data/golden_path.dev.jsonl` 与 `.wrangler/`）；提交前用公开链接确认 README 已显示 `8aa7c6d7…` 与 175.794s |
+| **旧说明文档** | 评委/自己按旧稿会拿错 hash 或旧口径 | ⏳ 本轮正在同步 README / SUBMISSION / CHEATSHEET / SHOTLIST / SHOWCASE / VXO / FORM ANSWERS / DEMO-SCRIPT / CRO / shots README 顶部与关键表；旧正文保留为历史 | 以本表与各文档顶部 2027-01-01 横幅为准；`ecaf20c8…` / 35,253,994B / 175.875s / 32/32 TTS 均为旧口径 |
+| **投稿问卷 / 回执** | 没提交就没有成绩 | 🟡 逐项答案已备好：`docs/SUBMISSION-FORM-ANSWERS-20261231.md`（已更新 audio v2 终稿 SHA/时长/原声说明）；仍未提交，无回执截图；截止 2027-01-15，目标 2027-01-10 | 你填【姓名/联系方式/授权与传播选项】→ 按答案表提交 → 回执截图存 `~/cowork/scratch/pinecam-spark/` → 看板 `t_bc46ac5e` 标 submitted |
+| **P1 · `06_usb_barge.mp4`** | s09a-d 仍是 MOTION MIMIC；多轮/USB 近端打断只有示意 | ❌ 真板素材仍缺；内置麦声学打断 2026-12-27 未通过；只能走 QA USB 近端 | 非阻塞；不补就保留 s09 的示意标注 |
+| **P1 · 手动巡检多图合并** | s04b 仍是流程示意 + live 截图 | 🟡 干净候选已有 `video/shots/09_manual_patrol_merge.mp4`（8.7s / 1080×1920 / 手机飞书消息全屏，裁掉手和头像），未接入终稿 | 非阻塞；决定接入 s04b 重渲或作为补充材料，不冒充已在主片里 |
+| **P1 · `08_a.mp4` 证据链动态** | s10a 仍是管理台静态截图 + 流程卡 | 🟡 素材已处理未接入：`08_a.mp4`（9.93s / 1080p / 静音无真人），s10a 尚未替换 | 非阻塞；不接入不影响 strict |
+| **W2 真实厨房 6 场景** | 终评“真机评测”加分项 | 🟡 72 帧严格采集 READY + 真板 qa 预测：`risk_accuracy=0.7083`、`unknown_rate=0`；空灶/沸腾/人进出/弱光/水槽各 12/12 safe，明火离人只剩 3 danger + 2 warn + 7 safe 漏报；限制：板端沸腾无白汽、人进出 07/10 头部马赛克、弱光噪点 | 按“带限制的严格 W2 证据”如实披露，不能写成已通过 |
+| **W6 24h soak** | 成熟度硬证 | 🟡 **2027-01-01 07:40:36 已重起 v2 24h（RUNNING，不是 PASS）**：`zaoling-soak24h-20270101-v2.service`，预计 2027-01-02 07:40:36 结束；`data/board_soak_24h_20270101_v2_start.json`，板端 `board_soak_24h_20270101_v2.json/.jsonl/.log`。启动验证：4 样本、app PID 3428 稳定、0 restarts、mem avail 127–141MB、AX_POOL 17/64、board_state age 1.7s、stale=0。旧 12-31 轮 WARN→后台 9h FAIL 已作废 | 24h 窗口内不部署/不拍摄/不重启 launcher；到 2027-01-02 07:40:36 后拉终态 JSON 验 `verdict=PASS`、duration≥86400、restarts=0、console fail=0、stale=0、trace_stale=0；未出终态前不写 PASS |
+| **省电 / 瓦数** | 省电证据不能只写 10.91s | 🟡 默认 30/90 复测 212.87s 已有；v2 24h soak 同步采电池容量/电压作放电代理（启动 100% / 4.18V / Discharging）；板子无 current/power 传感器 | 终态报“24h 电池掉电百分比（非瓦数）”；若必须写瓦数，只能外接 USB 功率计 |
+
+### 历史 2026-12-31 22:40 复审（保留作对照）
+
+> 复核命令与旧终稿（`ecaf20c8…` / 175.875s / 35,253,994B / 32/32 TTS）口径如下；最新状态见上表。
 
 | 方面 | Why | Current | Need what |
 |---|---|---|---|

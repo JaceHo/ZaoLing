@@ -2,7 +2,7 @@
 
 > 对应问卷：`https://modelbest.feishu.cn/share/base/form/shrcnmHMTNWMrPKwNVX6mgv4F2b`
 > 使用方式：复制下表右侧答案到问卷；带【你填】的字段和两处授权/传播选项必须你本人确认，Agent 不代选。
-> 当前终稿：`video/zaoling_showcase_20261230_final.mp4`（175.875s / 32 拍 / 1920×1080 / SHA-256 `ecaf20c8…`）。
+> 当前终稿（2027-01-01 audio v2）：`video/zaoling_showcase_20261230_final.mp4`（175.794s / 32 拍 / 1920×1080 / 35,218,798B / SHA-256 `8aa7c6d7ad7b68c25395579a923678ebd13fa72c4e3fb553c7a6d3248ff80094`）。2027-01-01 重渲恢复 s05c/s05d/s07b/s07c 匿名化真实交互原声（累计 ~1.21× 音高/共振峰变调；其余 30 拍 Edge-TTS `zf_xiaoxiao` 旁白 + 原创 BGM；-14.2 LUFS / -1.3 dBTP）。公开边界：s05c 剪去 5.2–7.0s 无声等待；s05d 的 7.4s 窗口只含板端回答+用户致谢，不含更早的唤醒/提问；s05a 手机录像未拾取板端喊话。音频记录：`data/audio_anonymization_audiov2_20270101.json`。
 
 | 问卷字段 | 选型 / 答案（直接复制） |
 |---|---|
@@ -25,13 +25,13 @@
 | **希望获得哪些支持** | 【建议选：`官方传播`、`产品化或商业化对接`；可加 `内容优化`】 |
 | **对我们的模型或者社区有什么建议** | 建议松果 CAM 官方补一路可用的本地声学打断/回声消除参考实现，以及把板端电池电流/功率采样接口开放出来；这样“真实厨房 + 24h 省电”的评测就能由社区直接复现。 |
 | **是否已阅读并同意《火种计划个人信息处理授权书》** | 【你本人阅读后选：`已阅读并同意`】 |
-| **演示视频 / 截图**（必传附件） | 上传 `video/zaoling_showcase_20261230_final.mp4`（175.875s / 1080p / 32 拍）；可附 `assets/demo/w2_strict_20261231_sheet.jpg` 或终稿关键帧作为截图。 |
+| **演示视频 / 截图**（必传附件） | 上传 `video/zaoling_showcase_20261230_final.mp4`（175.794s / 1080p / 32 拍 / audio v2：匿名化真实交互原声 + Edge-TTS 旁白 + BGM / SHA-256 `8aa7c6d7…`）；可附 `assets/demo/w2_strict_20261231_sheet.jpg` 或终稿关键帧作为截图。 |
 | **演示视频 / 截图 2**（可选附件） | 可传 `assets/demo/w2_strict_20261231_sheet.jpg`、`video/shots/09_manual_patrol_merge.mp4`（补充材料，不进主片）。 |
 | **作品链接（第二栏）** | 可填 `https://github.com/JaceHo/ZaoLing/blob/main/docs/REVIEW-PACKET.md`（评测总表） |
 
 ## 提交前必须确认
 
-1. `main` 已 push 到 `github/main`，公开仓库 HEAD 包含 2026-12-31 终稿与文档；打开 README、终稿视频、`docs/REVIEW-PACKET.md` 均 200。
+1. `main` 已 push 到 `github/main`，公开仓库 HEAD 包含 2027-01-01 audio v2 终稿与文档（旧 HEAD `62800fe` 是 12-31 口径）；打开 README、终稿视频、`docs/REVIEW-PACKET.md` 均 200。
 2. 问卷里【你填】的个人信息与两处授权/传播选项由你本人填写；不要把姓名/联系方式写进公开仓库。
 3. 提交后把回执截图存到 `~/cowork/scratch/pinecam-spark/`，并更新看板 `t_bc46ac5e` 的 submitted 状态。
 4. 24h soak 终态（2027-01-02 07:40:36 后）再更新 `docs/EVAL.md` / `docs/METRICS.md`；在拿到 PASS 前不要改口径。
