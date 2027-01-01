@@ -2,7 +2,7 @@
 
 > **一句话**：一块松果 CAM 上的三模式厨房智能体——**巡检・灶台哨兵 / 烹饪・灶台私厨 / 语音・自由问答**；MiniCPM 看画面与问答，确定性状态机做决策，语音/屏幕/推送执行，SHA-256 哈希链留痕。看不清或断网报 `unknown` 转人工，不假报 `safe`。
 >
-> **当前可交材料**：终稿视频 `video/zaoling_showcase_20261230_final.mp4`（175.794s / 32 拍 / 1920×1080 / 35,218,798B / SHA-256 `8aa7c6d7ad7b68c25395579a923678ebd13fa72c4e3fb553c7a6d3248ff80094`）；公开仓库 <https://github.com/JaceHo/ZaoLing>；`review_packet.py --strict` PASS（tests=2312 / pending=0 / fail=0）；`claims_lint.py` PASS（19 files / 0 violations）。**投稿问卷尚未提交**，个人姓名/联系方式与授权/传播选项须本人填写（见 `docs/SUBMISSION.md`）。
+> **当前可交材料**：终稿视频 `video/zaoling_showcase_20261230_final.mp4`（175.794s / 32 拍 / 1920×1080 / 35,218,798B / SHA-256 `8aa7c6d7ad7b68c25395579a923678ebd13fa72c4e3fb553c7a6d3248ff80094`）；公开仓库 <https://github.com/JaceHo/ZaoLing>；`review_packet.py --strict` PASS（tests=2312 / pending=0 / fail=0）；`claims_lint.py` PASS（19 files / 0 violations）；`pytest tests -q` PASS（2241 passed / 71 skipped）。**投稿问卷尚未提交**，个人姓名/联系方式与授权/传播选项须本人填写（见 `docs/SUBMISSION.md`）。
 
 ## 1. 3 分钟评审路径
 

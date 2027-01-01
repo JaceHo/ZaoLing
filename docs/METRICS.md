@@ -1,13 +1,13 @@
 # 灶灵 ZaoLing · 硬数字与口径清账（唯一真源）
 
-> 由 `scripts/metrics_report.py` 自动生成；生成时间 2027-01-01 09:50:10。
+> 由 `scripts/metrics_report.py` 自动生成；生成时间 2027-01-01 09:55:02。
 > 对外材料（README / PITCH / 提交材料）不再手写散落计数，统一引用本页并由 `scripts/claims_lint.py` 守门。
 
 ## 1. 代码与测试
 
 | 指标 | 数值 | 复算命令 / 说明 |
 |---|---|---|
-| 分支 / 提交 | `main` @ `3a8c09d` | `git rev-parse --short HEAD` |
+| 分支 / 提交 | `main` @ `0035f37` | `git rev-parse --short HEAD` |
 | 全量 pytest 收集用例 | 2312 例 | `python3 -m pytest --collect-only -q`（以本机实测为准） |
 | claims 口径守门 | `python3 scripts/claims_lint.py` | 禁词 + 必含口径 + 数字对齐 `data/metrics.json` |
 
@@ -50,7 +50,7 @@
 | 唤醒首帧预览 | 触摸 156 ms · 语音 267 ms | 休眠中触摸/语音唤醒到预览刷新；来源 `data/board_power_test.json` |
 | 降亮 / 熄屏背光 | 25.0 / 0.0（初始 49.47） | 熄屏时停止 UI 重绘与相机高频预览，语音监听保持 |
 | 2026-12-28 新相机省电复测（sleep_fps=1） | 首帧唤醒 触摸 **552ms** / 语音 **616ms**；预览 fps active **3.36** → dim **1.19** → sleep **0.25**；CPU busy **26.78%** → sleep **15.41%** | 来源 `data/board_power_retest_20261228.json`；10.91s 短样本（2 轮 dim→sleep→触摸/语音唤醒）；CPU 是软件采样，不是瓦数 |
-| 2026-12-30 默认 30/90s 省电复测 | 首帧唤醒 触摸 **563ms** / 语音 **621ms**；预览 fps active **3.75** → dim **1.93** → sleep **0.27**；CPU busy **34.83%** → dim **27.45%** → sleep **17.58%** | 来源 `data/board_power_retest_default30_90_20261230.json`；212.87s / 2 轮 / timed_out=False；默认 idle_dim_sec=30 / idle_sleep_sec=90；**非 24h、无瓦数** |
+| 2026-12-30 默认 30/90s 省电复测 | 首帧唤醒 触摸 **563ms** / 语音 **621ms**；预览 fps active **3.75** → dim **1.93** → sleep **0.27**；CPU busy **34.83%** → dim **27.45%** → sleep **17.58%** | 来源 `data/board_power_retest_default30_90_20261230.json`；212.87s / 2 轮 / timed_out=false；默认 idle_dim_sec=30 / idle_sleep_sec=90；**非 24h、无瓦数** |
 
 ## 6.5 W2/W6 真板补测（2026-12-31 W2 严格采集；2027-01-01 W6 v2 24h RUNNING）
 

@@ -23,7 +23,7 @@
 | `scripts/claims_lint.py` | ✅ PASS | 19 个对外文件 / 0 违规（隐私精确口径、禁绝对化、数字一致） |
 | `scripts/review_packet.py --strict` | ✅ PASS | tests=2312 / pending=0 / fail=0；F1–F6 与 W1–W6 全绿 |
 | `scripts/metrics_report.py` | ✅ 已刷新 | 硬数字真源写入 `data/metrics.json` + `docs/METRICS.md` |
-| `pytest tests -q` | 见提交前实跑 | 以现场输出为准；有已知既有失败项会在提交前处理/如实披露 |
+| `pytest tests -q` | ✅ PASS | **2241 passed / 71 skipped**（2027-01-01 实跑）；旧预览草稿 manifest hash 已按音频变调后的当前文件同步；`relation_index` 性能用例单跑通过 |
 | `scripts/submission_link_check.py --online` | ✅（提交前重跑） | 本地 Markdown 链接 + GitHub/raw/视频/问卷 URL |
 | VXO（技术/结构留档） | ✅ gate=PASS | `L_VXO=0.0782`、`L_top=0.0540`、`L_bottom=0.1024`、`coverage=0.9955`；`final/zaoling-showcase-vxo-audit-20261228/final.mp4` 与终稿同 SHA；其 manifest/storyboard 旧文本仅历史留档 |
 

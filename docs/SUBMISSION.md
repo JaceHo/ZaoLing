@@ -41,7 +41,7 @@ python3 scripts/metrics_report.py               # 刷新 docs/METRICS.md + data/
 python3 scripts/coverage_report.py              # 163 道 / 82/82 / 20/20
 python3 scripts/review_packet.py --strict       # 必须 PASS（pending=0 / fail=0）
 python3 scripts/submission_link_check.py --online  # 本地链接 + 关键公开 URL 健康
-/opt/homebrew/bin/python3.12 -m pytest -q tests # 全量测试（以现场输出为准）
+/opt/homebrew/bin/python3.12 -m pytest -q tests # 全量测试（2027-01-01: 2241 passed / 71 skipped）
 ```
 
 ## 5. 提交动作（本人完成）
