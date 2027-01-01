@@ -1,0 +1,40 @@
+{
+  "schema": "zaoling.kitchen_hero_retouch.v1",
+  "date": "2027-01-01",
+  "title": "厨房主视觉去手机支架修图（AI 修图派生，不是 raw 帧）",
+  "user_request": "img2 台面上的黑色手机支架确实该删掉（P 掉）",
+  "source_asset": {
+    "path": "assets/demo/kitchen_hero_20261227.png",
+    "width": 720,
+    "height": 1280,
+    "bytes": 465106,
+    "sha256": "9c3880dcd313915a2c640ac372c06672c4701ea383f3b11cb1d4f9187b095c63"
+  },
+  "source_provenance": "资产由 scripts/prepare_showcase_20261228.py 从 Desktop/d7cb75f7e9e41189a7bef31eb1dcc794.mp4 15.5s 截取（720×1280），原始采集记录见 data/showcase_film_ingest_20261228.json",
+  "edit": {
+    "tool": "image_edit (AI 修图参考生成)",
+    "instruction": "移除厨房台面中央的黑色手机支架（竖杆、夹头和黑色圆形底座），补全白色台面与后方沥水架/墙面；其余物品、构图、光线保持，不添加新物体",
+    "raw_generated_size": [
+      1152,
+      2047
+    ],
+    "postprocess": "LANCZOS 缩放至 720×1280 PNG",
+    "scope": "只修掉台面上的手机支架；修图同时由模型重建了邻近台面/沥水架细节，非逐像素原帧"
+  },
+  "output_asset": {
+    "path": "assets/demo/kitchen_hero_nostand_20270101.png",
+    "width": 720,
+    "height": 1280,
+    "bytes": 553566,
+    "sha256": "360c339237db2319eae6815b27f65213791b7ea4201105af6173ff1cfb6d9183"
+  },
+  "used_in_beats": [
+    "s01a",
+    "s01b",
+    "s02a",
+    "s12a",
+    "s12b"
+  ],
+  "original_kept_for_provenance": true,
+  "honest_boundary": "新图是 AI 修图派生的厨房主视觉，不是原始视频帧；原图 kitchen_hero_20261227.png 保留作溯源，不用于当前终稿。"
+}

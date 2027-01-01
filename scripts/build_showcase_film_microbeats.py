@@ -101,7 +101,7 @@ BEATS = [
         "role": "hook", "kicker": "HOOK", "accent": ACCENT, "layout": "hook",
         "headline": "一个 Agent，\n帮你打理厨房", "vo": "一个 Agent，帮你打理厨房。",
         "on_screen_text": "一个 Agent，帮你打理厨房",
-        "bg": A("kitchen_hero_20261227.png"), "images": [A("kitchen_hero_20261227.png")],
+        "bg": A("kitchen_hero_nostand_20270101.png"), "images": [A("kitchen_hero_nostand_20270101.png")],
         "source_label": "真实厨房 · 2026-12-27", "footer": "首 3 秒给身份：一个帮你打理厨房的 3 技能 Agent",
         "mimic": False, "material": "real kitchen still + typography",
         "takeaway": "3 秒内知道灶灵是帮你打理厨房的 Agent", "notes": "真实厨房静帧 + 首屏大标题",
@@ -111,34 +111,41 @@ BEATS = [
         "role": "context", "kicker": "3 技能", "accent": ACCENT, "layout": "skills",
         "headline": "3 个技能：\n巡检 · 烹饪 · 语音", "vo": "巡检、烹饪、语音，都会。",
         "on_screen_text": "3 个技能：巡检 · 烹饪 · 语音",
-        "bg": A("kitchen_hero_20261227.png"), "images": [A("kitchen_hero_20261227.png")],
-        "source_label": "真实厨房 + 3 技能徽章", "footer": "巡检看安全 · 烹饪管一餐 · 语音随时问",
-        "mimic": False, "material": "real kitchen still + 3 skill badges",
-        "takeaway": "巡检 / 烹饪 / 语音是同一个 Agent 的 3 个技能", "notes": "3 个技能徽章依次弹出",
+        "bg": A("kitchen_hero_nostand_20270101.png"), "images": [A("kitchen_hero_nostand_20270101.png")],
+        "source_label": "真实厨房 + 3 技能徽章", "footer": "巡检看安全 · 烹饪管一餐 · 语音带上下文对话",
+        "mimic": False, "material": "real kitchen still (phone-stand retouched out 2027-01-01) + 3 skill cards with distinct descriptors",
+        "takeaway": "巡检 / 烹饪 / 语音是同一个 Agent 的 3 个技能；语音是带上下文的对话入口",
+        "notes": "3 技能卡：巡检=安全（自动巡检/手机补拍），烹饪=一餐（食材池/分步教学），语音=对话（小灵唤醒/带上下文）；不再三张卡重复「同一个 Agent」",
     },
     {
         "id": "s02a", "parent": "s02_overview", "title": "总览 · 3 技能共用一块板", "duration": 4.4,
         "role": "context", "kicker": "3 技能总览", "accent": ACCENT, "layout": "overview3",
         "headline": "3 个技能，\n共用一块板", "vo": "巡检看安全，烹饪管一餐，语音随时问；",
         "on_screen_text": "3 个技能，共用一块板",
-        "bg": A("kitchen_hero_20261227.png"), "source_label": "3 技能总览",
+        "bg": A("kitchen_hero_nostand_20270101.png"), "source_label": "3 技能总览",
         "footer": "一块板、一个 Agent、3 个技能",
         "mimic": False, "material": "real kitchen still + 3 skill cards",
         "takeaway": "三个技能共用同一个相机和状态机", "notes": "3 技能卡逐项高亮",
     },
     {
-        "id": "s02b", "parent": "s02_overview", "title": "总览 · live 入口与真实食材", "duration": 7.6,
-        "role": "proof", "kicker": "live 页面", "accent": ACCENT, "layout": "quad",
-        "headline": "管理台 / capture /\ncontrol / 真实食材", "vo": "管理台、远程控制、手机补图和真实食材照片，都串在同一条链路上。",
-        "on_screen_text": "管理台 / capture / control / 真实食材",
+        "id": "s02b", "parent": "s02_overview", "title": "总览 · 管理台 / 补食材 / 远程运维", "duration": 7.6,
+        "role": "proof", "kicker": "live 页面", "accent": ACCENT, "layout": "ops_quad",
+        "headline": "管理台 · 补食材\n远程运维",
+        "vo": "手机拍照补食材；远程运维省电刷新，五分钟不用自动关，也能随时手关。",
+        "on_screen_text": "管理台 / 手机补拍（capture=补食材）/ 远程控制（control=运维模式）",
         "bg": A("live_admin_home_wide_20261228.png"),
-        "images": [A("live_admin_home_wide_20261228.png"), A("live_capture_wide_20261228.png"),
-                   A("live_control_wide_20261228.png"), A("live_ingredients_mosaic_20261228.png")],
-        "image_labels": ["管理台", "手机 /capture", "手机 /control", "真实食材照片"],
-        "source_label": "2026-12-28 live 截图 + 真实食材照片",
-        "footer": "管理台 / 手机补图 / 远程控制 / 真实食材照片串在同一条链路",
-        "mimic": False, "material": "4 live screenshots/photos",
-        "takeaway": "管理台 / capture / control / 真实食材都在同一条链路上", "notes": "4 个 live 缩略图依次放大",
+        "images": [A("live_admin_home_wide_20261228.png"), A("live_capture_explainer_20270101.png"),
+                   A("live_remote_dual_20270101.png"), A("live_ingredients_mosaic_20261228.png")],
+        "image_labels": ["管理台 · 一个入口", "手机补拍 · 补食材（capture）", "远程控制（control）· 运维模式", "真实食材照片"],
+        "image_captions": ["今日看板 / 记录 / 食材本 / 远程控制", "拍冰箱 / 橱柜 → 传回灶灵 → 记进食材本",
+                           "管理台「远程控制」Tab + 手机 /control 同套", "板端实拍冰箱 / 冻柜，真实食材非摆拍"],
+        "source_label": "2026-12-28 live 截图 · 管理台 / 手机 / 真实食材",
+        "subline": "capture = 补食材：拍冰箱 / 橱柜 → 记进食材本\ncontrol = 远程运维：管理台 Tab + 手机同套\n省电刷新：关闭仅 5 秒心跳，0 截屏 / 0 轮询\n无操作 5 分钟自动关闭 · 可随时手关",
+        "left_chips": [("仅私网可用", ACCENT), ("点画面即点板端", ACCENT), ("远程不能确认在场", AMBER)],
+        "footer": "管理台一个入口 · 手机补拍 = 补食材（capture）· 远程控制 = 运维模式（control）：省电刷新 / 5 分钟无操作自动关 / 可手关 · 真实食材同链路",
+        "mimic": False, "material": "2026-12-28 live admin console / admin remote-control tab / phone capture / phone control screenshots + real ingredient photos; capture and remote tiles are composite explainers of real screenshots",
+        "takeaway": "管理台是一个入口：capture 是手机补食材，control 是运维模式远程控制；省电刷新、5 分钟无操作自动关、可随时手关",
+        "notes": "2x2 运维总览：管理台今日看板；手机补拍=补食材（live_capture_mobile 上半屏 + 真实鸡蛋照片合成）；远程控制=运维模式（管理台远程控制 Tab 全页 + 手机 /control 开启态合成，含省电刷新/自动关闭文案）；真实食材照片 mosaic。左文说明 capture/control 与省电刷新、5 分钟闲置自动关、可手关，chips 标注仅私网/点画面即点板端/远程≠确认在场。",
     },
     {
         "id": "s03a", "parent": "s03_patrol_auto", "title": "自动巡检 · 只看当前视野（真板实拍）", "duration": 7.0,
@@ -554,7 +561,7 @@ BEATS = [
         "role": "payoff", "kicker": "OUTRO", "accent": ACCENT, "layout": "brand_outro", "variant": "brand",
         "headline": "灶灵 ZaoLing\n一个 Agent，3 个技能，帮你打理厨房", "vo": "灶灵，三技能厨房 Agent。",
         "on_screen_text": "一个 Agent，3 个技能，帮你打理厨房",
-        "bg": A("kitchen_hero_20261227.png"), "images": [A("kitchen_hero_20261227.png")],
+        "bg": A("kitchen_hero_nostand_20270101.png"), "images": [A("kitchen_hero_nostand_20270101.png")],
         "source_label": "品牌片尾",
         "footer": "品牌记忆：一个 Agent，3 个技能，帮你打理厨房",
         "mimic": False, "material": "centered brand end card over dark teal vignette + animated app icon",
@@ -565,7 +572,7 @@ BEATS = [
         "role": "cta", "kicker": "CTA", "accent": ACCENT, "layout": "brand_outro", "variant": "cta",
         "headline": "开源仓库 github.com/JaceHo/ZaoLing", "vo": "开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。",
         "on_screen_text": "开源仓库 github.com/JaceHo/ZaoLing",
-        "bg": A("kitchen_hero_20261227.png"), "images": [A("kitchen_hero_20261227.png")],
+        "bg": A("kitchen_hero_nostand_20270101.png"), "images": [A("kitchen_hero_nostand_20270101.png")],
         "source_label": "唯一行动：开源仓库",
         "footer": "唯一行动 · GitHub 开源仓库 github.com/JaceHo/ZaoLing",
         "mimic": False, "material": "centered brand CTA end card over dark teal vignette + animated app icon",
@@ -655,7 +662,9 @@ def draw_left_text(canvas: Image.Image, beat: dict) -> None:
     y += 34
     sub = beat.get("subline")
     if sub:
-        y = draw_wrapped_lines(d, sub, x, y, base.font(25), MUTED, 700, 35) + 12
+        for part in sub.split("\n"):
+            y = draw_wrapped_lines(d, part, x, y, base.font(25), MUTED, 700, 35) + 3
+        y += 9
     chips = beat.get("left_chips") or []
     cx = x
     cy = min(max(y, 760), 860)
@@ -735,16 +744,18 @@ def render_visual(canvas: Image.Image, beat: dict) -> None:
         # dark gradient footer strip over image
         d.rounded_rectangle((1042, 560, 1824, 906), radius=22, fill=(8, 18, 20, 210))
         base.draw_pill(d, 1068, 584, "同一个 Agent · 一块板", size=20, fg=ACCENT, fill=(16, 48, 44))
-        cards = [("巡", "巡检", "安全"), ("烹", "烹饪", "一餐"), ("语", "语音", "随问")]
+        cards = [("巡", "巡检", "安全", "自动巡检 / 手机补拍"),
+                 ("烹", "烹饪", "一餐", "食材池 / 分步教学"),
+                 ("语", "语音", "对话", "小灵唤醒 / 带上下文")]
         x = 1066
-        for glyph, name, badge in cards:
+        for glyph, name, badge, desc in cards:
             base.card(canvas, (x, 650, x + 236, 872), fill=(18, 38, 40), outline=LINE, radius=18)
             d.rounded_rectangle((x + 18, 664, x + 62, 708), radius=22, fill=(18, 58, 52), outline=accent, width=2)
             gb = d.textbbox((0, 0), glyph, font=base.font(24, True))
             d.text((x + 40 - (gb[2] - gb[0]) // 2 - gb[0], 686 - (gb[3] - gb[1]) // 2 - gb[1]), glyph, font=base.font(24, True), fill=accent)
             d.text((x + 72, 670), name, font=base.font(28, True), fill=FG)
-            d.text((x + 18, 740), badge, font=base.font(32, True), fill=accent)
-            d.text((x + 18, 800), "同一个 Agent", font=base.font(18), fill=MUTED)
+            d.text((x + 18, 736), badge, font=base.font(32, True), fill=accent)
+            d.text((x + 18, 800), desc, font=base.font(18), fill=MUTED)
             x += 252
     elif layout == "overview3":
         box = (900, 140, 1848, 956)
@@ -782,6 +793,24 @@ def render_visual(canvas: Image.Image, beat: dict) -> None:
             base.card(canvas, (x, y, x + tw, y + th), fill=(8, 15, 17), outline=LINE, radius=16)
             base.paste_image(canvas, img, (x + 8, y + 8, x + tw - 8, y + th - 8), fit="contain", radius=10, pad=2)
             d.text((x + 8, y + th + 8), label, font=base.font(23, True), fill=col)
+    elif layout == "ops_quad":
+        box = (900, 140, 1848, 956)
+        base.card(canvas, box, fill=CARD, outline=LINE, radius=24)
+        d = ImageDraw.Draw(canvas)
+        base.draw_pill(d, 930, 162, beat.get("source_label", "live 截图"), size=17, fg=ACCENT, fill=(15, 48, 44))
+        labels = beat.get("image_labels") or ["管理台", "补食材", "远程控制", "真实食材"]
+        caps = beat.get("image_captions") or ["", "", "", ""]
+        tw, th = 435, 336
+        gx, gy = 18, 14
+        x0, y0 = 930, 224
+        for i, img in enumerate(beat["images"][:4]):
+            r, c = divmod(i, 2)
+            x = x0 + c * (tw + gx)
+            y = y0 + r * (th + gy)
+            base.card(canvas, (x, y, x + tw, y + th), fill=(8, 15, 17), outline=LINE, radius=16)
+            base.paste_image(canvas, img, (x + 8, y + 8, x + tw - 8, y + 244), fit="contain", radius=10, pad=2)
+            d.text((x + 8, y + 252), labels[i], font=base.font(22, True), fill=ACCENT if i < 3 else AMBER)
+            draw_wrapped_lines(d, caps[i], x + 8, y + 284, base.font(18), MUTED, tw - 16, 23)
     elif layout == "board_video_bottom":
         # Right box is reserved for the real board clip overlay (920,160,1832,672).
         base.card(canvas, (900, 140, 1852, 694), fill=(8, 15, 17), outline=accent, radius=22, width=2)

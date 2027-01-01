@@ -1,11 +1,11 @@
 {
   "schema": "zaoling.audio_privacy_fix.v7",
   "date": "2027-01-01",
-  "status": "current",
+  "status": "superseded",
   "final": {
     "path": "video/zaoling_showcase_20261230_final.mp4",
-    "sha256": "41fec12ff57e17c244863e5a8c5325c2f5dcf1e96431ae22a732806fe513d758",
-    "size_bytes": 37923835,
+    "sha256": "8dc3cd6ffdb4c154d7939e9bd7c7991308675d46a3d93606afa588da93af221c",
+    "size_bytes": 37641666,
     "duration_s": 178.403,
     "timeline_target_s": 178.6,
     "resolution": "1920x1080",
@@ -94,8 +94,8 @@
     "s05c_final_asr": "(音乐) only; no user 「确认在场」 speech detected",
     "duration_s": 178.403,
     "frames": 4281,
-    "size_bytes": 37923835,
-    "sha256": "41fec12ff57e17c244863e5a8c5325c2f5dcf1e96431ae22a732806fe513d758",
+    "size_bytes": 37641666,
+    "sha256": "8dc3cd6ffdb4c154d7939e9bd7c7991308675d46a3d93606afa588da93af221c",
     "loudness": "-14.6 LUFS / -2.0 dBTP (muxed)",
     "vxo": {
       "L_VXO": 0.0862,
@@ -126,5 +126,7 @@
     "data/audio_s03a_voice_revision_20270101.json",
     "data/audio_speaker_split_revision_20270101.json",
     "data/audio_anonymization_audiov2_20270101.json"
-  ]
+  ],
+  "superseded_by": "data/showcase_ops_clarity_v9_20270101.json",
+  "historical_note": "v7 final hash/size preserved for provenance (37,641,666B); current final is v9 2027-01-01 (data/showcase_ops_clarity_v9_20270101.json)."
 }

@@ -1,0 +1,165 @@
+{
+  "schema": "zaoling.showcase_ops_clarity.v9",
+  "date": "2027-01-01",
+  "title": "终稿 v9 运维总览与 3 技能卡清晰化 + 去手机支架修图",
+  "changes_vs": "v8（s08 营养 UI 实时台面版）",
+  "user_requests": [
+    "管理台/capture/control 需说明 capture=补食材、control=运维模式远程控制；补上省电刷新、几分钟没用自动关闭、可手动关闭等优点；remote control 补管理台远程控制 Tab 与手机端画面",
+    "img2 厨房照片把手机支架 P 掉",
+    "img3 语音技能卡混淆（三卡重复同一个 Agent/随问），需说清语音是啥"
+  ],
+  "final_video": {
+    "path": "video/zaoling_showcase_20261230_final.mp4",
+    "duration_s": 178.403,
+    "bytes": 38718297,
+    "sha256": "75d4eb9ecc2ddffc5a92aa94159bf1e5f9c8757b404d29b01dc0fb23a97959b9",
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "frames": 4281,
+    "audio_note": "仅 s02b 旁白重新生成（旧 6.528s → 新 6.768s）；其余 16 条 TTS 文本/WAV 与 15 拍真实交互人声源未改；整体响度归一致语音增益由 2.3dB 调为 2.2dB（其他语音段落约 0.1dB 变化，无内容变化）",
+    "audio_decoded_pcm_md5": "5f2e70d4191e673ed15130080211c371",
+    "prev_v8_audio_decoded_pcm_md5": "64c149a5c8b58fd86fe5531550b29411",
+    "cdn_url": "https://aka.doubaocdn.com/s/Jre4raY06P"
+  },
+  "changes": {
+    "s02b": {
+      "layout": "ops_quad",
+      "headline": "管理台 · 补食材 / 远程运维",
+      "vo": "手机拍照补食材；远程运维省电刷新，五分钟不用自动关，也能随时手关。",
+      "on_screen": [
+        "capture = 补食材：拍冰箱 / 橱柜 → 记进食材本",
+        "control = 远程运维：管理台 Tab + 手机同套",
+        "省电刷新：关闭仅 5 秒心跳，0 截屏 / 0 轮询",
+        "无操作 5 分钟自动关闭 · 可随时手关",
+        "仅私网可用 / 点画面即点板端 / 远程不能确认在场"
+      ],
+      "tiles": [
+        "管理台 · 一个入口（今日看板 / 记录 / 食材本 / 远程控制）",
+        "手机补拍 · 补食材（capture）：live 手机补拍页上半屏 + 真实鸡蛋照片合成 → 记进食材本",
+        "远程控制（control）· 运维模式：管理台远程控制 Tab 全页 + 手机 /control 开启态合成",
+        "真实食材照片（板端实拍冰箱/冻柜）"
+      ],
+      "facts_source": "docs/CONSOLE.md §⑥ 与 live 2026-12-28 截图：关闭态 5 秒最小心跳、不截屏/不扫指令、开启画面 1/1.5/2/5s 可调、页面隐藏/锁屏自动暂停、无操作 5 分钟自动关闭、仅私网、点画面即点板端、确认在场/解除告警只能板端现场操作"
+    },
+    "s01b": {
+      "layout": "skills",
+      "cards": [
+        [
+          "巡检",
+          "安全",
+          "自动巡检 / 手机补拍"
+        ],
+        [
+          "烹饪",
+          "一餐",
+          "食材池 / 分步教学"
+        ],
+        [
+          "语音",
+          "对话",
+          "小灵唤醒 / 带上下文"
+        ]
+      ],
+      "fix": "去掉三张卡重复的「同一个 Agent」与含糊的「随问」；同一个 Agent 只在顶部 pill 说一次；语音卡明确为带上下文对话入口"
+    },
+    "kitchen_hero": {
+      "new_asset": "assets/demo/kitchen_hero_nostand_20270101.png",
+      "source_asset": "assets/demo/kitchen_hero_20261227.png",
+      "edit_record": "data/kitchen_hero_nostand_20270101.json",
+      "note": "AI 修图移除台面手机支架，非 raw 帧；用于 s01a/s01b/s02a/s12a/s12b"
+    }
+  },
+  "new_or_used_assets": {
+    "assets/demo/live_capture_explainer_20270101.png": {
+      "path": "assets/demo/live_capture_explainer_20270101.png",
+      "width": 1088,
+      "height": 600,
+      "bytes": 555438,
+      "sha256": "a67a1dd41b31041584070495aa3c308a2857b8d8a86e1ac19ded54a1cf7c87d6"
+    },
+    "assets/demo/live_remote_dual_20270101.png": {
+      "path": "assets/demo/live_remote_dual_20270101.png",
+      "width": 847,
+      "height": 600,
+      "bytes": 436217,
+      "sha256": "e470a1bcbafbe0f46df669c8441a3d6f3edd980080c80d1462c5dbe197ac14b5"
+    },
+    "assets/demo/live_admin_home_wide_20261228.png": {
+      "path": "assets/demo/live_admin_home_wide_20261228.png",
+      "width": 1070,
+      "height": 596,
+      "bytes": 210633,
+      "sha256": "72a07b3ab24efa16e031d1a58fae647007950c9c9351fd1d193f46f244cda7dc"
+    },
+    "assets/demo/live_admin_remote_20261228.png": {
+      "path": "assets/demo/live_admin_remote_20261228.png",
+      "width": 1070,
+      "height": 1216,
+      "bytes": 671666,
+      "sha256": "efc057165c1f3206b27be663b259ae8b327a89c3ef5dc2db72ce41d68bbd509c"
+    },
+    "assets/demo/live_capture_mobile_20261228.png": {
+      "path": "assets/demo/live_capture_mobile_20261228.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 158666,
+      "sha256": "c188dd673681180a4f9de7c795c68328cd75f797f626a56012c9584f69cce9c0"
+    },
+    "assets/demo/live_control_mobile_on_20261228.png": {
+      "path": "assets/demo/live_control_mobile_on_20261228.png",
+      "width": 390,
+      "height": 805,
+      "bytes": 199466,
+      "sha256": "8ca539d3d734a5a2ebf39962b788fa711cf8116bd3ac4bbc0eb748c9dcf64f93"
+    },
+    "assets/demo/live_ingredients_mosaic_20261228.png": {
+      "path": "assets/demo/live_ingredients_mosaic_20261228.png",
+      "width": 1200,
+      "height": 660,
+      "bytes": 1045531,
+      "sha256": "340a3d3b79afcd68279ea347369497117337675b9f3bdaf12bde0c9a62d40670"
+    },
+    "assets/demo/kitchen_hero_nostand_20270101.png": {
+      "path": "assets/demo/kitchen_hero_nostand_20270101.png",
+      "width": 720,
+      "height": 1280,
+      "bytes": 553566,
+      "sha256": "360c339237db2319eae6815b27f65213791b7ea4201105af6173ff1cfb6d9183",
+      "note": "AI 修图派生（去手机支架），非 raw 帧"
+    }
+  },
+  "tooling": {
+    "build_script": "scripts/build_showcase_film_microbeats.py",
+    "new_layout": "ops_quad",
+    "tts": "仅 s02b 单行重新生成（6.768s）后并入主 TTS 缓存，其余行不变"
+  },
+  "gates": {
+    "claims_lint": {
+      "result": "PASS",
+      "detail": "19 files, 0 violations"
+    },
+    "review_packet_strict": {
+      "result": "PASS",
+      "detail": "tests=2312, chain ok count=9, pending=0, fail=0"
+    },
+    "submission_link_check_online": {
+      "result": "PASS",
+      "detail": "external broken=0"
+    },
+    "vxo_loss": {
+      "result": "healthy / gate PASS",
+      "L_VXO": 0.0862,
+      "coverage": 0.9955,
+      "evidence_grade": "E1-measured",
+      "loudness_lufs": -14.63,
+      "true_peak_db": -1.96,
+      "base_manifest": ".vxo/ingest/base_manifest_v9.json",
+      "s02b_vo_duration_s": 6.768
+    },
+    "pytest": {
+      "result": "PASS",
+      "detail": "2241 passed, 71 skipped, 2 warnings in 202.39s (tests/ full suite, /opt/homebrew/bin/python3.12 -m pytest tests -q)"
+    }
+  }
+}
