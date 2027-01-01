@@ -50,7 +50,9 @@ python3 scripts/submission_link_check.py --online  # 本地链接 + 关键公开
 /opt/homebrew/bin/python3.12 -m pytest -q tests # 全量测试（2027-01-01: 2241 passed / 71 skipped）
 ```
 
-## 5. 提交动作（本人完成）
+## 5. 提交动作（已完成 · 2027-01-01 19:50 CST）
+
+> 问卷已提交成功（Feishu 表单显示 `Submitted`）；回执截图 `~/cowork/scratch/pinecam-spark/submission_receipt_submitted_20270101.png`；看板 `t_bc46ac5e` 标 submitted。以下步骤留存备查。
 
 1. 在问卷里填写姓名、联系方式（微信/飞书/邮箱至少一项）与身份；勾选是否同意官方传播、支持需求与个人信息授权书。
 2. 上传 `video/zaoling_showcase_20261230_final.mp4`（必传）；可选附 `assets/demo/w2_strict_20261231_sheet.jpg`（W2 严格采集截图；`video/shots/09_manual_patrol_merge.mp4` 已接入终稿 s04b，无需再单传）。

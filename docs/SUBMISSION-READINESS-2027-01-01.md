@@ -1,7 +1,7 @@
 # 投稿就绪总表 · 2027-01-01（当前唯一状态真源）
 
 > 目标：MiniCPM 火种计划 S2 · 智能硬件赛道；截止 **2027-01-15**，计划 **2027-01-10 前**提交。
-> 结论：**可提交版本已齐**（终稿视频、项目说明、公开仓库、证据包、门禁全绿）；**还差本人填写问卷并提交**。W6 24h soak 已按本人决定停止（约 10h20m，未满 24h，不宣称 PASS，初审不阻塞）；W2 严格采集已 READY 但暴露明火离人漏报，如实披露；P1 补充镜头不阻塞。
+> 结论：**已提交（2027-01-01 19:50 CST）**——终稿视频、项目说明、公开仓库、证据包、门禁已齐并提交问卷；回执截图 `~/cowork/scratch/pinecam-spark/submission_receipt_submitted_20270101.png`（表单显示 Submitted）。W6 24h soak 已按本人决定停止（约 10h20m，未满 24h，不宣称 PASS，初审不阻塞）；W2 严格采集已 READY 但暴露明火离人漏报，如实披露；P1 补充镜头不阻塞。
 >
 > **2027-01-01 v22 s09d 演示清理 + v21 开头两拍重设计（当前最新）**：用 VXO 审计整支蓝图并重设计前两拍：s01a 5.76s 真实厨房全幅海报钩子（右侧去手机支架实拍 + 左侧超大「多功能厨房 / Agent」+「巡检 · 烹饪 · 语音，三技能助理」+「真实厨房实拍」「电磁炉也能用」），口播「多功能厨房 Agent，巡检、烹饪、语音。三技能助理。」（5.64s）；s01b 5.9s「三样本事，各管一件事」+ 三张真板证据卡（巡检安全屏 / 琥珀核桃仁 / 语音记忆界面；看安全 / 管一餐 / 随时问；卡片细目与口播去重），口播「巡检看安全，烹饪管一餐；语音随时问，问完就回原模式。」（5.69s）；片尾 s12a/s12b 不变，其余 29 拍时间相对 v21c 后移 1.18s（相对 v21d 后移 0.78s）；成片 31 拍 / 179.163s / 4299 帧 / 1080p / 39,717,814B / SHA-256 `9db0d106…` / -14.6 LUFS / -1.9 dBTP；VXO 显式主蓝图 `L_VXO=0.0899`（L_top 0.0653 / L_bottom 0.1138；v20=0.1006）/ healthy / gate PASS / coverage 0.9955。
 >
@@ -34,7 +34,7 @@
 | 真机评测与硬数字 | ✅ | `docs/METRICS.md`、`docs/EVAL.md`、`data/map_latency.json`、`data/board_dynamic_eval_real_kitchen_strict_20261231.json`、`data/board_power_retest_default30_90_20261230.json` | 见 §3 诚实边界 |
 | 接线/连接/交互说明 | ✅ 本轮新增 | `docs/HARDWARE-WIRING-AND-INTERACTIONS.md` | 电源/支架/相机/触屏/灯/麦/扬声器/网络/手机/远程/云/LAN/推送/证据链全表 + 60 秒自检 |
 | 链接与材料连接健康 | ✅ 由脚本复核 | `scripts/submission_link_check.py --online` | 本页改动后重跑；本地 broken=0，公开 URL 200 |
-| 投稿问卷 | ⏳ 未提交（需本人） | `docs/SUBMISSION-FORM-ANSWERS-20261231.md`；问卷 <https://modelbest.feishu.cn/share/base/form/shrcnmHMTNWMrPKwNVX6mgv4F2b> | 姓名/联系方式、官方传播选项、授权书必须本人确认，Agent 不代填/代选 |
+| 投稿问卷 | ✅ 已提交（2027-01-01 19:50 CST） | `docs/SUBMISSION-FORM-ANSWERS-20261231.md`；问卷 <https://modelbest.feishu.cn/share/base/form/shrcnmHMTNWMrPKwNVX6mgv4F2b>；回执 `~/cowork/scratch/pinecam-spark/submission_receipt_submitted_20270101.png` | 表单显示 Submitted；姓名/联系方式、官方传播「同意」、授权书「已阅读并同意」由本人确认提交；终稿视频与 W2 截图已上传 |
 
 ## 2. 门禁状态
 
@@ -68,11 +68,11 @@
 
 ## 5. 最终提交步骤（本人）
 
-- [ ] 填问卷：姓名、联系方式（微信/飞书/邮箱至少一项）、身份；选传播授权与支持方向；阅读并同意个人信息处理授权书。
-- [ ] 上传终稿 `video/zaoling_showcase_20261230_final.mp4`；可选附 `assets/demo/w2_strict_20261231_sheet.jpg`（`09_manual_patrol_merge.mp4` 已接入成片 s04b，无需再传）。
-- [ ] 提交作品链接：`https://github.com/JaceHo/ZaoLing`，第二栏可填 `https://github.com/JaceHo/ZaoLing/blob/main/docs/JUDGE-QUICKSTART.md`。
-- [ ] 提交后回执截图存 `~/cowork/scratch/pinecam-spark/`；看板 `t_bc46ac5e` 标 submitted。
-- [ ] soak 已停且未满 24h：按本页口径披露“约 10h20m 连续运行、0 重启/0 管理台失败/0 stale，不宣称 24h PASS”；如决定补 24h 长稳，需另起完整 24h 轮次跑满并回写 `EVAL.md`/`METRICS.md`/本页。
+- [x] 填问卷：姓名、联系方式（微信/飞书/邮箱至少一项）、身份；选传播授权与支持方向；阅读并同意个人信息处理授权书。（2027-01-01 已提交）
+- [x] 上传终稿 `video/zaoling_showcase_20261230_final.mp4`；可选附 `assets/demo/w2_strict_20261231_sheet.jpg`（`09_manual_patrol_merge.mp4` 已接入成片 s04b，无需再传）。
+- [x] 提交作品链接：`https://github.com/JaceHo/ZaoLing`，第二栏可填 `https://github.com/JaceHo/ZaoLing/blob/main/docs/JUDGE-QUICKSTART.md`。
+- [x] 提交后回执截图存 `~/cowork/scratch/pinecam-spark/`；看板 `t_bc46ac5e` 标 submitted。
+- [x] soak 已停且未满 24h：按本页口径披露“约 10h20m 连续运行、0 重启/0 管理台失败/0 stale，不宣称 24h PASS”；如决定补 24h 长稳，需另起完整 24h 轮次跑满并回写 `EVAL.md`/`METRICS.md`/本页。
 
 ## 6. 历史文档（仅追溯）
 `SUBMISSION-READINESS-2026-12-28-R3.md`、`SUBMISSION-GAPS-AUDIT-2026-12-30.md`、`SUBMISSION-READINESS-2026-12-27-R2.md` 等为历史快照，正文中的 `hybrid_draft` / 旧 SHA / `pending=1` 不再代表当前状态。
