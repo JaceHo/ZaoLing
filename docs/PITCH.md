@@ -1,6 +1,6 @@
 # 申报口径文案（v3.8 · 灶灵 ZaoLing · 供作品提交问卷/说明使用）
 
-> **当前版本（2027-01-01）**：终稿 `video/zaoling_showcase_20261230_final.mp4`（178.403s / 32 拍 / 1080p / 38,394,562B / SHA `f93dfb9c…`；audio v7：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS 旁白，零 TTS 桥接，0 拍 MOTION MIMIC）；当前投稿状态与边界以 [`SUBMISSION-READINESS-2027-01-01.md`](SUBMISSION-READINESS-2027-01-01.md) 为准。本页 §5 已更新到当前版；正文其余为定位与口径，硬数字统一引用 [`METRICS.md`](METRICS.md) / [`EVAL.md`](EVAL.md)。
+> **当前版本（2027-01-01）**：终稿 `video/zaoling_showcase_20261230_final.mp4`（178.403s / 32 拍 / 1080p / 38,413,369B / SHA `c5ed07f3…`；audio v7：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS 旁白，零 TTS 桥接，0 拍 MOTION MIMIC）；当前投稿状态与边界以 [`SUBMISSION-READINESS-2027-01-01.md`](SUBMISSION-READINESS-2027-01-01.md) 为准。本页 §5 已更新到当前版；正文其余为定位与口径，硬数字统一引用 [`METRICS.md`](METRICS.md) / [`EVAL.md`](EVAL.md)。
 
 ## 项目名称
 

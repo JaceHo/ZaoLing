@@ -59,10 +59,10 @@
       "note": "still from 04b danger push (phone screen only)"
     },
     "video/zaoling_showcase_20261230_final.mp4": {
-      "sha256": "f93dfb9c2fbb95c4bcace004ec54377bf30917caf60c06939d9c3b8129375048",
-      "size_bytes": 38394562,
+      "sha256": "c5ed07f397333a9781b5bf7a08859239a1c7d7499b225fd97e187f43cc6f7b98",
+      "size_bytes": 38413369,
       "duration_s": 178.403,
-      "note": "v11 final (2027-01-01): s01b headline/vo clarity ('3 个技能，各管一件事' / '三个技能，各管一件事。', 2.54s) + global removal of duplicate top-left kicker pills; v7 audio privacy unchanged; s02b narration (6.768s) still in place. v7 detail: actual other-family-member speech at ~00:50 in s05a narration source 10_danger_voice.m4a 2.10–2.72s removed by splicing user narration 0–2.10s + clean room tone 05_danger_ack.mp4 5.20–5.82s + user narration 2.72–3.10s; s05c user voice-ack audio remains fully removed (clean room 5.2–6.7s + 7.0–11.8s); s03a environment fill remains clean same-clip room tone 12.0–14.3s from v6; 14 real-audio voice beats + 1 real-screen ambient-only beat (s05c) + 17 Edge-TTS beats, 0 MOTION MIMIC; only user voice pitch/formant anonymized (~1.21x cumulative), ZaoLing app/board replies original 1.0x; s12a/s12b centered brand_outro unchanged; details in data/audio_privacy_fix_v7_20270101.json"
+      "note": "v12 final (2027-01-01): s02b narration wording fixed from '五分钟不用自动关' to '五分钟没操作自动关闭' (7.272s, same 7.6s slot; total duration unchanged) + on-screen subline '5 分钟无操作自动关闭'; v11 s01b clarity and global kicker-pill removal retained; v7 audio privacy unchanged; s02b narration (6.768s) still in place. v7 detail: actual other-family-member speech at ~00:50 in s05a narration source 10_danger_voice.m4a 2.10–2.72s removed by splicing user narration 0–2.10s + clean room tone 05_danger_ack.mp4 5.20–5.82s + user narration 2.72–3.10s; s05c user voice-ack audio remains fully removed (clean room 5.2–6.7s + 7.0–11.8s); s03a environment fill remains clean same-clip room tone 12.0–14.3s from v6; 14 real-audio voice beats + 1 real-screen ambient-only beat (s05c) + 17 Edge-TTS beats, 0 MOTION MIMIC; only user voice pitch/formant anonymized (~1.21x cumulative), ZaoLing app/board replies original 1.0x; s12a/s12b centered brand_outro unchanged; details in data/audio_privacy_fix_v7_20270101.json"
     },
     "video/shots/09_manual_patrol_merge.mp4": {
       "sha256": "a4ed0f559333c18de80f7c74e926af6788c65fa93225ea2edbd89a4abff1ef4c",

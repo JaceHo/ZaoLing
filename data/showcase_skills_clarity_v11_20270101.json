@@ -3,6 +3,7 @@
   "date": "2027-01-01",
   "title": "终稿 v11：s01b 讲清 3 个技能各管一件事 + 全片去掉左上重复 kicker pill",
   "changes_vs": "v10（s09a 去重复语音标签与副标题）",
+  "superseded_by": "data/showcase_auto_close_wording_v12_20270101.json",
   "user_request": "截图 02/32「3 技能」拍：这个地方说了个 巡检烹饪语音都混？？",
   "change": {
     "beats": "s01b + 全片 draw_left_text",
