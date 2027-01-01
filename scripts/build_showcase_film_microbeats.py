@@ -45,6 +45,13 @@ TTS_DIR = ROOT / ".vxo" / "tools" / "tts" / TTS_RUN_ID
 VO_LEAD = 0.06
 REAL_AUDIO_EXTRA_SHIFT = 1.08  # processed clips are already 1.12x; cumulative pitch/formant shift ~1.21x
 REAL_AUDIO_TARGET_LUFS = -18.0
+BRAND_LOGO_GIF = base.BRAND / "zaoling-icon-animated.gif"
+BRAND_LOGO_LOOP_FPS = 25  # GIF: 60 frames x 40ms = 2.4s, exported from board_app/icon.json
+BRAND_LOGO_LOOP_S = 2.4
+BRAND_LOGO_OVERLAY = {
+    "s12a": {"xy": (1606, 700), "size": 232, "pad": 14, "radius": 44},
+    "s12b": {"xy": (1606, 388), "size": 196, "pad": 11, "radius": 38},
+}
 
 ASSETS = base.ASSETS
 CLIPS = base.CLIPS
@@ -468,19 +475,19 @@ BEATS = [
         "bg": A("kitchen_hero_20261227.png"), "images": [A("kitchen_hero_20261227.png")],
         "source_label": "真实厨房 · 品牌记忆",
         "footer": "品牌记忆：一个 Agent，3 个技能，帮你打理厨房",
-        "mimic": False, "material": "brand outro over real kitchen still",
-        "takeaway": "记住一个 Agent、3 个技能、帮你打理厨房", "notes": "真实厨房 + 品牌记忆点",
+        "mimic": False, "material": "brand outro over real kitchen still + animated app icon",
+        "takeaway": "记住一个 Agent、3 个技能、帮你打理厨房", "notes": "真实厨房 + 品牌记忆点 + App 动态图标（与 s12b 连续循环）",
     },
     {
         "id": "s12b", "parent": "s12_outro", "title": "片尾 · 唯一 CTA：开源仓库", "duration": 5.4,
         "role": "cta", "kicker": "CTA", "accent": ACCENT, "layout": "cta",
-        "headline": "开源仓库\ngithub.com/JaceHo/ZaoLing", "vo": "开源仓库 GitHub 搜索 JaceHo 斜杠 ZaoLing。",
+        "headline": "开源仓库\ngithub.com/JaceHo/ZaoLing", "vo": "开源仓库在 GitHub，搜索灶灵，或看屏幕上的网址。",
         "on_screen_text": "开源仓库 github.com/JaceHo/ZaoLing",
         "bg": A("kitchen_hero_20261227.png"), "images": [A("kitchen_hero_20261227.png")],
         "source_label": "唯一行动：看开源仓库",
         "footer": "MIT 开源 · 可复跑测试 / 真板评测 / 证据链",
-        "mimic": False, "material": "brand CTA over real kitchen still",
-        "takeaway": "去 GitHub 看开源仓库 github.com/JaceHo/ZaoLing", "notes": "唯一 CTA 卡片 + 开源仓库 URL",
+        "mimic": False, "material": "brand CTA over real kitchen still + animated app icon",
+        "takeaway": "去 GitHub 看开源仓库 github.com/JaceHo/ZaoLing", "notes": "唯一 CTA 卡片 + 开源仓库 URL + App 动态图标；VO 不再让 TTS 拼读用户名，改说“搜索灶灵 / 看屏幕网址”",
     },
 ]
 
@@ -904,6 +911,84 @@ def render_beat_plate(beat: dict, idx: int, total: int, out_png: Path) -> None:
     canvas.convert("RGB").save(out_png, optimize=True)
 
 
+def _load_brand_logo_frames() -> list[Image.Image]:
+    """Load the 60 RGBA frames of the board-sourced animated app icon."""
+    if not BRAND_LOGO_GIF.exists():
+        raise RuntimeError(f"animated brand logo missing: {BRAND_LOGO_GIF}")
+    im = Image.open(BRAND_LOGO_GIF)
+    frames: list[Image.Image] = []
+    try:
+        for idx in range(getattr(im, "n_frames", 1)):
+            im.seek(idx)
+            frames.append(im.convert("RGBA").copy())
+    finally:
+        im.close()
+    if not frames:
+        raise RuntimeError(f"animated brand logo has no frames: {BRAND_LOGO_GIF}")
+    return frames
+
+
+def _brand_logo_tile(icon_rgba: Image.Image, spec: dict) -> Image.Image:
+    """Build one framed badge tile: accent outline + dark backing + RGBA icon."""
+    size = int(spec["size"])
+    pad = int(spec["pad"])
+    radius = int(spec["radius"])
+    tile = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(tile)
+    d.rounded_rectangle((2, 2, size - 3, size - 3), radius=radius,
+                        fill=(8, 21, 23, 238), outline=ACCENT + (255,), width=3)
+    d.rounded_rectangle((9, 9, size - 10, size - 10), radius=max(8, radius - 7),
+                        outline=LINE + (220,), width=1)
+    inner_size = size - 2 * pad
+    tile.alpha_composite(icon_rgba.resize((inner_size, inner_size), Image.LANCZOS), (pad, pad))
+    return tile
+
+
+def build_brand_logo_sequence(seq_dir: Path, nframes: int, spec: dict, global_start_frame: int) -> int:
+    """Write nframes RGBA badge tiles; phase is continuous across beats."""
+    frames = _load_brand_logo_frames()
+    tiles = [_brand_logo_tile(f, spec) for f in frames]
+    seq_dir.mkdir(parents=True, exist_ok=True)
+    n_loop = len(tiles)
+    for j in range(nframes):
+        t = (global_start_frame + j) / FPS
+        icon_idx = int(t * BRAND_LOGO_LOOP_FPS + 1e-6) % n_loop
+        tiles[icon_idx].save(seq_dir / f"logo_{j:04d}.png", optimize=True)
+    return nframes
+
+
+def encode_plate_with_logo(plate: Path, dur: float, out: Path, *, logo_seq: Path, logo_xy: tuple[int, int],
+                           nframes: int, fade_in: bool = False, fade_out: bool = False,
+                           zoom: float = 0.00005) -> None:
+    """Zoom the static plate, then alpha-composite the animated logo per frame."""
+    lx, ly = logo_xy
+    main = (
+        f"[0:v]scale=3840:2160:flags=lanczos,"
+        f"zoompan=z='min(zoom+{zoom:.5f},1.035)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+        f":d={nframes}:s={W}x{H}:fps={FPS}[bg];"
+        f"[1:v]format=rgba[lg];"
+        f"[bg][lg]overlay={lx}:{ly}:shortest=1:format=auto[v0]"
+    )
+    post: list[str] = []
+    if fade_in:
+        post.append("fade=t=in:st=0:d=0.4")
+    if fade_out:
+        post.append(f"fade=t=out:st={max(0.0, dur - 0.5):.2f}:d=0.5")
+    post.append("format=yuv420p")
+    filter_complex = main + ";[v0]" + ",".join(post) + "[v]"
+    cmd = [
+        "ffmpeg", "-y", "-loglevel", "error",
+        "-i", str(plate),
+        "-framerate", str(FPS), "-start_number", "0",
+        "-i", str(logo_seq / "logo_%04d.png"),
+        "-filter_complex", filter_complex, "-map", "[v]",
+        "-frames:v", str(nframes), "-r", str(FPS),
+        "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+        "-movflags", "+faststart", "-an", str(out),
+    ]
+    subprocess.run(cmd, check=True)
+
+
 def _probe_duration(path: Path) -> float:
     out = subprocess.check_output([
         "ffprobe", "-v", "error", "-show_entries", "format=duration",
@@ -1222,8 +1307,17 @@ def main() -> int:
                                         start=float(b.get("video_start", 0.0)))
             else:
                 zoom = 0.00005 if b["layout"] in ("arch", "hook", "cta") else 0.00009
-                base.encode_plate(plates[bid], b["duration"], out_clip, fade_in=fade_in, fade_out=fade_out,
-                                  zoom=zoom, frames=nframes)
+                logo_spec = BRAND_LOGO_OVERLAY.get(bid)
+                if logo_spec is not None:
+                    logo_seq = tmp / f"logo_frames_{i:02d}_{bid}"
+                    global_start_frame = int(round(b["start"] * FPS))
+                    build_brand_logo_sequence(logo_seq, nframes, logo_spec, global_start_frame)
+                    encode_plate_with_logo(plates[bid], b["duration"], out_clip, logo_seq=logo_seq,
+                                           logo_xy=logo_spec["xy"], nframes=nframes,
+                                           fade_in=fade_in, fade_out=fade_out, zoom=zoom)
+                else:
+                    base.encode_plate(plates[bid], b["duration"], out_clip, fade_in=fade_in, fade_out=fade_out,
+                                      zoom=zoom, frames=nframes)
             clips.append(out_clip)
             d = base.probe_duration(out_clip)
             if abs(d - b["duration"]) > 0.09:
@@ -1315,6 +1409,7 @@ def main() -> int:
                 "video_segments_s": ai["video_segments_s"],
                 "anon_extra_shift": ai["anon_extra_shift"],
                 "cumulative_anon_shift": ai["cumulative_anon_shift"],
+                "brand_logo_animated": b["id"] in BRAND_LOGO_OVERLAY,
             }
 
         mimic_segments = [
@@ -1333,6 +1428,16 @@ def main() -> int:
             "fps": FPS,
             "voice": f"edge-tts-local {TTS_VOICE} ({TTS_MODEL}, speed {TTS_SPEED:.2f}) narration on {len(tts_lines)} beats (skips s05c/s05d; s07b/s07c use short TTS bridges) + anonymized real clip audio on s05c/s05d/s07b/s07c (cumulative pitch/formant shift ~{1.12 * REAL_AUDIO_EXTRA_SHIFT:.2f}x, duration preserved); neural, not system TTS",
             "music_bed": "original deterministic layered BGM (warm pad + felt keys + pluck arpeggio + round bass + soft shaker/kick); bed target -20.5 LUFS, sidechain ducked under VO; final -14 LUFS target",
+            "brand_animation": {
+                "asset": str(BRAND_LOGO_GIF.relative_to(ROOT)),
+                "lottie_source": "board_app/icon.json",
+                "same_as": "board launcher Lottie icon / README header GIF (60 RGBA frames, 25fps, 2.4s loop)",
+                "loop_s": BRAND_LOGO_LOOP_S,
+                "rendered_beats": list(BRAND_LOGO_OVERLAY.keys()),
+                "placements": {bid: {"xy": list(spec["xy"]), "size": spec["size"]} for bid, spec in BRAND_LOGO_OVERLAY.items()},
+                "compositing": "RGBA badge frames alpha-composited onto the zoomed plate per video frame before H.264 encode; animation clock is global and continuous across s12a -> s12b",
+                "frame_phase_rule": "icon_frame = floor(global_start_frame / 24fps * 25fps) % 60",
+            },
             "tts": {
                 "provider": "edge-tts-local",
                 "service": TTS_SERVICE,

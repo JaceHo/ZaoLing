@@ -9,6 +9,34 @@
   "fps": 24,
   "voice": "edge-tts-local zf_xiaoxiao (zh-CN-XiaoxiaoNeural, speed 1.10) narration on 30 beats (skips s05c/s05d; s07b/s07c use short TTS bridges) + anonymized real clip audio on s05c/s05d/s07b/s07c (cumulative pitch/formant shift ~1.21x, duration preserved); neural, not system TTS",
   "music_bed": "original deterministic layered BGM (warm pad + felt keys + pluck arpeggio + round bass + soft shaker/kick); bed target -20.5 LUFS, sidechain ducked under VO; final -14 LUFS target",
+  "brand_animation": {
+    "asset": "assets/brand/zaoling-icon-animated.gif",
+    "lottie_source": "board_app/icon.json",
+    "same_as": "board launcher Lottie icon / README header GIF (60 RGBA frames, 25fps, 2.4s loop)",
+    "loop_s": 2.4,
+    "rendered_beats": [
+      "s12a",
+      "s12b"
+    ],
+    "placements": {
+      "s12a": {
+        "xy": [
+          1606,
+          700
+        ],
+        "size": 232
+      },
+      "s12b": {
+        "xy": [
+          1606,
+          388
+        ],
+        "size": 196
+      }
+    },
+    "compositing": "RGBA badge frames alpha-composited onto the zoomed plate per video frame before H.264 encode; animation clock is global and continuous across s12a -> s12b",
+    "frame_phase_rule": "icon_frame = floor(global_start_frame / 24fps * 25fps) % 60"
+  },
   "tts": {
     "provider": "edge-tts-local",
     "service": "http://127.0.0.1:8882",
@@ -33,11 +61,10 @@
       "s07c"
     ],
     "method": "processed shot audio (already 1.12x pitch/formant) + extra 1.08x via aresample=48000, highpass=f=80, afftdn=nr=14:nf=-40:tn=1, asetrate=48000*1.08, atempo=0.925926, loudnorm=I=-18:TP=-2:LRA=11, aresample=48000 (cumulative ~1.21x, duration preserved)",
-    "privacy_note": "only anonymized clip audio enters the final mix; subtitles mark 原声（已匿名化）; no raw voice added",
-    "note": "s05c uses video_segments [[3.7,5.2],[7.0,11.8]] (voice ack + green 已确认在场; 1.8s silent wait trimmed); s05d 16.5-23.9s board answer + user thanks; s07b 0-8.0s and s07c 8.0-16.0s real dialogue plus short TTS bridges at 1.15s"
+    "privacy_note": "only anonymized clip audio enters the final mix; subtitles mark 原声（已匿名化）; no raw voice added"
   },
   "audio_mix": {
-    "vo_in_lufs": -19.4,
+    "vo_in_lufs": -19.3,
     "vo_true_peak_db": -2.0,
     "bed_in_lufs": -17.1,
     "bed_true_peak_db": -4.0,
@@ -46,14 +73,14 @@
     "final_lufs": -14.2,
     "final_true_peak_db": -1.3,
     "final_master": "loudnorm=I=-14.1:TP=-1.3:LRA=9 (true-peak-safe; supersedes volume+alimiter)",
-    "gain_vo_db": 3.4,
+    "gain_vo_db": 3.3,
     "gain_bed_db": -3.4,
     "ducking": "sidechaincompress threshold=0.022 ratio=4 attack=18ms release=420ms"
   },
   "contact_sheet": "video/storyboard_showcase_contact_sheet_20261228.png",
   "subtitles": "video/zaoling_showcase_20261228.zh.srt",
-  "sha256": "8aa7c6d7ad7b68c25395579a923678ebd13fa72c4e3fb553c7a6d3248ff80094",
-  "size_bytes": 35218798,
+  "sha256": "58fa7665d506e9d49d5bb069e93875ec94f0167cb45499d1ff10fa12d5c98a55",
+  "size_bytes": 35313577,
   "cro_review": "docs/CRO-SHOWCASE-VIDEO-2026-12-28.md",
   "vxo_audit": "docs/VXO-AUDIT-SHOWCASE-2026-12-28.md",
   "vxo_plan_manifest": ".vxo/optimize/optimized_manifest.json",
@@ -86,7 +113,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 2,
@@ -115,7 +143,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 3,
@@ -144,7 +173,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 4,
@@ -173,7 +203,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 5,
@@ -202,7 +233,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 6,
@@ -231,7 +263,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 7,
@@ -260,7 +293,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 8,
@@ -289,7 +323,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 9,
@@ -318,7 +353,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 10,
@@ -347,7 +383,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 11,
@@ -376,7 +413,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 12,
@@ -405,7 +443,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 13,
@@ -446,7 +485,8 @@
         ]
       ],
       "anon_extra_shift": 1.08,
-      "cumulative_anon_shift": 1.21
+      "cumulative_anon_shift": 1.21,
+      "brand_logo_animated": false
     },
     {
       "index": 14,
@@ -478,7 +518,8 @@
       ],
       "video_segments_s": null,
       "anon_extra_shift": 1.08,
-      "cumulative_anon_shift": 1.21
+      "cumulative_anon_shift": 1.21,
+      "brand_logo_animated": false
     },
     {
       "index": 15,
@@ -507,7 +548,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 16,
@@ -536,7 +578,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 17,
@@ -565,7 +608,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 18,
@@ -597,7 +641,8 @@
       ],
       "video_segments_s": null,
       "anon_extra_shift": 1.08,
-      "cumulative_anon_shift": 1.21
+      "cumulative_anon_shift": 1.21,
+      "brand_logo_animated": false
     },
     {
       "index": 19,
@@ -629,7 +674,8 @@
       ],
       "video_segments_s": null,
       "anon_extra_shift": 1.08,
-      "cumulative_anon_shift": 1.21
+      "cumulative_anon_shift": 1.21,
+      "brand_logo_animated": false
     },
     {
       "index": 20,
@@ -658,7 +704,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 21,
@@ -687,7 +734,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 22,
@@ -716,7 +764,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 23,
@@ -745,7 +794,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 24,
@@ -774,7 +824,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 25,
@@ -803,7 +854,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 26,
@@ -832,7 +884,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 27,
@@ -861,7 +914,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 28,
@@ -890,7 +944,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 29,
@@ -919,7 +974,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 30,
@@ -948,7 +1004,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": false
     },
     {
       "index": 31,
@@ -962,12 +1019,12 @@
       "kicker": "OUTRO",
       "mimic": false,
       "layout": "outro",
-      "material": "brand outro over real kitchen still",
+      "material": "brand outro over real kitchen still + animated app icon",
       "vo": "灶灵，三技能厨房 Agent。",
       "tts_text": "灶灵，三技能厨房 Agent。",
       "on_screen_text": "一个 Agent，3 个技能，帮你打理厨房",
       "takeaway": "记住一个 Agent、3 个技能、帮你打理厨房",
-      "notes": "真实厨房 + 品牌记忆点",
+      "notes": "真实厨房 + 品牌记忆点 + App 动态图标（与 s12b 连续循环）",
       "vo_voice": "zf_xiaoxiao",
       "vo_speed": 1.1,
       "vo_start_s": 0.06,
@@ -977,7 +1034,8 @@
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": true
     },
     {
       "index": 32,
@@ -991,22 +1049,23 @@
       "kicker": "CTA",
       "mimic": false,
       "layout": "cta",
-      "material": "brand CTA over real kitchen still",
-      "vo": "开源仓库 GitHub 搜索 JaceHo 斜杠 ZaoLing。",
-      "tts_text": "开源仓库 GitHub 搜索 JaceHo 斜杠 ZaoLing。",
+      "material": "brand CTA over real kitchen still + animated app icon",
+      "vo": "开源仓库在 GitHub，搜索灶灵，或看屏幕上的网址。",
+      "tts_text": "开源仓库在 GitHub，搜索灶灵，或看屏幕上的网址。",
       "on_screen_text": "开源仓库 github.com/JaceHo/ZaoLing",
       "takeaway": "去 GitHub 看开源仓库 github.com/JaceHo/ZaoLing",
-      "notes": "唯一 CTA 卡片 + 开源仓库 URL",
+      "notes": "唯一 CTA 卡片 + 开源仓库 URL + App 动态图标；VO 不再让 TTS 拼读用户名，改说“搜索灶灵 / 看屏幕网址”",
       "vo_voice": "zf_xiaoxiao",
       "vo_speed": 1.1,
       "vo_start_s": 0.06,
-      "vo_duration_s": 3.936,
+      "vo_duration_s": 4.776,
       "real_audio": false,
       "audio_source": null,
       "audio_window_s": null,
       "video_segments_s": null,
       "anon_extra_shift": null,
-      "cumulative_anon_shift": null
+      "cumulative_anon_shift": null,
+      "brand_logo_animated": true
     }
   ],
   "mimic_segments": [

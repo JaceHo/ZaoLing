@@ -1,0 +1,91 @@
+{
+  "schema": "zaoling.showcase.cta_logo_revision.v1",
+  "date": "2027-01-01",
+  "final_video": {
+    "path": "video/zaoling_showcase_20261230_final.mp4",
+    "sha256": "58fa7665d506e9d49d5bb069e93875ec94f0167cb45499d1ff10fa12d5c98a55",
+    "size_bytes": 35313577,
+    "duration_s": 175.794,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "loudness_lufs": -14.2,
+    "true_peak_dbtp": -1.3
+  },
+  "cta_voice": {
+    "beat": "s12b",
+    "time_s": [
+      170.5,
+      175.9
+    ],
+    "old_tts_text": "开源仓库 GitHub 搜索 JaceHo 斜杠 ZaoLing。",
+    "new_tts_text": "开源仓库在 GitHub，搜索灶灵，或看屏幕上的网址。",
+    "reason": "Chinese TTS mangled the mixed-case username/repo when asked to read the URL; the on-screen card keeps the exact URL github.com/JaceHo/ZaoLing, while the spoken CTA now says the brand search and points to the on-screen URL.",
+    "tts": {
+      "provider": "edge-tts-local",
+      "voice": "zf_xiaoxiao",
+      "speed": 1.1,
+      "duration_s": 4.78,
+      "run_dir": ".vxo/tools/tts/zaoling-microbeats-edge-zf-xiaoxiao-audiov2"
+    },
+    "subtitle": "开源仓库在 GitHub，搜索灶灵，或看屏幕上的网址。",
+    "asr_check": {
+      "tool": "whisper.cpp ggml-base.bin, zh",
+      "s12b_wav": "開源倉庫在DitHub,搜索造靈,或看屏幕上的網址。",
+      "final_tail_169.8_175.8s": "開員倉庫在Dead Hub 搜索造靈或看屏幕上的網址。",
+      "note": "ASR homophone errors on GitHub/灶灵 are expected for the base model; the spoken line no longer attempts to spell the GitHub path."
+    }
+  },
+  "animated_logo": {
+    "asset": "assets/brand/zaoling-icon-animated.gif",
+    "lottie_source": "board_app/icon.json",
+    "same_as": "board launcher Lottie icon / README header GIF",
+    "frames": 60,
+    "source_fps": 25,
+    "loop_s": 2.4,
+    "beats": [
+      "s12a",
+      "s12b"
+    ],
+    "time_s": [
+      166.9,
+      175.9
+    ],
+    "placements": {
+      "s12a": {
+        "xy": [
+          1606,
+          700
+        ],
+        "size": 232,
+        "pad": 14,
+        "radius": 44
+      },
+      "s12b": {
+        "xy": [
+          1606,
+          388
+        ],
+        "size": 196,
+        "pad": 11,
+        "radius": 38
+      }
+    },
+    "compositing": "RGBA badge frames alpha-composited onto the zoomed plate per video frame before H.264 encode; global animation clock is continuous from s12a (166.9s) through s12b (175.9s), then fades with the final beat.",
+    "verification": "Frame-diff in badge crops at 0.125s/0.5s offsets confirms non-static animation in both beats; rendered contact sheet and metadata record placement; visual frames checked at 168.4s/169.8s/171.0s/173.8s."
+  },
+  "gates": {
+    "vxo": {
+      "L_VXO": 0.0782,
+      "L_top": 0.054,
+      "L_bottom": 0.1024,
+      "grade": "healthy",
+      "gate": "PASS",
+      "coverage": 0.9955,
+      "evidence": "E1-measured"
+    },
+    "claims_lint": "PASS (19 files, 0 violations)",
+    "review_packet_strict": "PASS (tests=2312, pending=0, fail=0)",
+    "submission_link_check_online": "PASS (19/19 docs, 38 local links, 0 broken; 8 external URLs HTTP 200)",
+    "pytest": "PASS (2241 passed, 71 skipped; /opt/homebrew/bin/python3.12 -m pytest tests -q)"
+  }
+}

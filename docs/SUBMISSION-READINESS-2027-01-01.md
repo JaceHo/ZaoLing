@@ -7,7 +7,7 @@
 
 | 项 | 当前状态 | 证据 / 链接 | 备注 |
 |---|---|---|---|
-| 演示视频（≤3min） | ✅ 已封版 | `video/zaoling_showcase_20261230_final.mp4`（175.794s / 32 拍 / 1080p / 35,218,798B / SHA-256 `8aa7c6d7ad7b68c25395579a923678ebd13fa72c4e3fb553c7a6d3248ff80094`） | audio v2：30 拍含 Edge-TTS 旁白/桥接，s05c/s05d/s07b/s07c 匿名化真实原声（累计 ~1.21× 变调）+ 原创 BGM；-14.2 LUFS / -1.3 dBTP；s09a–d 4 拍 `MOTION MIMIC` 17.5s/9.9% 画面内标注 |
+| 演示视频（≤3min） | ✅ 已封版 | `video/zaoling_showcase_20261230_final.mp4`（175.794s / 32 拍 / 1080p / 35,313,577B / SHA-256 `58fa7665d506e9d49d5bb069e93875ec94f0167cb45499d1ff10fa12d5c98a55`） | audio v2：30 拍含 Edge-TTS 旁白/桥接，s05c/s05d/s07b/s07c 匿名化真实原声（累计 ~1.21× 变调）+ 原创 BGM；-14.2 LUFS / -1.3 dBTP；s09a–d 4 拍 `MOTION MIMIC` 17.5s/9.9% 画面内标注；**s12b 口播改为“搜索灶灵 / 看屏幕网址”并加板载同源 App 动态图标（s12a→s12b 连续循环）**，记录 `data/showcase_cta_logo_revision_20270101.json` |
 | 项目说明 | ✅ 当前口径已统一 | `README.md`、`docs/JUDGE-QUICKSTART.md`、`docs/PITCH.md`、`docs/PROJECT.md`、`docs/EVAL.md`、`docs/METRICS.md` | 旧版历史快照（R3 / GAPS）只在文末作为历史保留，不再作为当前入口 |
 | 开源仓库（提示词+Skill+配置+日志样本） | ✅ 已公开；本轮文档更新后 push | <https://github.com/JaceHo/ZaoLing> | `main` 分支含本轮清理后的文档、`scripts/submission_link_check.py`、`data/w2_steam_compromise_20261231.json` |
 | 事件日志与证据链 | ✅ | `kitchen/events.py`；`scripts/golden_path_demo.py`（chain ok, 9 事件）；`docs/REVIEW-PACKET.md` | 动作 ← 判定；断网 unknown → manual_confirm |

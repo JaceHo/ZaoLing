@@ -8,7 +8,7 @@
 
 | 材料 | 官方要求 | 当前可交文件 / 入口 | 状态 |
 |---|---|---|---|
-| 演示视频 | 真实场景完整闭环，≤3 分钟 | `video/zaoling_showcase_20261230_final.mp4`：32 拍 / 175.794s / 1920×1080 / 35,218,798B / SHA-256 `8aa7c6d7ad7b68c25395579a923678ebd13fa72c4e3fb553c7a6d3248ff80094` | ✅ 已封版；`review_packet.py --strict` PASS |
+| 演示视频 | 真实场景完整闭环，≤3 分钟 | `video/zaoling_showcase_20261230_final.mp4`：32 拍 / 175.794s / 1920×1080 / 35,313,577B / SHA-256 `58fa7665d506e9d49d5bb069e93875ec94f0167cb45499d1ff10fa12d5c98a55`；s12a/s12b 含板载同源 App 动态图标，s12b 口播“搜索灶灵 / 看屏幕网址” | ✅ 已封版；`review_packet.py --strict` PASS |
 | 项目说明 | 场景/用户/问题/闭环/创新点，模型贡献明确 | 本页 + [`PITCH.md`](PITCH.md) + [`PROJECT.md`](PROJECT.md) + [`JUDGE-QUICKSTART.md`](JUDGE-QUICKSTART.md) | ✅ 当前口径已统一 |
 | 开源仓库（提示词 + Skill + 配置 + 日志样本） | 过程可查、可复跑 | <https://github.com/JaceHo/ZaoLing>（MIT；main 分支；提示词/状态机/菜谱库/配置/测试/证据聚合） | ✅ 已公开并推送（本轮文档更新后再次 push） |
 | 事件日志与证据链 | 画面 + 判断 + 处置可回看、可复核 | `kitchen/events.py` SHA-256 哈希链；`scripts/golden_path_demo.py` chain ok(9)；真板管理台记录页；`docs/REVIEW-PACKET.md` | ✅ PASS |

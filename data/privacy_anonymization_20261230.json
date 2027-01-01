@@ -59,8 +59,8 @@
       "note": "still from 04b danger push (phone screen only)"
     },
     "video/zaoling_showcase_20261230_final.mp4": {
-      "sha256": "8aa7c6d7ad7b68c25395579a923678ebd13fa72c4e3fb553c7a6d3248ff80094",
-      "note": "final audio-v2 rebuild 2027-01-01: 30 Edge-TTS narration beats + anonymized real clip audio on s05c/s05d/s07b/s07c (source shots already 1.12x; extra 1.08x => cumulative ~1.21x pitch/formant, duration preserved); s05c voice ack + green confirmation with 1.8s silent wait trimmed; s05b silent/cropped screen only; details in data/audio_anonymization_audiov2_20270101.json"
+      "sha256": "58fa7665d506e9d49d5bb069e93875ec94f0167cb45499d1ff10fa12d5c98a55",
+      "note": "final audio-v2 rebuild 2027-01-01: 30 Edge-TTS narration beats + anonymized real clip audio on s05c/s05d/s07b/s07c (source shots already 1.12x; extra 1.08x => cumulative ~1.21x pitch/formant, duration preserved); s05c voice ack + green confirmation with 1.8s silent wait trimmed; s05b silent/cropped screen only; details in data/audio_anonymization_audiov2_20270101.json 2027-01-01 后续重渲修正 s12b CTA 口播（改说“搜索灶灵 / 看屏幕网址”）并在 s12a/s12b 加入板载同源动态图标；真实交互原声匿名化处理不变，见 data/showcase_cta_logo_revision_20270101.json。"
     },
     "video/shots/09_manual_patrol_merge.mp4": {
       "sha256": "a4ed0f559333c18de80f7c74e926af6788c65fa93225ea2edbd89a4abff1ef4c",

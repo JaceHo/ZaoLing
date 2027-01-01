@@ -1,6 +1,6 @@
 # VXO 审计 — 灶灵 ZaoLing 竞赛投稿展示视频（2026-12-28 初版；2027-01-01 audio v2 终稿复测）
 
-> **2027-01-01 08:10 复审（当前最新，优先）**：当前终稿是 `video/zaoling_showcase_20261230_final.mp4`（35,218,798B / 175.794s / 1920×1080 / SHA-256 `8aa7c6d7ad7b68c25395579a923678ebd13fa72c4e3fb553c7a6d3248ff80094`；2027-01-01 audio v2：30 条 Edge-TTS 旁白 + s05c/s05d/s07b/s07c 匿名化真实交互原声 ~1.21× 累计变调 + 原创 BGM；-14.2 LUFS / -1.3 dBTP）。已对当前终稿重新跑 `vxo.py ingest + loss + export`：**L_VXO=0.0782 / L_top=0.0540 / L_bottom=0.1024 / grade=healthy / gate=PASS / coverage=0.9955 / E1-measured**；`final/zaoling-showcase-vxo-audit-20261228/final.mp4` 与主成片同 SHA，`provenance.json` / `report.md` / `after_loss.json` / `README.md` 已指向当前终稿。说明：VXO 优化 manifest 的 s05 文本仍是 12-30 版（warn 口径），本次是成片技术/结构复测留档，不作为投稿主材料；比赛投稿以终稿视频 + `review_packet.py --strict` 为准。`storyboard.md` / `blueprint.md` 中的旧文本仅作历史留档。下文旧编号、07cb3b40 / 1e047adf / ecaf20c8 / 37.1MB / 175.9s / 175.875s 都是历史口径。
+> **2027-01-01 08:10 复审（当前最新，优先）**：当前终稿是 `video/zaoling_showcase_20261230_final.mp4`（35,313,577B / 175.794s / 1920×1080 / SHA-256 `58fa7665d506e9d49d5bb069e93875ec94f0167cb45499d1ff10fa12d5c98a55`；2027-01-01 audio v2：30 条 Edge-TTS 旁白 + s05c/s05d/s07b/s07c 匿名化真实交互原声 ~1.21× 累计变调 + 原创 BGM；-14.2 LUFS / -1.3 dBTP）。已对当前终稿重新跑 `vxo.py ingest + loss + export`：**L_VXO=0.0782 / L_top=0.0540 / L_bottom=0.1024 / grade=healthy / gate=PASS / coverage=0.9955 / E1-measured**；`final/zaoling-showcase-vxo-audit-20261228/final.mp4` 与主成片同 SHA，`provenance.json` / `report.md` / `after_loss.json` / `README.md` 已指向当前终稿。说明：VXO 优化 manifest 的 s05 文本仍是 12-30 版（warn 口径），本次是成片技术/结构复测留档，不作为投稿主材料；比赛投稿以终稿视频 + `review_packet.py --strict` 为准。`storyboard.md` / `blueprint.md` 中的旧文本仅作历史留档。下文旧编号、07cb3b40 / 1e047adf / ecaf20c8 / 37.1MB / 175.9s / 175.875s 都是历史口径。
 
 > 历史说明（2026-12-30/31，仅存档）：2026-12-31 22:45 复审的 `ecaf20c8…`（175.875s / 35,253,994B）已被 2027-01-01 audio v2 终稿覆盖；更早的 2026-12-30 复测对应 32 拍 hybrid 候选 `07cb3b40…`（37,126,975B / 175.875s），旧 30 拍读数 0.0757 对应 `e27204ab…` / `vxo-loss/1.1`。这些只作历史，不与当前终稿读数混用。
 
@@ -35,7 +35,7 @@
 |---|---|
 | 时长 / 分辨率 / 帧率 | 175.794s / 4218 帧 / 1920×1080 / 24fps |
 | 编码 | h264 + aac 48k stereo |
-| 文件大小 / SHA-256 | 35,218,798 bytes / `8aa7c6d7ad7b68c25395579a923678ebd13fa72c4e3fb553c7a6d3248ff80094` |
+| 文件大小 / SHA-256 | 35,313,577 bytes / `58fa7665d506e9d49d5bb069e93875ec94f0167cb45499d1ff10fa12d5c98a55` |
 | Loudness / True Peak / LRA | -14.2 LUFS / -1.3 dBTP（VXO ingest 报 TP -1.2 dBTP）/ master `loudnorm=I=-14.1:TP=-1.3:LRA=9` |
 | 字幕 | 外挂 SRT 32 条；`captions_burned=false`；`caption_safe_zone=true` |
 | 音频轨 | 30 条 Edge-TTS `zf_xiaoxiao` 旁白/桥接 + s05c/s05d/s07b/s07c 匿名化真实交互原声（累计 ~1.21× 音高/共振峰变调）+ 原创 BGM/ducking；详见 `data/audio_anonymization_audiov2_20270101.json` |

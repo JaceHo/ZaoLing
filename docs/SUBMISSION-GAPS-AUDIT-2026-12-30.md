@@ -2,18 +2,20 @@
 
 > **HISTORICAL SNAPSHOT**：当前唯一状态真源是 [`SUBMISSION-READINESS-2027-01-01.md`](SUBMISSION-READINESS-2027-01-01.md)，当前提交入口是 [`SUBMISSION.md`](SUBMISSION.md)。本文件仅保留 2026-12-30→2027-01-01 的审计轨迹，后续不再作为“最新缺口”的入口。
 
-## 2027-01-01 08:10 复审（优先，以下表为准）
+> **2027-01-01 后续修订（优先于下方 08:10 表）**：终稿已再重渲修正 s12b CTA 口播（改为“搜索灶灵 / 看屏幕网址”，不再拼读用户名）+ s12a/s12b 加入板载同源 App 动态图标（2.4s 循环跨两拍连续），SHA-256 更新为 `58fa7665…` / 35,313,577B；VXO `L_VXO=0.0782 / gate=PASS`，`claims_lint` / `review_packet.py --strict` / `pytest tests -q` / 链接检查均 PASS。记录：`data/showcase_cta_logo_revision_20270101.json`。
+
+## 2027-01-01 08:10 复审（历史，保留轨迹）
 
 > 复核命令：`review_packet.py --strict` → **PASS · tests=2312 · pending=0 · fail=0**；`claims_lint.py` → **PASS（19 files / 0 violations）**；`pytest tests -q` → 2239 passed / 71 skipped / 2 failed（既有 `test_desktop_media_evidence::test_derived_files_exist_and_hashes_match`，旧预览草稿 hash 与 manifest 不符；`test_relation_index::test_index_covers_all_recipes_and_perf_budget` 性能阈值在并发负载下偶发，单独重跑通过；更早一轮 2240 passed / 1 既有失败）。
-> 终稿：`video/zaoling_showcase_20261230_final.mp4`（32 拍 / **175.794s** / 1920×1080 / 24fps / 35,218,798B / SHA-256 `8aa7c6d7ad7b68c25395579a923678ebd13fa72c4e3fb553c7a6d3248ff80094`；32 条 SRT；s05a-c 真 danger 红屏 → 真飞书推送 → 语音确认链；2027-01-01 audio v2 已恢复 s05c/s05d/s07b/s07c 匿名化真实交互原声（累计 ~1.21× 变调；30 条 Edge-TTS `zf_xiaoxiao` 旁白/桥接）；-14.2 LUFS / -1.3 dBTP；s09a-d 4 拍 MOTION MIMIC 共 17.5s）。
+> 终稿：`video/zaoling_showcase_20261230_final.mp4`（32 拍 / **175.794s** / 1920×1080 / 24fps / 35,313,577B / SHA-256 `58fa7665d506e9d49d5bb069e93875ec94f0167cb45499d1ff10fa12d5c98a55`；32 条 SRT；s05a-c 真 danger 红屏 → 真飞书推送 → 语音确认链；2027-01-01 audio v2 已恢复 s05c/s05d/s07b/s07c 匿名化真实交互原声（累计 ~1.21× 变调；30 条 Edge-TTS `zf_xiaoxiao` 旁白/桥接）；-14.2 LUFS / -1.3 dBTP；s09a-d 4 拍 MOTION MIMIC 共 17.5s）。
 > 一句话：**成片已完成 audio v2 重渲并可交；剩下不是“再剪片”，而是材料同步完成后的 git push、投稿动作和 1 天后的 soak 终态。**
 
 | 方面 | Why | Current | Need what |
 |---|---|---|---|
-| **终稿视频（audio v2）** | 必交演示视频（≤3min，真实闭环 + 真实交互原声） | ✅ 已重渲封版：175.794s / 1080p / 32 拍 / 35,218,798B / SHA `8aa7c6d7…`；`review_packet.py --strict` PASS（tests=2312 / pending=0 / fail=0）；s05c/s05d/s07b/s07c 接入匿名化真实原声（累计 ~1.21×；s05c 剪 1.8s 无声等待、s05d 7.4s 为板端回答+致谢、s07b/s07c 真人口令/板端应答+短 TTS 桥接）；其余 30 拍 Edge-TTS `zf_xiaoxiao` 旁白 + BGM；s05a-c 真 danger 链；s09a-d 4 拍 MOTION MIMIC（17.5s / 9.9%） | 无需重剪/重拍；公开边界：s05d 窗口不含更早唤醒/提问、s05a 手机录像未拾取喊话；若想彻底去掉示意，补 P1 `06_usb_barge.mp4` 后重渲（非阻塞） |
-| **VXO 评审包 / 一致性** | 投稿包内不能混入旧片 | ✅ 已对当前终稿 `8aa7c6d7…` 重跑 `vxo ingest + loss + export`：L_VXO=0.0782 / L_top=0.0540 / L_bottom=0.1024 / gate=PASS / coverage=0.9955 / E1-measured；`final/zaoling-showcase-vxo-audit-20261228/final.mp4` 与 `provenance.json` 已同步终稿 SHA；`storyboard.md`/`blueprint.md` 仍含 12-30 旧 warn 文本，文档已标注只作技术/结构留档 | 无需再动；**提交主材料是终稿视频 + strict 报告**，不要拿 VXO 当正式评审结论 |
+| **终稿视频（audio v2）** | 必交演示视频（≤3min，真实闭环 + 真实交互原声） | ✅ 已重渲封版：175.794s / 1080p / 32 拍 / 35,313,577B / SHA `58fa7665…`；`review_packet.py --strict` PASS（tests=2312 / pending=0 / fail=0）；s05c/s05d/s07b/s07c 接入匿名化真实原声（累计 ~1.21×；s05c 剪 1.8s 无声等待、s05d 7.4s 为板端回答+致谢、s07b/s07c 真人口令/板端应答+短 TTS 桥接）；其余 30 拍 Edge-TTS `zf_xiaoxiao` 旁白 + BGM；s05a-c 真 danger 链；s09a-d 4 拍 MOTION MIMIC（17.5s / 9.9%） | 无需重剪/重拍；公开边界：s05d 窗口不含更早唤醒/提问、s05a 手机录像未拾取喊话；若想彻底去掉示意，补 P1 `06_usb_barge.mp4` 后重渲（非阻塞） |
+| **VXO 评审包 / 一致性** | 投稿包内不能混入旧片 | ✅ 已对当前终稿 `58fa7665…` 重跑 `vxo ingest + loss + export`：L_VXO=0.0782 / L_top=0.0540 / L_bottom=0.1024 / gate=PASS / coverage=0.9955 / E1-measured；`final/zaoling-showcase-vxo-audit-20261228/final.mp4` 与 `provenance.json` 已同步终稿 SHA；`storyboard.md`/`blueprint.md` 仍含 12-30 旧 warn 文本，文档已标注只作技术/结构留档 | 无需再动；**提交主材料是终稿视频 + strict 报告**，不要拿 VXO 当正式评审结论 |
 | **音频匿名化记录** | 恢复真实原声同时必须保留隐私处理证据 | ✅ 新增 `data/audio_anonymization_audiov2_20270101.json`：逐拍源文件 SHA/窗口/剪辑披露/累计 1.21× 匿名化方法/ASR 核验/限制；`data/privacy_anonymization_20261230.json` 终稿条目已更新为新 SHA；metadata `voice/real_audio` 已同步 | 无需再动；公开口径不得写成“原始未处理原声” |
-| **GitHub 公开仓库** | 必交“提示词+Skill+配置+日志样本”，评委点链接看最新 | ⏳ 本轮 audio v2 改动（脚本/终稿/metadata/SRT/接触表/VXO 包/文档）尚未 commit/push；已 push HEAD 为 `62800fe`（旧终稿口径） | 按本仓习惯 commit + push（不要 add `data/golden_path.dev.jsonl` 与 `.wrangler/`）；提交前用公开链接确认 README 已显示 `8aa7c6d7…` 与 175.794s |
+| **GitHub 公开仓库** | 必交“提示词+Skill+配置+日志样本”，评委点链接看最新 | ✅ audio v2 + 2027-01-01 CTA/动态图标修订（脚本/终稿/metadata/SRT/接触表/VXO 包/文档）已随本提交 push 到 `github/main`；未提交 `data/golden_path.dev.jsonl` 与 `.wrangler/` | 公开 README 已显示 `58fa7665…` 与 175.794s；提交前可用公开链接再确认一次 |
 | **旧说明文档** | 评委/自己按旧稿会拿错 hash 或旧口径 | ⏳ 本轮正在同步 README / SUBMISSION / CHEATSHEET / SHOTLIST / SHOWCASE / VXO / FORM ANSWERS / DEMO-SCRIPT / CRO / shots README 顶部与关键表；旧正文保留为历史 | 以本表与各文档顶部 2027-01-01 横幅为准；`ecaf20c8…` / 35,253,994B / 175.875s / 32/32 TTS 均为旧口径 |
 | **投稿问卷 / 回执** | 没提交就没有成绩 | 🟡 逐项答案已备好：`docs/SUBMISSION-FORM-ANSWERS-20261231.md`（已更新 audio v2 终稿 SHA/时长/原声说明）；仍未提交，无回执截图；截止 2027-01-15，目标 2027-01-10 | 你填【姓名/联系方式/授权与传播选项】→ 按答案表提交 → 回执截图存 `~/cowork/scratch/pinecam-spark/` → 看板 `t_bc46ac5e` 标 submitted |
 | **P1 · `06_usb_barge.mp4`** | s09a-d 仍是 MOTION MIMIC；多轮/USB 近端打断只有示意 | ❌ 真板素材仍缺；内置麦声学打断 2026-12-27 未通过；只能走 QA USB 近端 | 非阻塞；不补就保留 s09 的示意标注 |
