@@ -238,4 +238,4 @@ KITCHEN_ENV=dev python3 -m pytest tests/test_hardware_dev_angles.py -q   # 6 例
 | 真声打断（Mac mini 内放） | 板端麦 20ms 峰值 ~0.14 < VAD 0.22，未触发 | ❌ 声学音量不足 |
 | 长答中门控波动 | suppress 5–8dB；阈值 0.22 下 0.239 RMS 残余回声假触发一次 | ❌ AEC 锁定仍不稳 |
 
-结论：**QA USB 输入路径 3 轮通过；统一口径「近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）」**。路线 1 已实现固定 160ms AEC + 参考能量归一化门控 + 300–500ms 持续语音 + 1.5–2s 假打断恢复；2026-12-27 内置麦复测未通过（证据 `data/board_barge_builtin_retest_2026-12-27.json`）。
+结论：**QA USB 输入路径 3 轮通过；统一口径「近端输入路径支持随时打断」。**

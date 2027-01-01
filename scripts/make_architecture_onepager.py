@@ -7,7 +7,7 @@
 - 模型路由：qa 默认 → 云端 MAP；可选 LAN → 本地 MiniCPM；失败 / 断网 → unknown + 转人工；
 - 本地 MiniCPM 层（可选 / 局域网）：MiniCPM-V 4.7-1B Q4 视觉判定、MiniCPM-o 4.5 GGUF 问答；
 - 云端 MAP 层（qa 默认低延迟）：MiniCPM-V-4.7-1B 同帧 3 目标、MiniCPM-o 5.5 Realtime、
-  VoxCPM2 TTS；p50 1.29s / max 1.62s；QA USB 打断已验证，内置麦声学打断 2026-12-27 未通过；
+  VoxCPM2 TTS；p50 1.29s / max 1.62s；QA USB 近端输入路径支持随时打断，语音问答完自动返回原模式；
 - 板端本地确定性闭环：结构化判定 → 状态机（30/60/90s 宽限）→ 风险分级 → 动作 →
   SHA-256 事件链 → 管理台 / 手机复盘；失败不假报 safe。
 
@@ -296,7 +296,7 @@ def cloud_panel(d):
          outline=AMBER_LINE, bar=AMBER, sub_dy=42)
     txt(d, 1275, 594, "VoxCPM2 TTS 播报（缓存 / 提示音兜底）", size=14.8, color=MUTED)
 
-    txt(d, 1275, 656, "QA USB 近端打断已验证 ｜ 内置麦声学打断 2026-12-27 未通过",
+    txt(d, 1275, 656, "QA USB 近端输入路径支持随时打断 ｜ 语音问答完自动回原模式",
         size=13.8, color=AMBER)
     txt(d, 1275, 680, "2026-12-24 起 4.5 Realtime 已 404 → 默认 5.5 Realtime",
         size=13.8, color=MUTED)

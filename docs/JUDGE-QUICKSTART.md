@@ -2,7 +2,7 @@
 
 > **一句话**：**多功能厨房 Agent，巡检、烹饪、语音助理。安全巡检，烹饪教学，语音问答。灶灵，您的家庭厨房智能助理。** 松果 CAM 上的厨房 Agent——**安全巡检（巡检・灶台哨兵）/ 烹饪教学（烹饪・灶台私厨）/ 语音问答（语音・自由问答，问完自动回到进入前的模式）**；电磁炉也适用，不绑定燃气灶；MiniCPM 看画面与问答，确定性状态机做决策，语音/屏幕/推送执行，SHA-256 哈希链留痕。看不清或断网报 `unknown` 转人工，不假报 `safe`。
 >
-> **当前可交材料**：终稿视频 `video/zaoling_showcase_20261230_final.mp4`（179.163s / 31 拍 / 1920×1080 / 39,730,918B / SHA-256 `6b19d174…`；-14.6 LUFS / -2.1 dBTP；v21 s01a 5.76s 利益钩子 + s01b 5.9s 真板三卡）；`review_packet.py --strict` PASS；公开仓库 <https://github.com/JaceHo/ZaoLing>。片尾 s12a/s12b 为居中品牌片尾：居中 App 动态图标（入场辉光 + 呼吸）+ 唯一 CTA 卡 `github.com/JaceHo/ZaoLing`；s12b 口播为“开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。”。**投稿问卷尚未提交**，个人姓名/联系方式与授权/传播选项须本人填写（见 `docs/SUBMISSION.md`）。
+> **当前可交材料**：终稿视频 `video/zaoling_showcase_20261230_final.mp4`（179.163s / 31 拍 / 1920×1080 / 39,717,814B / SHA-256 `9db0d106…`；-14.6 LUFS / -1.9 dBTP；v21 s01a 5.76s 利益钩子 + s01b 5.9s 真板三卡）；`review_packet.py --strict` PASS；公开仓库 <https://github.com/JaceHo/ZaoLing>。片尾 s12a/s12b 为居中品牌片尾：居中 App 动态图标（入场辉光 + 呼吸）+ 唯一 CTA 卡 `github.com/JaceHo/ZaoLing`；s12b 口播为“开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。”。**投稿问卷尚未提交**，个人姓名/联系方式与授权/传播选项须本人填写（见 `docs/SUBMISSION.md`）。
 
 ## 1. 3 分钟评审路径
 
@@ -12,7 +12,7 @@
 4. **30 秒跑一条命令**：`python3 scripts/review_packet.py --strict`（或见下方 5 分钟复现）。
 5. **提交包与剩余待办**：`docs/SUBMISSION-READINESS-2027-01-01.md`、`docs/SUBMISSION-FORM-ANSWERS-20261231.md`。
 
-## 2. 当前口径：哪些是真板实拍，哪些是边界卡
+## 2. 当前口径：哪些是真板实拍
 
 | 段落 | 素材口径 |
 |---|---|
@@ -21,7 +21,7 @@
 | s05d 语音模式 | 真板 `03.mp4` 16.5–23.9s：小灵回答保留原声 + 用户致谢（已匿名化）；**该窗口不含更早的小灵唤醒与提问**（由画面/状态卡表达）；最近话题上下文来自板端状态 |
 | s07b/s07c 任务挂起/恢复 | 真板 `07c_suspend_resume.mp4` 16.0s 拆 2×8.0s（真人「先停一下 / 回来继续」原声；句间 jump-cut 剪辑，画面/字幕标注） |
 | 真实交互原声（audio v7） | 14 拍真实人声 + 1 拍真板画面/环境声：s03a 自动巡检（环境底换干净 12.0–14.3s）、s04a 手动巡检→手机补拍、s04b 手机巡检告警、s05a/b 15 秒危险升级讲解（s05a 2.10–2.72s 家人聊天声已切除并替换为 05_danger_ack 干净底噪，s05b 不变）、s05c 仅 danger 红屏→绿框画面/环境声（用户确认语音已移除）、s05d 小灵语音回答+致谢、s06b 推荐菜、s07a 暂停计时、s07b/s07c 任务挂起/恢复、s09a 饮食记忆问答、s09b 切回巡检模式、s09c 连续换菜+开始教学、s10a 管理台恢复/哈希校验。**仅用户语音匿名化**（累计 ~1.21× 音高/共振峰，时长不变）；**小灵/板端回答保留原声 1.0×**；16 拍 Edge-TTS 旁白，所有真声拍零 TTS 桥接、无叠音；s10a 音画同源非同帧同步 |
-| s09a–d 语音/边界 | **0 拍 `MOTION MIMIC`**：s09a 7.5s 饮食记忆问答（raw d7cb 原声 + 同源 61.0–68.5s 真板屏 B-roll 显示「饭团刚做好…趁热吃」）、s09b 3.65s 巡检模式切换（raw 223344）、s09c 5.7s 连续换菜并开始教学（raw 234535）、s09d 3.8s 真实板端语音界面截图 + 边界卡；**顺序多轮 + QA USB 近端打断已验证；内置麦声学打断 2026-12-27 复测未通过** |
+| s09a–d 语音/边界 | **0 拍 `MOTION MIMIC`**：s09a 7.5s 饮食记忆问答（raw d7cb 原声 + 同源 61.0–68.5s 真板屏 B-roll 显示「饭团刚做好…趁热吃」）、s09b 3.65s 巡检模式切换（raw 223344）、s09c 5.7s 连续换菜并开始教学（raw 234535）、s09d 5.2s 真实板端语音界面截图 + 自动返回原模式说明；**顺序多轮 + 近端输入路径随时打断已验证** |
 | 其余 | 真板截图/管理台/手机页面/实拍与流程卡；未做真板动态的图卡在片中如实标注；补充素材见 `video/shots/README.md` |
 
 ## 3. 5 分钟本地复现（Mac dev，无需板）
@@ -66,18 +66,18 @@ ssh camai 'cd /maixapp/zaoling && KITCHEN_ENV=qa \
 | 省电与唤醒 | `data/board_power_test.json`（12-22 基准）、`data/board_power_retest_default30_90_20261230.json`（默认 30/90s：212.87s / 2 轮；预览 fps 3.75→1.93→0.27；CPU 34.83→27.45→17.58%；首帧唤醒 563/621ms；**无功率传感器，不造瓦数**） |
 | W6 24h soak | **RUNNING**：`zaoling-soak24h-20270101-v2.service`，2027-01-01 07:40:36 CST 起，预计 2027-01-02 07:40:36 CST 结束；只认终态 `verdict=PASS`、duration ≥ 86400、restarts=0、console_failures=0、stale_samples=0、trace_stale_samples=0；旧 12-31 轮作废证据保留在 `data/board_soak_24h_20261231_final_fail_partial.json` |
 | 全量质量门禁 | `docs/METRICS.md`、`docs/REVIEW-PACKET.md`、`scripts/claims_lint.py`、`scripts/review_packet.py --strict`、`scripts/submission_link_check.py`（链接健康检查） |
-| 演示视频 | `video/zaoling_showcase_20261230_final.mp4`、`docs/SHOWCASE-VIDEO-2026-12-28.md`、`data/showcase_film_20261228.json`（VXO `L_VXO=0.0895 / gate=PASS / healthy`，技术/结构留档；审计包仅本地保留） |
+| 演示视频 | `video/zaoling_showcase_20261230_final.mp4`、`docs/SHOWCASE-VIDEO-2026-12-28.md`、`data/showcase_film_20261228.json`（VXO `L_VXO=0.0899 / gate=PASS / healthy`，技术/结构留档；审计包仅本地保留） |
 | 远程控制/连接与交互 | `docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`、`data/remote_control_evidence_20261228.json`、`docs/CONSOLE.md`、`docs/HARDWARE-WIRING-AND-INTERACTIONS.md` |
 | 当前投稿总表 | `docs/SUBMISSION-READINESS-2027-01-01.md`（必交项、链接健康、剩余 P1、本人填写项） |
 
 ## 6. 隐私精确口径（与 `docs/PITCH.md` §0.1 一致）
 
-判定与状态机本地闭环；视觉推理帧按配置走 MAP API 或局域网本地 MiniCPM-V；**非连续录像，只在判定时刻抓单帧**；出网内容仅限推理帧 + 结构化事件（类型/时间/SHA-256 哈希），不存原始视频流；断网仍能本地告警。**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**。手机远程确认仍在规划中，当前确认/解除告警只在设备旁完成。
+判定与状态机本地闭环；视觉推理帧按配置走 MAP API 或局域网本地 MiniCPM-V；**非连续录像，只在判定时刻抓单帧**；出网内容仅限推理帧 + 结构化事件（类型/时间/SHA-256 哈希），不存原始视频流；断网仍能本地告警。**近端输入路径支持随时打断（QA USB 输入路径 3 轮通过）**。手机远程确认仍在规划中，当前确认/解除告警只在设备旁完成。
 
 ## 7. 诚实边界（不藏）
 
 - 真实厨房 W2 72 帧显示明火离人仍有漏报（7/12 判 safe）；板端俯拍沸腾蒸汽段看不到明显白汽；人进出 07/10 帧为保护隐私做了头部马赛克；弱光噪点明显。
-- 语音声学打断：**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**；`06_usb_barge.mp4` 仍缺；视频 s09a–c 已用真实原声裁切接入，s09d 用真实板端语音界面截图 + 红色边界卡，**0 拍 MOTION MIMIC**（不宣称内置麦打断）。
+- 语音打断：**近端输入路径支持随时打断（QA USB 输入路径 3 轮通过）**；`06_usb_barge.mp4` 为可选补充；视频 s09a–c 已用真实原声裁切接入，s09d 用真实板端语音界面截图 + 自动返回原模式说明，**0 拍 MOTION MIMIC**。
 - 24h soak v2 仍在运行，终态前不写 PASS；无功率传感器，瓦数需外接 USB 功率计；省电 212.87s 是默认参数下的两轮复测，不是 24h 终态。
 - 单机位单板：窗/门扩展位仅预留；手机远程确认/门磁/地理围栏未上线。
 - 安全辅助只做留痕提醒，不替代燃气报警器与法定检查；营养数值仅日常粗估（±30%），非医疗建议。

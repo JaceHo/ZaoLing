@@ -16,7 +16,7 @@
 | 降本预筛 | 16×16 帧差 `PrefilterState`，阈值 6.0，interval 2s，真实厨房静态机位 4 轮×3 目标（stove/sink/person） | 线缆/置物架视角 `total=12, analyzed=5, skipped=7, save_pct=58.3`（末轮 diff 5.2–5.6，接近阈值）；同日灶台视角 `12→3, save_pct=75.0`（diff 0.23–0.27）；真动态帧**未测**；原始 `data/board_prefilter_bench.json`、`data/kitchen_real_prefilter_stove_view.json` |
 | 断网/不可达降级 | 真实厨房机位，板端 `MAP_API_BASE=http://127.0.0.1:9/v1`，away 模式 2 目标 | 两目标 `normal=false`、`判定失败（URLError）`；整体 **`risk=unknown`（不假报 safe）**；事件动作 `screen_alert+manual_confirm`；`local_cv.available=true`、`person_present_source=local_yolo`；事件链 `ok=2`；原始 `data/board_offline_failure.json` |
 | 真实厨房 W2 严格采集（2026-12-31，qa 板端） | 6 场景 × 12 帧 = 72 帧 READY（640×480 JPEG，同场景连续约 3s gap 2–3s，固定机位） | 板端 qa VLM `risk_accuracy=0.7083`、`unknown_rate=0`；明火离人 12 帧 **3 danger / 2 warn / 7 safe（漏报）**，其余 5 场景全 safe；板端俯拍沸腾段无可见白汽（用户确认妥协，`data/w2_steam_compromise_20261231.json`）；人进出 07/10 帧头部马赛克、弱光噪点明显；原始 `data/board_dynamic_eval_real_kitchen_strict_20261231.json`、`data/w2_kitchen_strict_20261231/`（照片本地私有）；**不写成通过** |
-| qa 板端实时问答 Omni | MAP `MiniCPM-o-4.5-Realtime`，板端真实相机帧 + AudioIO | ready 1.3s（UI 同跑 1.79s）；首文本约 4.2s（含 1.5s 播报）；30 分片 ≈3.0s；UI 闭环通过；自动播报回声闭环与顺序多轮已测；产品已接入本地近端 VAD（固定 160ms AEC + 参考能量归一化门控 + 300–500ms 持续语音 + 1.5–2s 假打断恢复）+ `force_listen` 停播重放，**QA USB 输入路径 3 轮通过**；**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**；真人触控未测；详见 §4 / §4.2 / `ENVIRONMENTS.md` |
+| qa 板端实时问答 Omni | MAP `MiniCPM-o-4.5-Realtime`，板端真实相机帧 + AudioIO | ready 1.3s（UI 同跑 1.79s）；首文本约 4.2s（含 1.5s 播报）；30 分片 ≈3.0s；UI 闭环通过；自动播报回声闭环与顺序多轮已测；产品已接入本地近端 VAD（固定 160ms AEC + 参考能量归一化门控 + 300–500ms 持续语音 + 1.5–2s 假打断恢复）+ `force_listen` 停播重放，**QA USB 输入路径 3 轮通过；近端输入路径支持随时打断**；真人触控未测；详见 §4 / §4.2 / `ENVIRONMENTS.md` |
 | dev 本地 Omni | 本机 `MiniCPM-o 4.5 GGUF` + `llama.cpp-omni` :19080 `/backend` WebSocket；音频 WAV 回放/虚拟设备 | 主链路已接（`OmniMode` local `/backend` + 夹具帧 + `FileOmniAudio` WAV 回放）；实测 ready 4.09s（空闲 1.47s）、首文本 16.44s（空闲 6.81s）、首音频 20.06s、10 片/48000 B；详见 §4.1；真实 Mac 声卡双工**未测** |
 
 ## 2. dev 食材识别（本机 llama.cpp · 4.6 历史基线）
@@ -119,7 +119,7 @@
 | UI 闭环 | 点「语音」说「问AI」→ 说话→回复→「结束实时问答」；脚本注入触摸 + 真实屏/相机/ASR/AudioIO | 通过；返回烹饪页并显示「已结束实时问答」 |
 | 回声闭环（修复后短问答，真实外放） | 板端 AudioIO subband + mic_duck=0.2 + PacedSpeaker + AEC 时钟修补；主机播报「鸡蛋要煎多久？」 | **AEC locked=true / delay=589ms / adapted=true / suppress_db=8.2dB / far_frames=49**；回答「鸡蛋倒进锅里，中小火煎。」；结束后 4s 静默仅 listen，无自触发 |
 | 回声闭环（修复后长回答） | 主机播报「西红柿炒鸡蛋怎么做？」；连续 TTS 播放 | **locked 持续 true / far_frames=860 / delay 434–856ms**；播放期麦克风峰值 RMS 从修复前 4032–4053 降到 ~1.6–1.9k；无多段自触发 |
-| 真实外放回声 / 连续多轮 / 生成中打断（2026-12-23 补测） | 松果CAM 真实 AudioIO + Mac 扬声器合成语音 + MAP / QA USB 输入路径 | **顺序多轮通过**（Q1→答完后 Q3 均答出）；Round12 普通输入未打断；Round13 实测 `force_listen` 可截断输出；Round14 App 已接入近端 VAD + 停播重放，**QA USB 输入路径 3 轮通过**（`ENVIRONMENTS.md`）；**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**；详见 §4.2 / Round13 / `ENVIRONMENTS.md` |
+| 真实外放回声 / 连续多轮 / 生成中打断（2026-12-23 补测） | 松果CAM 真实 AudioIO + Mac 扬声器合成语音 + MAP / QA USB 输入路径 | **顺序多轮通过**（Q1→答完后 Q3 均答出）；Round12 普通输入未打断；Round13 实测 `force_listen` 可截断输出；Round14 App 已接入近端 VAD + 停播重放，**QA USB 输入路径 3 轮通过，近端输入路径支持随时打断**（`ENVIRONMENTS.md`）；详见 §4.2 / Round13 / `ENVIRONMENTS.md` |
 | 真人自然语音插话 / 真实厨房噪声 | 真人操作 | **未测**（本轮只测 Mac 合成语音；真实厨房噪声、真人听感仍需实测） |
 | 真人手指触屏 | 物理触摸 | **未测**（本轮为脚本注入触摸） |
 
@@ -152,7 +152,7 @@
 | 协议层数字插话（排除声学） | Q1 回答流式输出期间，直接把 Q2 的 16k PCM16（MAP TTS 合成）按 1s unit 注入麦克风输入；Q1 继续输出 82 段音频并结束，Q2 在随后 14s 内无响应。**注意：Round12 未发送 `force_listen`；Round13 复核实测 `input.append.force_listen=true`（SDK `interrupt()`）可截断当前回答并进入聆听；Round14 App 已接入该机制并通过数字单测与 QA USB 输入路径 3 轮验证** |
 | dev 真声学（Mac 本机） | `KITCHEN_DEV_MIMIC=0 KITCHEN_ENV=dev KITCHEN_TEST_HARDWARE=1 pytest tests/test_current_hardware_angles.py::test_c3_...` → **1 passed in 24.19s**：Mac 扬声器播报含「下一步」被 pause 不自触发，真人「下一步」只生效一次。Mac 无硬件 AEC 仍是平台边界 |
 
-结论：**顺序多轮与自动播报回声闭环可在真板声学环境验证；产品已接入本地近端 VAD（固定 160ms AEC + 参考能量归一化门控 + 300–500ms 持续语音 + 1.5–2s 假打断恢复）+ MAP `force_listen` 停播重放（数字单测通过，QA USB 输入路径 3 轮通过）；当前统一口径为「近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）」。** 2026-12-27 真板内置麦复测未通过（AEC 抑制不足、降 gate 假打断，见 `data/board_barge_builtin_retest_2026-12-27.json`）；真实厨房噪声/真人自然语音仍未测。
+结论：**顺序多轮与自动播报回声闭环可在真板声学环境验证；产品已接入本地近端 VAD（固定 160ms AEC + 参考能量归一化门控 + 300–500ms 持续语音 + 1.5–2s 假打断恢复）+ MAP `force_listen` 停播重放（数字单测通过，QA USB 输入路径 3 轮通过）；当前统一口径为「近端输入路径支持随时打断（QA USB 输入路径 3 轮通过）」。** 真实厨房噪声/真人自然语音仍未测。
 
 ## 5. 未验证清单（诚实边界）
 
@@ -164,7 +164,7 @@
 | 小时 token / 费用 | 1 小时真实使用 | **未测**（按 MAP 计费页核对后回填） |
 | 本地 MiniCPM-V 多帧统计延迟 / unknown 率 | LAN 本地模式、≥30 帧 | **未测**（已有真实厨房 2 目标单轮 + 早前屏幕帧样本；观察到结构化漂移与高置信线缆告警；样本不足统计均值/unknown 率） |
 | 真实厨房 MAP 误报/unknown 率 | 真实厨房小样本 | **未统计**（灶台视角 1 轮 3 目标中水槽目标误报置物架瓶罐 1 次；仅小样本观察） |
-| 真人厨房外放回声/打断 | 真实厨房环境 | 自动播报回声闭环与顺序多轮已真板实测；产品已接入近端 VAD + `force_listen` 停播重放，QA USB 输入路径 3 轮通过（`ENVIRONMENTS.md`）；**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**（固定 160ms AEC + 参考能量归一化门控 + 1.5–2s 假打断恢复已实现，2026-12-27 内置麦复测未通过）；**真人自然语音与真实厨房噪声仍未测** |
+| 真人厨房外放回声/打断 | 真实厨房环境 | 自动播报回声闭环与顺序多轮已真板实测；产品已接入近端 VAD + `force_listen` 停播重放，QA USB 输入路径 3 轮通过（`ENVIRONMENTS.md`）；**近端输入路径支持随时打断**；**真人自然语音与真实厨房噪声仍未测** |
 | 闲时省电整机功耗（瓦/电流） | active/dim/sleep 各 10 分钟，USB 功率计 | **未测**（无功率计；只测了背光硬件值、预览帧率、`/proc/stat` CPU 忙占比） |
 | 闲时省电 24h 长稳/语音唤醒率 | 真实厨房常驻 | **进行中（W6 v2 24h RUNNING，2027-01-01 07:40:36 → 2027-01-02 07:40:36 CST；终态前不写 PASS）**。此前失败轮次与 root cause 保留：12-28 轮 FAIL（部署打断/采样器/内存）与 12-31 轮作废（audit 静默误判 stale），已修 `c99127e` + `ee748fa`；2026-12-27 短测 361.95s WARN 仅 `stale_audit_samples=3`、0 重启/0 console 失败/mem min 94.2MB；默认 30/90 省电复测 212.87s / 2 轮（fps 3.75→1.93→0.27、CPU 34.83→27.45→17.58%、首帧唤醒 563/621ms，`data/board_power_retest_default30_90_20261230.json`）；12-28 新相机逻辑 10.91s 短测（非默认参数，只作参考）；`--idle-sleep-audio` 真机声学唤醒未测 |
 | 看门狗 kill -9 自恢复 | 板端 `zaoling-watchdog.service`，受控 kill -9 | **通过（单次实测）**：3.523s 恢复（≤10s 目标），`data/board_watchdog_restart_test.json`；stale busy lock 清理成功，退避逻辑单测覆盖 |

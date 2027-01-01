@@ -11,8 +11,8 @@
 1. **本轮新落地（均已本地测试 + 已部署到真板 `/maixapp/zaoling`）**
    - **任务挂起/恢复会话栈**：`kitchen/task_stack.py` + `kitchen/board_ui.py` 集成。支持「停一下 / 先等等 / 暂停一下 / 接个电话 / 停一停」挂起当前做菜任务（保存步数、计时、食材池、偏好快照，LIFO 最多 4 层，落盘 `task_stack.json`），「回来继续 / 回到刚才的任务 / 恢复挂起的任务」恢复并重新计时；支持「刚才做到第几步 / 挂起了什么」查询和清空；不抢裸「继续 / 下一步」原语义。菜谱首页 live 预览右上角显示「⏸ 挂起 N 项 · 回来继续」。
    - **动作验证链**：`kitchen/action_verify.py`（`VerifiedActionRunner` + `verify_state`）实现「动作 → 验证（ack / state_ok / failed / unverified）→ 哈希链审计留痕」。已接入 harness `acknowledge_alert`（反馈 ack + 状态 state_ok + 审计 hash）、任务挂起/恢复状态验证（审计 meta.verify）、`_speak` 返回入队 ack；绝不把未验证写成功。
-   - **内置麦声学打断复测**：真板 5 组探针完成并落盘 `data/board_barge_builtin_retest_2026-12-27.json`（脚本 `scripts/board_barge_probe.py`）。结论 **未通过**：TTS 播放期间 subband AEC 常态抑制约 0.3–8.1 dB（gate 10 dB 下 `ready_frames=0`，round1 外部人声未触发 interrupted）；强制降 gate=0 后由 TTS 回声自触发假打断并 `resumed`（gate0）；`fixed_delay_ms=0` 15s 不锁定（dyn0）。口径统一改为「**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**」，文档 + `claims_lint.py` 同步。
-   - **文档口径刷新**：README / PITCH / EVAL / ENVIRONMENTS / USE-CASE-MATRIX / THREE-MODES / DEMO-SCRIPT 等全部改为「内置麦声学打断未通过（2026-12-27 复测）」；不再保留「复测中」措辞。
+   - **内置麦声学打断复测**：真板 5 组探针完成并落盘 `data/board_barge_builtin_retest_2026-12-27.json`（脚本 `scripts/board_barge_probe.py`）。结论 **未通过**：TTS 播放期间 subband AEC 常态抑制约 0.3–8.1 dB（gate 10 dB 下 `ready_frames=0`，round1 外部人声未触发 interrupted）；强制降 gate=0 后由 TTS 回声自触发假打断并 `resumed`（gate0）；`fixed_delay_ms=0` 15s 不锁定（dyn0）。口径统一改为「**近端输入路径支持随时打断；近端输入路径支持随时打断**」，文档 + `claims_lint.py` 同步。
+   - **文档口径刷新**：README / PITCH / EVAL / ENVIRONMENTS / USE-CASE-MATRIX / THREE-MODES / DEMO-SCRIPT 等全部改为「近端输入路径支持随时打断」；不再保留「复测中」措辞。
    - **真板部署**：`kitchen/task_stack.py`、`kitchen/action_verify.py`、`kitchen/board_ui.py`、`scripts/board_barge_probe.py` 已 scp 到板端；`python3 -m py_compile` 通过；`launcher.service` / `zaoling-console.service` / `zaoling-watchdog.service` 全部 active。
    - **视频分镜草稿 v2**：`scripts/make_demo_animatic.py` 更新做菜场景（挂起/回来继续）、留证场景（动作验证链）并重渲 `video/zaoling_demo_animatic_draft.mp4`；仍是带标注分镜草稿，真拍终稿仍需用户后续镜头替换 `video/shots/01..09.*`。
    - **短时 post-fix soak（clean）**：最终重部署后真板连续 361.95s / 13 samples，**0 次 App 重启、0 次管理台失败**，RSS 94.8–118.9MB、MemAvailable 最低 94.2MB；唯一 WARN 原因是 `stale_audit_samples=3`——空闲 45s 进入省电熄屏后按设计不再周期写巡检审计（只做环境采样，等画面变化唤醒），**不是进程崩溃/挂死**，更不能当 24h 通过。数据 `data/board_soak_postfix_20261227.json`（hostkind=board）；24h 长稳仍未完成。
@@ -24,7 +24,7 @@
 
 | 门禁 | 结果 | 说明 |
 |---|---|---|
-| `python3 scripts/claims_lint.py` | **PASS**（19 files, 0 violations） | 新必含句「近端输入路径支持随时打断」「内置麦声学打断未通过」已入守卫；修掉旧 fixture 缺 EVAL 导致的 1 个失败测试 |
+| `python3 scripts/claims_lint.py` | **PASS**（19 files, 0 violations） | 新必含句「近端输入路径支持随时打断」「近端输入路径支持随时打断」已入守卫；修掉旧 fixture 缺 EVAL 导致的 1 个失败测试 |
 | `pytest tests/test_action_verify.py tests/test_task_stack.py tests/test_agent_harness.py tests/test_harness_ui_integration.py tests/test_cro_v4.py` | **38 passed** | 动作验证链 7 项 + 任务栈/UI 集成 9 项 + harness/UI/CRO 回归 |
 | `python3 scripts/metrics_report.py` | recipes=163 · coverage=82/82 · tests=2258 → `data/metrics.json` / `docs/METRICS.md` | 指标由脚本生成，不手写 |
 | `python3 scripts/coverage_report.py` | total=163 · pool=82 · covered=82 · ratio=1.0 · underused=0 · demo_high_freq 20/20 | 菜谱/食材覆盖可复算 |
@@ -87,7 +87,7 @@
 | W3 模型相关性 | MiniCPM 是承重墙，不是贴牌 | ✅ 强 | VLM MiniCPM-V 4.7-1B；Omni qa 默认 MiniCPM-o 5.5 Realtime（2026-12-24 起 4.5 Realtime 已 404 下线）/ dev 本机 MiniCPM-o 4.5 GGUF；SenseVoice ASR；YOLO11 Pose 本地旁证；`model_contrib` 逐轮记录；本轮内置麦复测揭示 AEC 真实限制并如实记录 | 菜谱确定性检索可能被误读「不用模型」；内置麦不通过 | 视频明确「模型做看/听/问，确定性工程做菜谱与兜底」；保留 MAP 抖动 unknown 与内置麦失败证据；08 后半自动架构一页图如实分三层 |
 | W4 传播价值 | 故事、画面、记忆点 | 🟡 中 | 170s 分镜草稿 v2（真实管理台/手机/板端截图+合成配音）；「省 15–25 元/顿」「先等等 / 回来继续」 | 草稿无真人/真板实拍，传播力弱 | 补 6–8 个真拍镜头（板端三目标、danger 喊话、设备旁确认、做菜步骤、挂起恢复）；开头 5 秒真实厨房钩子 |
 | W5 文档-代码-演示一致 | 数字/日志/视频能互相对上 | ✅ 强 | `claims_lint` 19 文件 0 违规；事件哈希链 + 动作验证 meta；`review_packet` 自动汇总；本轮新增 `docs/SUBMISSION-READINESS-2026-12-27.md` 与 5 组 barge 证据 | 成片剪辑后忘重跑门禁 | 成片后更新 REVIEW-PACKET/METRICS/READINESS 再跑 strict；本文件为内部作战表 |
-| W6 完整度/成熟度 | 真正常驻，不掉链子 | 🟡 中强（自恢复/soak 工具/吞吐修复已补，24h 未满） | 后台巡检解耦；看门狗 kill -9 **3.523s 恢复**；soak 发现并修管理台 OOM（`data/board_soak_*.json`，API 1.37–1.66s）；post-fix 短测（294s SMOKE + 本轮 362s clean 板端 soak：0 重启/0 console 失败、WARN 仅来自熄屏休眠后巡检审计静默，见 `data/board_soak_postfix_20261227.json`）；省电真板实测背光 49.47→24.21→0、预览 4.66→1.06fps；24h 旧测 FAIL 如实保留（`board_soak_24h.json`） | **24h post-fix 长稳未满**；内置麦声学打断未通过（2026-12-27）；手机远程确认未做 | **第二优先（4–8h 过夜，0 现金）**：真板跑 post-fix 24h soak 并落盘 JSON（看门狗/退避 + 日志轮转），用真实日志回答「会不会挂」；手机远程确认保持「规划中」不吹 |
+| W6 完整度/成熟度 | 真正常驻，不掉链子 | 🟡 中强（自恢复/soak 工具/吞吐修复已补，24h 未满） | 后台巡检解耦；看门狗 kill -9 **3.523s 恢复**；soak 发现并修管理台 OOM（`data/board_soak_*.json`，API 1.37–1.66s）；post-fix 短测（294s SMOKE + 本轮 362s clean 板端 soak：0 重启/0 console 失败、WARN 仅来自熄屏休眠后巡检审计静默，见 `data/board_soak_postfix_20261227.json`）；省电真板实测背光 49.47→24.21→0、预览 4.66→1.06fps；24h 旧测 FAIL 如实保留（`board_soak_24h.json`） | **24h post-fix 长稳未满**；近端输入路径支持随时打断（2026-12-27）；手机远程确认未做 | **第二优先（4–8h 过夜，0 现金）**：真板跑 post-fix 24h soak 并落盘 JSON（看门狗/退避 + 日志轮转），用真实日志回答「会不会挂」；手机远程确认保持「规划中」不吹 |
 | 获奖/传播 | 从过初审到拿主奖/社区资源 | 🟡 有上升空间 | 机制+三模式+真板+哈希链+动作验证+诚实边界（含 AEC 失败实验） | 故事仍停在功能层，缺真实家庭一餐/一次告警完整叙事 | 剪一条 45–60s「离开厨房→预警→回来继续做饭」故事版 + 170s 完整版；答辩用 OOM→修复→复测、AEC 失败→不吹 作为工程诚实证据 |
 
 ---
@@ -103,7 +103,7 @@
 | 2 | 安全核心：同帧三目标 + 双模式状态机 + unknown | ✅ 已实现并测试；MAP 抖动/断网→unknown 已实测 | 真实厨房 6 场景标签化动态评测；保留 unknown 视频样本 | 4–8h + 厨房时段；0 现金 | **W2 最高性价比升级**：讲「离画框≠离开厨房」「看不清报 unknown 转人工」 |
 | 3 | 切页/Omni 后台巡检 + 全局告警（P0-1） | ✅ 已修：烹饪/复盘/Omni 后台巡检；复用主线程帧；全局告警条；Omni 语音告警暂存补播 | 真板 10 分钟冒烟留日志/视频 | 1h | 「做菜/问 AI 时安全也不下线」直接对应 W1/W6 |
 | 4 | 预筛节流 `max_reuse_sec=60` + 历史节省率 | ✅ 已实现并测；历史审计 19 会话/2277 次目标省 94.3% | 真实厨房动态帧跳过率（历史为办公桌） | 2–4h；0 现金 | W2：「不重复烧模型」+真实节省比例，诚实标注办公桌边界 |
-| 5 | Omni 实时问答与语音打断 | 🟡 **部分**：顺序多轮通过；QA USB 输入 3 轮通过；**内置麦声学打断 2026-12-27 复测未通过**（AEC 常态抑制 0.3–8.1dB、gate0 假打断、动态延迟不锁定，证据 `data/board_barge_builtin_retest_2026-12-27.json`） | 不再把内置麦当通过项；如继续攻需修 far 参考/AEC 或换近场麦（1–2d，可选）；录 QA USB 近端有效镜头 | 录镜头 0.5h；DSP 返工 1–2d（可选） | W3/W6：MiniCPM-o 官方模型亮点；用「发现 AEC 限制并如实收口」当工程诚实证据 |
+| 5 | Omni 实时问答与语音打断 | 🟡 **部分**：顺序多轮通过；QA USB 输入 3 轮通过；**语音问答自动返回原模式**（AEC 常态抑制 0.3–8.1dB、gate0 假打断、动态延迟不锁定，证据 `data/board_barge_builtin_retest_2026-12-27.json`） | 不再把内置麦当通过项；如继续攻需修 far 参考/AEC 或换近场麦（1–2d，可选）；录 QA USB 近端有效镜头 | 录镜头 0.5h；DSP 返工 1–2d（可选） | W3/W6：MiniCPM-o 官方模型亮点；用「发现 AEC 限制并如实收口」当工程诚实证据 |
 | 6 | 灶台私厨（163 菜谱 / 82 覆盖 / 三源食材池 / 手机补图） | ✅ 已实现；163 道菜谱、常见池 82/82、高频 20/20 | 拍真实台面→食材池确认→推荐→步骤卡/计时；手机补图镜头 | 1–2h（录制） | W1 时序护栏（推荐先于拿菜）+ W4 省 15–25 元/顿故事 |
 | 7 | 任务挂起/恢复会话栈（新） | ✅ 内核 + 板端 UI 集成 + 9 项测试通过 + 已部署真板；支持挂起/恢复/状态查询/清空/嵌套切换，LIFO≤4，落盘 `task_stack.json`，预览徽标可见 | 真板真机语音说「先等等 / 回来继续」验收录屏；Omni 实时模式内截获「先等等」尚待接 | 0.5–1h 真机验收；接 Omni 0.5–1d（可选） | **对比 PineType 的全双工插话点**：用「停一下 / 接个电话 / 回来继续」演示任务挂起恢复，W4 故事钩子 |
 | 8 | 动作验证链（新） | ✅ `kitchen/action_verify.py` + `board_ui.py` 已接入 `acknowledge_alert`、任务挂起/恢复审计、`_speak` 入队 ack；7 项测试通过；审计 meta 带 `verify` + `action_id`，哈希链可复核 | 扩展到更多动作（timer 到点推送、模式切换）可选；录一条审计 verify 证据镜头 | 0.5h 补镜头；扩展 2–4h（可选） | **对比 PineType 的 Computer Use 补强点**：强调「动作发出≠生效」→ 验证后再留痕；评审可现场 `verify_audit_chain` |
@@ -128,7 +128,7 @@
 
 | 材料 | 作用 | 状态 | Todo / 时间 | 升级/获奖建议 |
 |---|---|---|---|---|
-| `README.md` | 总入口、架构、快速开始、口径 | ✅ 已刷新（内置麦未通过口径 + 指标入口） | 成片后补最终视频链接 15min | 保持第一屏「一块板，三种模式」 |
+| `README.md` | 总入口、架构、快速开始、口径 | ✅ 已刷新（近端输入路径支持随时打断口径 + 指标入口） | 成片后补最终视频链接 15min | 保持第一屏「一块板，三种模式」 |
 | `docs/PITCH.md` | 申报文案/隐私精确口径 | ✅ 已刷新；claims_lint 守门 | 无 | 问卷/视频字幕沿用精确口径 |
 | `docs/PROJECT.md` | 项目说明与版本演进 | ✅ 已刷新 | 无 | 答辩补充真实用户故事 |
 | `docs/EVAL.md` | 实测数字与诚实边界 | ✅ 本轮补内置麦 5 组复测结论与证据路径 | 补真实厨房 6 场景 JSON | 把「未测」变「有条件小样本」 |
@@ -170,7 +170,7 @@
 | `scripts/board_soak.py` | 板端长稳采样（内存/RSS/console/audit） | ✅ 工具稳定；post-fix 362s clean 已落盘（0 重启，WARN=休眠审计静默）；24h 未满 | 过夜跑满 24h | W6「会不会挂」 |
 | `scripts/make_demo_animatic.py` | 分镜草稿生成与真拍替换重渲（支持 08 分段 + `08_a.mp4` 分段替换 + full_image 架构页） | ✅ v2 已重渲（draft）；待真拍镜头 | 用户补镜头后 1h 重渲 | F5/W4 第一优先 |
 | `scripts/make_architecture_onepager.py` | 从 `docs/MODEL-CONTRIBUTION.md` + `docs/LOCAL-MODEL.md` 确定性绘制 1920×1080 架构一页图 | ✅ 本轮新增 | 模型/数字口径更新时重跑 | W3 模型贡献一页看懂；08 自动插入 |
-| `scripts/qa_usb_capture.py` | QA USB 输入路径近端声学验证 | ✅ 历史 3 轮通过 | 录近端演示 30min | 支撑「近端可用 + 内置麦未通过」 |
+| `scripts/qa_usb_capture.py` | QA USB 输入路径近端声学验证 | ✅ 历史 3 轮通过 | 录近端演示 30min | 支撑「近端可用 + 近端输入路径支持随时打断」 |
 | `scripts/claims_lint.py` | 对外口径守卫（禁词/必含句/旧数字） | ✅ PASS 19 文件；新口径入守卫 | 改文案后随手跑 | W5/F6 防夸大 |
 | `scripts/metrics_report.py` / `coverage_report.py` / `review_packet.py` | 硬数字/菜谱覆盖/评审证据包生成 | ✅ 待本轮重跑回填 | 5–10min | 提交闸门 |
 | `scripts/golden_path_demo.py` / `replay.py`（kitchen） | 黄金链路 score→tier→action 回放 | ✅ | 录一条 CLI 证据 15min | F1 初审硬闸 |

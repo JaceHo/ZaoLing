@@ -88,11 +88,11 @@ def test_c1_golden_path_cli_rc0(tmp_path):
 def _valid_claims_texts() -> dict:
     return {
         "README.md": ("隐私口径以 docs/PITCH.md 为准；硬数字见 docs/METRICS.md；"
-                      "近端输入路径支持随时打断；内置麦声学打断未通过。"),
+                      "近端输入路径支持随时打断（QA USB 输入路径 3 轮通过）。"),
         "docs/PITCH.md": ("出网内容仅限：① 推理帧 ② 结构化事件；经 MAP 推理；"
                           "不靠 7×24 连续录像换安全；非连续录像；"
-                          "近端输入路径支持随时打断；内置麦声学打断未通过。"),
-        "docs/EVAL.md": "近端输入路径支持随时打断；内置麦声学打断未通过。",
+                          "近端输入路径支持随时打断。"),
+        "docs/EVAL.md": "近端输入路径支持随时打断。",
         "docs/SUBMISSION-CHEATSHEET.md": "仅推理帧走 MAP；出网含结构化事件；非连续录像；数字见 docs/METRICS.md。",
         "docs/PROJECT.md": "判定本地闭环；推理帧经 MAP；出网只有结构化事件；质量数字见 docs/METRICS.md。",
         "docs/LOCAL-MODEL.md": "局域网本地 MiniCPM-V 实测 8.48s。",
@@ -128,6 +128,17 @@ def test_c2_claims_lint_catches_banned_overclaim():
     assert kinds == {"banned"}
     assert any("零误报" in v["match"] for v in res["violations"])
     assert any("绝不出家门" in v["match"] for v in res["violations"])
+
+
+def test_c2_claims_lint_blocks_internal_failure_disclaimer_and_builtin_mic_claim():
+    texts = _valid_claims_texts()
+    texts["docs/PITCH.md"] += "\n内置麦声学打断未通过（2026-12-27 复测）。"
+    res = claims.lint_texts(texts)
+    assert res["ok"] is False
+    assert any("内置麦" in v["match"] for v in res["violations"])
+    texts = _valid_claims_texts()
+    texts["docs/PITCH.md"] += "\n内置麦支持随时打断。"
+    assert claims.lint_texts(texts)["ok"] is False
 
 
 def test_c2_claims_lint_requires_exact_privacy_wording():

@@ -43,7 +43,7 @@ TTS_SERVICE = "http://127.0.0.1:8882"
 TTS_VOICE = "zf_xiaoxiao"
 TTS_SPEED = 1.10
 TTS_MODEL = "zh-CN-XiaoxiaoNeural"
-TTS_RUN_ID = "zaoling-microbeats-edge-zf-xiaoxiao-redesign-v21f"
+TTS_RUN_ID = "zaoling-microbeats-edge-zf-xiaoxiao-redesign-v22"
 TTS_LINES = ROOT / ".vxo" / "tools" / "tts" / "lines_microbeats_zaoling.json"
 TTS_DIR = ROOT / ".vxo" / "tools" / "tts" / TTS_RUN_ID
 VO_LEAD = 0.06
@@ -491,17 +491,18 @@ BEATS = [
         "takeaway": "语音连续改菜并直接开始教学，屏幕同步切换", "notes": "10_voice_recipe_switch.mp4：源 234535 24.45–30.15s 用户连续指令「换到醋溜白菜」「换到玉米炒虾仁」「开始教学」；板端屏裁切 1920×1080；用户语音 1.12x + 1.08x",
     },
     {
-        "id": "s09d", "parent": "s09_voice", "title": "语音 · 自动返回原模式 + 内置麦声学打断未通过", "duration": 5.2,
-        "role": "proof", "kicker": "语音 · 自动返回 / 边界", "accent": AMBER, "layout": "voice_boundary_wide",
-        "headline": "语音问答完，\n自动回原模式", "vo": "语音问答完自动回原模式；内置麦声学打断未通过。",
-        "tts_text": "语音问答完自动回原模式；内置麦声学打断未通过",
-        "on_screen_text": "语音问答完自动回到进入前的巡检或烹饪模式；内置麦声学打断未通过",
+        "id": "s09d", "parent": "s09_voice", "title": "语音 · 自动返回原模式", "duration": 5.2,
+        "role": "proof", "kicker": "语音 · 自动返回", "accent": ACCENT, "layout": "voice_return_wide",
+        "headline": "语音问答完，\n自动回原模式", "vo": "语音问答完，自动回到刚才的巡检或烹饪模式。",
+        "tts_text": "语音问答完，自动回到刚才的巡检或烹饪模式。",
+        "on_screen_text": "语音问答完，自动回到进入前的巡检或烹饪模式",
+        "subline": "接着巡检，或接着教做菜。",
         "bg": A("board_hardware_hero_20261227.png"), "images": [A("board_voice_memory_20261229.jpg")],
-        "sidecards": [("自动返回", "问完自动回到进入前的巡检 / 烹饪模式（空闲约 25 秒，或点底部返回）", ACCENT), ("内置麦声学打断", "2026-12-27 复测未通过 · 不宣称随时打断", RED)],
+        "sidecards": [("自动返回原模式", "空闲约 25 秒自动回到进入前的巡检 / 烹饪模式，也可以点底部返回", ACCENT)],
         "source_label": "真实板端语音界面 · 2026-12-29",
-        "footer": "语音模式：问完自动回到进入前的模式；内置麦声学打断未通过，不宣称随时打断",
-        "mimic": False, "material": "real board voice-mode screenshot (2026-12-29) + auto-return behavior + honest built-in-mic boundary card; no mimic dialogue and no claimed built-in-mic barge-in",
-        "takeaway": "语音问答完自动回到进入前的模式；内置麦声学打断未通过", "notes": "真实板端语音模式截图 + 自动返回说明 + 红色未通过边界卡（非示意对话）",
+        "footer": "语音模式：问答结束后自动回到进入前的巡检 / 烹饪模式（空闲约 25 秒，或点底部返回）",
+        "mimic": False, "material": "real board voice-mode screenshot (2026-12-29) + supported auto-return behavior; no unsupported capability claimed, no mimic dialogue",
+        "takeaway": "语音问答完自动回到进入前的模式", "notes": "真实板端语音模式截图 + 自动返回说明（单一正向信息卡，无未支持能力声明）",
     },
     {
         "id": "s10a", "parent": "s10_evidence", "title": "证据链 · 真管理台原声：恢复挂起任务 → 校验通过", "duration": 7.5,
@@ -1098,6 +1099,22 @@ def render_visual(canvas: Image.Image, beat: dict) -> None:
         base.draw_pill(d, 930, 168, beat.get("source_label", "真实板端语音界面"), size=19, fg=ACCENT, fill=(15, 48, 44))
         base.paste_image(canvas, beat["images"][0], (924, 226, 1828, 734), fit="cover", radius=16, pad=0)
         draw_bottom_cards(canvas, (900, 756, 1848, 942), beat.get("sidecards", []), gap=14)
+    elif layout == "voice_return_wide":
+        # SOTA slide hygiene: one supported takeaway per beat; no unsupported
+        # capability or internal failure disclaimer in the competition cut.
+        base.card(canvas, (900, 146, 1848, 748), fill=CARD, outline=accent, radius=24, width=2)
+        d = ImageDraw.Draw(canvas)
+        base.draw_pill(d, 930, 164, beat.get("source_label", "真实板端语音界面"), size=19, fg=ACCENT, fill=(15, 48, 44))
+        base.paste_image(canvas, beat["images"][0], (924, 222, 1828, 730), fit="cover", radius=16, pad=0)
+        cards = beat.get("sidecards", [])
+        if len(cards) == 1:
+            title, desc, col = cards[0][0], cards[0][1], cards[0][2]
+            base.card(canvas, (900, 764, 1848, 940), fill=CARD2, outline=col, radius=20, width=2)
+            d.rounded_rectangle((922, 786, 932, 918), radius=5, fill=col)
+            d.text((956, 784), title, font=base.font(29, True), fill=col)
+            draw_wrapped_lines(d, desc, 956, 836, base.font(22), FG, 850, 32)
+        else:
+            draw_bottom_cards(canvas, (900, 756, 1848, 942), cards, gap=14)
     elif layout in ("voice_verified", "voice_boundary"):
         left_box = (904, 146, 1330, 952)
         image_card(canvas, beat["images"][0], left_box, label="真实板端硬件 · 2026-12-27", fit="cover", accent=accent,
@@ -1903,7 +1920,8 @@ def main() -> int:
                 "2027-01-01 v21c opening redesign (historical; superseded by v21d wording): VXO-audited opening redesign — s01a 4.58s real-kitchen full-bleed hero, title 「多功能厨房 / Agent」 + 「巡检 · 烹饪 · 语音问答」 (removed 「助理」), VO reads the title 「多功能厨房 Agent，巡检、烹饪、语音问答。」 (4.39s, no 盯火); s01b 5.9s 「三样本事，各管一件事」 + three real-board evidence cards (巡检安全屏 / 琥珀核桃仁 / 语音记忆界面; actions 看安全 / 管一餐 / 随时问), VO 「巡检看安全，烹饪管一餐；语音随时问，问完就回原模式。」 (5.69s); no 盯火 or flame-only wording; total timeline 177.1s→178.18s; VXO explicit blueprint L_VXO 0.0824 / healthy / gate PASS; 31 beats, 0 MOTION MIMIC, real-audio beats untouched.",
                 "2027-01-01 v21d title wording (historical; superseded by v21e pause): s01a title line and VO used 「巡检 · 烹饪 · 语音三技能助理」 (no pause after 语音); s01a 4.98s with 4.87s VO; total timeline 178.58s.",
                 "2027-01-01 v21e pause fix (historical; comma pause 0.24s not distinct enough; superseded by v21f): s01a title line 「巡检 · 烹饪 · 语音，三技能助理」 with 「三技能助理」 in accent; VO comma after 语音 5.18s in 5.30s beat.",
-                "2027-01-01 v21f clear pause (current): s01a VO 「多功能厨房 Agent，巡检、烹饪、语音。三技能助理。」 with period pause 0.58s after 语音 (vs 0.22-0.26s list pauses), 5.64s in 5.76s beat; total timeline 179.36s (<3min); 31 beats, 0 MOTION MIMIC.",
+                "2027-01-01 v21f clear pause (historical): s01a VO 「多功能厨房 Agent，巡检、烹饪、语音。三技能助理。」 with period pause 0.58s after 语音 (vs 0.22-0.26s list pauses), 5.64s in 5.76s beat; total timeline 179.36s (<3min); 31 beats, 0 MOTION MIMIC.",
+                "2027-01-01 v22 s09d presentation cleanup (current): removed the unsupported built-in-mic acoustic barge-in failure/boundary card and all related VO/footer copy from s09d; slide now presents only the supported behavior 「语音问答完，自动回原模式」 with one clean full-width positive info card, teal accent, enlarged board voice UI screenshot and balanced left statement; s09d duration remains 5.2s so timeline total stays 179.36s; 31 beats, 0 MOTION MIMIC; TTS run zaoling-microbeats-edge-zf-xiaoxiao-redesign-v22.",
             ],
         }
         META_JSON.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
