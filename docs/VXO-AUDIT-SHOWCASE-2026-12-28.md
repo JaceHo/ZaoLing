@@ -1,6 +1,6 @@
 # VXO 审计 — 灶灵 ZaoLing 竞赛投稿展示视频（2026-12-28 初版；2027-01-01 v16 终稿复测）
 
-> **2027-01-01 v17 s01b 合并 + 慢读 VXO 复测（当前最新）**：31 拍 / 179.203s；s02a 合并进 s01b，s01b 恢复自然短句并 7.6s 慢读；成片 38,847,695B / SHA-256 `fa6481161fa69826e31709fa2e56bd135ac8695f8e3ade4455b22cebd42dddc2`；当前读数 `L_VXO=0.0913` / `L_top=0.0682` / `gate PASS` / `healthy` / `coverage 0.9955`；VXO ingest 实测 -14.59 LUFS / -1.44 dBTP。
+> **2027-01-01 v19 片头+片尾收口（当前最新）**：s01b 4.8s 左标题「三样本事，各管一件事」不再复述卡片、卡片头「具体分工」（旁白 3.91s，收尾留 0.8s）；片尾 s12a/s12b 去掉重复顶栏/页脚/进度条与重复 URL，s12a 2.9s 口播与主句统一「一个 Agent，帮你守好厨房。」（2.57s），s12b 4.5s 只留 CTA 卡并口播「GitHub 搜 JaceHo 斜杠 ZaoLing，或直接搜灶灵。」（4.13s）；成片 174.803s / 31 拍 / 4193 帧 / 1920×1080 / 37,793,721B / SHA-256 `583230cc6dc5e787f093634c73f120f1009434f73f3af9079017855dc0c05ea2` / VXO `L_VXO=0.0911`（L_top 0.0665 / L_bottom 0.1158）/ gate PASS / healthy / coverage 0.9955；TTS run `zaoling-microbeats-edge-zf-xiaoxiao-slogan-v19`。
 >
 > **2027-01-01 audio privacy fix v7（历史基线 audio v7，已被 v9 取代；优先于以下更早历史正文）**：按用户 00:50 截图定位，真正混入的其他家人聊天声在 s05a 口播源 `10_danger_voice.m4a` 约 2.10–2.72s（raw 222659 约 4.95–5.52s，约 260–294Hz 高基频声，位于「离开厨房模式」与「灶台还热的话」之间）；v7 在 s05a 把 2.10–2.72s 替换为 `05_danger_ack.mp4` 5.20–5.82s 干净环境底噪（0.62s），保留 0–2.10s 与 2.72–3.10s 用户讲解（匿名化 ~1.21×），s05b 不变。v6 误判的 s03a 环境底保持干净底噪 12.0–14.3s（不回滚），s05c「确认在场」两次用户语音仍全部移除（仅保留 danger 红屏→绿框画面 + 干净环境声 5.2–6.7s + 7.0–11.8s）。v7 终稿 14 拍真实交互人声（s05a 已去家人声）+ 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS，仅用户语音匿名化 ~1.21×、小灵/板端原声 1.0×，最终混音无家人聊天声、无重复确认人声；记录 `data/audio_privacy_fix_v7_20270101.json`。**CTA v5 品牌片尾重设计**：s12a/s12b 改为 `brand_outro` 居中品牌片尾（居中 App 动态图标 960,290 + 唯一 CTA 卡与 URL；s12b 6.0s，口播“开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。”，不再说“或看屏幕上的网址”）。终稿 `video/zaoling_showcase_20261230_final.mp4`（178.403s / 32 拍 / 1920×1080 / 24fps / 37,641,666B / SHA-256 `8dc3cd6ffdb4c154d7939e9bd7c7991308675d46a3d93606afa588da93af221c`；-14.6 LUFS / -2.0 dBTP）。14 拍真实交互人声（s03a/s04a/s04b/s05a/s05b/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS `zf_xiaoxiao` 旁白；所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×。**0 拍 MOTION MIMIC**：原 s09a–d 4 拍 17.5s 示意已全部替换为真实原始素材——s09a 7.5s 饮食记忆问答（raw d7cb 原声 + 同源 61.0–68.5s 真板屏 B-roll 显示「饭团刚做好…趁热吃」）、s09b 3.65s 巡检模式切换（raw 223344）、s09c 5.7s 连续换菜+开始教学（raw 234535）、s09d 3.8s 真实板端语音界面截图 + 内置麦声学打断未通过边界卡。VXO 对 v7 终稿重测 `L_VXO=0.0862` / `gate=PASS` / `coverage=0.9955`。记录 `data/audio_real_voice_replacement_s09_v4_20270101.json`；旧 v3 174.703s / 16dc9620… 为历史基线。审计包 `final/` 与 `attic/` 仅本地保留、gitignore；W6 v2 24h soak 运行中（非 PASS）。
 
@@ -37,16 +37,16 @@
 
 | 项 | 实测值 |
 |---|---|
-| 时长 / 分辨率 / 帧率 | 179.203s / 4298 帧 / 1920×1080 / 24fps |
+| 时长 / 分辨率 / 帧率 | 174.803s / 4193 帧 / 1920×1080 / 24fps |
 | 编码 | h264 + aac 48k stereo |
-| 文件大小 / SHA-256 | 38,847,695 bytes / `fa6481161fa69826e31709fa2e56bd135ac8695f8e3ade4455b22cebd42dddc2` |
+| 文件大小 / SHA-256 | 37,793,721 bytes / `583230cc6dc5e787f093634c73f120f1009434f73f3af9079017855dc0c05ea2` |
 | Loudness / True Peak / LRA | VXO ingest 实测 -14.59 LUFS / -1.44 dBTP；metadata 预 AAC 混音 -14.5 LUFS / -2.2 dBTP，master `loudnorm=I=-14.1:TP=-2.2:LRA=9` |
 | 字幕 | 外挂 SRT 31 条；`captions_burned=false`；`caption_safe_zone=true` |
-| 音频轨 | 16 条 Edge-TTS `zf_xiaoxiao` 旁白（v17 合并重录，run `zaoling-microbeats-edge-zf-xiaoxiao-slogan-v17`）+ 14 拍真实交互人声（s03a/s04a/s04b/s05a/s05b/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 1 拍真板画面/环境声（s05c），所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0× + 原创 BGM/ducking；详见 `data/audio_real_voice_replacement_s09_v4_20270101.json`（v3 为历史基线） |
+| 音频轨 | 16 条 Edge-TTS `zf_xiaoxiao` 旁白（v19 合并+片尾收口，run `zaoling-microbeats-edge-zf-xiaoxiao-slogan-v19`）+ 14 拍真实交互人声（s03a/s04a/s04b/s05a/s05b/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 1 拍真板画面/环境声（s05c），所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0× + 原创 BGM/ducking；详见 `data/audio_real_voice_replacement_s09_v4_20270101.json`（v3 为历史基线） |
 | av_offset_ms | 未提供（未知） |
 | 场景检测 | 自动场景检测仍仅识别 2 大段；按 `data/showcase_film_20261228.json` 重建 31 拍 manifest（`.vxo/ingest/base_manifest_v17.json`）并 re-ingest |
 
-31 拍总长 179.203s（原 32 拍中的 s02a 已并入 s01b）；**MOTION MIMIC 0 条**（原 s09a–d 17.5s 已换为 s09a 饮食记忆问答 raw d7cb + 同源板屏 B-roll、s09b 巡检模式 raw 223344、s09c 连续换菜/开始教学 raw 234535、s09d 真实板端语音界面截图 + 内置麦未通过边界卡）。15 拍真实原声：s03a–c 真板巡检 `02.mp4`；s04a 手动巡检语音+手机补拍 `10_manual_patrol_voice.mp4`；s04b 真手机飞书巡检告警 `09_manual_patrol_merge.mp4`；s05a–c 真板 danger 红屏 → 真飞书推送 → 设备旁语音确认 `04a_danger_board / 04b_danger_push / 05_danger_ack`（s05a/b 叠真实用户 15 秒升级讲解 `10_danger_voice.m4a`）；s05d 真板语音模式 `03.mp4`；s06b 推荐菜 `10_cook_recommend.mp4`；s07a 分步教学+暂停计时 `10_cook_timer_voice.mp4`；s07b/s07c 真板任务挂起/恢复 `07c_suspend_resume.mp4`；s10a 管理台恢复/哈希校验 `08_a.mp4` + `10_admin_voice.m4a`（同源手机录像，非同帧同步）。
+31 拍总长 174.803s（原 32 拍中的 s02a 已并入 s01b）；**MOTION MIMIC 0 条**（原 s09a–d 17.5s 已换为 s09a 饮食记忆问答 raw d7cb + 同源板屏 B-roll、s09b 巡检模式 raw 223344、s09c 连续换菜/开始教学 raw 234535、s09d 真实板端语音界面截图 + 内置麦未通过边界卡）。15 拍真实原声：s03a–c 真板巡检 `02.mp4`；s04a 手动巡检语音+手机补拍 `10_manual_patrol_voice.mp4`；s04b 真手机飞书巡检告警 `09_manual_patrol_merge.mp4`；s05a–c 真板 danger 红屏 → 真飞书推送 → 设备旁语音确认 `04a_danger_board / 04b_danger_push / 05_danger_ack`（s05a/b 叠真实用户 15 秒升级讲解 `10_danger_voice.m4a`）；s05d 真板语音模式 `03.mp4`；s06b 推荐菜 `10_cook_recommend.mp4`；s07a 分步教学+暂停计时 `10_cook_timer_voice.mp4`；s07b/s07c 真板任务挂起/恢复 `07c_suspend_resume.mp4`；s10a 管理台恢复/哈希校验 `08_a.mp4` + `10_admin_voice.m4a`（同源手机录像，非同帧同步）。
 
 ## 3. 优化前蓝图审计（Baseline 12 场）
 

@@ -29,13 +29,13 @@
 | 5 分钟本地复现 | [5 分钟快速复现](#5-分钟快速复现) — 黄金路径、口径守门、全量测试 |
 | 数字与边界真源 | [docs/METRICS.md](docs/METRICS.md) · [docs/EVAL.md](docs/EVAL.md) · [docs/PITCH.md](docs/PITCH.md) |
 | 当前投稿状态 | [docs/SUBMISSION-READINESS-2027-01-01.md](docs/SUBMISSION-READINESS-2027-01-01.md)（唯一状态真源） |
-| 版本变更 | [CHANGELOG.md](CHANGELOG.md)（v17 当前终稿） |
+| 版本变更 | [CHANGELOG.md](CHANGELOG.md)（v19 当前终稿） |
 
 | 项 | 内容 |
 |---|---|
 | 赛事 | MiniCPM 火种计划 S2 · 智能硬件赛道（2026.12.11–2027.01.15；计划 2027-01-10 前提交） |
 | 硬件 | 松果 CAM AI 开发板（摄像头 / 640×480 触屏 / 麦克风 / 扬声器 / 按键） |
-| 当前状态 | 真板已部署验收（`maixcam2-943c`，`qa` profile）；**终稿视频 v17 已封版**（179.203s / 31 拍 / 38,847,695B / SHA-256 `fa648116…`）；**W6 v2 24h soak 运行中**（预计 2027-01-02 07:40 CST 出终态，终态前不写 PASS）；**投稿问卷待本人提交** |
+| 当前状态 | 真板已部署验收（`maixcam2-943c`，`qa` profile）；**终稿视频 v19 已封版**（174.803s / 31 拍 / 37,793,721B / SHA-256 `583230cc…`）；**W6 v2 24h soak 运行中**（预计 2027-01-02 07:40 CST 出终态，终态前不写 PASS）；**投稿问卷待本人提交** |
 | 仓库与许可 | 公开仓库 [JaceHo/ZaoLing](https://github.com/JaceHo/ZaoLing) · MIT（[`LICENSE`](LICENSE)） |
 | 硬数字唯一真源 | [`docs/METRICS.md`](docs/METRICS.md)（`scripts/metrics_report.py` 自动生成；本页不手写散落计数） |
 
@@ -149,7 +149,7 @@
 
 ▶ **[打开终稿视频 `video/zaoling_showcase_20261230_final.mp4`](video/zaoling_showcase_20261230_final.mp4)**
 
-- **规格**：179.203s / 31 拍 / 1920×1080 @ 24fps / 38,847,695B / SHA-256 `fa6481161fa69826e31709fa2e56bd135ac8695f8e3ade4455b22cebd42dddc2`
+- **规格**：174.803s / 31 拍 / 1920×1080 @ 24fps / 37,793,721B / SHA-256 `583230cc6dc5e787f093634c73f120f1009434f73f3af9079017855dc0c05ea2`
 - **真实素材**：0 拍 MOTION MIMIC；14 拍真实交互人声 + 1 拍真板画面/环境声 + 16 拍 Edge-TTS 旁白；仅用户语音匿名化（累计 ~1.21×），小灵/板端回答保留原声（1.0×，不做音高/共振峰变调）
 - **内容**：三个本事（安全巡检 / 烹饪教学 / 语音问答）→ 管理台/补食材/远程运维 → 巡检（安全巡检）→ 烹饪（烹饪教学）→ 语音（语音问答，问完自动回进入前模式）→ 证据链 → 架构 → 品牌片尾
 - **当前版本**：v17（s01b 合并原 s02a 总览，删掉重复的「三个本事，一个厨房帮手」页；口播与卡面恢复自然短句「巡检看安全，烹饪管一餐，语音随时问」，7.6s 慢读；品牌主句仍为「一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。」）；逐拍脚本见 [docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md)，完整历史见 [CHANGELOG.md](CHANGELOG.md)，v17 记录见 `data/showcase_slogan_unification_v17_20270101.json`
@@ -211,7 +211,7 @@ ssh camai 'cd /maixapp/zaoling && KITCHEN_ENV=qa \
 | `kitchen/` | 核心实现：`kitchen/vision.py`、`kitchen/patrol.py`、`kitchen/state.py`、`kitchen/prefilter.py`、`kitchen/briefing.py`、`kitchen/camera.py`、`kitchen/board_ui.py`、`kitchen/omni_realtime.py`、`kitchen/cooking.py`、`kitchen/nutrition.py`、`kitchen/diet_memory.py`、`kitchen/agent_harness.py`、`kitchen/experience_memory.py`、`kitchen/relation_index.py`、`kitchen/events.py`、`kitchen/console.py` |
 | `board_app/` | 松果 CAM 板端入口与 launcher（`board_app/main.py` 等） |
 | `scripts/` | 复现与证据：`scripts/fetch_recipes.py`、`board_run.py`、`board_preflight.py`、`board_dynamic_eval.py`、`board_watchdog.py`、`board_soak.py`、`collect_remote_control_evidence.py`、`build_showcase_film_microbeats.py`、`metrics_report.py`、`coverage_report.py`、`claims_lint.py`、`review_packet.py`、`relation_eval.py`、`deploy_zaoling.sh` |
-| `assets/demo/` · `data/` · `video/` | 真板/管理台/手机页面素材与真机证据 JSON；原始审计图不进公开仓；`video/zaoling_showcase_20261230_final.mp4` 为 179.203s 终稿 |
+| `assets/demo/` · `data/` · `video/` | 真板/管理台/手机页面素材与真机证据 JSON；原始审计图不进公开仓；`video/zaoling_showcase_20261230_final.mp4` 为 174.803s 终稿 |
 
 ## 已知限制（诚实清单）
 

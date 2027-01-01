@@ -1,0 +1,58 @@
+{
+  "schema": "zaoling.showcase_ops_clarity.v1",
+  "date": "2027-01-01",
+  "version": "v19",
+  "status": "current",
+  "user_feedback": "前两页（s01a/s01b）左标题与卡片文字一模一样、旁白播完停顿不自然；最后片尾 CTA 语音与设计有问题，「一个 Agent」处停顿怪、双页顶栏/页脚/进度条/URL 重复。",
+  "changes": {
+    "s01b": {
+      "duration_s": 4.8,
+      "headline": "三样本事，各管一件事",
+      "card_header": "具体分工",
+      "vo": "巡检看安全，烹饪管一餐，语音随时问。",
+      "vo_duration_s": 3.912,
+      "note": "左标题讲分工不复述卡片；4.8s 内 3.91s 旁白 + 0.8s 自然收尾"
+    },
+    "s12a": {
+      "duration_s": 2.9,
+      "vo": "一个 Agent，帮你守好厨房。",
+      "vo_duration_s": 2.568,
+      "note": "与 s01a 主句统一，去掉绕口的「的 Agent」；brand_outro 隐藏顶栏/页脚/进度条"
+    },
+    "s12b": {
+      "duration_s": 4.5,
+      "vo": "GitHub 搜 JaceHo 斜杠 ZaoLing，或直接搜灶灵。",
+      "vo_duration_s": 4.128,
+      "note": "只留 CTA 卡，去掉与 s12a 重复的 slogan 和左下重复 URL；口播自然短句，4.13s 落在 4.5s 内"
+    }
+  },
+  "video": {
+    "output": "video/zaoling_showcase_20261230_final.mp4",
+    "duration_s": 174.803,
+    "timeline_target_s": 175.0,
+    "frames": 4193,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "size_bytes": 37793721,
+    "sha256": "583230cc6dc5e787f093634c73f120f1009434f73f3af9079017855dc0c05ea2",
+    "loudness_lufs": -14.66,
+    "true_peak_dbtp": -2.07,
+    "beats": 31,
+    "motion_mimic_beats": 0,
+    "tts_run_dir": ".vxo/tools/tts/zaoling-microbeats-edge-zf-xiaoxiao-slogan-v19",
+    "tts_voice": "zf_xiaoxiao",
+    "tts_speed": 1.1,
+    "tts_line_count": 16,
+    "tts_overflow_count": 0,
+    "vxo": {
+      "engine": "vxo-loss/1.2",
+      "L_VXO": 0.0911,
+      "L_top": 0.0665,
+      "L_bottom": 0.1158,
+      "grade": "healthy",
+      "gate": "PASS",
+      "coverage": 0.9955
+    }
+  },
+  "notes": "仅在 31 拍内重排片头片尾时长（176.6→175.0s 目标，成片 174.803s）；其余拍与真实原声未改；0 拍 MOTION MIMIC；主句/短描述 4 字口径不变。"
+}

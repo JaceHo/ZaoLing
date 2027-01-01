@@ -2,7 +2,7 @@
   "schema": "zaoling.showcase_slogan_unification.v1",
   "date": "2027-01-01",
   "version": "v17",
-  "status": "current",
+  "status": "historical",
   "approved_copy": {
     "master_line": "一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。",
     "brand_tagline": "替你守灶，也教你开小灶，还能随时问答。",
@@ -64,5 +64,6 @@
       "true_peak_db": -1.44
     }
   },
-  "notes": "品牌主句/短描述 4 字口径不变（安全巡检，烹饪教学，语音问答）；仅视频 s01b 镜头口播与卡面恢复自然短句 5 字对齐（巡检看安全 / 烹饪管一餐 / 语音随时问），并把重复的 s02a 总览并入 s01b。"
+  "notes": "品牌主句/短描述 4 字口径不变（安全巡检，烹饪教学，语音问答）；仅视频 s01b 镜头口播与卡面恢复自然短句 5 字对齐（巡检看安全 / 烹饪管一餐 / 语音随时问），并把重复的 s02a 总览并入 s01b。",
+  "superseded_by": "v19 (2027-01-01 opening polish + end-card cleanup; 174.803s)"
 }
