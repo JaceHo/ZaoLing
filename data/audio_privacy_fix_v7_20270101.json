@@ -1,0 +1,130 @@
+{
+  "schema": "zaoling.audio_privacy_fix.v7",
+  "date": "2027-01-01",
+  "status": "current",
+  "final": {
+    "path": "video/zaoling_showcase_20261230_final.mp4",
+    "sha256": "8dc3cd6ffdb4c154d7939e9bd7c7991308675d46a3d93606afa588da93af221c",
+    "size_bytes": 37641666,
+    "duration_s": 178.403,
+    "timeline_target_s": 178.6,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "frames": 4281,
+    "beats": 32,
+    "loudness": "-14.6 LUFS / -2.0 dBTP (muxed)"
+  },
+  "reason": "User review after v6: the actual other-family-member voice was at ~00:50 in s05a (screenshot 11/32, 48.75–51.85s, 离开厨房+无人→danger红屏), not s03a. It sits in 10_danger_voice.m4a 2.10–2.72s (raw 222659 ~4.95–5.52s) in the pause between user phrases. Remove that family chatter while keeping user narration (anonymized) and the s05c ack-voice removal the user already authorized.",
+  "changes": {
+    "s05a": {
+      "issue": "other-family-member chatter inside narration source 10_danger_voice.m4a around 2.10–2.72s (raw 222659 ~4.95–5.52s; sustained ~260–294 Hz voice in the pause between 「离开厨房模式」 and 「灶台还热的话」)",
+      "fix": "s05a audio spliced as user narration 0–2.10s + clean room tone from 05_danger_ack.mp4 5.20–5.82s (0.62s) + user narration 2.72–3.10s; total 3.10s; user segments still 1.12x source + 1.08x final (~1.21x cumulative); s05b 3.1–6.9s unchanged",
+      "audio_parts": [
+        [
+          "user",
+          "video/shots/audio/10_danger_voice.m4a",
+          [
+            0.0,
+            2.1
+          ]
+        ],
+        [
+          "ambient",
+          "video/shots/05_danger_ack.mp4",
+          [
+            5.2,
+            5.82
+          ]
+        ],
+        [
+          "user",
+          "video/shots/audio/10_danger_voice.m4a",
+          [
+            2.72,
+            3.1
+          ]
+        ]
+      ],
+      "verification": "final s05a 48.75–51.85s pyin: 0 voiced frames >240 Hz (family voice removed); SenseVoice returns only user narration fragment; s05b 51.85–55.65s unchanged with no >240 Hz voiced frames"
+    },
+    "s03a": {
+      "status": "kept from v6 (precautionary; not restored)",
+      "note": "s03a ambient fill remains clean same-clip room tone 02.mp4 12.0–14.3s; 7.95–10.25s was low-level (~-35 dBFS) voice near user f0≈137 Hz, not the high-pitched family voice the user flagged at 00:50; keeping the clean room tone avoids reintroducing any faint un-anonymized chatter"
+    },
+    "s05c": {
+      "status": "retained from v6",
+      "note": "user 「确认在场」 voice (both repeats) remains fully removed; audio is clean room tone 05_danger_ack.mp4 5.2–6.7s + 7.0–11.8s, danger red screen → 已确认在场 green frame unchanged"
+    }
+  },
+  "audio_counts": {
+    "real_audio_voice_beats": [
+      "s03a",
+      "s04a",
+      "s04b",
+      "s05a",
+      "s05b",
+      "s05d",
+      "s06b",
+      "s07a",
+      "s07b",
+      "s07c",
+      "s09a",
+      "s09b",
+      "s09c",
+      "s10a"
+    ],
+    "real_audio_voice_count": 14,
+    "real_screen_ambient_only_beats": [
+      "s05c"
+    ],
+    "edge_tts_beats": 17,
+    "mimic_beats": 0,
+    "tts_bridges_on_real_audio": 0
+  },
+  "privacy": {
+    "user_voice": "anonymized ~1.21x cumulative (shot 1.12x + final extra 1.08x) where present",
+    "zaoling_app_voice": "original pitch/formant 1.0x (unchanged)",
+    "family_chatter": "removed from s05a narration gap (10_danger_voice.m4a 2.10–2.72s); s03a ambient fill kept clean; none in final mix",
+    "s05c_user_ack": "removed entirely (both repeats)",
+    "note": "no raw un-anonymized user voice and no family-member chatter enters the final mix; 10_danger_voice.m4a file itself is unchanged and only spliced at edit time"
+  },
+  "verification": {
+    "s05a_final_asr": "一切都离开厨房模式太。(user narration fragment across splice; no family chatter; 0 voiced frames >240 Hz)",
+    "s05b_final_asr": "太热的话，15秒内没看到人回来，我们就。 (unchanged segment; no family chatter)",
+    "s05c_final_asr": "(音乐) only; no user 「确认在场」 speech detected",
+    "duration_s": 178.403,
+    "frames": 4281,
+    "size_bytes": 37641666,
+    "sha256": "8dc3cd6ffdb4c154d7939e9bd7c7991308675d46a3d93606afa588da93af221c",
+    "loudness": "-14.6 LUFS / -2.0 dBTP (muxed)",
+    "vxo": {
+      "L_VXO": 0.0862,
+      "L_top": 0.0554,
+      "L_bottom": 0.1171,
+      "gate": "PASS",
+      "grade": "healthy",
+      "coverage": 0.9955,
+      "evidence_grade": "E1-measured"
+    },
+    "gates": {
+      "claims_lint": "PASS (19 files, 0 violations)",
+      "review_packet_strict": "PASS (tests=2312, chain ok count=9, pending=0, fail=0)",
+      "pytest": "PASS (2241 passed, 71 skipped)",
+      "submission_link_check_online": "PASS (38 local links, 0 broken; 8 external URLs HTTP 200)"
+    }
+  },
+  "build": {
+    "script": "scripts/build_showcase_film_microbeats.py",
+    "command": "/opt/homebrew/bin/python3.12 scripts/build_showcase_film_microbeats.py",
+    "metadata": "data/showcase_film_20261228.json",
+    "subtitles": "video/zaoling_showcase_20261228.zh.srt",
+    "contact_sheet": "video/storyboard_showcase_contact_sheet_20261228.png"
+  },
+  "supersedes": [
+    "data/audio_privacy_fix_v6_20270101.json",
+    "data/audio_real_voice_replacement_s09_v4_20270101.json",
+    "data/audio_s03a_voice_revision_20270101.json",
+    "data/audio_speaker_split_revision_20270101.json",
+    "data/audio_anonymization_audiov2_20270101.json"
+  ]
+}

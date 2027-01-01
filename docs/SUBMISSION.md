@@ -4,13 +4,13 @@
 > 作品：**灶灵 ZaoLing —— 一个 Agent，3 个技能，帮你打理厨房**（巡检・灶台哨兵 / 烹饪・灶台私厨 / 语音・自由问答）。
 > 当前状态：**本地 P0 材料已齐、终稿已封版、公开仓库已推送；投稿问卷尚未提交**（个人姓名/联系方式、授权书与官方传播选项必须本人填写）。当前总表见 [`SUBMISSION-READINESS-2027-01-01.md`](SUBMISSION-READINESS-2027-01-01.md)。
 >
-> **2027-01-01 audio privacy fix v6（当前最新）**：s03a 环境底改用 `02.mp4` 12.0–14.3s 干净底噪（弃用含家人聊天声 7.95–10.25s）；s05c 用户「确认在场」两次语音全部移除（仅保留 danger 红屏→绿框画面 + 干净环境声）；终稿 14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS；SHA-256 `1f2e96029ce2cb696ac1a7733ba87bf9bb38ff8e25f2554370b691fdeaffec33`；记录 `data/audio_privacy_fix_v6_20270101.json`。
+> **2027-01-01 audio privacy fix v7（当前最新，优先于以下历史正文）**：按用户 00:50 截图定位，真正混入的其他家人聊天声在 s05a 口播源 `10_danger_voice.m4a` 约 2.10–2.72s（raw 222659 约 4.95–5.52s，约 260–294Hz 高基频声，位于「离开厨房模式」与「灶台还热的话」之间）；v7 在 s05a 把 2.10–2.72s 替换为 `05_danger_ack.mp4` 5.20–5.82s 干净环境底噪（0.62s），保留 0–2.10s 与 2.72–3.10s 用户讲解（匿名化 ~1.21×），s05b 不变。v6 误判的 s03a 环境底保持干净底噪 12.0–14.3s（不回滚），s05c「确认在场」两次用户语音仍全部移除（仅保留 danger 红屏→绿框画面 + 干净环境声 5.2–6.7s + 7.0–11.8s）。当前终稿 14 拍真实交互人声（s05a 已去家人声）+ 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS，仅用户语音匿名化 ~1.21×、小灵/板端原声 1.0×，最终混音无家人聊天声、无重复确认人声；记录 `data/audio_privacy_fix_v7_20270101.json`。
 
 ## 1. 必交材料（对着官方初审三条）
 
 | 材料 | 官方要求 | 当前可交文件 / 入口 | 状态 |
 |---|---|---|---|
-| 演示视频 | 真实场景完整闭环，≤3 分钟 | `video/zaoling_showcase_20261230_final.mp4`：32 拍 / 178.403s / 1920×1080 / 37,627,690B / SHA-256 `1f2e96029ce2cb696ac1a7733ba87bf9bb38ff8e25f2554370b691fdeaffec33`；audio v4（14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS 旁白、零 TTS 桥接、0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；s09a–c 真板原声、s09d 真板语音界面截图 + 边界卡；s12a/s12b 为居中品牌片尾，含板载同源 App 动态图标 + 唯一 CTA 口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到） | ✅ 已封版；`review_packet.py --strict` PASS |
+| 演示视频 | 真实场景完整闭环，≤3 分钟 | `video/zaoling_showcase_20261230_final.mp4`：32 拍 / 178.403s / 1920×1080 / 37,641,666B / SHA-256 `8dc3cd6ffdb4c154d7939e9bd7c7991308675d46a3d93606afa588da93af221c`；audio v4（14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS 旁白、零 TTS 桥接、0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；s09a–c 真板原声、s09d 真板语音界面截图 + 边界卡；s12a/s12b 为居中品牌片尾，含板载同源 App 动态图标 + 唯一 CTA 口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到） | ✅ 已封版；`review_packet.py --strict` PASS |
 | 项目说明 | 场景/用户/问题/闭环/创新点，模型贡献明确 | 本页 + [`PITCH.md`](PITCH.md) + [`PROJECT.md`](PROJECT.md) + [`JUDGE-QUICKSTART.md`](JUDGE-QUICKSTART.md) | ✅ 当前口径已统一 |
 | 开源仓库（提示词 + Skill + 配置 + 日志样本） | 过程可查、可复跑 | <https://github.com/JaceHo/ZaoLing>（MIT；main 分支；提示词/状态机/菜谱库/配置/测试/证据聚合） | ✅ 已公开并推送（本轮文档更新后再次 push） |
 | 事件日志与证据链 | 画面 + 判断 + 处置可回看、可复核 | `kitchen/events.py` SHA-256 哈希链；`scripts/golden_path_demo.py` chain ok(9)；真板管理台记录页；`docs/REVIEW-PACKET.md` | ✅ PASS |

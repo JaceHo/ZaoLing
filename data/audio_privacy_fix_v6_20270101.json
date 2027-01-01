@@ -1,7 +1,7 @@
 {
   "schema": "zaoling.audio_privacy_fix.v6",
   "date": "2027-01-01",
-  "status": "current",
+  "status": "superseded",
   "final": {
     "path": "video/zaoling_showcase_20261230_final.mp4",
     "sha256": "1f2e96029ce2cb696ac1a7733ba87bf9bb38ff8e25f2554370b691fdeaffec33",
@@ -147,5 +147,6 @@
     "data/audio_s03a_voice_revision_20270101.json",
     "data/audio_speaker_split_revision_20270101.json",
     "data/audio_anonymization_audiov2_20270101.json"
-  ]
+  ],
+  "superseded_by": "data/audio_privacy_fix_v7_20270101.json"
 }
