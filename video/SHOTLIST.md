@@ -1,10 +1,10 @@
-# 《灶灵 ZaoLing》演示视频镜头表（2026-12-29 · 32 拍三个本事版；v16 当前口径见顶部横幅）
+# 《灶灵 ZaoLing》演示视频镜头表（2027-01-01 · 31 拍三个本事版；v17 当前口径见顶部横幅）
 
-> **⚠️ 2027-01-01 v16 口号统一与片头/片尾重渲（当前最新，优先于本文历史内容）**：主句「一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。」；s01a 两行主句「一个 Agent，帮你守好厨房」+ 副句三连、s01b 三张卡「安全巡检 / 烹饪教学 / 语音问答」、s02a「三个本事，一个厨房帮手」、s09d「语音问答完，自动回原模式」+ 内置麦声学打断未通过、s12a 片尾「一个 Agent，帮你守好厨房」+ 三 pill；17 条 Edge-TTS 全量重录（`zaoling-microbeats-edge-zf-xiaoxiao-slogan-v16`）；成片 179.203s / 38,664,870B / SHA-256 `7f761ae3…`；audio v7 口径与 0 拍 MOTION MIMIC 沿用。
+> **⚠️ 2027-01-01 v17 s01b 合并 + 慢读（当前最新，优先于本文历史内容）**：s02a 总览已合并进 s01b（32→31 拍），s01b 7.6s 内自然短句「巡检看安全，烹饪管一餐，语音随时问」+ 三卡「看安全 / 管一餐 / 随时问」；成片 179.203s / 38,847,695B / SHA-256 `fa6481161fa69826e31709fa2e56bd135ac8695f8e3ade4455b22cebd42dddc2` / VXO `L_VXO=0.0913 gate PASS`；其余拍（含 s09d 语音自动回原模式、s12a/s12b 片尾）不变。
 
 
 > 当前产物：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（**175.9s / 32 拍 / 1920×1080 / 24fps / 37,126,975B / SHA-256 `07cb3b40…`**，2026-12-29 23:59 重渲：s03a–c 真板巡检 `video/shots/02.mp4`；s05a–c 真板警告/真飞书推送/板端确认 `04a_alert_board.mp4 / 04b_phone_push.mp4 / 05.mp4`；s05d 真板语音模式 `03.mp4`（小灵唤醒 + 记忆汇报）；s07b/s07c 真板任务挂起/恢复 `07c_suspend_resume.mp4`（16.0s 拆 2×8.0s）；2026-12-30 对 32 拍 / 175.9s 新主成片（SHA `07cb3b40…`，37,126,975B）重跑 VXO `ingest + loss`（`vxo-loss/1.2`）：`L_VXO=0.0856`、`L_top=0.0554`、`L_bottom=0.1164`、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`；旧 30 拍 / 160.5s 读数 `0.0757` 对应旧 hash `e27204ab…`（`vxo-loss/1.1`），仅作历史记录）；字幕 32 条；接触表 `video/storyboard_showcase_contact_sheet_20261228.png`（6×6）。
-> **当前终稿不再是 `hybrid_draft`**：`video/zaoling_showcase_20261230_final.mp4`（v16：179.203s / 32 拍 / 1920×1080 / 38,664,870B / SHA `7f761ae3…`）已封版，`review_packet.py --strict` PASS；s09a–c 真板原声裁切接入、s09d 真实板端语音界面截图 + 边界卡，**0 拍 `MOTION MIMIC`**；s05 true danger 链（`04a_danger_board.mp4` / `04b_danger_push.mp4` / `05_danger_ack.mp4`）、s03 真板巡检 `02.mp4`、s05d 语音模式 `03.mp4`、s07b/s07c 任务挂起/恢复 `07c_suspend_resume.mp4` 均真板/真机实拍。`hybrid_draft`/旧 175.9s/`07cb3b40…` 为历史快照，不再代表当前终稿。
+> **当前终稿（v17）**：`video/zaoling_showcase_20261230_final.mp4`（179.203s / 31 拍 / 1920×1080 / 38,847,695B / SHA `fa648116…`）已封版，`review_packet.py --strict` PASS；s02a 总览已并入 s01b；s09a–c 真板原声裁切接入、s09d 真实板端语音界面截图 + 边界卡，**0 拍 `MOTION MIMIC`**；s05 true danger 链（`04a_danger_board.mp4` / `04b_danger_push.mp4` / `05_danger_ack.mp4`）、s03 真板巡检 `02.mp4`、s05d 语音模式 `03.mp4`、s07b/s07c 任务挂起/恢复 `07c_suspend_resume.mp4` 均真板/真机实拍。`hybrid_draft`/旧 175.9s/`07cb3b40…` 为历史快照，不再代表当前终稿。
 > 历史产物（只作存档）：170s 分镜草稿 `video/zaoling_demo_animatic_draft.mp4`、66s 原声预剪 `video/zaoling_real_footage_preview_draft_20261227.mp4`、`video/shots/01/07/09.mp4`。这三段真实素材仍被 `scripts/ingest_desktop_media.py` 自动检测并接入历史动画草稿 v3；32 拍成片另用 `video/clips/d7_*_20261227.mp4` 与 live 静帧，下表保留自动检测登记。
 
 | 镜号 | 真实素材文件 | 取代 | 状态 |
@@ -24,7 +24,7 @@
 | 拍 | 时间 | 场景 | 素材状态 | 口径要点 |
 |---|---|---|---|---|
 | s01a–b | 0:00–0:06 | 片头 · 一个 Agent，帮你守好厨房 / 安全巡检，烹饪教学，语音问答 | ✅ 真实厨房静帧 + 排版 + 3 张本事卡 | 2.8s 主句；s01b 卡片徽章「安全巡检 / 烹饪教学 / 语音问答」6s 内完成 |
-| s02a–b | 0:06–0:18 | 总览 · 三个本事共用一块板 / live 入口 | ✅ 真实厨房/真板片段 + 管理台/手机补食材/远程控制说明卡 | 管理台 / `/capture`（手机补食材）/ `/control`（远程运维，可随时关闭、5 分钟没操作也能自动关闭）/ 真实食材同链路 |
+| s01b→s02b | 0:02.8–0:18 | 三本事合并卡（原 s02a 并入 s01b，7.6s）/ live 入口 | ✅ 真实厨房/真板片段 + 管理台/手机补食材/远程控制说明卡 | 管理台 / `/capture`（手机补食材）/ `/control`（远程运维，可随时关闭、5 分钟没操作也能自动关闭）/ 真实食材同链路 |
 | s03a–c | 0:18–0:33 | 自动巡检 · 只看当前视野 / 模型→状态机 / unknown | ✅ **真板巡检屏实拍原声** `video/shots/02.mp4` + 三目标 [OK] 卡/流程卡 | 2026-12-29 实拍：灶台/水槽/人在场均 [OK] 未见厨房安全隐患；20:46→20:47 刷新仍全 [OK]；s03a 真板语音：用户「自动巡检」→ 小灵「好，马上开始巡检」（用户语音匿名化、小灵回答原声） |
 | s04a–c | 0:33–0:46 | 手动巡检 · 多图补拍 / 合并一份报告 / 场景隔离 | ✅ live 手机 `/capture` + 已收记录 + `/control` | 巡检补拍/补充食材严格隔离；手动多图合并真板录屏待补（P1） |
 | s05a–c | 0:46–1:01 | 巡检闭环 · 真板 danger 红屏→真飞书推送→设备旁语音确认 | ✅ **真板/真机实拍**（3 拍 15.0s）：`04a_danger_board` + `04b_danger_push` + `05_danger_ack` | 离开厨房+无人→真板 danger 红屏/喊话；真实飞书单向推送（静音、手机屏裁切）；设备旁语音确认→绿框「已确认在场（90s 内有效）」；audio v2.1 保留用户语音确认（已匿名化 ~1.21×，剪 1.8s 无声等待；无小灵语音回答）；手机远程确认未上线；s05a 手机录像未拾取喊话 |

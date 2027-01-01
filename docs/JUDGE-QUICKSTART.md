@@ -2,7 +2,7 @@
 
 > **一句话**：**一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。** 松果 CAM 上的厨房 Agent——**安全巡检（巡检・灶台哨兵）/ 烹饪教学（烹饪・灶台私厨）/ 语音问答（语音・自由问答，问完自动回到进入前的模式）**；电磁炉也适用，不绑定燃气灶；MiniCPM 看画面与问答，确定性状态机做决策，语音/屏幕/推送执行，SHA-256 哈希链留痕。看不清或断网报 `unknown` 转人工，不假报 `safe`。
 >
-> **当前可交材料**：终稿视频 `video/zaoling_showcase_20261230_final.mp4`（179.203s / 32 拍 / 1920×1080 / 38,664,870B / SHA-256 `7f761ae3…`；-14.6 LUFS / -2.0 dBTP）；`review_packet.py --strict` PASS；公开仓库 <https://github.com/JaceHo/ZaoLing>。片尾 s12a/s12b 为居中品牌片尾：居中 App 动态图标（入场辉光 + 呼吸）+ 唯一 CTA 卡 `github.com/JaceHo/ZaoLing`；s12b 口播为“开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。”。**投稿问卷尚未提交**，个人姓名/联系方式与授权/传播选项须本人填写（见 `docs/SUBMISSION.md`）。
+> **当前可交材料**：终稿视频 `video/zaoling_showcase_20261230_final.mp4`（179.203s / 31 拍 / 1920×1080 / 38,847,695B / SHA-256 `7f761ae3…`；-14.6 LUFS / -2.0 dBTP）；`review_packet.py --strict` PASS；公开仓库 <https://github.com/JaceHo/ZaoLing>。片尾 s12a/s12b 为居中品牌片尾：居中 App 动态图标（入场辉光 + 呼吸）+ 唯一 CTA 卡 `github.com/JaceHo/ZaoLing`；s12b 口播为“开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。”。**投稿问卷尚未提交**，个人姓名/联系方式与授权/传播选项须本人填写（见 `docs/SUBMISSION.md`）。
 
 ## 1. 3 分钟评审路径
 
@@ -20,7 +20,7 @@
 | s05a–c danger 闭环 | 真板 danger 红屏 `04a_danger_board.mp4` → 真手机飞书推送 `04b_danger_push.mp4` → 设备旁确认画面/绿框 `05_danger_ack.mp4`；**s05c 用户「确认在场」两次语音均已从成片移除，仅保留 danger 红屏 → 绿框画面 + 干净环境声（本拍无小灵语音回答）**；s05a 手机录像未拾取板端喊话（由字幕/状态卡交代） |
 | s05d 语音模式 | 真板 `03.mp4` 16.5–23.9s：小灵回答保留原声 + 用户致谢（已匿名化）；**该窗口不含更早的小灵唤醒与提问**（由画面/状态卡表达）；最近话题上下文来自板端状态 |
 | s07b/s07c 任务挂起/恢复 | 真板 `07c_suspend_resume.mp4` 16.0s 拆 2×8.0s（真人「先停一下 / 回来继续」原声；句间 jump-cut 剪辑，画面/字幕标注） |
-| 真实交互原声（audio v7） | 14 拍真实人声 + 1 拍真板画面/环境声：s03a 自动巡检（环境底换干净 12.0–14.3s）、s04a 手动巡检→手机补拍、s04b 手机巡检告警、s05a/b 15 秒危险升级讲解（s05a 2.10–2.72s 家人聊天声已切除并替换为 05_danger_ack 干净底噪，s05b 不变）、s05c 仅 danger 红屏→绿框画面/环境声（用户确认语音已移除）、s05d 小灵语音回答+致谢、s06b 推荐菜、s07a 暂停计时、s07b/s07c 任务挂起/恢复、s09a 饮食记忆问答、s09b 切回巡检模式、s09c 连续换菜+开始教学、s10a 管理台恢复/哈希校验。**仅用户语音匿名化**（累计 ~1.21× 音高/共振峰，时长不变）；**小灵/板端回答保留原声 1.0×**；17 拍 Edge-TTS 旁白，所有真声拍零 TTS 桥接、无叠音；s10a 音画同源非同帧同步 |
+| 真实交互原声（audio v7） | 14 拍真实人声 + 1 拍真板画面/环境声：s03a 自动巡检（环境底换干净 12.0–14.3s）、s04a 手动巡检→手机补拍、s04b 手机巡检告警、s05a/b 15 秒危险升级讲解（s05a 2.10–2.72s 家人聊天声已切除并替换为 05_danger_ack 干净底噪，s05b 不变）、s05c 仅 danger 红屏→绿框画面/环境声（用户确认语音已移除）、s05d 小灵语音回答+致谢、s06b 推荐菜、s07a 暂停计时、s07b/s07c 任务挂起/恢复、s09a 饮食记忆问答、s09b 切回巡检模式、s09c 连续换菜+开始教学、s10a 管理台恢复/哈希校验。**仅用户语音匿名化**（累计 ~1.21× 音高/共振峰，时长不变）；**小灵/板端回答保留原声 1.0×**；16 拍 Edge-TTS 旁白，所有真声拍零 TTS 桥接、无叠音；s10a 音画同源非同帧同步 |
 | s09a–d 语音/边界 | **0 拍 `MOTION MIMIC`**：s09a 7.5s 饮食记忆问答（raw d7cb 原声 + 同源 61.0–68.5s 真板屏 B-roll 显示「饭团刚做好…趁热吃」）、s09b 3.65s 巡检模式切换（raw 223344）、s09c 5.7s 连续换菜并开始教学（raw 234535）、s09d 3.8s 真实板端语音界面截图 + 边界卡；**顺序多轮 + QA USB 近端打断已验证；内置麦声学打断 2026-12-27 复测未通过** |
 | 其余 | 真板截图/管理台/手机页面/实拍与流程卡；未做真板动态的图卡在片中如实标注；补充素材见 `video/shots/README.md` |
 
@@ -36,7 +36,7 @@ python3 scripts/review_packet.py --strict         # 评审证据包（PENDING �
 python3 scripts/metrics_report.py                 # 刷新 docs/METRICS.md 唯一真源
 ```
 
-- 关键源码：`kitchen/vision.py`（MiniCPM-V JSON）、`kitchen/state.py`（双模式时序状态机）、`kitchen/patrol.py`（巡检编排/预筛/旁证）、`kitchen/board_ui.py`（640×480 三模式 UI）、`scripts/build_showcase_film_microbeats.py`（32 拍成片管线）。
+- 关键源码：`kitchen/vision.py`（MiniCPM-V JSON）、`kitchen/state.py`（双模式时序状态机）、`kitchen/patrol.py`（巡检编排/预筛/旁证）、`kitchen/board_ui.py`（640×480 三模式 UI）、`scripts/build_showcase_film_microbeats.py`（31 拍成片管线）。
 - 本地 MiniCPM-V 4.7-1B（LAN，不依赖官方 MAP）：`python3 scripts/lan_local_vlm.py serve --port 18081`；细节见 `docs/LOCAL-MODEL.md`。
 
 ## 4. 真板 1 分钟只读验收（注意：当前 24h soak 进行中）

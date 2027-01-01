@@ -24,18 +24,18 @@
 
 | 想先看什么 | 入口 |
 |---|---|
-| 179 秒真机演示 | [video/zaoling_showcase_20261230_final.mp4](video/zaoling_showcase_20261230_final.mp4)（32 拍 · 1080p · 0 拍 MOTION MIMIC） |
+| 179 秒真机演示 | [video/zaoling_showcase_20261230_final.mp4](video/zaoling_showcase_20261230_final.mp4)（31 拍 · 1080p · 0 拍 MOTION MIMIC） |
 | 评委 3 分钟上手 | [docs/JUDGE-QUICKSTART.md](docs/JUDGE-QUICKSTART.md) — 评审路径、真板只读验收、证据索引 |
 | 5 分钟本地复现 | [5 分钟快速复现](#5-分钟快速复现) — 黄金路径、口径守门、全量测试 |
 | 数字与边界真源 | [docs/METRICS.md](docs/METRICS.md) · [docs/EVAL.md](docs/EVAL.md) · [docs/PITCH.md](docs/PITCH.md) |
 | 当前投稿状态 | [docs/SUBMISSION-READINESS-2027-01-01.md](docs/SUBMISSION-READINESS-2027-01-01.md)（唯一状态真源） |
-| 版本变更 | [CHANGELOG.md](CHANGELOG.md)（v16 当前终稿） |
+| 版本变更 | [CHANGELOG.md](CHANGELOG.md)（v17 当前终稿） |
 
 | 项 | 内容 |
 |---|---|
 | 赛事 | MiniCPM 火种计划 S2 · 智能硬件赛道（2026.12.11–2027.01.15；计划 2027-01-10 前提交） |
 | 硬件 | 松果 CAM AI 开发板（摄像头 / 640×480 触屏 / 麦克风 / 扬声器 / 按键） |
-| 当前状态 | 真板已部署验收（`maixcam2-943c`，`qa` profile）；**终稿视频 v16 已封版**（179.203s / 38,664,870B / SHA-256 `7f761ae3…`）；**W6 v2 24h soak 运行中**（预计 2027-01-02 07:40 CST 出终态，终态前不写 PASS）；**投稿问卷待本人提交** |
+| 当前状态 | 真板已部署验收（`maixcam2-943c`，`qa` profile）；**终稿视频 v17 已封版**（179.203s / 31 拍 / 38,847,695B / SHA-256 `fa648116…`）；**W6 v2 24h soak 运行中**（预计 2027-01-02 07:40 CST 出终态，终态前不写 PASS）；**投稿问卷待本人提交** |
 | 仓库与许可 | 公开仓库 [JaceHo/ZaoLing](https://github.com/JaceHo/ZaoLing) · MIT（[`LICENSE`](LICENSE)） |
 | 硬数字唯一真源 | [`docs/METRICS.md`](docs/METRICS.md)（`scripts/metrics_report.py` 自动生成；本页不手写散落计数） |
 
@@ -149,10 +149,10 @@
 
 ▶ **[打开终稿视频 `video/zaoling_showcase_20261230_final.mp4`](video/zaoling_showcase_20261230_final.mp4)**
 
-- **规格**：179.203s / 32 拍 / 1920×1080 @ 24fps / 38,664,870B / SHA-256 `7f761ae3c204be7a4940d40720e117b37326e8262b81ff490e0c36e0dd1d4eba`
-- **真实素材**：0 拍 MOTION MIMIC；14 拍真实交互人声 + 1 拍真板画面/环境声 + 17 拍 Edge-TTS 旁白；仅用户语音匿名化（累计 ~1.21×），小灵/板端回答保留原声（1.0×，不做音高/共振峰变调）
+- **规格**：179.203s / 31 拍 / 1920×1080 @ 24fps / 38,847,695B / SHA-256 `fa6481161fa69826e31709fa2e56bd135ac8695f8e3ade4455b22cebd42dddc2`
+- **真实素材**：0 拍 MOTION MIMIC；14 拍真实交互人声 + 1 拍真板画面/环境声 + 16 拍 Edge-TTS 旁白；仅用户语音匿名化（累计 ~1.21×），小灵/板端回答保留原声（1.0×，不做音高/共振峰变调）
 - **内容**：三个本事（安全巡检 / 烹饪教学 / 语音问答）→ 管理台/补食材/远程运维 → 巡检（安全巡检）→ 烹饪（烹饪教学）→ 语音（语音问答，问完自动回进入前模式）→ 证据链 → 架构 → 品牌片尾
-- **当前版本**：v16（统一主句「一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。」；片头 s01a/s01b、总览 s02a、语音 s09d 与片尾 s12a/s12b 全量重录重渲，总时长 179.203s；tagline「替你守灶，也教你开小灶，还能随时问答。」，短描述写明语音问答自动回到进入前模式、电磁炉也能用）；逐拍脚本见 [docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md)，完整历史见 [CHANGELOG.md](CHANGELOG.md)，v16 记录见 `data/showcase_slogan_unification_v16_20270101.json`
+- **当前版本**：v17（s01b 合并原 s02a 总览，删掉重复的「三个本事，一个厨房帮手」页；口播与卡面恢复自然短句「巡检看安全，烹饪管一餐，语音随时问」，7.6s 慢读；品牌主句仍为「一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。」）；逐拍脚本见 [docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md)，完整历史见 [CHANGELOG.md](CHANGELOG.md)，v17 记录见 `data/showcase_slogan_unification_v17_20270101.json`
 
 ## 5 分钟快速复现
 

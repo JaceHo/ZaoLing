@@ -43,7 +43,7 @@ TTS_SERVICE = "http://127.0.0.1:8882"
 TTS_VOICE = "zf_xiaoxiao"
 TTS_SPEED = 1.10
 TTS_MODEL = "zh-CN-XiaoxiaoNeural"
-TTS_RUN_ID = "zaoling-microbeats-edge-zf-xiaoxiao-slogan-v16"
+TTS_RUN_ID = "zaoling-microbeats-edge-zf-xiaoxiao-slogan-v17"
 TTS_LINES = ROOT / ".vxo" / "tools" / "tts" / "lines_microbeats_zaoling.json"
 TTS_DIR = ROOT / ".vxo" / "tools" / "tts" / TTS_RUN_ID
 VO_LEAD = 0.06
@@ -87,13 +87,13 @@ def V(name: str) -> Path:
     return ROOT / "video" / "shots" / name
 
 
-N_BEATS = 32
+N_BEATS = 31
 TOTAL_S = 179.4
 
 
 # ---------------------------------------------------------------------------
-# Micro-beat specs: 32 beats, 175.9s total (12 scenes + s05d real-board voice/memory + s07b/s07c real task stack).
-# s01a 2.8s + s01b 3.2s keeps hook <=3s: board + agent -> three concrete jobs.
+# Micro-beat specs: 31 beats, 179.4s total (12 scenes + s05d real-board voice/memory + s07b/s07c real task stack).
+# s01a 2.8s + merged s01b 7.6s: hook <=3s gives identity, then one unhurried three-jobs overview (old s02a removed).
 # ---------------------------------------------------------------------------
 BEATS = [
     {
@@ -109,27 +109,16 @@ BEATS = [
         "takeaway": "3 秒内知道灶灵是一个帮你守好厨房的 Agent，三个本事是安全巡检、烹饪教学、语音问答", "notes": "真实厨房静帧 + 两行首屏大标题（一个 Agent / 帮你守好厨房）+ 副句三个本事",
     },
     {
-        "id": "s01b", "parent": "s01_hook", "title": "片头 · 安全巡检，烹饪教学，语音问答", "duration": 3.2,
+        "id": "s01b", "parent": "s01_hook", "title": "片头 · 巡检看安全，烹饪管一餐，语音随时问", "duration": 7.6,
         "role": "context", "kicker": "三个本事", "accent": ACCENT, "layout": "skills",
-        "headline": "安全巡检，\n烹饪教学，\n语音问答", "vo": "安全巡检，烹饪教学，语音问答。",
-        "tts_text": "安全巡检烹饪教学语音问答",
-        "on_screen_text": "安全巡检 · 烹饪教学 · 语音问答",
+        "headline": "巡检看安全，\n烹饪管一餐，\n语音随时问", "vo": "巡检看安全，烹饪管一餐，语音随时问。",
+        "tts_text": "巡检看安全，烹饪管一餐，语音随时问。",
+        "on_screen_text": "巡检看安全 · 烹饪管一餐 · 语音随时问",
         "bg": A("kitchen_hero_nostand_20270101.png"), "images": [A("kitchen_hero_nostand_20270101.png")],
-        "source_label": "真实厨房 + 3 张本事卡", "footer": "真实厨房 + 3 张本事卡：巡检=安全巡检 / 烹饪=烹饪教学 / 语音=语音问答；语音问完自动回原模式",
-        "mimic": False, "material": "real kitchen still (phone-stand retouched out 2027-01-01) + 3 capability cards with distinct 4-char descriptors",
-        "takeaway": "三个本事各管一件事：安全巡检，烹饪教学，语音问答；语音问完自动回原模式",
-        "notes": "先讲清分工再逐项展开：巡检=安全巡检（自动巡检/手机补拍），烹饪=烹饪教学（食材池/分步教学），语音=语音问答（带上下文/问完自动回原模式）",
-    },
-    {
-        "id": "s02a", "parent": "s02_overview", "title": "总览 · 三个本事，一个厨房帮手", "duration": 4.4,
-        "role": "context", "kicker": "三个本事总览", "accent": ACCENT, "layout": "overview3",
-        "headline": "三个本事，\n一个厨房帮手", "vo": "三个本事：安全巡检，烹饪教学，语音问答。",
-        "tts_text": "三个本事：安全巡检烹饪教学语音问答",
-        "on_screen_text": "三个本事，一个厨房帮手：安全巡检 · 烹饪教学 · 语音问答",
-        "bg": A("kitchen_hero_nostand_20270101.png"), "source_label": "三个本事总览",
-        "footer": "三个本事 · 一个厨房帮手",
-        "mimic": False, "material": "real kitchen still + 3 capability cards",
-        "takeaway": "三个本事：安全巡检、烹饪教学、语音问答；一个厨房帮手", "notes": "3 张本事卡逐项高亮",
+        "source_label": "真实厨房 + 3 张本事卡", "footer": "真实厨房 + 3 张本事卡：巡检 看安全 / 烹饪 管一餐 / 语音 随时问；语音问完自动回原模式",
+        "mimic": False, "material": "real kitchen still (phone-stand retouched out 2027-01-01) + 3 capability cards with natural 3-char action descriptors (merged old s02a overview; no duplicate slide)",
+        "takeaway": "三个本事各管一件事：巡检看安全，烹饪管一餐，语音随时问；语音问完自动回原模式",
+        "notes": "s01b 合并旧 s02a 总览：巡检 看安全（自动巡检/手机补拍），烹饪 管一餐（食材池/分步教学），语音 随时问（带上下文/问完自动回原模式）；旁白恢复自然短句，7.6s 慢读",
     },
     {
         "id": "s02b", "parent": "s02_overview", "title": "总览 · 管理台 / 补食材 / 远程运维", "duration": 7.6,
@@ -750,9 +739,9 @@ def render_visual(canvas: Image.Image, beat: dict) -> None:
         # dark gradient footer strip over image
         d.rounded_rectangle((1042, 560, 1824, 906), radius=22, fill=(8, 18, 20, 210))
         base.draw_pill(d, 1068, 584, "三个本事 · 各管一件事", size=20, fg=ACCENT, fill=(16, 48, 44))
-        cards = [("巡", "巡检", "安全巡检", "自动巡检 / 手机补拍"),
-                 ("烹", "烹饪", "烹饪教学", "食材池 / 分步教学"),
-                 ("语", "语音", "语音问答", "问完自动回原模式")]
+        cards = [("巡", "巡检", "看安全", "自动巡检 / 手机补拍"),
+                 ("烹", "烹饪", "管一餐", "食材池 / 分步教学"),
+                 ("语", "语音", "随时问", "带上下文\n问完自动回原模式")]
         x = 1066
         for glyph, name, badge, desc in cards:
             base.card(canvas, (x, 650, x + 236, 872), fill=(18, 38, 40), outline=LINE, radius=18)
@@ -761,7 +750,9 @@ def render_visual(canvas: Image.Image, beat: dict) -> None:
             d.text((x + 40 - (gb[2] - gb[0]) // 2 - gb[0], 686 - (gb[3] - gb[1]) // 2 - gb[1]), glyph, font=base.font(24, True), fill=accent)
             d.text((x + 72, 670), name, font=base.font(28, True), fill=FG)
             d.text((x + 18, 736), badge, font=base.font(32, True), fill=accent)
-            d.text((x + 18, 800), desc, font=base.font(18), fill=MUTED)
+            lines = desc.split("\n")
+            for li, line in enumerate(lines):
+                d.text((x + 18, 798 + li * 24), line, font=base.font(16 if li else 17), fill=MUTED)
             x += 252
     elif layout == "overview3":
         box = (900, 140, 1848, 956)
@@ -1781,7 +1772,8 @@ def main() -> int:
                 "2027-01-01 audio privacy fix v7 (current): the other-family-member speech the user identified at ~00:50 is in s05a narration source 10_danger_voice.m4a around 2.10-2.72s (raw 222659 ~4.95-5.52s; sustained ~260-294 Hz voice in the pause between 离开厨房模式 and 灶台还热的话). s05a now splices user narration 0-2.10s + clean room tone 05_danger_ack.mp4 5.20-5.82s (0.62s) + user narration 2.72-3.10s; s05b 3.1-6.9s unchanged. Current cut: 14 real-audio voice beats + 1 real-screen ambient-only beat (s05c) + 17 Edge-TTS beats; only user voices anonymized ~1.21x, ZaoLing/board replies original pitch 1.0x; no family chatter or duplicate un-anonymized ack voice in final mix.",
                 "2027-01-01 v14 s09a redundant wake-word audio trim (historical baseline; superseded by v15 slogan unification): removed the extra reply-leading 「小灵」 prefix from s09a's ZaoLing answer (source shot 10_voice_meal_memory.mp4 2.9-4.22s, raw d7cb ~42.0-43.2s) and pulled the real reply 「今天刚做好…可以去热吃哦」 forward to start at 2.92s; trailing ~1.27s is a quiet hold inside the unchanged 7.5s slot. User wake word 「小灵你好」 kept; ZaoLing reply remains original pitch 1.0x, user voice anonymized ~1.21x; total film stays 178.403s.",
                 "2027-01-01 v15 slogan unification (historical baseline; superseded by v16): brand/competition/video master line updated to 「一块板，一个 Agent，三个本事。盯灶，教做菜，随时问。」; s01a/s01b/s02a/s12a visual + VO updated (17 Edge-TTS lines regenerated under new run dir; 4 changed lines + 13 unchanged text re-rendered), 0 MOTION MIMIC and all 15 real-audio/ambient beats untouched; brand tagline extended to 「替你盯灶，也教你开小灶，还能随时问。」; total film duration remains 178.403s.",
-                "2027-01-01 v16 slogan unification (current): master line 「一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。」; tagline 「替你守灶，也教你开小灶，还能随时问答。」; short description adds voice auto-return to previous mode and induction-cooktop support; s01a/s01b/s02a/s09d/s12a visual + VO updated (17 Edge-TTS lines regenerated under run zaoling-microbeats-edge-zf-xiaoxiao-slogan-v16), s09d 5.2s explains automatic return to prior mode plus built-in-mic acoustic barge-in boundary, s12b adjusted 6.0s->5.4s to hold total unchanged; 0 MOTION MIMIC and all 15 real-audio/ambient beats untouched; final film 179.203s / 38,664,870B / SHA-256 7f761ae3c204be7a4940d40720e117b37326e8262b81ff490e0c36e0dd1d4eba.",
+                "2027-01-01 v16 slogan unification (historical; superseded by v17 beat merge & pacing): master line 「一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。」; tagline 「替你守灶，也教你开小灶，还能随时问答。」; short description adds voice auto-return to previous mode and induction-cooktop support; s01a/s01b/s02a/s09d/s12a visual + VO updated (17 Edge-TTS lines regenerated under run zaoling-microbeats-edge-zf-xiaoxiao-slogan-v16), s09d 5.2s explains automatic return to prior mode plus built-in-mic acoustic barge-in boundary, s12b adjusted 6.0s->5.4s to hold total unchanged; 0 MOTION MIMIC and all 15 real-audio/ambient beats untouched; final film 179.203s / 38,664,870B / SHA-256 7f761ae3c204be7a4940d40720e117b37326e8262b81ff490e0c36e0dd1d4eba.",
+                "2027-01-01 v17 s01b merge + natural pacing (current): removed duplicate old s02a overview beat (32->31 beats); merged its useful detail into s01b cards; restored natural 5-char action phrasing 「巡检看安全，烹饪管一餐，语音随时问。」 with VO slowed inside 7.6s, card badges 看安全/管一餐/随时问; s02b and later beats unchanged; 0 MOTION MIMIC and all 15 real-audio/ambient beats untouched; final film duration/sha refreshed in metadata.",
             ],
         }
         META_JSON.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

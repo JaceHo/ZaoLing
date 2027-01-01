@@ -2,7 +2,7 @@
 
 > 问卷：<https://modelbest.feishu.cn/share/base/form/shrcnmHMTNWMrPKwNVX6mgv4F2b>
 > 用法：直接复制「推荐答案」列；标注 **【你填】** 的字段、官方传播选项和授权书必须本人确认，Agent 不代填、不代选。
-> 终稿（v16 三本事 4 字对齐 + 语音自动返回版）：`video/zaoling_showcase_20261230_final.mp4`（179.203s / 32 拍 / 1080p / 38,664,870B / SHA-256 `7f761ae3c204be7a4940d40720e117b37326e8262b81ff490e0c36e0dd1d4eba`）；audio v7：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS 旁白，零 TTS 桥接，0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；-14.6 LUFS / -1.9 dBTP；s09a–c 真板原声、s09d 真板语音界面截图 + 边界卡；s12a/s12b 为居中品牌片尾，含板载同源 App 动态图标 + 唯一 CTA 口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到。
+> 终稿（v16 三本事 4 字对齐 + 语音自动返回版）：`video/zaoling_showcase_20261230_final.mp4`（179.203s / 31 拍 / 1080p / 38,847,695B / SHA-256 `fa6481161fa69826e31709fa2e56bd135ac8695f8e3ade4455b22cebd42dddc2`）；audio v7：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 16 拍 Edge-TTS 旁白，零 TTS 桥接，0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；-14.6 LUFS / -1.9 dBTP；s09a–c 真板原声、s09d 真板语音界面截图 + 边界卡；s12a/s12b 为居中品牌片尾，含板载同源 App 动态图标 + 唯一 CTA 口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到。
 > 当前状态总表：`docs/SUBMISSION-READINESS-2027-01-01.md`；提交清单：`docs/SUBMISSION.md`；硬数字：`docs/METRICS.md`。
 
 ## 1. 问卷字段与推荐答案
@@ -28,7 +28,7 @@
 | **希望获得哪些支持** | 【建议选：`官方传播`、`产品化或商业化对接`；可加 `内容优化`】 |
 | **对我们的模型或者社区有什么建议** | `建议松果 CAM 官方补一路可用的本地声学打断/回声消除参考实现，并开放板端电池电流/功率采样接口；这样“真实厨房 + 24h 省电”的评测社区可以直接复现。` |
 | **是否已阅读并同意《火种计划个人信息处理授权书》** | 【你本人阅读后选：`已阅读并同意`】 |
-| **演示视频 / 截图（必传附件）** | 上传 `video/zaoling_showcase_20261230_final.mp4`（v16：179.203s / 1080p / 32 拍 / 主句「一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。」/ audio v7 隐私修复：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c 用户确认语音已移除） / 0 拍 MOTION MIMIC / SHA-256 `7f761ae3…`）；可另附 `assets/demo/w2_strict_20261231_sheet.jpg` 作为截图。 |
+| **演示视频 / 截图（必传附件）** | 上传 `video/zaoling_showcase_20261230_final.mp4`（v16：179.203s / 1080p / 31 拍 / 主句「一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。」/ audio v7 隐私修复：14 拍真实交互人声 + 1 拍真板画面/环境声（s05c 用户确认语音已移除） / 0 拍 MOTION MIMIC / SHA-256 `7f761ae3…`）；可另附 `assets/demo/w2_strict_20261231_sheet.jpg` 作为截图。 |
 | **演示视频 / 截图 2（可选附件）** | 可传 `assets/demo/w2_strict_20261231_sheet.jpg`；`09_manual_patrol_merge.mp4` 已接入终稿 s04b，无需单列。 |
 | **作品链接（第二栏）** | `https://github.com/JaceHo/ZaoLing/blob/main/docs/JUDGE-QUICKSTART.md`（评委一页纸）或 `https://github.com/JaceHo/ZaoLing/blob/main/docs/REVIEW-PACKET.md`（证据包） |
 

@@ -2,7 +2,7 @@
   "schema": "zaoling.showcase_slogan_unification.v1",
   "date": "2027-01-01",
   "version": "v16",
-  "status": "current",
+  "status": "historical",
   "approved_copy": {
     "master_line": "一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。",
     "brand_tagline": "替你守灶，也教你开小灶，还能随时问答。",
@@ -97,5 +97,7 @@
       "note": "v16 复测基于更新后的 base manifest；其余分项与 v15 同口径"
     },
     "limitations_kept": "W6 v2 24h soak 运行中（终态前不写 PASS）；无功率计不报瓦数；内置麦声学打断未通过（2026-12-27 复测）。"
-  }
+  },
+  "superseded_by": "v17",
+  "superseded_reason": "用户反馈 s01b 4 字词读得太快且与 s02a 重复：s02a 合并进 s01b（32→31 拍），恢复自然短句「巡检看安全，烹饪管一餐，语音随时问」并放慢至 7.6s。"
 }

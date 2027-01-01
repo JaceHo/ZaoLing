@@ -1,0 +1,68 @@
+{
+  "schema": "zaoling.showcase_slogan_unification.v1",
+  "date": "2027-01-01",
+  "version": "v17",
+  "status": "current",
+  "approved_copy": {
+    "master_line": "一个 Agent，帮你守好厨房。安全巡检，烹饪教学，语音问答。",
+    "brand_tagline": "替你守灶，也教你开小灶，还能随时问答。",
+    "short_description": "灶灵是松果 CAM 上的厨房 Agent：帮你守好厨房——安全巡检，烹饪教学，语音问答；语音问答后会自动回到进入前的模式，电磁炉也能用。",
+    "mode_mapping": {
+      "巡检模式": "安全巡检",
+      "烹饪模式": "烹饪教学",
+      "语音模式": "语音问答（问完自动回到进入前的模式）"
+    },
+    "trio_length_check": {
+      "安全巡检": 4,
+      "烹饪教学": 4,
+      "语音问答": 4
+    },
+    "user_notes": "三模式固定为 巡检模式/烹饪模式/语音模式；口号不再反复堆「灶」（灶灵是致意古人，电磁炉也能用）；语音问答后自动回到进入前模式必须说明。"
+  },
+  "user_feedback": "img1（s02a「三个本事，一个厨房帮手」）合并进上一张，明显重复；img2（s01b）太快，三个本事说法太长，恢复之前自然短句：巡检看安全，烹饪管一餐，语音随时问。",
+  "video": {
+    "output": "video/zaoling_showcase_20261230_final.mp4",
+    "duration_s": 179.203,
+    "frames": 4298,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "size_bytes": 38847695,
+    "sha256": "fa6481161fa69826e31709fa2e56bd135ac8695f8e3ade4455b22cebd42dddc2",
+    "loudness_lufs": -14.5,
+    "true_peak_dbtp": -2.2,
+    "lra_lu": null,
+    "beats": 31,
+    "motion_mimic_beats": 0,
+    "audio_structure": "14 real interactive voice beats + 1 real-board ambient beat (s05c) + 16 Edge-TTS narration beats",
+    "tts_run_dir": ".vxo/tools/tts/zaoling-microbeats-edge-zf-xiaoxiao-slogan-v17",
+    "tts_voice": "zf_xiaoxiao",
+    "tts_speed": 1.1,
+    "tts_line_count": 16,
+    "tts_overflow_count": 0,
+    "changed_beats": {
+      "s01b": {
+        "duration_s": 7.6,
+        "vo": "巡检看安全，烹饪管一餐，语音随时问。",
+        "tts_text": "巡检看安全，烹饪管一餐，语音随时问。",
+        "vo_duration_s": 3.91,
+        "cards": [
+          "看安全",
+          "管一餐",
+          "随时问"
+        ],
+        "merged": "old s02a overview removed; useful detail folded into cards (自动巡检/手机补拍；食材池/分步教学；带上下文/问完自动回原模式)"
+      }
+    },
+    "vxo": {
+      "engine": "vxo-loss/1.2",
+      "L_VXO": 0.0913,
+      "L_top": 0.0682,
+      "grade": "healthy",
+      "gate": "PASS",
+      "coverage": 0.9955,
+      "loudness_lufs": -14.59,
+      "true_peak_db": -1.44
+    }
+  },
+  "notes": "品牌主句/短描述 4 字口径不变（安全巡检，烹饪教学，语音问答）；仅视频 s01b 镜头口播与卡面恢复自然短句 5 字对齐（巡检看安全 / 烹饪管一餐 / 语音随时问），并把重复的 s02a 总览并入 s01b。"
+}

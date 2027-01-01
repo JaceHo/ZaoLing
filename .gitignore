@@ -23,3 +23,5 @@ data/.golden_path.dev.jsonl.lock
 # W2 raw kitchen frames (private; manifest/aggregate JSON are tracked separately)
 video/w2_frames/
 
+
+.wrangler/
