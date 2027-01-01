@@ -12,11 +12,11 @@
 > 看不清或断网不猜：报 `unknown` 转人工，绝不假报 `safe`。
 
 <p align="center">
-  <a href="assets/demo/live_board_screen_20261228.jpg"><img src="assets/demo/live_board_screen_20261228.jpg" width="46%" alt="真板巡检页：灶台哨兵，锅具干烧警告"/></a>
+  <a href="assets/demo/board_side_safe_raw_20270101.jpg"><img src="assets/demo/board_side_safe_raw_20270101.jpg" width="46%" alt="真实现场侧拍：灶灵松果 CAM 实物板显示「安全·今天家里一切正常」，灶台、水槽、人在场三项均为 OK"/></a>
   &nbsp;
-  <a href="assets/demo/board_recipe_dish_ref_20261228.png"><img src="assets/demo/board_recipe_dish_ref_20261228.png" width="46%" alt="板端烹饪页布局参考：西红柿炒鸡蛋、食材齐、开始教学"/></a>
+  <a href="assets/demo/board_cook_walnut_raw_20270101.jpg"><img src="assets/demo/board_cook_walnut_raw_20270101.jpg" width="46%" alt="真实现场实拍：灶台私厨已确认 17 种食材并推荐「琥珀核桃仁」，食材齐·可直接做，可点开始教学"/></a>
 </p>
-<p align="center"><sub>左 · 真板 <code>maixcam2-943c</code> 640×480 巡检页截屏（锅具干烧警告）；右 · 板端 640×480 烹饪页布局渲染参考图（相机画面来自真实灶台参考帧，不是真板新采集画面）。点击看原图，更多真机界面与溯源见 <code>assets/demo/</code> 与 <a href="docs/README-IMAGE-AUDIT-2026-12-31.md"><code>docs/README-IMAGE-AUDIT-2026-12-31.md</code></a>。</sub></p>
+<p align="center"><sub>左 · 2026-12-30 原始手机录像抽帧（侧面实拍真板，巡检安全态：安全·今天家里一切正常 + 三项 [OK]）；右 · 2026-12-29 原始手机录像抽帧（灶台私厨真实场景：已确认 17 种食材 → 推荐 4 道，琥珀核桃仁 食材齐·可直接做）。两图均为原片实拍画面 4:3 裁切 + 2× 放大，无生成内容；点击看原图，更多真机界面与溯源见 <code>assets/demo/</code> 与 <a href="docs/README-IMAGE-AUDIT-2026-12-31.md"><code>docs/README-IMAGE-AUDIT-2026-12-31.md</code></a>。</sub></p>
 
 | 项 | 内容 |
 |---|---|

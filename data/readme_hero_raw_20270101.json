@@ -1,0 +1,64 @@
+{
+  "record": "readme_hero_raw_20270101",
+  "date": "2027-01-01",
+  "reason": "用户要求 GitHub README 首屏左图改为侧面实拍（不能是警告态）、右图改为真实场景，并从 raw resources 取更好的图",
+  "outputs": {
+    "left": {
+      "path": "assets/demo/board_side_safe_raw_20270101.jpg",
+      "bytes": 108553,
+      "sha256": "3079bf926078614b56b66c390e0e6c9a630d84dd7083a9ad2257fd70eb9de0e8",
+      "size": [
+        1088,
+        816
+      ],
+      "role": "首屏左图：侧面实拍真板巡检安全态",
+      "raw_video": "/Users/jace/Desktop/Weixin Videos2026-12-30_223344_636.mp4",
+      "raw_timestamp_sec": 27.0,
+      "source_frame": "scratch/mimic_replace_frames/Weixin_Videos2026-12-30_223344_636_27.jpg",
+      "source_frame_size": [
+        544,
+        960
+      ],
+      "crop_box_xyxy": [
+        0,
+        210,
+        544,
+        618
+      ],
+      "processing": "PIL 4:3 crop 544x408 -> Lanczos 2x 1088x816 -> UnsharpMask(radius=1.2, percent=80, threshold=2) -> JPEG q92 progressive optimize; no generative content",
+      "visible_state": "巡检安全态：顶栏 灶灵/语音/巡检/烹饪/记录/退出；右侧 安全·今天家里一切正常；灶台/水槽/人在场 [OK]；底部 已回到巡检模式·我继续盯着灶台；左侧实时台面为真实铁锅燃气灶",
+      "no_warning": true
+    },
+    "right": {
+      "path": "assets/demo/board_cook_walnut_raw_20270101.jpg",
+      "bytes": 111005,
+      "sha256": "d29aea23faca9ac8822bfed30063359fa4a86e30181eac86f8a11a99eaf90903",
+      "size": [
+        1088,
+        816
+      ],
+      "role": "首屏右图：灶台私厨真实场景",
+      "raw_video": "/Users/jace/Desktop/Weixin Videos2026-12-29_234535_195.mp4",
+      "raw_timestamp_sec": 17.0,
+      "source_frame": "scratch/mimic_replace_frames/Weixin_Videos2026-12-29_234535_195_17.jpg",
+      "source_frame_size": [
+        544,
+        960
+      ],
+      "crop_box_xyxy": [
+        0,
+        210,
+        544,
+        618
+      ],
+      "processing": "PIL 4:3 crop 544x408 -> Lanczos 2x 1088x816 -> UnsharpMask(radius=1.2, percent=80, threshold=2) -> JPEG q92 progressive optimize; no generative content",
+      "visible_state": "灶台私厨真实场景：已确认 17 种食材 → 推荐 4 道；琥珀核桃仁 推荐 1/4 约 15 分钟；食材齐·可直接做；开始教学 / 换一道 1/4 / 改食材",
+      "no_warning": true
+    }
+  },
+  "readme_updated": [
+    "README.md",
+    "docs/README-IMAGE-AUDIT-2026-12-31.md"
+  ],
+  "note": "原片为竖屏 9:16 手机录像，抽帧 544x960；为匹配 README 双列 4:3 版式裁切 (0,210)-(544,618) 后确定性 2x 放大；只做裁切/缩放/锐化，未生成或改写画面内容。"
+}
