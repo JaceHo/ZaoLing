@@ -1,9 +1,9 @@
 # 3 技能 32 拍终稿演示脚本（2027-01-01 当前版）
 
-> 对应终稿：`video/zaoling_showcase_20261230_final.mp4`（177.803s / 32 拍 / 1920×1080 / 38,085,340B / SHA-256 `995991e1046ea07014a7ac3a260bc23159182e6db70a51e44c3fbab30de38e94`；-14.6 LUFS / -1.9 dBTP）。
+> 对应终稿：`video/zaoling_showcase_20261230_final.mp4`（178.403s / 32 拍 / 1920×1080 / 37,639,782B / SHA-256 `e1f536b8889c33faaa7d7275ca55ecd19a1b6b10a6afcea8a5b13cfc1fd69800`；-14.6 LUFS / -1.9 dBTP）。
 > 逐拍真源：`data/showcase_film_20261228.json`；时间线技术细节：`docs/SHOWCASE-VIDEO-2026-12-28.md`；硬数字与边界：`docs/METRICS.md` / `docs/EVAL.md`；当前投稿状态：`docs/SUBMISSION-READINESS-2027-01-01.md`。
 > 音频（audio v4）：15 拍真实交互原声（s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 17 拍 Edge-TTS `zf_xiaoxiao` 旁白；所有真声拍零 TTS 桥接、无叠音；**仅用户语音匿名化**（累计 ~1.21×，时长不变），**小灵/板端回答保留原声（1.0×）**；原创 BGM + ducking。
-> CTA/动态图标（2027-01-01 修订）：s12b 旁白改为「开源仓库在 GitHub，搜索灶灵，或看屏幕上的网址。」（不再让 TTS 拼读用户名/仓库名；屏幕保留完整 URL）；s12a/s12b 加入与板载 launcher 同源的 60 帧 App 动态图标，2.4s 循环跨两拍连续，记录 `data/showcase_cta_logo_revision_20270101.json`。
+> CTA/动态图标（2027-01-01 v5 重设计）：s12a/s12b 改为 `brand_outro` 居中品牌片尾；深青黑底 + 青绿 halo/vignette，居中大号 App 动态图标（板载同源 60 帧 GIF，2.4s 循环，0.55s 入场辉光 + 呼吸，同中心跨两拍连续），无左侧重复标题/URL。s12b 旁白为「开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。」（5.23s；不再说“或看屏幕上的网址”；屏幕保留完整 URL + GitHub 搜索「灶灵」也能找到）。记录 `data/showcase_cta_brand_outro_v5_20270101.json`（历史 `data/showcase_cta_logo_revision_20270101.json` 仅留旧版）。
 
 ## 1. 评审叙事主线（为什么不是功能拼盘）
 
@@ -13,7 +13,7 @@
 3. **语音・自由问答**：小灵唤醒，带入当前菜/步骤/食材/计时/巡检/饮食记忆上下文；
 4. **证据链**：判定 → 动作 → 验证 → 带图事件 → SHA-256 链，可回看、复核、导出。
 
-## 2. 32 拍逐拍表（当前 177.803s 终稿；由 `data/showcase_film_20261228.json` 生成）
+## 2. 32 拍逐拍表（当前 178.403s 终稿；由 `data/showcase_film_20261228.json` 生成）
 
 | 时间 | 拍 | 标题 | 旁白 / 真实语音 | 画面 / 音频 |
 |---|---|---|---|---|
@@ -47,12 +47,12 @@
 | 2:30.5–2:35.0 | `s10b` | 证据链 · 低光 unknown + 自动休眠省电 | 低光看不清就报 unknown，夜间自动休眠省电。 | image_sidecards · Edge-TTS 旁白 |
 | 2:35.0–2:41.9 | `s11a` | 架构 · 不是 API 套壳 | 不是 API 套壳：板端听和看，MiniCPM 做判定和问答； | arch · Edge-TTS 旁白 |
 | 2:41.9–2:49.0 | `s11b` | 架构 · 确定性工程闭环 | 菜谱、计时、任务栈和失败兜底交给确定性工程，3 技能才稳定闭环。 | arch · Edge-TTS 旁白 |
-| 2:49.0–2:52.6 | `s12a` | 片尾 · 一个 Agent，3 个技能，帮你打理厨房 | 灶灵，三技能厨房 Agent。 | outro · Edge-TTS 旁白 |
-| 2:52.6–2:58.0 | `s12b` | 片尾 · 唯一 CTA：开源仓库 | 开源仓库在 GitHub，搜索灶灵，或看屏幕上的网址。 | cta · Edge-TTS 旁白 |
+| 2:49.0–2:52.6 | `s12a` | 片尾 · 一个 Agent，3 个技能，帮你打理厨房 | 灶灵，三技能厨房 Agent。 | brand_outro · 居中品牌 · Edge-TTS 旁白 |
+| 2:52.6–2:58.0 | `s12b` | 片尾 · 唯一 CTA：开源仓库 | 开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。 | brand_outro · 居中 CTA · Edge-TTS 旁白 |
 
 ## 3. 关键口径（上台/答辩照这个说）
 
-- **片尾 CTA / 动态图标**：s12b 口播为「开源仓库在 GitHub，搜索灶灵，或看屏幕上的网址。」，不再让中文 TTS 拼读 `JaceHo` / `ZaoLing`；精确 URL `github.com/JaceHo/ZaoLing` 保持在左栏与右侧 CTA 卡上。s12a/s12b 右上/右下角叠加板载同源 App 动态图标（`assets/brand/zaoling-icon-animated.gif`，源自 `board_app/icon.json`；60 帧 / 25fps / 2.4s 循环，全局时钟连续跨两拍，逐帧 RGBA 合成后编码）。
+- **片尾 CTA / 动态图标**：s12a/s12b 为 `brand_outro` 居中品牌片尾（深青黑品牌底 + 青绿 halo/vignette），不再保留旧左侧大标题/左右重复 URL。s12a（3.6s）居中品牌名「灶灵 ZaoLing」+ tagline「一个 Agent，3 个技能，帮你打理厨房」+「巡检 / 烹饪 / 语音」三标签；s12b（6.0s）为居中 CTA 卡 + 唯一 URL `github.com/JaceHo/ZaoLing` + `MIT 开源 · 可复跑测试 / 真板评测 / 证据链` +「GitHub 搜索「灶灵」也能找到」。口播为「开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。」（5.23s），不再说“或看屏幕上的网址”。两拍同中心 `(960,290)` 叠加板载同源 App 动态图标（`assets/brand/zaoling-icon-animated.gif`，源自 `board_app/icon.json`；60 帧 / 25fps / 2.4s 循环，0.55s 入场辉光 + ±1.2% 呼吸，同中心跨两拍连续，逐帧 RGBA 合成后编码）。
 - **s05a–c danger 链**：真板 danger 红屏 `04a_danger_board.mp4` → 真手机飞书推送 `04b_danger_push.mp4`（屏裁，无手/无头像/token）→ 设备旁语音确认/「已确认在场」绿框 `05_danger_ack.mp4`。s05c 剪去 5.2–7.0s 无声等待，只保留语音确认 + 绿框；**s05a 手机录像未拾取板端喊话**（由字幕/状态卡交代）；手机远程确认**未上线**，确认/解除只在设备旁。
 - **s05d 语音**：真板 `03.mp4` 16.5–23.9s，小灵回答保留原声 + 用户「好的，谢谢你」（已匿名化）；**7.4s 窗口不含更早的小灵唤醒与提问**（由画面/状态卡表达）；是用户先问再回答，不是无条件主动播报。
 - **s07b/s07c 任务栈**：真板 `07c_suspend_resume.mp4` 16.0s 拆 2×8.0s（先停一下 → 挂起徽标/第 1/5 步 → 回来继续 → 计时 10:00→9:41）；句间 jump-cut 剪辑，不冒充单次连续无剪辑录像。

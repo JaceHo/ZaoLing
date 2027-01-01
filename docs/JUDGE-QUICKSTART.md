@@ -2,11 +2,11 @@
 
 > **一句话**：一块松果 CAM 上的三模式厨房智能体——**巡检・灶台哨兵 / 烹饪・灶台私厨 / 语音・自由问答**；MiniCPM 看画面与问答，确定性状态机做决策，语音/屏幕/推送执行，SHA-256 哈希链留痕。看不清或断网报 `unknown` 转人工，不假报 `safe`。
 >
-> **当前可交材料**：终稿视频 `video/zaoling_showcase_20261230_final.mp4`（177.803s / 32 拍 / 1920×1080 / 38,085,340B / SHA-256 `995991e1…`；-14.6 LUFS / -1.9 dBTP）；`review_packet.py --strict` PASS；公开仓库 <https://github.com/JaceHo/ZaoLing>。片尾 s12a/s12b 含板载同源 App 动态图标，s12b 口播为“搜索灶灵 / 看屏幕网址”。**投稿问卷尚未提交**，个人姓名/联系方式与授权/传播选项须本人填写（见 `docs/SUBMISSION.md`）。
+> **当前可交材料**：终稿视频 `video/zaoling_showcase_20261230_final.mp4`（178.403s / 32 拍 / 1920×1080 / 37,639,782B / SHA-256 `e1f536b8…`；-14.6 LUFS / -1.9 dBTP）；`review_packet.py --strict` PASS；公开仓库 <https://github.com/JaceHo/ZaoLing>。片尾 s12a/s12b 为居中品牌片尾：居中 App 动态图标（入场辉光 + 呼吸）+ 唯一 CTA 卡 `github.com/JaceHo/ZaoLing`；s12b 口播为“开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。”。**投稿问卷尚未提交**，个人姓名/联系方式与授权/传播选项须本人填写（见 `docs/SUBMISSION.md`）。
 
 ## 1. 3 分钟评审路径
 
-1. **0:00–2:56 看终稿**：`video/zaoling_showcase_20261230_final.mp4`（32 个 micro-beat：巡检 → 烹饪 → 语音 → 证据链 → 收束）。
+1. **0:00–2:58 看终稿**：`video/zaoling_showcase_20261230_final.mp4`（32 个 micro-beat：巡检 → 烹饪 → 语音 → 证据链 → 收束）。
 2. **30 秒看硬数字**：`docs/METRICS.md`（唯一真源，脚本生成）与 `docs/EVAL.md`（条件 + 诚实边界）。
 3. **30 秒看连接与交互**：`docs/HARDWARE-WIRING-AND-INTERACTIONS.md`（真实接线/网络/音频/手机/远程控制与边界）。
 4. **30 秒跑一条命令**：`python3 scripts/review_packet.py --strict`（或见下方 5 分钟复现）。
@@ -66,7 +66,7 @@ ssh camai 'cd /maixapp/zaoling && KITCHEN_ENV=qa \
 | 省电与唤醒 | `data/board_power_test.json`（12-22 基准）、`data/board_power_retest_default30_90_20261230.json`（默认 30/90s：212.87s / 2 轮；预览 fps 3.75→1.93→0.27；CPU 34.83→27.45→17.58%；首帧唤醒 563/621ms；**无功率传感器，不造瓦数**） |
 | W6 24h soak | **RUNNING**：`zaoling-soak24h-20270101-v2.service`，2027-01-01 07:40:36 CST 起，预计 2027-01-02 07:40:36 CST 结束；只认终态 `verdict=PASS`、duration ≥ 86400、restarts=0、console_failures=0、stale_samples=0、trace_stale_samples=0；旧 12-31 轮作废证据保留在 `data/board_soak_24h_20261231_final_fail_partial.json` |
 | 全量质量门禁 | `docs/METRICS.md`、`docs/REVIEW-PACKET.md`、`scripts/claims_lint.py`、`scripts/review_packet.py --strict`、`scripts/submission_link_check.py`（链接健康检查） |
-| 演示视频 | `video/zaoling_showcase_20261230_final.mp4`、`docs/SHOWCASE-VIDEO-2026-12-28.md`、`data/showcase_film_20261228.json`（VXO `L_VXO=0.0782 / gate=PASS`，技术/结构留档；审计包仅本地保留） |
+| 演示视频 | `video/zaoling_showcase_20261230_final.mp4`、`docs/SHOWCASE-VIDEO-2026-12-28.md`、`data/showcase_film_20261228.json`（VXO `L_VXO=0.0856 / gate=PASS`，技术/结构留档；审计包仅本地保留） |
 | 远程控制/连接与交互 | `docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`、`data/remote_control_evidence_20261228.json`、`docs/CONSOLE.md`、`docs/HARDWARE-WIRING-AND-INTERACTIONS.md` |
 | 当前投稿总表 | `docs/SUBMISSION-READINESS-2027-01-01.md`（必交项、链接健康、剩余 P1、本人填写项） |
 

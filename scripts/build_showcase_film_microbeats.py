@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -31,7 +32,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -52,9 +53,11 @@ REAL_AUDIO_TARGET_LUFS = -18.0
 BRAND_LOGO_GIF = base.BRAND / "zaoling-icon-animated.gif"
 BRAND_LOGO_LOOP_FPS = 25  # GIF: 60 frames x 40ms = 2.4s, exported from board_app/icon.json
 BRAND_LOGO_LOOP_S = 2.4
+# Centered brand end-card hero: same center across s12a -> s12b so the animated
+# board-sourced app icon keeps one continuous layout & animation clock.
 BRAND_LOGO_OVERLAY = {
-    "s12a": {"xy": (1606, 700), "size": 232, "pad": 14, "radius": 44},
-    "s12b": {"xy": (1606, 388), "size": 196, "pad": 11, "radius": 38},
+    "s12a": {"center": (960, 290), "size": 238, "pad": 15, "radius": 46, "halo": 64, "entry": True},
+    "s12b": {"center": (960, 290), "size": 238, "pad": 15, "radius": 46, "halo": 64, "entry": False},
 }
 
 ASSETS = base.ASSETS
@@ -85,7 +88,7 @@ def V(name: str) -> Path:
 
 
 N_BEATS = 32
-TOTAL_S = 178.0
+TOTAL_S = 178.6
 
 
 # ---------------------------------------------------------------------------
@@ -546,25 +549,25 @@ BEATS = [
     },
     {
         "id": "s12a", "parent": "s12_outro", "title": "片尾 · 一个 Agent，3 个技能，帮你打理厨房", "duration": 3.6,
-        "role": "payoff", "kicker": "OUTRO", "accent": ACCENT, "layout": "outro",
-        "headline": "一个 Agent，\n3 个技能，\n帮你打理厨房", "vo": "灶灵，三技能厨房 Agent。",
+        "role": "payoff", "kicker": "OUTRO", "accent": ACCENT, "layout": "brand_outro", "variant": "brand",
+        "headline": "灶灵 ZaoLing\n一个 Agent，3 个技能，帮你打理厨房", "vo": "灶灵，三技能厨房 Agent。",
         "on_screen_text": "一个 Agent，3 个技能，帮你打理厨房",
         "bg": A("kitchen_hero_20261227.png"), "images": [A("kitchen_hero_20261227.png")],
-        "source_label": "真实厨房 · 品牌记忆",
+        "source_label": "品牌片尾",
         "footer": "品牌记忆：一个 Agent，3 个技能，帮你打理厨房",
-        "mimic": False, "material": "brand outro over real kitchen still + animated app icon",
-        "takeaway": "记住一个 Agent、3 个技能、帮你打理厨房", "notes": "真实厨房 + 品牌记忆点 + App 动态图标（与 s12b 连续循环）",
+        "mimic": False, "material": "centered brand end card over dark teal vignette + animated app icon",
+        "takeaway": "记住一个 Agent、3 个技能、帮你打理厨房", "notes": "居中品牌收尾卡：大号 App 动态图标（入场辉光 + 呼吸）→ 品牌名 → tagline → 3 技能；与 s12b 同中心连续",
     },
     {
-        "id": "s12b", "parent": "s12_outro", "title": "片尾 · 唯一 CTA：开源仓库", "duration": 5.4,
-        "role": "cta", "kicker": "CTA", "accent": ACCENT, "layout": "cta",
-        "headline": "开源仓库\ngithub.com/JaceHo/ZaoLing", "vo": "开源仓库在 GitHub，搜索灶灵，或看屏幕上的网址。",
+        "id": "s12b", "parent": "s12_outro", "title": "片尾 · 唯一 CTA：开源仓库", "duration": 6.0,
+        "role": "cta", "kicker": "CTA", "accent": ACCENT, "layout": "brand_outro", "variant": "cta",
+        "headline": "开源仓库 github.com/JaceHo/ZaoLing", "vo": "开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。",
         "on_screen_text": "开源仓库 github.com/JaceHo/ZaoLing",
         "bg": A("kitchen_hero_20261227.png"), "images": [A("kitchen_hero_20261227.png")],
-        "source_label": "唯一行动：看开源仓库",
-        "footer": "MIT 开源 · 可复跑测试 / 真板评测 / 证据链",
-        "mimic": False, "material": "brand CTA over real kitchen still + animated app icon",
-        "takeaway": "去 GitHub 看开源仓库 github.com/JaceHo/ZaoLing", "notes": "唯一 CTA 卡片 + 开源仓库 URL + App 动态图标；VO 不再让 TTS 拼读用户名，改说“搜索灶灵 / 看屏幕网址”",
+        "source_label": "唯一行动：开源仓库",
+        "footer": "唯一行动 · GitHub 开源仓库 github.com/JaceHo/ZaoLing",
+        "mimic": False, "material": "centered brand CTA end card over dark teal vignette + animated app icon",
+        "takeaway": "去 GitHub 看开源仓库 github.com/JaceHo/ZaoLing", "notes": "唯一 CTA 卡片：口播真实仓库路径“JaceHo 斜杠 ZaoLing”+ 中文搜索提示“搜灶灵也能找到”；不再说“看屏幕上的网址”，URL 不再左右重复",
     },
 ]
 
@@ -971,6 +974,45 @@ def render_visual(canvas: Image.Image, beat: dict) -> None:
             w = base.pill(canvas, x, 844, label, size=25, fg=col, fill=(18, 30, 38), outline=col, bold=True)
             x += w + 16
         d.text((940, 904), "来源：docs/MODEL-CONTRIBUTION.md · docs/LOCAL-MODEL.md", font=base.font(17), fill=DIM)
+    elif layout == "brand_outro":
+        d = ImageDraw.Draw(canvas)
+        cx = W // 2
+        # Brand name + accent divider + tagline (same anchor in s12a and s12b).
+        def center_text(text: str, y: int, f, fill) -> float:
+            tw = d.textlength(text, font=f)
+            d.text((cx - tw / 2, y), text, font=f, fill=fill)
+            return tw
+        center_text("灶灵 ZaoLing", 432, base.font(74, True), FG)
+        d.rounded_rectangle((cx - 62, 532, cx + 62, 540), radius=4, fill=accent)
+        center_text("一个 Agent，3 个技能，帮你打理厨房", 558, base.font(33), MUTED)
+        if beat.get("variant", "brand") == "brand":
+            labels = [("巡检", AMBER), ("烹饪", COOK), ("语音", ACCENT)]
+            widths = []
+            for label, col in labels:
+                f = base.font(28, True)
+                widths.append(int(d.textlength(label, font=f)) + 64)
+            total_w = sum(widths) + 24 * (len(labels) - 1)
+            x = cx - total_w // 2
+            for (label, col), w in zip(labels, widths):
+                base.pill(canvas, x, 662, label, size=28, fg=col, fill=(13, 38, 36), outline=col, bold=True)
+                x += w + 24
+            center_text("同一块松果 CAM · 同一个 Agent · 一套确定性工程闭环", 754, base.font(22), DIM)
+        else:
+            panel = (300, 634, 1620, 922)
+            base.card(canvas, panel, fill=(10, 28, 28), outline=accent, radius=26, width=2)
+            d = ImageDraw.Draw(canvas)
+            # centered pill
+            pill_text = "唯一行动 · GitHub 开源仓库"
+            pf = base.font(22, True)
+            pw = d.textlength(pill_text, font=pf)
+            pill_w = int(pw) + 58
+            bx = cx - pill_w // 2
+            d.rounded_rectangle((bx, 656, bx + pill_w, 700), radius=22, fill=(15, 48, 44), outline=accent, width=2)
+            d.text((bx + 29, 665), pill_text, font=pf, fill=accent)
+            center_text("github.com/JaceHo/ZaoLing", 714, base.font(68, True), FG)
+            d.rounded_rectangle((cx - 54, 800, cx + 54, 806), radius=3, fill=accent)
+            center_text("MIT 开源 · 可复跑测试 / 真板评测 / 证据链", 824, base.font(25), MUTED)
+            center_text("GitHub 搜索「灶灵」也能找到", 866, base.font(22), accent)
     elif layout == "cta":
         box = (900, 146, 1848, 952)
         base.card(canvas, box, fill=CARD, outline=ACCENT, radius=24, width=3)
@@ -986,12 +1028,39 @@ def render_visual(canvas: Image.Image, beat: dict) -> None:
         raise KeyError(layout)
 
 
+def brand_outro_canvas() -> Image.Image:
+    """Dark brand end-card canvas: #081113 base + centered mint halo + vignette.
+
+    Follows the frame-logo-outro layout contract (deep brand background, subtle
+    vignette, centered logo as the only focal point) while keeping ZaoLing's
+    existing accent palette.
+    """
+    canvas = Image.new("RGBA", (W, H), (7, 15, 17, 255))
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse((W // 2 - 560, -240, W // 2 + 560, 820), fill=(24, 132, 112, 74))
+    gd.ellipse((W // 2 - 300, 520, W // 2 + 300, 1040), fill=(18, 86, 78, 36))
+    canvas = Image.alpha_composite(canvas, glow.filter(ImageFilter.GaussianBlur(150)))
+    # soft vignette at edges
+    vignette = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    vd = ImageDraw.Draw(vignette)
+    vd.rectangle((0, 0, W, 70), fill=(0, 0, 0, 58))
+    vd.rectangle((0, H - 80, W, H), fill=(0, 0, 0, 72))
+    vd.rectangle((0, 0, 90, H), fill=(0, 0, 0, 48))
+    vd.rectangle((W - 90, 0, W, H), fill=(0, 0, 0, 48))
+    return Image.alpha_composite(canvas, vignette.filter(ImageFilter.GaussianBlur(80)))
+
+
 def render_beat_plate(beat: dict, idx: int, total: int, out_png: Path) -> None:
-    canvas = base.base_canvas(beat["bg"])
+    if beat["layout"] == "brand_outro":
+        canvas = brand_outro_canvas()
+    else:
+        canvas = base.base_canvas(beat["bg"])
     micro_header(canvas, idx, total, beat)
-    draw_left_text(canvas, beat)
+    if beat["layout"] != "brand_outro":
+        draw_left_text(canvas, beat)
     render_visual(canvas, beat)
-    micro_footer(canvas, beat.get("start", 0.0) / TOTAL_S, beat.get("footer", ""))
+    micro_footer(canvas, max(0.0, min(1.0, beat.get("start", 0.0) / TOTAL_S)), beat.get("footer", ""))
     canvas.convert("RGB").save(out_png, optimize=True)
 
 
@@ -1029,15 +1098,49 @@ def _brand_logo_tile(icon_rgba: Image.Image, spec: dict) -> Image.Image:
 
 
 def build_brand_logo_sequence(seq_dir: Path, nframes: int, spec: dict, global_start_frame: int) -> int:
-    """Write nframes RGBA badge tiles; phase is continuous across beats."""
+    """Write nframes RGBA hero badge frames with halo glow, entry bloom + breath.
+
+    The GIF frame index and pulse use the global clock, so the icon animation is
+    continuous across s12a -> s12b even though each beat is encoded separately.
+    """
     frames = _load_brand_logo_frames()
     tiles = [_brand_logo_tile(f, spec) for f in frames]
     seq_dir.mkdir(parents=True, exist_ok=True)
     n_loop = len(tiles)
+    size = int(spec["size"])
+    halo = int(spec.get("halo", 0))
+    canvas_size = size + 2 * halo
     for j in range(nframes):
-        t = (global_start_frame + j) / FPS
-        icon_idx = int(t * BRAND_LOGO_LOOP_FPS + 1e-6) % n_loop
-        tiles[icon_idx].save(seq_dir / f"logo_{j:04d}.png", optimize=True)
+        global_t = (global_start_frame + j) / FPS
+        icon_idx = int(global_t * BRAND_LOGO_LOOP_FPS + 1e-6) % n_loop
+        phase = 2.0 * math.pi * global_t / BRAND_LOGO_LOOP_S
+        breath = 1.0 + 0.012 * math.sin(phase)
+        if spec.get("entry"):
+            p = min(1.0, (j / FPS) / 0.55)
+            ease = 1.0 - (1.0 - p) ** 3
+            scale = breath * (0.86 + 0.14 * ease)
+            alpha = ease
+        else:
+            scale = breath
+            alpha = 1.0
+        out = Image.new("RGBA", (canvas_size, canvas_size), (0, 0, 0, 0))
+        # soft accent halo behind the badge
+        glow = Image.new("RGBA", (canvas_size, canvas_size), (0, 0, 0, 0))
+        gd = ImageDraw.Draw(glow)
+        gc = canvas_size // 2
+        gr = int(size * 0.50)
+        ga = int((62 + 22 * math.sin(phase)) * alpha)
+        gd.ellipse((gc - gr, gc - gr, gc + gr, gc + gr), fill=ACCENT + (max(0, ga),))
+        out.alpha_composite(glow.filter(ImageFilter.GaussianBlur(28)))
+        tile = tiles[icon_idx]
+        if abs(scale - 1.0) > 1e-4:
+            tile = tile.resize((max(1, int(round(size * scale))), max(1, int(round(size * scale)))), Image.LANCZOS)
+        if alpha < 0.999:
+            a = tile.getchannel("A").point(lambda v: int(v * alpha))
+            tile = tile.copy(); tile.putalpha(a)
+        tw = tile.width
+        out.alpha_composite(tile, (gc - tw // 2, gc - tw // 2))
+        out.save(seq_dir / f"logo_{j:04d}.png", optimize=True)
     return nframes
 
 
@@ -1419,14 +1522,16 @@ def main() -> int:
                                         b["duration"], out_clip, frames=nframes,
                                         start=float(b.get("video_start", 0.0)))
             else:
-                zoom = 0.00005 if b["layout"] in ("arch", "hook", "cta") else 0.00009
+                zoom = 0.00004 if b["layout"] == "brand_outro" else (0.00005 if b["layout"] in ("arch", "hook", "cta") else 0.00009)
                 logo_spec = BRAND_LOGO_OVERLAY.get(bid)
                 if logo_spec is not None:
                     logo_seq = tmp / f"logo_frames_{i:02d}_{bid}"
                     global_start_frame = int(round(b["start"] * FPS))
                     build_brand_logo_sequence(logo_seq, nframes, logo_spec, global_start_frame)
+                    half = (int(logo_spec["size"]) // 2) + int(logo_spec.get("halo", 0))
+                    cx0, cy0 = logo_spec["center"]
                     encode_plate_with_logo(plates[bid], b["duration"], out_clip, logo_seq=logo_seq,
-                                           logo_xy=logo_spec["xy"], nframes=nframes,
+                                           logo_xy=(cx0 - half, cy0 - half), nframes=nframes,
                                            fade_in=fade_in, fade_out=fade_out, zoom=zoom)
                 else:
                     base.encode_plate(plates[bid], b["duration"], out_clip, fade_in=fade_in, fade_out=fade_out,
@@ -1577,8 +1682,18 @@ def main() -> int:
                 "same_as": "board launcher Lottie icon / README header GIF (60 RGBA frames, 25fps, 2.4s loop)",
                 "loop_s": BRAND_LOGO_LOOP_S,
                 "rendered_beats": list(BRAND_LOGO_OVERLAY.keys()),
-                "placements": {bid: {"xy": list(spec["xy"]), "size": spec["size"]} for bid, spec in BRAND_LOGO_OVERLAY.items()},
-                "compositing": "RGBA badge frames alpha-composited onto the zoomed plate per video frame before H.264 encode; animation clock is global and continuous across s12a -> s12b",
+                "placements": {
+                    bid: {
+                        "center": list(spec["center"]),
+                        "size": spec["size"],
+                        "halo": spec.get("halo", 0),
+                        "entry_animation": bool(spec.get("entry")),
+                        "overlay_xy": [spec["center"][0] - (spec["size"] // 2 + spec.get("halo", 0)),
+                                       spec["center"][1] - (spec["size"] // 2 + spec.get("halo", 0))],
+                    }
+                    for bid, spec in BRAND_LOGO_OVERLAY.items()
+                },
+                "compositing": "Centered RGBA hero badge frames with soft accent halo, entry bloom + breath, alpha-composited onto the zoomed plate per video frame before H.264 encode; animation clock is global and continuous across s12a -> s12b",
                 "frame_phase_rule": "icon_frame = floor(global_start_frame / 24fps * 25fps) % 60",
             },
             "tts": {

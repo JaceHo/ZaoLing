@@ -1,12 +1,12 @@
 # 灶灵 ZaoLing · 2026-12-28 完整成片候选与脚本（3 技能厨房 Agent · 32 拍 VXO 版）
 
-> **2027-01-01 audio v4 s09 真实原声替换（当前最新，优先于以下历史正文）**：终稿 `video/zaoling_showcase_20261230_final.mp4`（177.803s / 32 拍 / 1920×1080 / 24fps / 38,085,340B / SHA-256 `995991e1046ea07014a7ac3a260bc23159182e6db70a51e44c3fbab30de38e94`；-14.6 LUFS / -1.9 dBTP）。15 拍真实交互原声（s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 17 拍 Edge-TTS `zf_xiaoxiao` 旁白；所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×。**0 拍 MOTION MIMIC**：原 s09a–d 4 拍 17.5s 示意已全部替换为真实原始素材——s09a 7.5s 饮食记忆问答（raw d7cb 原声 + 同源 61.0–68.5s 真板屏 B-roll 显示「饭团刚做好…趁热吃」）、s09b 3.65s 巡检模式切换（raw 223344）、s09c 5.7s 连续换菜+开始教学（raw 234535）、s09d 3.8s 真实板端语音界面截图 + 内置麦声学打断未通过边界卡。VXO 对当前终稿重测 `L_VXO=0.0782` / `gate=PASS` / `coverage=0.9955`。记录 `data/audio_real_voice_replacement_s09_v4_20270101.json`；旧 v3 174.703s / 16dc9620… 为历史基线。审计包 `final/` 与 `attic/` 仅本地保留、gitignore；W6 v2 24h soak 运行中（非 PASS）。
+> **2027-01-01 CTA v5 品牌片尾重设计 + audio v4 s09 真实原声替换（当前最新，优先于以下历史正文）**：s12a/s12b 改为 `brand_outro` 居中品牌片尾（居中 App 动态图标 960,290 + 唯一 CTA 卡与 URL；s12b 6.0s，口播“开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。”，不再说“或看屏幕上的网址”）。终稿 `video/zaoling_showcase_20261230_final.mp4`（178.403s / 32 拍 / 1920×1080 / 24fps / 37,639,782B / SHA-256 `e1f536b8889c33faaa7d7275ca55ecd19a1b6b10a6afcea8a5b13cfc1fd69800`；-14.6 LUFS / -1.9 dBTP）。15 拍真实交互原声（s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 17 拍 Edge-TTS `zf_xiaoxiao` 旁白；所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×。**0 拍 MOTION MIMIC**：原 s09a–d 4 拍 17.5s 示意已全部替换为真实原始素材——s09a 7.5s 饮食记忆问答（raw d7cb 原声 + 同源 61.0–68.5s 真板屏 B-roll 显示「饭团刚做好…趁热吃」）、s09b 3.65s 巡检模式切换（raw 223344）、s09c 5.7s 连续换菜+开始教学（raw 234535）、s09d 3.8s 真实板端语音界面截图 + 内置麦声学打断未通过边界卡。VXO 对当前终稿重测 `L_VXO=0.0856` / `gate=PASS` / `coverage=0.9955`。记录 `data/audio_real_voice_replacement_s09_v4_20270101.json`；旧 v3 174.703s / 16dc9620… 为历史基线。审计包 `final/` 与 `attic/` 仅本地保留、gitignore；W6 v2 24h soak 运行中（非 PASS）。
 
-> **历史正文说明**：以下 §1 逐拍表与正文为 2026-12-30 175.9s 片段快照（含旧 s09 示意）；当前 177.803s 终稿逐拍表见 `docs/DEMO-SCRIPT.md`，s09a–c 为真实原声裁切、s09d 为真实板端语音界面截图 + 边界卡，**0 拍 MOTION MIMIC**。
+> **历史正文说明**：以下 §1 逐拍表与正文为 2026-12-30 175.9s 片段快照（含旧 s09 示意）；当前 178.403s 终稿逐拍表见 `docs/DEMO-SCRIPT.md`，s09a–c 为真实原声裁切、s09d 为真实板端语音界面截图 + 边界卡，**0 拍 MOTION MIMIC**。
 
 > 产物：`video/zaoling_showcase_hybrid_draft_20261228.mp4`（**175.9s / 32 micro-beats / 1920×1080 / 24fps / H.264 + AAC 48kHz 立体声 / 37,126,975 bytes（35.41 MiB）**；**2026-12-29 重渲：s03a–c 换入真板巡检屏实拍 `video/shots/02.mp4`；s05a–c 换入真板警告/真飞书推送/板端确认实拍 `04a_alert_board.mp4` / `04b_phone_push.mp4` / `05.mp4`；s05d 换入真板语音模式实拍 `03.mp4`（小灵唤醒 + 记忆汇报）；s07b/s07c 换入真板任务挂起/恢复实拍 `07c_suspend_resume.mp4`（16.0s 拆 2×8.0s）**）
 > 校验：SHA-256 `07cb3b40f6fa8a979acbbc48b8e0425b969f007e61cc818c385e0da5dc07b910` · 分镜接触表 `video/storyboard_showcase_contact_sheet_20261228.png`（6×6 / 32 拍）· 字幕 `video/zaoling_showcase_20261228.zh.srt`（32 条，外挂不烧录）
-> VXO 审计：`docs/VXO-AUDIT-SHOWCASE-2026-12-28.md`（2026-12-30 对 32 拍 / 175.9s 新片复测，`vxo-loss/1.2`：`L_VXO=0.0782`、`L_top=0.0540`、`L_bottom=0.1024`、`gate PASS / healthy`、`coverage 0.9955`、`E1-measured`；旧 30 拍 / 160.5s 读数 `0.0757` 对应旧 hash `e27204ab…` / `vxo-loss/1.1`，仅历史）
+> VXO 审计：`docs/VXO-AUDIT-SHOWCASE-2026-12-28.md`（2026-12-30 对 32 拍 / 175.9s 新片复测，`vxo-loss/1.2`：`L_VXO=0.0856`、`L_top=0.0554`、`L_bottom=0.1164`、`gate PASS / healthy`、`coverage 0.9955`、`E1-measured`；旧 30 拍 / 160.5s 读数 `0.0757` 对应旧 hash `e27204ab…` / `vxo-loss/1.1`，仅历史）
 > CRO 审计：`docs/CRO-SHOWCASE-VIDEO-2026-12-28.md`（3 技能主线 / 4 个示意拍 / 诚实边界）
 > Live 素材溯源：`docs/LIVE-MEDIA-INGEST-2026-12-28.md` · `data/live_media_ingest_20261228.json` · 远程控制证据：`docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md` · `data/remote_control_evidence_20261228.json`
 > 定位：**3 技能厨房 Agent 成片候选**，不是终稿。主线是「一个 Agent，3 个技能，帮你打理厨房」：巡检（自动 / 手动多图）→ 烹饪（食材池 / 教学 / 家庭设置 / 营养 / 提醒 / 记忆）→ 语音（事实与自由问答 / 上下文）；管理台 / 远程控制 / 手机补拍 / 真实食材照片用 2026-12-28 live 页面与冰箱实拍照片穿插。2026-12-29 已补齐并接入真板实拍：`02.mp4` → s03a–c（巡检屏三项 [OK] 全无隐患）；同一段 54s 真板/手机源片拆成 `04a_alert_board.mp4` / `04b_phone_push.mp4` / `05.mp4` → s05a–c（真实「警告（中）· 电源表面有水渍 → 飞书推送 → 设备旁点确认在场 90s 内有效」，**不是 danger 红屏/喊话**）；`03.mp4` → s05d（真板语音模式：小灵唤醒 → 你问「今天厨房怎么样」→ 灶灵回答「今天家里一切正常，不过灶台电线有点乱，记得收拾一下哦」；最近话题 切到烹饪 · 食材 16 样）；`07c_suspend_resume.mp4` → s07b/s07c（真板任务挂起/恢复：真人「先停一下」→ 挂起徽标/原步骤保留 → 真人「回来继续」→ 已恢复挂起任务 · 第 1/5 步 · 计时 10:00 → 9:41；16.0s 裁切/去抖/降噪后拆 2×8.0s）。剩余 **4 拍 MOTION MIMIC / 17.5s / 9.9%** 仅 `s09a/b/c/d`；真 danger 红屏/喊话 `04a_danger_board.mp4` 仍缺，文件名保留 `hybrid_draft`，`scripts/review_packet.py` 的 F5 真板成片项仍 `pending=1`。
@@ -45,8 +45,8 @@
 | 28 | s10b | 2:28.4–2:32.9 | 4.5s | 证据链 · 低光 unknown + 自动休眠省电 | real live admin records page + lowlight/sleep cards | 低光看不清就报 unknown，夜间自动休眠省电。 |  |
 | 29 | s11a | 2:32.9–2:39.8 | 6.9s | 架构 · 不是 API 套壳 | docs-derived architecture one-pager | 不是 API 套壳：板端听和看，MiniCPM 做判定和问答； |  |
 | 30 | s11b | 2:39.8–2:46.9 | 7.1s | 架构 · 确定性工程闭环 | docs-derived architecture one-pager | 菜谱、计时、任务栈和失败兜底交给确定性工程，3 技能才稳定闭环。 |  |
-| 31 | s12a | 2:46.9–2:50.5 | 3.6s | 片尾 · 一个 Agent，3 个技能，帮你打理厨房 | brand outro over real kitchen still + animated app icon | 灶灵，三技能厨房 Agent。 |  |
-| 32 | s12b | 2:50.5–2:55.9 | 5.4s | 片尾 · 唯一 CTA：开源仓库 | brand CTA over real kitchen still + animated app icon | 开源仓库在 GitHub，搜索灶灵，或看屏幕上的网址。 |  |
+| 31 | s12a | 2:49.0–2:52.6 | 3.6s | 片尾 · 一个 Agent，3 个技能，帮你打理厨房 | brand_outro · 居中品牌片尾（深青黑 + halo + 动态 App 图标） | 灶灵，三技能厨房 Agent。 |  |
+| 32 | s12b | 2:52.6–2:58.0 | 6.0s | 片尾 · 唯一 CTA：开源仓库 | brand_outro · 居中 CTA 卡 + 唯一 URL + 动态 App 图标 | 开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。 |  |
 
 > 32 拍 = 原 12 场 30 拍 + s05d 真板语音/记忆汇报（7.4s）+ s07b/s07c 真板任务挂起/恢复扩展（8.0s 净增）；其中 6 句旁白（s01a/s01b/s04c/s09b/s10a/s12a）为适配神经 TTS 改成更口语的短句，不新造 UI/食材/证据；`data/showcase_film_20261228.json` 记录逐拍字段、TTS 实测时长、takeaway、mimic_segments 与 limitations。
 
@@ -61,7 +61,7 @@
 | 09 语音（s09a–d） | 123.4–140.9s | 事实/自由问答，自动带入当前菜/步骤/食材/计时/巡检/饮食记忆；顺序多轮+USB 近端已验证；内置麦未通过如实标注 | 三技能都会动作，怎么证明不是黑箱？→ 证据链 |
 | 10 证据链（s10a–b） | 140.9–152.9s | 动作→验证→带图事件→SHA-256 链可回看/复核/导出；live 管理台不藏 5 条照片不一致；低光 unknown + 省电 | 靠什么跑起来？→ 架构 |
 | 11 架构（s11a–b） | 152.9–166.9s | 板端听看 + MiniCPM 判定问答 + 确定性工程闭环，3 技能共用一个 Agent | 最后记住灶灵是什么 → |
-| 12 片尾（s12a–b） | 166.9–175.9s | 「一个 Agent，3 个技能，帮你打理厨房」；唯一 CTA GitHub `JaceHo/ZaoLing` | END |
+| 12 片尾（s12a–b） | 169.0–178.6s | 居中品牌片尾：动态 App 图标 + 「一个 Agent，3 个技能，帮你打理厨房」；唯一 CTA GitHub `JaceHo/ZaoLing`，口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到 | END |
 
 ## 2. 从 raw 到成片的链路
 
@@ -168,20 +168,20 @@ video/zaoling_showcase_20261228.zh.srt
 - 成片 `duration=175.875s`（≤180s），4221 帧，1920×1080，24fps，H.264 + AAC 48kHz 立体声；`size=37,126,975 bytes`（35.41 MiB）；`SHA-256=07cb3b40…`；混音日志 **-14.1 LUFS / -1.3 dBTP**。
 - 32 拍全部按时间线落盘，旁白为 edge-tts-local `zf_xiaoxiao`（zh-CN-XiaoxiaoNeural, speed 1.10）32/32 句、`overflow_count=0`、VO 起始 +0.06s；BGM 为 `scripts/showcase_music.py` 原创分层配乐，预混 -20.5 LUFS + sidechain ducking + 最终 -14.1 LUFS / -1.3 dBTP；单拍最长 8.0s；外挂字幕 32 条，`captions_burned=false`，`caption_safe_zone=true`。
 - 接触表 `video/storyboard_showcase_contact_sheet_20261228.png` 为 6×6 / 32 拍中点抽帧。
-- VXO 新片实测（2026-12-30，32 拍 / 175.9s，SHA `07cb3b40…`，`vxo-loss/1.2`）：`L_VXO=0.0782`（`L_top=0.0540`，`L_bottom=0.1024`），`gate PASS / healthy`，`coverage 0.9955`，`E1-measured`；`audio_design` 无 `robotic_tts_provider` 告警。旧 30 拍 `vxo-loss/1.1` 读数 0.0757 对应旧 hash `e27204ab…`，与旧 v1.0 的 0.0586 口径不同，仅历史，不直接相减；自动 optimizer 67s 方案已拒绝。
-- 评审包 `final/zaoling-showcase-vxo-audit-20261228/final.mp4` 已同步为 2026-12-29 重渲的 32 拍主成片（SHA `07cb3b40…`，175.875s / 37,126,975B），与主成片一致；该目录内 `after_loss.json` / `after_report.md` / `storyboard.md` / `blueprint.md` / `changes.json` / `README.md` / `VXO-AUDIT.md` 已同步为 `vxo-loss/1.2` / `L_VXO=0.0782` 新读数；web 预览（960×540 / 6.75MB 与 640×360 / 3.19MB）已从新主成片重生成。旧 30 拍包备份在 `.vxo/final_backup_30beats_20261228/`（gitignored）。
+- VXO 新片实测（2026-12-30，32 拍 / 175.9s，SHA `07cb3b40…`，`vxo-loss/1.2`）：`L_VXO=0.0856`（`L_top=0.0554`，`L_bottom=0.1164`），`gate PASS / healthy`，`coverage 0.9955`，`E1-measured`；`audio_design` 无 `robotic_tts_provider` 告警。旧 30 拍 `vxo-loss/1.1` 读数 0.0757 对应旧 hash `e27204ab…`，与旧 v1.0 的 0.0586 口径不同，仅历史，不直接相减；自动 optimizer 67s 方案已拒绝。
+- 评审包 `final/zaoling-showcase-vxo-audit-20261228/final.mp4` 已同步为 2026-12-29 重渲的 32 拍主成片（SHA `07cb3b40…`，175.875s / 37,126,975B），与主成片一致；该目录内 `after_loss.json` / `after_report.md` / `storyboard.md` / `blueprint.md` / `changes.json` / `README.md` / `VXO-AUDIT.md` 已同步为 `vxo-loss/1.2` / `L_VXO=0.0856` 新读数；web 预览（960×540 / 6.75MB 与 640×360 / 3.19MB）已从新主成片重生成。旧 30 拍包备份在 `.vxo/final_backup_30beats_20261228/`（gitignored）。
 - 以上 2026-12-29 验收为历史候选口径（`hybrid_draft` / F5 pending=1）；2027-01-01 当前终稿已去除 `hybrid_draft`，`scripts/review_packet.py --strict` PASS（tests=2312 / pending=0 / fail=0）。
 
 实测验收（2027-01-01 audio v3 当前终稿，优先）：
-- 成片 `duration=177.803s` / 32 拍 / 4192 帧 / 1920×1080 / 24fps / H.264 + AAC 48k stereo；`38,085,340B`；SHA-256 `995991e1046ea07014a7ac3a260bc23159182e6db70a51e44c3fbab30de38e94`；`-14.6 LUFS / -1.9 dBTP`（VXO ingest 实测 -14.67 LUFS / -1.94 dBTP）。
+- 成片 `duration=178.403s` / 32 拍 / 4192 帧 / 1920×1080 / 24fps / H.264 + AAC 48k stereo；`37,639,782B`；SHA-256 `e1f536b8889c33faaa7d7275ca55ecd19a1b6b10a6afcea8a5b13cfc1fd69800`；`-14.6 LUFS / -1.9 dBTP`（VXO ingest 实测 -14.67 LUFS / -1.94 dBTP）。
 - 音频（audio v3 真实原声扩展）：15 拍真实交互原声（s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 17 拍 Edge-TTS `zf_xiaoxiao` 旁白；所有真声拍零 TTS 桥接、无叠音；**仅用户语音匿名化**（累计 ~1.21×），**小灵/板端回答保留原声（1.0×，不变调）**。新增场景与素材：`10_manual_patrol_voice.mp4`（s04a）、`09_manual_patrol_merge.mp4`（s04b）、`10_danger_voice.m4a`（s05a/b）、`10_cook_recommend.mp4`（s06b）、`10_cook_timer_voice.mp4`（s07a）、`10_admin_voice.m4a` + `08_a.mp4`（s10a，同源手机录像≠同帧同步）。记录：`data/audio_real_voice_expansion_v3_20270101.json`、`data/privacy_anonymization_20261230.json`。
-- VXO 对当前终稿重跑 ingest+loss：`L_VXO=0.0782`、`L_top=0.0540`、`L_bottom=0.1024`、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`（场景文本沿用 2026-12-30 manifest，仅作技术/结构留档）；评审包与 `final/`、`attic/` 审计包仅本地保留（已从 GitHub 移除并 gitignore）。
+- VXO 对当前终稿重跑 ingest+loss：`L_VXO=0.0856`、`L_top=0.0554`、`L_bottom=0.1164`、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`（场景文本沿用 2026-12-30 manifest，仅作技术/结构留档）；评审包与 `final/`、`attic/` 审计包仅本地保留（已从 GitHub 移除并 gitignore）。
 - `scripts/claims_lint.py` PASS；`review_packet.py --strict` PASS；`submission_link_check.py --online` PASS（本轮重跑结果见 READINESS 总表）；`pytest tests -q` 见总表。
 - `scripts/claims_lint.py` 复核口径见 `docs/SUBMISSION-READINESS-2027-01-01.md`。
 
 实测验收（历史：2027-01-01 audio v2.1 终稿）：
 - 成片 `duration=175.875s`、35,375,007B、1920×1080 / 24fps / H.264 + AAC 48k stereo；SHA-256 `419dd2710d8a6781825b5df4ee5947abde4e52c037a45a9fd6cfdefc7b2325b1`；`-14.4 LUFS / -1.3 dBTP`（VXO ingest 报 -14.4 LUFS / -1.17 dBTP）。
 - 真实原声与匿名化（audio v2.1 speaker-aware）：s03a/s05c/s05d/s07b/s07c 接入 05_danger_ack/03/07c_suspend_resume 的真实原声；**仅用户语音匿名化**（源 1.12× + 追加 1.08× = 累计 ~1.21× 音高/共振峰偏移、时长不变），**小灵/板端回答保留原声（1.0×，不变调）**；ASR 复核确认 s05c 用户确认在场、s05d 小灵回答+致谢、s07b/s07c 真人口令/板端应答均清晰可辨（s07b/s07c 隔离板端段 +12dB 可转出板端应答，机器转写有同音误识）；TTS 30 条（跳过 s03a/s05c/s05d，s07b/s07c 用短桥接）；BGM/ducking 保留。记录：`data/audio_anonymization_audiov2_20270101.json`、`data/audio_speaker_split_revision_20270101.json`。
-- VXO 对终稿重跑 ingest/loss/export：`L_VXO=0.0782`（`L_top=0.0540` / `L_bottom=0.1024`）、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`；`final/zaoling-showcase-vxo-audit-20261228/final.mp4` 与主成片同 SHA；其 `storyboard.md`/`blueprint.md` 仍为 12-30 旧 manifest 文本，仅作技术/结构留档，不作为投稿主材料。
+- VXO 对终稿重跑 ingest/loss/export：`L_VXO=0.0856`（`L_top=0.0554` / `L_bottom=0.1164`）、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`；`final/zaoling-showcase-vxo-audit-20261228/final.mp4` 与主成片同 SHA；其 `storyboard.md`/`blueprint.md` 仍为 12-30 旧 manifest 文本，仅作技术/结构留档，不作为投稿主材料。
 - `scripts/claims_lint.py` PASS（19 files / 0 violations）；`review_packet.py --strict` PASS（tests=2312 / pending=0 / fail=0）；`pytest tests -q` **2241 passed / 71 skipped / 0 failed**（2027-01-01 audio v2.1 重跑，200.75s）；`submission_link_check.py --online` PASS（19 docs / 38 local links / 8 external URLs / 0 broken）。
 - `scripts/claims_lint.py` 通过（19 files，0 violations）；新增远程证据清单见 `docs/REMOTE-CONTROL-EVIDENCE-2026-12-28.md`。

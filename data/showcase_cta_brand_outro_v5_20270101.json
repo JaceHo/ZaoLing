@@ -1,0 +1,132 @@
+{
+  "schema": "zaoling.showcase.cta_brand_outro.v5",
+  "date": "2027-01-01",
+  "status": "current",
+  "supersedes": "data/audio_real_voice_replacement_s09_v4_20270101.json (audio v4 cut 177.803s / 38,085,340B / sha256 995991e1046ea07014a7ac3a260bc23159182e6db70a51e44c3fbab30de38e94; historical baseline)",
+  "final": {
+    "path": "video/zaoling_showcase_20261230_final.mp4",
+    "sha256": "e1f536b8889c33faaa7d7275ca55ecd19a1b6b10a6afcea8a5b13cfc1fd69800",
+    "size_bytes": 37639782,
+    "duration_s": 178.403,
+    "timeline_target_s": 178.6,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "frames": 4281,
+    "beats": 32,
+    "loudness": "-14.6 LUFS / -1.9 dBTP (muxed)",
+    "audio_basis": "audio v4 s09 real-voice replacement: 15 real-audio beats + 17 Edge-TTS beats, 0 MOTION MIMIC; only user voice anonymized ~1.21x, ZaoLing replies original 1.0x",
+    "vxo": {
+      "L_VXO": 0.0856,
+      "L_top": 0.0554,
+      "L_bottom": 0.1164,
+      "grade": "healthy",
+      "gate": "PASS",
+      "coverage": 0.9955,
+      "evidence": "E1-measured",
+      "note": "re-run ingest+loss on v5 final using timeline synced from data/showcase_film_20261228.json (32 scenes); s12a/s12b descriptions aligned to actual brand_outro layout. VXO cta_end heuristic still notes ending beat is 6.0s (trim to 2-3s); kept 6.0s because the spoken CTA is 5.23s and the card needs readable URL hold."
+    }
+  },
+  "brand_outro": {
+    "layout": "brand_outro",
+    "variant_sequence": [
+      "brand",
+      "cta"
+    ],
+    "beats": [
+      "s12a",
+      "s12b"
+    ],
+    "time_s": {
+      "s12a": [
+        169.0,
+        172.6
+      ],
+      "s12b": [
+        172.6,
+        178.6
+      ]
+    },
+    "duration_s": {
+      "s12a": 3.6,
+      "s12b": 6.0
+    },
+    "background": "deep teal-black (7,15,17) + centered cyan-green halo + edge vignette; no left-side title column",
+    "animated_logo": {
+      "asset": "assets/brand/zaoling-icon-animated.gif",
+      "lottie_source": "board_app/icon.json",
+      "same_as": "board launcher Lottie icon / README header GIF",
+      "frames": 60,
+      "source_fps": 25,
+      "loop_s": 2.4,
+      "center": [
+        960,
+        290
+      ],
+      "size": 238,
+      "pad": 15,
+      "radius": 46,
+      "halo": 64,
+      "entry_animation": "s12a only: 0.55s ease-out scale 0.86->1.0 + alpha; s12b entry=False",
+      "breathing": "+/-1.2% scale with soft cyan halo pulse",
+      "clock": "global clock continuous across s12a -> s12b",
+      "compositing": "RGBA animated icon + halo alpha-composited per video frame onto the brand_outro plate before H.264 encode",
+      "verification": "frames reviewed at scratch/cta_audit/final_s12a_early.jpg, final_s12a.jpg, final_s12b.jpg; centered icon does not overlap text or CTA card"
+    },
+    "s12a": {
+      "brand": "灶灵 ZaoLing",
+      "tagline": "一个 Agent，3 个技能，帮你打理厨房",
+      "pills": [
+        "巡检",
+        "烹饪",
+        "语音"
+      ],
+      "support": "同一块松果 CAM · 同一个 Agent · 一套确定性工程闭环"
+    },
+    "s12b": {
+      "eyebrow": "唯一行动 · GitHub 开源仓库",
+      "url": "github.com/JaceHo/ZaoLing",
+      "support": "MIT 开源 · 可复跑测试 / 真板评测 / 证据链",
+      "search_hint": "GitHub 搜索「灶灵」也能找到",
+      "footer": "唯一行动 · GitHub 开源仓库 github.com/JaceHo/ZaoLing"
+    }
+  },
+  "cta_voice": {
+    "beat": "s12b",
+    "time_s": [
+      172.6,
+      178.6
+    ],
+    "old_tts_text": "开源仓库在 GitHub，搜索灶灵，或看屏幕上的网址。",
+    "new_tts_text": "开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。",
+    "duration_s": 5.232,
+    "lead_s": 0.06,
+    "provider": "edge-tts-local",
+    "voice": "zf_xiaoxiao",
+    "speed": 1.1,
+    "run_dir": ".vxo/tools/tts/zaoling-microbeats-edge-zf-xiaoxiao-audiov2",
+    "reason": "User asked to stop saying 'or see the URL on screen' and speak the repo path directly; available Chinese reading is JaceHo 斜杠 ZaoLing plus search hint 灶灵. Screen keeps exact URL github.com/JaceHo/ZaoLing and adds GitHub search hint.",
+    "github_search_check": "GitHub API search 灶灵 total=6 with JaceHo/ZaoLing ranked #1; 灶灵 user:JaceHo returns the repo; JaceHo 灶灵 combined query returns 0, hence speaking exact repo path + '搜灶灵也能找到'."
+  },
+  "sota_routing": {
+    "skill": "frame-logo-outro (nexu-io/open-design) from skills.sh",
+    "url": "https://skills.sh/nexu-io/open-design/frame-logo-outro",
+    "why": "Online SOTA template: dark brand background + subtle vignette, centered large logo, brand name/tagline below, CTA at bottom; page displayed 114.3K repo stars / 3.2K installs and Trust Hub / Socket / Snyk Pass.",
+    "local_comparison": "vxo chosen as local audit gate; video-promo compared in S2 routing; frame-logo-outro used as layout constraint and implemented in existing Python/PIL+ffmpeg microbeat pipeline (no new CLI dependency).",
+    "limitations": "saferskills.ai CLI connection failed this round; skills.sh page's three security audits were Pass."
+  },
+  "privacy": {
+    "scope": "audio v4 privacy unchanged: only user voice pitch/formant anonymized ~1.21x; ZaoLing app/board replies keep original pitch/formant 1.0x; s12b is Edge-TTS narration; no new gen/AI footage."
+  },
+  "gates": {
+    "vxo": "L_VXO=0.0856 / L_top=0.0554 / L_bottom=0.1164 / grade=healthy / gate=PASS / coverage=0.9955 / E1-measured",
+    "claims_lint": "PASS (19 files, 0 violations)",
+    "review_packet_strict": "PASS (tests=2312, chain ok count=9, pending=0, fail=0)",
+    "submission_link_check_online": "PASS (38 local links, 0 broken; 8 external URLs HTTP 200)",
+    "pytest": "PASS (2241 passed, 71 skipped; /opt/homebrew/bin/python3.12 -m pytest tests -q)"
+  },
+  "notes": [
+    "CTA v5 supersedes only the s12a/s12b end card and s12b TTS; audio v4 real-voice replacement and 0-mimic s09 construction remain unchanged.",
+    "No left-side big title/URL remains in s12a/s12b; single centered URL on s12b avoids duplicate/misaligned URL.",
+    "VXO score is slightly higher than the v4 reading (0.0856 vs 0.0782) because the synced 32-scene timeline/manifest text was re-ingested and the 6.0s ending beat triggers cta_end pacing heuristic; gate remains PASS / healthy."
+  ]
+}

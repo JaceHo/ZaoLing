@@ -8,7 +8,7 @@
 
 当前已自动检测到的整段替换：`01.mp4`、`07.mp4`、`09.mp4`。
 
-2027-01-01 audio v4 s09 真实原声替换新增派生镜头（均已接入 177.803s 终稿；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；**0 拍 MOTION MIMIC**）：
+2027-01-01 audio v4 s09 真实原声替换新增派生镜头（均已接入 178.403s 终稿；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；**0 拍 MOTION MIMIC**）：
 - `10_voice_meal_memory.mp4`（7.525s / 1920×1080，raw d7cb 原声：用户 29.0–31.9s「今天该吃什么了」+ 小灵 42.0–46.6s 饮食记忆回答；视频 B-roll 取同源 61.0–68.5s 真板屏显示「饭团刚做好…趁热吃」）→ s09a；
 - `10_voice_patrol_mode.mp4`（3.684s / 1920×1080，raw 223344 22.30–23.45s「巡检模式」+ 27.70–30.20s 小灵「好嘞，回到巡检模式」；真板巡检屏）→ s09b；
 - `10_voice_recipe_switch.mp4`（5.708s / 1920×1080，raw 234535 24.45–30.15s「换到醋溜白菜 → 换到玉米炒虾仁 → 开始教学」；真板菜谱切换屏）→ s09c；
@@ -41,7 +41,7 @@
 - 新 `04b_danger_push.mp4`（8.0s / 1080×1544 / 30fps，源自 `Weixin Videos2026-12-30_222659_518.mp4` 40.0–43.85s）：近景手机飞书 **danger** 消息（灶灵·巡检告警 / 位置：厨房 / 隐患：风险danger：离开厨房期间无人看管，灶台仍热（视觉判断，非实测温度）/ 置信度：高 / 请及时查看 + 现场图 / 10:19 PM）；crop=720:1030:0:200 + 去抖/降噪/锐化 + 慢放 2.078×；无声静音轨，无手、无个人头像、无手机号/token；已接 s05b。
 - `04a_danger_board.mp4` / `05_danger_ack.mp4` 已分别接 s05a / s05c（板端日志有 `voice_callout` 与 `source=voice` 确认；手机录像音轨未拾取喊话）。
 - 新 P1 候选 `09_manual_patrol_merge.mp4`（8.7s / 1080×1920，源自 `Weixin Videos2026-12-30_223344_636.mp4` 220.0–228.7s）：手机飞书「手动巡检补拍 + 巡检告警全文 + 水槽现场图」全屏消息近景；crop=350:640:25:170 避开顶部头像与右侧手，去抖/降噪/锐化，真人解说变调 1.12×；无手/无头像/无手机号/token；未接入主成片（可选加分，单独材料可直接用）。
-- 终稿 `video/zaoling_showcase_20261230_final.mp4`（32 拍 / 177.803s / 1920×1080 / 38,085,340B / SHA `995991e1…`；audio v4：15 拍真实交互原声 + 17 拍 Edge-TTS 旁白、零 TTS 桥接、0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×）；`review_packet.py --strict` PASS（pending=0）；审计包 `final/`、`attic/` 已从 GitHub 取消跟踪并 gitignore，仅本地保留。
+- 终稿 `video/zaoling_showcase_20261230_final.mp4`（32 拍 / 178.403s / 1920×1080 / 37,639,782B / SHA `e1f536b8…`；audio v4：15 拍真实交互原声 + 17 拍 Edge-TTS 旁白、零 TTS 桥接、0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×）；`review_packet.py --strict` PASS（pending=0）；审计包 `final/`、`attic/` 已从 GitHub 取消跟踪并 gitignore，仅本地保留。
 - 未用：`316a90cb…`（warn 水渍推送）、`222647_692`（手机 danger 仅 0–2s 可读后入镜手）。仍缺：`06_usb_barge`；W2 严格 6 场景原图、W6 24h soak、长时省电见 `docs/SUBMISSION-GAPS-AUDIT-2026-12-30.md`。
 未放入的段继续使用 `video/slides/` 的自动分镜卡。
 08 默认分段：前 8s 管理台事件链 + 后 10s 自动生成的架构一页图（`assets/demo/architecture_one_pager.png`，无需提供）；放入 `08_a.mp4` 可只替换前 8s 证据镜头，放入 `08.mp4` 可整段 18s 替换。

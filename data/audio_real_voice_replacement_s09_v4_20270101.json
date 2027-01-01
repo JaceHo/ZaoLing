@@ -1,7 +1,7 @@
 {
   "schema": "zaoling.audio_real_voice_replacement.v4",
   "date": "2027-01-01",
-  "status": "current",
+  "status": "superseded_by_cta_v5",
   "supersedes": "data/audio_real_voice_expansion_v3_20270101.json (v3 cut 174.703s / 36,004,876B / sha256 16dc9620de94234722efa34eba00a303a155623e689d53ac6a17455bfe8ee19d; historical baseline)",
   "final": {
     "path": "video/zaoling_showcase_20261230_final.mp4",
@@ -95,5 +95,7 @@
   "notes": [
     "s09a video is B-roll from the same raw clip at 61.0-68.5s where the board screen displays the meal-memory answer; audio is from the real 29.0-46.6s exchange, so audio and video are intentionally not frame-synced.",
     "MOTION MIMIC count is 0; former 17.5s of voice mimic is replaced by 20.65s of real derived voice/screenshot beats, final length 177.803s."
-  ]
+  ],
+  "superseded_by": "data/showcase_cta_brand_outro_v5_20270101.json",
+  "superseded_note": "Audio v4 s09 real-voice replacement remains the current audio basis; final film was re-rendered for CTA v5 (brand_outro centered end card + new s12b VO). See superseded_by record for current final hash/size/duration and VXO."
 }

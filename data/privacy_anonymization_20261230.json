@@ -59,10 +59,10 @@
       "note": "still from 04b danger push (phone screen only)"
     },
     "video/zaoling_showcase_20261230_final.mp4": {
-      "sha256": "995991e1046ea07014a7ac3a260bc23159182e6db70a51e44c3fbab30de38e94",
-      "size_bytes": 38085340,
-      "duration_s": 177.803,
-      "note": "audio v4 s09 real-voice replacement 2027-01-01: 15 real-audio beats (s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a) + 17 Edge-TTS beats, 0 MOTION MIMIC; only user voice pitch/formant anonymized (~1.21x cumulative), ZaoLing app/board replies original 1.0x; details in data/audio_real_voice_replacement_s09_v4_20270101.json"
+      "sha256": "e1f536b8889c33faaa7d7275ca55ecd19a1b6b10a6afcea8a5b13cfc1fd69800",
+      "size_bytes": 37639782,
+      "duration_s": 178.403,
+      "note": "audio v4 s09 real-voice replacement + CTA v5 brand_end outro (2027-01-01): 15 real-audio beats (s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a) + 17 Edge-TTS beats, 0 MOTION MIMIC; only user voice pitch/formant anonymized (~1.21x cumulative), ZaoLing app/board replies original 1.0x; s12a/s12b centered brand_outro with centered animated icon and single CTA URL, s12b VO speaks JaceHo slash ZaoLing + search 灶灵; details in data/showcase_cta_brand_outro_v5_20270101.json and data/audio_real_voice_replacement_s09_v4_20270101.json"
     },
     "video/shots/09_manual_patrol_merge.mp4": {
       "sha256": "a4ed0f559333c18de80f7c74e926af6788c65fa93225ea2edbd89a4abff1ef4c",

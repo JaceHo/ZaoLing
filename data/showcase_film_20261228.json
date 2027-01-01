@@ -3,8 +3,8 @@
   "date": "2026-12-29",
   "repo": "JaceHo/ZaoLing",
   "output": "video/zaoling_showcase_20261230_final.mp4",
-  "duration_s": 177.803,
-  "timeline_target_s": 178.0,
+  "duration_s": 178.403,
+  "timeline_target_s": 178.6,
   "resolution": "1920x1080",
   "fps": 24,
   "voice": "edge-tts-local zf_xiaoxiao (zh-CN-XiaoxiaoNeural, speed 1.10) narration on 17 beats (skipped TTS: s03a, s04a, s04b, s05a, s05b, s05c, s05d, s06b, s07a, s07b, s07c, s09a, s09b, s09c, s10a; short TTS bridges: none) + speaker-aware real clip audio on s03a, s04a, s04b, s05a, s05b, s05c, s05d, s06b, s07a, s07b, s07c, s09a, s09b, s09c, s10a: user voice pitch/formant anonymized ~1.21x cumulative; ZaoLing app/board replies kept at original pitch/formant (shift 1.0x); neural, not system TTS",
@@ -20,21 +20,33 @@
     ],
     "placements": {
       "s12a": {
-        "xy": [
-          1606,
-          700
+        "center": [
+          960,
+          290
         ],
-        "size": 232
+        "size": 238,
+        "halo": 64,
+        "entry_animation": true,
+        "overlay_xy": [
+          777,
+          107
+        ]
       },
       "s12b": {
-        "xy": [
-          1606,
-          388
+        "center": [
+          960,
+          290
         ],
-        "size": 196
+        "size": 238,
+        "halo": 64,
+        "entry_animation": false,
+        "overlay_xy": [
+          777,
+          107
+        ]
       }
     },
-    "compositing": "RGBA badge frames alpha-composited onto the zoomed plate per video frame before H.264 encode; animation clock is global and continuous across s12a -> s12b",
+    "compositing": "Centered RGBA hero badge frames with soft accent halo, entry bloom + breath, alpha-composited onto the zoomed plate per video frame before H.264 encode; animation clock is global and continuous across s12a -> s12b",
     "frame_phase_rule": "icon_frame = floor(global_start_frame / 24fps * 25fps) % 60"
   },
   "tts": {
@@ -91,7 +103,7 @@
     "privacy_note": "only the user's own voice is pitch/formant anonymized; ZaoLing app responses keep original pitch/formant; no raw un-anonymized user voice enters the final mix"
   },
   "audio_mix": {
-    "vo_in_lufs": -18.3,
+    "vo_in_lufs": -18.4,
     "vo_true_peak_db": -2.0,
     "bed_in_lufs": -16.8,
     "bed_true_peak_db": -4.0,
@@ -100,14 +112,14 @@
     "final_lufs": -14.6,
     "final_true_peak_db": -2.1,
     "final_master": "loudnorm=I=-14.1:TP=-2.2:LRA=9 (pre-AAC; extra headroom holds muxed AAC true peak to -1.9 dBFS)",
-    "gain_vo_db": 2.3,
+    "gain_vo_db": 2.4,
     "gain_bed_db": -3.7,
     "ducking": "sidechaincompress threshold=0.022 ratio=4 attack=18ms release=420ms"
   },
   "contact_sheet": "video/storyboard_showcase_contact_sheet_20261228.png",
   "subtitles": "video/zaoling_showcase_20261228.zh.srt",
-  "sha256": "995991e1046ea07014a7ac3a260bc23159182e6db70a51e44c3fbab30de38e94",
-  "size_bytes": 38085340,
+  "sha256": "e1f536b8889c33faaa7d7275ca55ecd19a1b6b10a6afcea8a5b13cfc1fd69800",
+  "size_bytes": 37639782,
   "cro_review": "docs/CRO-SHOWCASE-VIDEO-2026-12-28.md",
   "vxo_audit": "docs/VXO-AUDIT-SHOWCASE-2026-12-28.md",
   "vxo_plan_manifest": ".vxo/optimize/optimized_manifest.json",
@@ -1589,13 +1601,13 @@
       "role": "payoff",
       "kicker": "OUTRO",
       "mimic": false,
-      "layout": "outro",
-      "material": "brand outro over real kitchen still + animated app icon",
+      "layout": "brand_outro",
+      "material": "centered brand end card over dark teal vignette + animated app icon",
       "vo": "灶灵，三技能厨房 Agent。",
       "tts_text": "灶灵，三技能厨房 Agent。",
       "on_screen_text": "一个 Agent，3 个技能，帮你打理厨房",
       "takeaway": "记住一个 Agent、3 个技能、帮你打理厨房",
-      "notes": "真实厨房 + 品牌记忆点 + App 动态图标（与 s12b 连续循环）",
+      "notes": "居中品牌收尾卡：大号 App 动态图标（入场辉光 + 呼吸）→ 品牌名 → tagline → 3 技能；与 s12b 同中心连续",
       "vo_voice": "zf_xiaoxiao",
       "vo_speed": 1.1,
       "vo_start_s": 0.06,
@@ -1617,22 +1629,22 @@
       "parent_scene": "s12_outro",
       "title": "片尾 · 唯一 CTA：开源仓库",
       "start_s": 172.6,
-      "end_s": 178.0,
-      "duration_s": 5.4,
+      "end_s": 178.6,
+      "duration_s": 6.0,
       "role": "cta",
       "kicker": "CTA",
       "mimic": false,
-      "layout": "cta",
-      "material": "brand CTA over real kitchen still + animated app icon",
-      "vo": "开源仓库在 GitHub，搜索灶灵，或看屏幕上的网址。",
-      "tts_text": "开源仓库在 GitHub，搜索灶灵，或看屏幕上的网址。",
+      "layout": "brand_outro",
+      "material": "centered brand CTA end card over dark teal vignette + animated app icon",
+      "vo": "开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。",
+      "tts_text": "开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。",
       "on_screen_text": "开源仓库 github.com/JaceHo/ZaoLing",
       "takeaway": "去 GitHub 看开源仓库 github.com/JaceHo/ZaoLing",
-      "notes": "唯一 CTA 卡片 + 开源仓库 URL + App 动态图标；VO 不再让 TTS 拼读用户名，改说“搜索灶灵 / 看屏幕网址”",
+      "notes": "唯一 CTA 卡片：口播真实仓库路径“JaceHo 斜杠 ZaoLing”+ 中文搜索提示“搜灶灵也能找到”；不再说“看屏幕上的网址”，URL 不再左右重复",
       "vo_voice": "zf_xiaoxiao",
       "vo_speed": 1.1,
       "vo_start_s": 0.06,
-      "vo_duration_s": 4.776,
+      "vo_duration_s": 5.232,
       "real_audio": false,
       "audio_source": null,
       "audio_window_s": null,
