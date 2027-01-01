@@ -1,8 +1,8 @@
 # VXO 审计 — 灶灵 ZaoLing 竞赛投稿展示视频（2026-12-28 初版；2027-01-01 audio v4 终稿复测）
 
-> **2027-01-01 CTA v5 品牌片尾重设计 + audio v4 s09 真实原声替换（当前最新，优先于以下历史正文）**：s12a/s12b 改为 `brand_outro` 居中品牌片尾（居中 App 动态图标 960,290 + 唯一 CTA 卡与 URL；s12b 6.0s，口播“开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。”，不再说“或看屏幕上的网址”）。终稿 `video/zaoling_showcase_20261230_final.mp4`（178.403s / 32 拍 / 1920×1080 / 24fps / 37,639,782B / SHA-256 `e1f536b8889c33faaa7d7275ca55ecd19a1b6b10a6afcea8a5b13cfc1fd69800`；-14.6 LUFS / -1.9 dBTP）。15 拍真实交互原声（s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 17 拍 Edge-TTS `zf_xiaoxiao` 旁白；所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×。**0 拍 MOTION MIMIC**：原 s09a–d 4 拍 17.5s 示意已全部替换为真实原始素材——s09a 7.5s 饮食记忆问答（raw d7cb 原声 + 同源 61.0–68.5s 真板屏 B-roll 显示「饭团刚做好…趁热吃」）、s09b 3.65s 巡检模式切换（raw 223344）、s09c 5.7s 连续换菜+开始教学（raw 234535）、s09d 3.8s 真实板端语音界面截图 + 内置麦声学打断未通过边界卡。VXO 对当前终稿重测 `L_VXO=0.0856` / `gate=PASS` / `coverage=0.9955`。记录 `data/audio_real_voice_replacement_s09_v4_20270101.json`；旧 v3 174.703s / 16dc9620… 为历史基线。审计包 `final/` 与 `attic/` 仅本地保留、gitignore；W6 v2 24h soak 运行中（非 PASS）。
+> **2027-01-01 audio privacy fix v6（当前最新，优先于以下历史正文）**：s03a 的 2.3s 环境底从 `02.mp4` 7.95–10.25s（含家人聊天声「看见了，看见了」）换成同片 12.0–14.3s 干净底噪；s05c 用户「确认在场」两次语音全部移除（`05_danger_ack.mp4` 3.7–5.2s 不再入片），改用 5.2–6.7s + 7.0–11.8s 干净环境声，danger 红屏 → 绿框画面不变；当前终稿 14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS，仅用户语音匿名化 ~1.21×、小灵/板端原声 1.0×，最终混音无家人聊天声、无重复确认人声；记录 `data/audio_privacy_fix_v6_20270101.json`。**CTA v5 品牌片尾重设计**：s12a/s12b 改为 `brand_outro` 居中品牌片尾（居中 App 动态图标 960,290 + 唯一 CTA 卡与 URL；s12b 6.0s，口播“开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。”，不再说“或看屏幕上的网址”）。终稿 `video/zaoling_showcase_20261230_final.mp4`（178.403s / 32 拍 / 1920×1080 / 24fps / 37,627,690B / SHA-256 `1f2e96029ce2cb696ac1a7733ba87bf9bb38ff8e25f2554370b691fdeaffec33`；-14.6 LUFS / -1.9 dBTP）。14 拍真实交互人声（s03a/s04a/s04b/s05a/s05b/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS `zf_xiaoxiao` 旁白；所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×。**0 拍 MOTION MIMIC**：原 s09a–d 4 拍 17.5s 示意已全部替换为真实原始素材——s09a 7.5s 饮食记忆问答（raw d7cb 原声 + 同源 61.0–68.5s 真板屏 B-roll 显示「饭团刚做好…趁热吃」）、s09b 3.65s 巡检模式切换（raw 223344）、s09c 5.7s 连续换菜+开始教学（raw 234535）、s09d 3.8s 真实板端语音界面截图 + 内置麦声学打断未通过边界卡。VXO 对当前终稿重测 `L_VXO=0.0862` / `gate=PASS` / `coverage=0.9955`。记录 `data/audio_real_voice_replacement_s09_v4_20270101.json`；旧 v3 174.703s / 16dc9620… 为历史基线。审计包 `final/` 与 `attic/` 仅本地保留、gitignore；W6 v2 24h soak 运行中（非 PASS）。
 
-> **历史正文说明**：以下 §2–§5 及逐维度 loss 为 2026-12-30 对 175.9s 片段的审计文本；2027-01-01 v4 成片已重新 ingest+loss（`L_VXO=0.0856 / gate=PASS / coverage=0.9955`），当前 s09 口径以顶部横幅为准。
+> **历史正文说明**：以下 §2–§5 及逐维度 loss 为 2026-12-30 对 175.9s 片段的审计文本；2027-01-01 v4 成片已重新 ingest+loss（`L_VXO=0.0862 / gate=PASS / coverage=0.9955`），当前 s09 口径以顶部横幅为准。
 
 > 历史说明（2026-12-30/31，仅存档）：2026-12-31 22:45 复审的 `ecaf20c8…`（175.875s / 35,253,994B）已被 2027-01-01 audio v2 终稿覆盖；更早的 2026-12-30 复测对应 32 拍 hybrid 候选 `07cb3b40…`（37,126,975B / 175.875s），旧 30 拍读数 0.0757 对应 `e27204ab…` / `vxo-loss/1.1`。这些只作历史，不与当前终稿读数混用。
 
@@ -11,7 +11,7 @@
 > 范围：对竞赛投稿成片跑完 VXO 9 步流程（init → classify → ingest → blueprint → loss → optimize → 手动微切重渲 → re-ingest/loss 复测 → export）。
 > **状态：已完成 12 场基线 → 30 拍（12-28）→ 32 拍（12-29 重渲）→ 终稿 danger 链（12-30）→ audio v2 → audio v3 真实原声扩展 → audio v4 s09 真实原声替换（2027-01-01，0 拍 MOTION MIMIC）的迭代与本轮 `vxo-loss/1.2` 实测复测。** 自动 optimizer 的 67s 方案仍拒绝。
 
-> **2026-12-30 复测更新**：已对 32 拍 / 175.875s 新主成片（`video/zaoling_showcase_hybrid_draft_20261228.mp4`，4221 帧 / 37,126,975B / SHA-256 `07cb3b40f6fa8a979acbbc48b8e0425b969f007e61cc818c385e0da5dc07b910`）重新 `ingest → blueprint → loss → export`，当前引擎 `vxo-loss/1.2`，实测 **`L_VXO=0.0856`、`L_top=0.0554`、`L_bottom=0.1164`、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`**；评审包 `final/zaoling-showcase-vxo-audit-20261228/final.mp4` 已覆盖为同一新主成片。旧 30 拍 / 160.5s 读数 `0.0757` 对应旧 hash `e27204ab…`（`vxo-loss/1.1`），仅作历史，不与新片读数混用。
+> **2026-12-30 复测更新**：已对 32 拍 / 175.875s 新主成片（`video/zaoling_showcase_hybrid_draft_20261228.mp4`，4221 帧 / 37,126,975B / SHA-256 `07cb3b40f6fa8a979acbbc48b8e0425b969f007e61cc818c385e0da5dc07b910`）重新 `ingest → blueprint → loss → export`，当前引擎 `vxo-loss/1.2`，实测 **`L_VXO=0.0862`、`L_top=0.0554`、`L_bottom=0.1171`、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`**；评审包 `final/zaoling-showcase-vxo-audit-20261228/final.mp4` 已覆盖为同一新主成片。旧 30 拍 / 160.5s 读数 `0.0757` 对应旧 hash `e27204ab…`（`vxo-loss/1.1`），仅作历史，不与新片读数混用。
 
 > 范围：对竞赛投稿成片 `video/zaoling_showcase_hybrid_draft_20261228.mp4` 跑完 VXO 9 步流程（init → classify → ingest → blueprint → loss → optimize → 手动微切重渲 → re-ingest/loss 复测 → export）。
 > **状态：已完成 12 场基线 → 30 拍（12-28）→ 32 拍（12-29 重渲，2026-12-30 复测）的迭代与本轮 `vxo-loss/1.2` 实测复测。** 自动 optimizer 的 67s 方案仍拒绝。
@@ -37,10 +37,10 @@
 |---|---|
 | 时长 / 分辨率 / 帧率 | 178.403s / 4267 帧 / 1920×1080 / 24fps |
 | 编码 | h264 + aac 48k stereo |
-| 文件大小 / SHA-256 | 37,639,782 bytes / `e1f536b8889c33faaa7d7275ca55ecd19a1b6b10a6afcea8a5b13cfc1fd69800` |
+| 文件大小 / SHA-256 | 37,627,690 bytes / `1f2e96029ce2cb696ac1a7733ba87bf9bb38ff8e25f2554370b691fdeaffec33` |
 | Loudness / True Peak / LRA | -14.6 LUFS / -1.9 dBTP（VXO ingest 实测 -14.67 LUFS / -1.94 dBTP / LRA 3.5）/ master `loudnorm=I=-14.1:TP=-2.2:LRA=9`（pre-AAC headroom；AAC 后真峰值 -1.9 dBFS） |
 | 字幕 | 外挂 SRT 32 条；`captions_burned=false`；`caption_safe_zone=true` |
-| 音频轨 | 17 条 Edge-TTS `zf_xiaoxiao` 旁白 + 15 拍真实交互原声（s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a），所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0× + 原创 BGM/ducking；详见 `data/audio_real_voice_replacement_s09_v4_20270101.json`（v3 为历史基线） |
+| 音频轨 | 17 条 Edge-TTS `zf_xiaoxiao` 旁白 + 14 拍真实交互人声（s03a/s04a/s04b/s05a/s05b/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 1 拍真板画面/环境声（s05c），所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0× + 原创 BGM/ducking；详见 `data/audio_real_voice_replacement_s09_v4_20270101.json`（v3 为历史基线） |
 | av_offset_ms | 未提供（未知） |
 | 场景检测 | 自动场景检测仍仅识别 2 大段；按 `data/showcase_film_20261228.json` 重建 32 拍 manifest 并 re-ingest；抽 32 张 beat 中点帧人工评审（`.vxo/ingest/beat_frames_32/contact_sheet_32.jpg`） |
 
@@ -132,7 +132,7 @@
 | 指标 | 30 拍旧片（历史，vxo-loss/1.1） | 32 拍当前片（vxo-loss/1.2） | 说明 |
 |---|---:|---:|---|
 | 时长 / 帧数 / 大小 | 160.5s / 3851 / 32,789,441B | 175.875s / 4221 / 37,126,975B | 新增 2 拍 + 改拍；SHA `07cb3b40…` |
-| L_VXO | 0.0757 | **0.0856** | 新片新 hash 实测；不同引擎/时间线不直接视为回归 |
+| L_VXO | 0.0757 | **0.0862** | 新片新 hash 实测；不同引擎/时间线不直接视为回归 |
 | L_top | 0.0545 | **0.0540** | 32 拍新片 |
 | L_bottom | 0.0968 | **0.1024** | 32 拍新片 |
 | gate / grade | PASS / healthy | **PASS / healthy** | 未降 |

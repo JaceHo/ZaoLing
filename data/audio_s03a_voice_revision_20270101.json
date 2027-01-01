@@ -209,5 +209,5 @@
     "size_bytes": 35375007,
     "note": "film at time this specific revision was made; superseded by audio v3 2027-01-01"
   },
-  "superseded_by": "data/audio_real_voice_expansion_v3_20270101.json"
+  "superseded_by": "data/audio_privacy_fix_v6_20270101.json"
 }

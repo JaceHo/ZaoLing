@@ -1,0 +1,151 @@
+{
+  "schema": "zaoling.audio_privacy_fix.v6",
+  "date": "2027-01-01",
+  "status": "current",
+  "final": {
+    "path": "video/zaoling_showcase_20261230_final.mp4",
+    "sha256": "1f2e96029ce2cb696ac1a7733ba87bf9bb38ff8e25f2554370b691fdeaffec33",
+    "size_bytes": 37627690,
+    "duration_s": 178.403,
+    "timeline_target_s": 178.6,
+    "resolution": "1920x1080",
+    "fps": 24,
+    "frames": 4281,
+    "beats": 32,
+    "loudness": "-14.6 LUFS / -1.9 dBTP (muxed)"
+  },
+  "reason": "User review: (1) one voice beat had user voice plus family chatter; remove other family members' voices. (2) s05c 确认在场 was spoken twice and the second repeat was perceived as not anonymized; user authorized removing the user voice from that beat.",
+  "changes": {
+    "s03a": {
+      "issue": "ambient fill 02.mp4 7.95–10.25s contained family-member chatter (ASR: 「看见了，看见了」)",
+      "fix": "replaced ambient fill with clean same-clip room tone 02.mp4 12.0–14.3s (2.3s), keeping user 「自动巡检」 (1.95–3.35s, anonymized ~1.21x cumulative) and ZaoLing reply 「好，马上开始巡检」 (5.70–7.80s, original pitch 1.0x)",
+      "audio_parts": [
+        [
+          "ambient",
+          "02.mp4",
+          [
+            0.75,
+            1.95
+          ]
+        ],
+        [
+          "user",
+          "02.mp4",
+          [
+            1.95,
+            3.35
+          ]
+        ],
+        [
+          "ambient",
+          "02.mp4",
+          [
+            12.0,
+            14.3
+          ]
+        ],
+        [
+          "zaoling_app",
+          "02.mp4",
+          [
+            5.7,
+            7.8
+          ]
+        ]
+      ]
+    },
+    "s05c": {
+      "issue": "user voice ack 「确认在场」 had two repeats in shot 3.7–5.2s; user requested full removal instead of further anonymization",
+      "fix": "removed user voice-ack audio completely; audio now clean room tone 05_danger_ack.mp4 5.2–6.7s + 7.0–11.8s; video segments remain [3.7,5.2] danger red screen + [7.0,11.8] green 已确认在场 frame; no app voice",
+      "audio_parts": [
+        [
+          "ambient",
+          "05_danger_ack.mp4",
+          [
+            5.2,
+            6.7
+          ]
+        ],
+        [
+          "ambient",
+          "05_danger_ack.mp4",
+          [
+            7.0,
+            11.8
+          ]
+        ]
+      ],
+      "visual": "danger red screen → 已确认在场 green frame unchanged",
+      "event_evidence": "board audit 2026-12-30 21:42:47 ack feedback.source=voice retained as event metadata; audio itself intentionally not in film"
+    }
+  },
+  "audio_counts": {
+    "real_audio_voice_beats": [
+      "s03a",
+      "s04a",
+      "s04b",
+      "s05a",
+      "s05b",
+      "s05d",
+      "s06b",
+      "s07a",
+      "s07b",
+      "s07c",
+      "s09a",
+      "s09b",
+      "s09c",
+      "s10a"
+    ],
+    "real_audio_voice_count": 14,
+    "real_screen_ambient_only_beats": [
+      "s05c"
+    ],
+    "edge_tts_beats": 17,
+    "mimic_beats": 0,
+    "tts_bridges_on_real_audio": 0
+  },
+  "privacy": {
+    "user_voice": "anonymized ~1.21x cumulative (shot 1.12x + final extra 1.08x) where present",
+    "zaoling_app_voice": "original pitch/formant 1.0x (unchanged)",
+    "family_chatter": "removed from s03a ambient fill; none in final mix",
+    "s05c_user_ack": "removed entirely (both repeats)",
+    "note": "no raw un-anonymized user voice and no family-member chatter enters the final mix"
+  },
+  "verification": {
+    "s03a_final_asr": "自动巡检 / 马上开始巡检 (only user + ZaoLing reply; family chatter 「看见了，看见了」 no longer detected)",
+    "s05c_final_asr": "(音乐) only; no user 「确认在场」 speech detected",
+    "duration_s": 178.403,
+    "frames": 4281,
+    "size_bytes": 37627690,
+    "sha256": "1f2e96029ce2cb696ac1a7733ba87bf9bb38ff8e25f2554370b691fdeaffec33",
+    "loudness": "-14.6 LUFS / -1.9 dBTP (muxed)",
+    "vxo": {
+      "L_VXO": 0.0862,
+      "L_top": 0.0554,
+      "L_bottom": 0.1171,
+      "gate": "PASS",
+      "grade": "healthy",
+      "coverage": 0.9955,
+      "evidence_grade": "E1-measured"
+    },
+    "gates": {
+      "claims_lint": "PASS (19 files, 0 violations)",
+      "review_packet_strict": "PASS (tests=2312, chain ok count=9, pending=0, fail=0)",
+      "pytest": "PASS (2241 passed, 71 skipped)",
+      "submission_link_check_online": "PASS (38 local links, 0 broken; 8 external URLs HTTP 200)"
+    }
+  },
+  "build": {
+    "script": "scripts/build_showcase_film_microbeats.py",
+    "command": "/opt/homebrew/bin/python3.12 scripts/build_showcase_film_microbeats.py",
+    "metadata": "data/showcase_film_20261228.json",
+    "subtitles": "video/zaoling_showcase_20261228.zh.srt",
+    "contact_sheet": "video/storyboard_showcase_contact_sheet_20261228.png"
+  },
+  "supersedes": [
+    "data/audio_real_voice_replacement_s09_v4_20270101.json",
+    "data/audio_s03a_voice_revision_20270101.json",
+    "data/audio_speaker_split_revision_20270101.json",
+    "data/audio_anonymization_audiov2_20270101.json"
+  ]
+}

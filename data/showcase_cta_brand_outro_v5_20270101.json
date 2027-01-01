@@ -5,8 +5,8 @@
   "supersedes": "data/audio_real_voice_replacement_s09_v4_20270101.json (audio v4 cut 177.803s / 38,085,340B / sha256 995991e1046ea07014a7ac3a260bc23159182e6db70a51e44c3fbab30de38e94; historical baseline)",
   "final": {
     "path": "video/zaoling_showcase_20261230_final.mp4",
-    "sha256": "e1f536b8889c33faaa7d7275ca55ecd19a1b6b10a6afcea8a5b13cfc1fd69800",
-    "size_bytes": 37639782,
+    "sha256": "1f2e96029ce2cb696ac1a7733ba87bf9bb38ff8e25f2554370b691fdeaffec33",
+    "size_bytes": 37627690,
     "duration_s": 178.403,
     "timeline_target_s": 178.6,
     "resolution": "1920x1080",
@@ -14,16 +14,16 @@
     "frames": 4281,
     "beats": 32,
     "loudness": "-14.6 LUFS / -1.9 dBTP (muxed)",
-    "audio_basis": "audio v4 s09 real-voice replacement: 15 real-audio beats + 17 Edge-TTS beats, 0 MOTION MIMIC; only user voice anonymized ~1.21x, ZaoLing replies original 1.0x",
+    "audio_basis": "audio privacy fix v6: s03a ambient fill cleaned (no family chatter), s05c user voice-ack removed (ambient-only visual), 14 real-audio voice beats + 1 ambient-only beat (s05c) + 17 Edge-TTS beats, 0 MOTION MIMIC; only user voice anonymized ~1.21x, ZaoLing replies original 1.0x",
     "vxo": {
-      "L_VXO": 0.0856,
+      "L_VXO": 0.0862,
       "L_top": 0.0554,
-      "L_bottom": 0.1164,
+      "L_bottom": 0.1171,
       "grade": "healthy",
       "gate": "PASS",
       "coverage": 0.9955,
       "evidence": "E1-measured",
-      "note": "re-run ingest+loss on v5 final using timeline synced from data/showcase_film_20261228.json (32 scenes); s12a/s12b descriptions aligned to actual brand_outro layout. VXO cta_end heuristic still notes ending beat is 6.0s (trim to 2-3s); kept 6.0s because the spoken CTA is 5.23s and the card needs readable URL hold."
+      "note": "re-run ingest+loss on v6 final using timeline synced from data/showcase_film_20261228.json (32 scenes) and updated s03a/s05c descriptions; s12a/s12b brand_outro layout unchanged."
     }
   },
   "brand_outro": {
@@ -118,7 +118,7 @@
     "scope": "audio v4 privacy unchanged: only user voice pitch/formant anonymized ~1.21x; ZaoLing app/board replies keep original pitch/formant 1.0x; s12b is Edge-TTS narration; no new gen/AI footage."
   },
   "gates": {
-    "vxo": "L_VXO=0.0856 / L_top=0.0554 / L_bottom=0.1164 / grade=healthy / gate=PASS / coverage=0.9955 / E1-measured",
+    "vxo": "L_VXO=0.0862 / L_top=0.0554 / L_bottom=0.1171 / grade=healthy / gate=PASS / coverage=0.9955 / E1-measured",
     "claims_lint": "PASS (19 files, 0 violations)",
     "review_packet_strict": "PASS (tests=2312, chain ok count=9, pending=0, fail=0)",
     "submission_link_check_online": "PASS (38 local links, 0 broken; 8 external URLs HTTP 200)",
@@ -127,6 +127,7 @@
   "notes": [
     "CTA v5 supersedes only the s12a/s12b end card and s12b TTS; audio v4 real-voice replacement and 0-mimic s09 construction remain unchanged.",
     "No left-side big title/URL remains in s12a/s12b; single centered URL on s12b avoids duplicate/misaligned URL.",
-    "VXO score is slightly higher than the v4 reading (0.0856 vs 0.0782) because the synced 32-scene timeline/manifest text was re-ingested and the 6.0s ending beat triggers cta_end pacing heuristic; gate remains PASS / healthy."
+    "VXO score is slightly higher than the v4 reading (0.0862 vs 0.0782) because the synced 32-scene timeline/manifest text was re-ingested and the 6.0s ending beat triggers cta_end pacing heuristic; gate remains PASS / healthy.",
+    "2027-01-01 audio privacy fix v6 re-render: s03a ambient fill 02.mp4 7.95–10.25s -> 12.0–14.3s (family chatter removed); s05c user voice-ack removed, clean room tone only; hash/size updated, CTA v5 layout/voice unchanged."
   ]
 }

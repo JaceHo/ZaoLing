@@ -59,10 +59,10 @@
       "note": "still from 04b danger push (phone screen only)"
     },
     "video/zaoling_showcase_20261230_final.mp4": {
-      "sha256": "e1f536b8889c33faaa7d7275ca55ecd19a1b6b10a6afcea8a5b13cfc1fd69800",
-      "size_bytes": 37639782,
+      "sha256": "1f2e96029ce2cb696ac1a7733ba87bf9bb38ff8e25f2554370b691fdeaffec33",
+      "size_bytes": 37627690,
       "duration_s": 178.403,
-      "note": "audio v4 s09 real-voice replacement + CTA v5 brand_end outro (2027-01-01): 15 real-audio beats (s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a) + 17 Edge-TTS beats, 0 MOTION MIMIC; only user voice pitch/formant anonymized (~1.21x cumulative), ZaoLing app/board replies original 1.0x; s12a/s12b centered brand_outro with centered animated icon and single CTA URL, s12b VO speaks JaceHo slash ZaoLing + search 灶灵; details in data/showcase_cta_brand_outro_v5_20270101.json and data/audio_real_voice_replacement_s09_v4_20270101.json"
+      "note": "audio privacy fix v6 + CTA v5 brand_end outro (2027-01-01): s03a 2.3s ambient fill changed from 02.mp4 7.95–10.25s (contained family chatter「看见了，看见了」) to clean same-clip room tone 12.0–14.3s; s05c user voice-ack audio fully removed (both repeats in shot 3.7–5.2s), replaced with clean room tone 5.2–6.7s + 7.0–11.8s, visual danger red → green unchanged; 14 real-audio voice beats + 1 real-screen ambient-only beat (s05c) + 17 Edge-TTS beats, 0 MOTION MIMIC; only user voice pitch/formant anonymized (~1.21x cumulative), ZaoLing app/board replies original 1.0x; s12a/s12b centered brand_outro with centered animated icon and single CTA URL; details in data/audio_privacy_fix_v6_20270101.json, data/showcase_cta_brand_outro_v5_20270101.json and data/audio_real_voice_replacement_s09_v4_20270101.json"
     },
     "video/shots/09_manual_patrol_merge.mp4": {
       "sha256": "a4ed0f559333c18de80f7c74e926af6788c65fa93225ea2edbd89a4abff1ef4c",
@@ -139,6 +139,11 @@
       "date": "2027-01-01",
       "record": "data/audio_real_voice_replacement_s09_v4_20270101.json",
       "note": "current final film audio v4 s09 real-voice replacement (0 mimic); v3 record remains historical"
+    },
+    {
+      "date": "2027-01-01",
+      "record": "data/audio_privacy_fix_v6_20270101.json",
+      "note": "current final film audio privacy fix v6: removed family chatter from s03a ambient fill and removed user voice ack from s05c; prior records remain historical"
     }
   ]
 }

@@ -103,23 +103,23 @@
     "privacy_note": "only the user's own voice is pitch/formant anonymized; ZaoLing app responses keep original pitch/formant; no raw un-anonymized user voice enters the final mix"
   },
   "audio_mix": {
-    "vo_in_lufs": -18.4,
+    "vo_in_lufs": -18.3,
     "vo_true_peak_db": -2.0,
     "bed_in_lufs": -16.8,
     "bed_true_peak_db": -4.0,
     "bed_target_lufs": -20.5,
     "voice_target_lufs": -16.0,
-    "final_lufs": -14.6,
+    "final_lufs": -14.5,
     "final_true_peak_db": -2.1,
     "final_master": "loudnorm=I=-14.1:TP=-2.2:LRA=9 (pre-AAC; extra headroom holds muxed AAC true peak to -1.9 dBFS)",
-    "gain_vo_db": 2.4,
+    "gain_vo_db": 2.3,
     "gain_bed_db": -3.7,
     "ducking": "sidechaincompress threshold=0.022 ratio=4 attack=18ms release=420ms"
   },
   "contact_sheet": "video/storyboard_showcase_contact_sheet_20261228.png",
   "subtitles": "video/zaoling_showcase_20261228.zh.srt",
-  "sha256": "e1f536b8889c33faaa7d7275ca55ecd19a1b6b10a6afcea8a5b13cfc1fd69800",
-  "size_bytes": 37639782,
+  "sha256": "1f2e96029ce2cb696ac1a7733ba87bf9bb38ff8e25f2554370b691fdeaffec33",
+  "size_bytes": 37627690,
   "cro_review": "docs/CRO-SHOWCASE-VIDEO-2026-12-28.md",
   "vxo_audit": "docs/VXO-AUDIT-SHOWCASE-2026-12-28.md",
   "vxo_plan_manifest": ".vxo/optimize/optimized_manifest.json",
@@ -274,7 +274,7 @@
       "tts_text": null,
       "on_screen_text": "用户说「自动巡检」→ 小灵：「好，马上开始巡检」",
       "takeaway": "说「自动巡检」→ 小灵马上开始巡检，同帧三目标逐条 [OK]",
-      "notes": "真板巡检屏原声：源 02.mp4 0.75–7.75s；用户「自动巡检」源 1.95–3.35s（源片 1.12x + 成片 1.08x，累计 ~1.21x）；小灵「好，马上开始巡检」源 5.70–7.80s（原调 1.0x）；省略源 4.9–5.6s 笑声，用同片 7.95–10.25s 环境底补 2.3s 静音；三目标 [OK] 卡",
+      "notes": "真板巡检屏原声：源 02.mp4 0.75–7.75s；用户「自动巡检」源 1.95–3.35s（源片 1.12x + 成片 1.08x，累计 ~1.21x）；小灵「好，马上开始巡检」源 5.70–7.80s（原调 1.0x）；省略源 4.9–5.6s 笑声，用同片 12.0–14.3s 干净环境底补 2.3s 静音（原 7.95–10.25s 含家人聊天声已弃用）；三目标 [OK] 卡",
       "vo_voice": "real-clip-speaker-aware",
       "vo_speed": null,
       "vo_start_s": null,
@@ -319,8 +319,8 @@
           "speaker": "ambient",
           "source": "video/shots/02.mp4",
           "source_range_s": [
-            7.95,
-            10.25
+            12.0,
+            14.3
           ],
           "beat_offset_s": 2.6,
           "beat_end_s": 4.9,
@@ -685,7 +685,7 @@
       "index": 13,
       "id": "s05c",
       "parent_scene": "s05_patrol_loop",
-      "title": "巡检闭环 · 设备旁语音确认，手机远程确认未上线",
+      "title": "巡检闭环 · 设备旁语音确认（仅画面），手机远程确认未上线",
       "start_s": 55.65,
       "end_s": 61.95,
       "duration_s": 6.3,
@@ -693,12 +693,12 @@
       "kicker": "巡检 · 闭环",
       "mimic": false,
       "layout": "board_video_bottom",
-      "material": "real board danger→voice ack clip (2026-12-30, board audit feedback.source=voice; danger red screen → 已确认在场 green); only the user voice-ack segment is pitch/formant anonymized (cumulative ~1.21x); green-screen segment is ambient only, no app voice",
-      "vo": "设备旁语音确认 → 已确认在场（90 秒内有效）；手机远程确认未上线。（用户语音已匿名化；本拍无小灵语音回答）",
+      "material": "real board danger→ack visual clip (2026-12-30, board audit feedback.source=voice; danger red screen → 已确认在场 green); user voice-ack audio removed from film (privacy + duplicate repeat), only clean room tone 5.2–6.7s + 7.0–11.8s; no app voice",
+      "vo": "真板实拍画面：danger 红屏 → 已确认在场（90 秒内有效）；用户确认语音已从成片移除，仅保留干净环境声；手机远程确认未上线。（本拍无小灵语音回答）",
       "tts_text": null,
-      "on_screen_text": "设备旁语音确认在场 → 90s 内降级",
-      "takeaway": "设备旁语音确认 90s 内降级；手机远程确认未上线",
-      "notes": "05_danger_ack.mp4 取 3.7–5.2s（用户语音确认，按源片 1.12x 再追加 1.08x，累计 ~1.21x）+ 7.0–11.8s（绿框 已确认在场 90s 内有效，仅环境声，不做额外变调），跳过 5.2–7.0s 无声等待，共 6.3s",
+      "on_screen_text": "danger 红屏 → 确认在场 → 90s 内降级",
+      "takeaway": "设备旁语音确认 90s 内降级（成片仅保留画面与环境声）；手机远程确认未上线",
+      "notes": "05_danger_ack.mp4 画面取 3.7–5.2s（danger 红屏）+ 7.0–11.8s（绿框 已确认在场 90s 内有效）；音频不用 3.7–5.2s 用户「确认在场」两次语音（已从成片移除），改用 5.2–6.7s 干净环境底噪 + 7.0–11.8s 环境声，共 6.3s",
       "vo_voice": "real-clip-speaker-aware",
       "vo_speed": null,
       "vo_start_s": null,
@@ -721,18 +721,18 @@
       ],
       "audio_parts": [
         {
-          "speaker": "user",
+          "speaker": "ambient",
           "source": "video/shots/05_danger_ack.mp4",
           "source_range_s": [
-            3.7,
-            5.2
+            5.2,
+            6.7
           ],
           "beat_offset_s": 0.0,
           "beat_end_s": 1.5,
           "duration_s": 1.5,
-          "extra_shift": 1.08,
-          "cumulative_shift": 1.21,
-          "anonymized": true
+          "extra_shift": 1.0,
+          "cumulative_shift": 1.0,
+          "anonymized": false
         },
         {
           "speaker": "ambient",
@@ -1669,6 +1669,7 @@
     "Timeline is 178.0s target / ~177.85s muxed (<=180s); s01 split is 2.8s + 3.2s so the identity hook lands in <=3s; s04a/s04b/s05a/s05b/s06b/s07a/s10a were tightened to 6.5s/5.15s/3.1s/3.8s/6.2s/7.5s/7.5s; s09a-d real-voice replacement is 7.5s/3.65s/5.7s/3.8s, while s07b/s07c keep 2 x 8.0s real board task-suspend/resume micro-beats (07c_suspend_resume.mp4).",
     "2027-01-01 audio v2.1 speaker-aware + s03a voice interaction (historical baseline; superseded by the v3 real-voice expansion bullet below): restored real clip audio on s03a (02.mp4 0.75-7.75s video; user 自动巡检 1.95-3.35s anonymized ~1.21x cumulative + ZaoLing reply 好，马上开始巡检 5.70-7.80s original pitch 1.0x; user laugh 4.9-5.6s omitted from the film and replaced with same-clip room tone 7.95-10.25s; source 02.mp4 audio rebuilt speaker-aware, user segments 1.12x, board reply untouched), s05c (05_danger_ack.mp4 3.7-5.2s user voice ack + 7.0-11.8s green 已确认在场 ambient, 1.8s silent wait trimmed, 6.3s total), s05d (03.mp4 16.5-23.9s: ZaoLing answer 16.5-21.5s original pitch + user thanks 21.5-23.9s), s07b (07c_suspend_resume.mp4 0-8.0s: user 先停一下 0-1.25s + board reply 1.25-8.0s), s07c (07c_suspend_resume.mp4 8.0-16.0s: user 回来继续 8.0-9.4s + board reply 9.4-16.0s); only user-voice segments carry pitch/formant anonymization (~1.21x cumulative; source shots rebuilt at 1.12x user only + extra 1.08x), while ZaoLing app/board reply segments keep original pitch/formant (1.0x). TTS narration is skipped on s03a/s05c/s05d and shortened to non-overlapping bridges on s07b/s07c. s05d clip window does not contain the earlier wake-word/question audio (covered by UI/sidecard context), and s05a phone audio did not capture the board shout.",
     "2027-01-01 audio v3 real-voice expansion (historical baseline, superseded by the v4 s09 real-voice replacement below): 12 real-audio beats carried genuine user↔ZaoLing interactions (s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s10a) vs 5 in audio v2.1; 20 beats used Edge-TTS narration; the v3 cut was 174.703s / 36,004,876B / SHA-256 16dc9620de94234722efa34eba00a303a155623e689d53ac6a17455bfe8ee19d. All user-voice segments are anonymized (~1.21x cumulative pitch/formant), ZaoLing app/board replies stay at original pitch/formant 1.0x; s10a audio/video are cut from the same phone recording but are not frame-synced. Multiple voices are sequenced, never played in parallel, so each user request and app reply stays intelligible. VXO/audit packages final/ and attic/ stay local-only (gitignored), not pushed to GitHub.",
-    "2027-01-01 audio v4 s09 real-voice replacement (current): 15 real-audio beats (s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a) + 17 Edge-TTS narration beats, zero MOTION MIMIC segments. s09a 7.5s = real meal-memory Q&A audio from raw d7cb (user 29.0-31.9s + ZaoLing reply 42.0-46.6s) with real board-screen B-roll from the same raw clip 61.0-68.5s (screen shows 饭团刚做好…趁热吃); s09b 3.65s = raw 223344 巡检模式 -> 好嘞，回到巡检模式 with board patrol screen; s09c 5.7s = raw 234535 continuous 换到醋溜白菜 -> 换到玉米炒虾仁 -> 开始教学 with board screen; s09d 3.8s = real board voice-mode screenshot + honest built-in-mic barge-in failure cards (no mimic dialogue). User voice anonymized ~1.21x cumulative; ZaoLing replies original pitch/formant 1.0x. Current rendered cut metadata (duration/size/hash) is measured from the output file at export time and mirrored in README/docs/data records."
+    "2027-01-01 audio v4 s09 real-voice replacement (historical baseline; superseded by the v6 audio privacy fix below): 15 real-audio beats (s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a) + 17 Edge-TTS narration beats, zero MOTION MIMIC segments. s09a 7.5s = real meal-memory Q&A audio from raw d7cb (user 29.0-31.9s + ZaoLing reply 42.0-46.6s) with real board-screen B-roll from the same raw clip 61.0-68.5s (screen shows 饭团刚做好…趁热吃); s09b 3.65s = raw 223344 巡检模式 -> 好嘞，回到巡检模式 with board patrol screen; s09c 5.7s = raw 234535 continuous 换到醋溜白菜 -> 换到玉米炒虾仁 -> 开始教学 with board screen; s09d 3.8s = real board voice-mode screenshot + honest built-in-mic barge-in failure cards (no mimic dialogue). User voice anonymized ~1.21x cumulative; ZaoLing replies original pitch/formant 1.0x. Current rendered cut metadata (duration/size/hash) is measured from the output file at export time and mirrored in README/docs/data records.",
+    "2027-01-01 audio privacy fix v6 (current): s03a ambient fill changed from 02.mp4 7.95-10.25s (contained family-member chatter 「看见了，看见了」) to clean same-clip room tone 12.0-14.3s; s05c user voice-ack audio fully removed (both repeats inside 05_danger_ack.mp4 3.7-5.2s) and replaced with clean room tone 5.2-6.7s + 7.0-11.8s, while the danger red screen -> 已确认在场 green visual stays unchanged. Current cut: 14 real-audio voice beats + 1 real-screen ambient-only beat (s05c) + 17 Edge-TTS beats; only user voices anonymized ~1.21x, ZaoLing/board replies original pitch 1.0x; no family chatter or duplicate un-anonymized ack voice in final mix."
   ]
 }
