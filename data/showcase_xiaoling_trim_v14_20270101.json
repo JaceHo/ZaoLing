@@ -1,0 +1,92 @@
+{
+  "schema": "zaoling.showcase_xiaoling_trim.v14",
+  "date": "2027-01-01",
+  "title": "终稿 v14：s09a 去掉回答开头多说的一次「小灵」唤醒词",
+  "changes_vs": "v13（s02b 文案按用户口径）",
+  "user_request": "这个地方多说了一个小灵，去掉那个多余的小灵语音!!?",
+  "change": {
+    "scene": "s09a（成片 122.35–129.85s，7.5s 槽位不变）",
+    "issue": "s09a 真板原声里，用户问「小灵你好，今天该吃什么了」之后，小灵回答开头又重复说了一次「小灵」；用户要求去掉回答前多余的那次唤醒词。",
+    "fix": "重建 video/shots/10_voice_meal_memory.mp4 音轨：保留 0–2.9s 用户原声（含「小灵你好」唤醒词，匿名化 ~1.21× 不变）；从素材 4.22s 处截取干净回答「今天刚做好…可以去热吃哦」（删掉 2.9–4.22s 的重复「小灵」，对应 raw d7cb 约 42.0–43.2s），前移到 2.92s 起播；6.23–7.5s 为同槽位静音保持，7.5s beat 与全片 178.403s 总时长不变。视频流逐帧保持不变（-c:v copy 重封装），小灵回答原调 1.0×、用户语音匿名化规则不变。",
+    "audio_source_old": {
+      "sha256": "c21ca28df3918dfc9d991f6fd57819d64c984d993337bb9e2d481591e87b0066",
+      "size_bytes": 8071075,
+      "duration_s": 7.525
+    },
+    "audio_source_new": {
+      "sha256": "b31c877364fbc76e71d8774a65106488e0870c350b3478ad3772e7635e1d41a7",
+      "size_bytes": 8039497,
+      "duration_s": 7.5
+    },
+    "removed_reply_prefix_s": {
+      "shot": [
+        2.9,
+        4.22
+      ],
+      "raw_d7cb_approx": [
+        42.0,
+        43.2
+      ]
+    },
+    "reply_start_s": 2.92,
+    "reply_end_s": 6.23,
+    "trailing_hold_s": [
+      6.23,
+      7.5
+    ],
+    "scope": "仅 s09a 素材音轨与 s09a 溯源说明；总时长 178.403s、其余 31 拍、文案/画面/字幕/隐私规则不变"
+  },
+  "verification": {
+    "local_asr_before": "小琳 你好 今天该吃什么了 / 小琳 今天刚做好一盘火锅盒套员可以圈圈吃哦（回答开头多出一次「小灵」）",
+    "local_asr_after_shot": "小琳 你好 今天该吃什么了 / 今天刚做好一盘火波河套园 / 可以圈圈吃哦（回答前无「小灵」）",
+    "local_asr_after_final": "你好 今天该吃什么了 / 今天刚做好一盘火锅和照片 / 可以去热吃哦（回答前无「小灵」）",
+    "note": "本地 whisper-cli ggml-base 转写；菜名「琥珀核桃仁」被基础模型误听成「火波河套园/火锅和照片」，与本次修复无关；s09a 画面在 123.2s 抽帧核对未变。"
+  },
+  "final_video": {
+    "path": "video/zaoling_showcase_20261230_final.mp4",
+    "duration_s": 178.403,
+    "bytes": 38417633,
+    "sha256": "18073313d9b839a7d256aa9c819a7e5860e332d4a5f31bf2d4cec91fc0ff21b6",
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "frames": 4281,
+    "cdn_url": "https://aka.doubaocdn.com/s/emYIFhNIoy"
+  },
+  "evidence": {
+    "frame_s09a": "scratch/ops_clarity/v14/s09a_123.2.png",
+    "build_log": "scratch/ops_clarity/v14/build.log",
+    "asr_shot_json": "scratch/ops_clarity/v14/s09a_new_shot.json",
+    "asr_final_json": "scratch/ops_clarity/v14/s09a_final_v14.json",
+    "vxo_loss_log": "scratch/ops_clarity/v14/vxo_loss.log",
+    "base_manifest": ".vxo/ingest/base_manifest_v14.json"
+  },
+  "gates": {
+    "render": {
+      "result": "PASS",
+      "detail": "rc=0; duration 178.403s / 4281 frames / 1920x1080@24fps; s09a 123.2s frame visually verified unchanged"
+    },
+    "claims_lint": {
+      "result": "PASS",
+      "detail": "19 files, 0 violations"
+    },
+    "review_packet_strict": {
+      "result": "PASS",
+      "detail": "tests=2312, chain ok count=9, pending=0, fail=0"
+    },
+    "submission_link_check_online": {
+      "result": "PASS",
+      "detail": "external broken=0"
+    },
+    "vxo_loss": {
+      "result": "healthy / gate PASS",
+      "L_VXO": 0.0863,
+      "L_top": 0.0555,
+      "L_bottom": 0.1171,
+      "coverage": 0.9955,
+      "evidence_grade": "E1-measured",
+      "loudness_lufs": -14.65,
+      "true_peak_db": -1.81
+    }
+  }
+}

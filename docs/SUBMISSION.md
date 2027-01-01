@@ -10,7 +10,7 @@
 
 | 材料 | 官方要求 | 当前可交文件 / 入口 | 状态 |
 |---|---|---|---|
-| 演示视频 | 真实场景完整闭环，≤3 分钟 | `video/zaoling_showcase_20261230_final.mp4`：32 拍 / 178.403s / 1920×1080 / 38,409,567B / SHA-256 `fb5cf972c0fadcc49cf9d4829f4498c38e485791fbfa2682990970b759c937c0`；audio v4（14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS 旁白、零 TTS 桥接、0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；s09a–c 真板原声、s09d 真板语音界面截图 + 边界卡；s12a/s12b 为居中品牌片尾，含板载同源 App 动态图标 + 唯一 CTA 口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到） | ✅ 已封版；`review_packet.py --strict` PASS |
+| 演示视频 | 真实场景完整闭环，≤3 分钟 | `video/zaoling_showcase_20261230_final.mp4`：32 拍 / 178.403s / 1920×1080 / 38,417,633B / SHA-256 `18073313d9b839a7d256aa9c819a7e5860e332d4a5f31bf2d4cec91fc0ff21b6`；audio v4（14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS 旁白、零 TTS 桥接、0 拍 MOTION MIMIC；仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；s09a–c 真板原声、s09d 真板语音界面截图 + 边界卡；s12a/s12b 为居中品牌片尾，含板载同源 App 动态图标 + 唯一 CTA 口播 JaceHo 斜杠 ZaoLing / 搜灶灵也能找到） | ✅ 已封版；`review_packet.py --strict` PASS |
 | 项目说明 | 场景/用户/问题/闭环/创新点，模型贡献明确 | 本页 + [`PITCH.md`](PITCH.md) + [`PROJECT.md`](PROJECT.md) + [`JUDGE-QUICKSTART.md`](JUDGE-QUICKSTART.md) | ✅ 当前口径已统一 |
 | 开源仓库（提示词 + Skill + 配置 + 日志样本） | 过程可查、可复跑 | <https://github.com/JaceHo/ZaoLing>（MIT；main 分支；提示词/状态机/菜谱库/配置/测试/证据聚合） | ✅ 已公开并推送（本轮文档更新后再次 push） |
 | 事件日志与证据链 | 画面 + 判断 + 处置可回看、可复核 | `kitchen/events.py` SHA-256 哈希链；`scripts/golden_path_demo.py` chain ok(9)；真板管理台记录页；`docs/REVIEW-PACKET.md` | ✅ PASS |

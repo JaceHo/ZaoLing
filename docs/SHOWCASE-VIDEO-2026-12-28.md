@@ -1,6 +1,8 @@
 # 灶灵 ZaoLing · 2026-12-28 完整成片候选与脚本（3 技能厨房 Agent · 32 拍 VXO 版）
 
-> **2027-01-01 v13 s02b 文案按用户口径（当前最新）**：旁白改为「手机拍照补食材；远程运维省电刷新，能随时关闭，五分钟没操作也能自动关闭。」（7.488s，仍在 7.6s 槽位内，总时长 178.403s 不变），画面同步改为「可随时关闭 · 5 分钟没操作也能自动关闭」；其余 31 拍与音频隐私未改；成片 178.403s / 38,409,567B / SHA-256 `fb5cf972c0fadcc49cf9d4829f4498c38e485791fbfa2682990970b759c937c0`；VXO `L_VXO=0.0863` / `gate=PASS` / `coverage=0.9955` / `E1-measured`；记录 `data/showcase_auto_close_wording_v13_20270101.json`。
+> **2027-01-01 v14 s09a 去掉多余「小灵」语音（当前最新）**：s09a 真板原声里用户问「小灵你好，今天该吃什么了」后，小灵回答开头多重复了一次「小灵」；已从素材 `10_voice_meal_memory.mp4` 的 2.9–4.22s（raw d7cb 约 42.0–43.2s）切掉重复唤醒词，保留用户「小灵你好」与干净回答「今天刚做好…可以去热吃哦」（2.92s 起播），尾部静音保持 7.5s 槽位；总时长 178.403s、其余 31 拍与音频隐私规则未改；成片 178.403s / 38,417,633B / SHA-256 `18073313d9b839a7d256aa9c819a7e5860e332d4a5f31bf2d4cec91fc0ff21b6`；VXO `L_VXO=0.0863` / `gate=PASS` / `coverage=0.9955` / `E1-measured`；记录 `data/showcase_xiaoling_trim_v14_20270101.json`。
+
+> **2027-01-01 v13 s02b 文案按用户口径（历史基线 v13，已被 v14 取代）**：旁白改为「手机拍照补食材；远程运维省电刷新，能随时关闭，五分钟没操作也能自动关闭。」（7.488s，仍在 7.6s 槽位内，总时长 178.403s 不变），画面同步改为「可随时关闭 · 5 分钟没操作也能自动关闭」；其余 31 拍与音频隐私未改；成片 178.403s / 38,409,567B / SHA-256 `fb5cf972c0fadcc49cf9d4829f4498c38e485791fbfa2682990970b759c937c0`；VXO `L_VXO=0.0863` / `gate=PASS` / `coverage=0.9955` / `E1-measured`；记录 `data/showcase_auto_close_wording_v13_20270101.json`。
 
 > **2027-01-01 v12 s02b 自动关闭文案修正（历史基线 v12，已被 v13 取代）**：s02b 旁白把有歧义的「五分钟不用自动关」修正为「五分钟没操作自动关闭」（重录 7.272s，原 7.6s 槽位不变，总时长仍 178.403s），画面同步改为「5 分钟无操作自动关闭 · 可随时手关」；其余 31 拍、画面素材、音频隐私与真声段未改；成片 178.403s / 38,413,369B / SHA-256 `c5ed07f397333a9781b5bf7a08859239a1c7d7499b225fd97e187f43cc6f7b98`；VXO `L_VXO=0.0863` / `gate=PASS` / `coverage=0.9955` / `E1-measured`；记录 `data/showcase_auto_close_wording_v12_20270101.json`。
 
@@ -186,7 +188,7 @@ video/zaoling_showcase_20261228.zh.srt
 - 以上 2026-12-29 验收为历史候选口径（`hybrid_draft` / F5 pending=1）；2027-01-01 当前终稿已去除 `hybrid_draft`，`scripts/review_packet.py --strict` PASS（tests=2312 / pending=0 / fail=0）。
 
 实测验收（2027-01-01 audio v3 当前终稿，优先）：
-- 成片 `duration=178.403s` / 32 拍 / 4281 帧 / 1920×1080 / 24fps / H.264 + AAC 48k stereo；`38,409,567B`；SHA-256 `fb5cf972c0fadcc49cf9d4829f4498c38e485791fbfa2682990970b759c937c0`；`-14.6 LUFS / -2.0 dBTP`（VXO ingest 实测 -14.63 LUFS / -1.81 dBTP）。
+- 成片 `duration=178.403s` / 32 拍 / 4281 帧 / 1920×1080 / 24fps / H.264 + AAC 48k stereo；`38,417,633B`；SHA-256 `18073313d9b839a7d256aa9c819a7e5860e332d4a5f31bf2d4cec91fc0ff21b6`；`-14.6 LUFS / -2.0 dBTP`（VXO ingest 实测 -14.63 LUFS / -1.81 dBTP）。
 - 音频（audio v3 真实原声扩展）：14 拍真实交互人声（s03a/s04a/s04b/s05a/s05b/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS `zf_xiaoxiao` 旁白；所有真声拍零 TTS 桥接、无叠音；**仅用户语音匿名化**（累计 ~1.21×），**小灵/板端回答保留原声（1.0×，不变调）**。新增场景与素材：`10_manual_patrol_voice.mp4`（s04a）、`09_manual_patrol_merge.mp4`（s04b）、`10_danger_voice.m4a`（s05a/b）、`10_cook_recommend.mp4`（s06b）、`10_cook_timer_voice.mp4`（s07a）、`10_admin_voice.m4a` + `08_a.mp4`（s10a，同源手机录像≠同帧同步）。记录：`data/audio_real_voice_expansion_v3_20270101.json`、`data/privacy_anonymization_20261230.json`。
 - VXO 对当前终稿（v13）重跑 ingest+loss：`L_VXO=0.0863`、`L_top=0.0555`、`L_bottom=0.1171`、`grade=healthy`、`gate=PASS`、`coverage=0.9955`、`E1-measured`（场景文本沿用 base manifest + v11–v13 s01b/s02b 文案，仅作技术/结构留档）；评审包与 `final/`、`attic/` 审计包仅本地保留（已从 GitHub 移除并 gitignore）。
 - `scripts/claims_lint.py` PASS；`review_packet.py --strict` PASS；`submission_link_check.py --online` PASS（本轮重跑结果见 READINESS 总表）；`pytest tests -q` 见总表。

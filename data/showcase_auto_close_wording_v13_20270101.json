@@ -2,6 +2,7 @@
   "schema": "zaoling.showcase_auto_close_wording.v13",
   "date": "2027-01-01",
   "title": "终稿 v13：s02b 旁白按用户口径「能随时关闭，五分钟没操作也能自动关闭」",
+  "superseded_by": "data/showcase_xiaoling_trim_v14_20270101.json",
   "changes_vs": "v12（五分钟没操作自动关闭，也能随时手关）",
   "user_request": "不对，能随时关闭，5分钟没操作也能自动关闭，这样说！！",
   "change": {

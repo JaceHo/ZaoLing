@@ -59,10 +59,10 @@
       "note": "still from 04b danger push (phone screen only)"
     },
     "video/zaoling_showcase_20261230_final.mp4": {
-      "sha256": "fb5cf972c0fadcc49cf9d4829f4498c38e485791fbfa2682990970b759c937c0",
-      "size_bytes": 38409567,
+      "sha256": "18073313d9b839a7d256aa9c819a7e5860e332d4a5f31bf2d4cec91fc0ff21b6",
+      "size_bytes": 38417633,
       "duration_s": 178.403,
-      "note": "v13 final (2027-01-01): s02b narration wording per user: '能随时关闭，五分钟没操作也能自动关闭' (7.488s, same 7.6s slot; total duration unchanged) + on-screen subline '可随时关闭 · 5 分钟没操作也能自动关闭'; v11 s01b clarity and global kicker-pill removal retained; v7 audio privacy unchanged; s02b narration (6.768s) still in place. v7 detail: actual other-family-member speech at ~00:50 in s05a narration source 10_danger_voice.m4a 2.10–2.72s removed by splicing user narration 0–2.10s + clean room tone 05_danger_ack.mp4 5.20–5.82s + user narration 2.72–3.10s; s05c user voice-ack audio remains fully removed (clean room 5.2–6.7s + 7.0–11.8s); s03a environment fill remains clean same-clip room tone 12.0–14.3s from v6; 14 real-audio voice beats + 1 real-screen ambient-only beat (s05c) + 17 Edge-TTS beats, 0 MOTION MIMIC; only user voice pitch/formant anonymized (~1.21x cumulative), ZaoLing app/board replies original 1.0x; s12a/s12b centered brand_outro unchanged; details in data/audio_privacy_fix_v7_20270101.json"
+      "note": "v14 final (2027-01-01): s09a ZaoLing reply-leading redundant 「小灵」 removed from source shot 10_voice_meal_memory.mp4 2.9–4.22s (raw d7cb ~42.0–43.2s), clean reply starts 2.92s with quiet hold to 7.5s; user wake word 「小灵你好」 kept; s02b v13 wording '能随时关闭，五分钟没操作也能自动关闭' retained; v11 s01b clarity and global kicker-pill removal retained; v7 audio privacy retained (14 real-audio voice beats + 1 real-screen ambient-only beat s05c + 17 Edge-TTS beats, 0 MOTION MIMIC; only user voice pitch/formant anonymized ~1.21x, ZaoLing app/board replies original 1.0x); details in data/showcase_xiaoling_trim_v14_20270101.json"
     },
     "video/shots/09_manual_patrol_merge.mp4": {
       "sha256": "a4ed0f559333c18de80f7c74e926af6788c65fa93225ea2edbd89a4abff1ef4c",
@@ -104,10 +104,10 @@
       "note": "admin evidence-chain screen recording (no human voice; used for s10a video) (audio v3, 2027-01-01)"
     },
     "video/shots/10_voice_meal_memory.mp4": {
-      "sha256": "c21ca28df3918dfc9d991f6fd57819d64c984d993337bb9e2d481591e87b0066",
-      "size_bytes": 8071075,
-      "duration_s": 7.525,
-      "note": "s09 real-voice derived clip 2027-01-01; user-voice segments 1.12x source (builder adds 1.08x = ~1.21x cumulative); ZaoLing reply segments original 1.0x"
+      "sha256": "b31c877364fbc76e71d8774a65106488e0870c350b3478ad3772e7635e1d41a7",
+      "size_bytes": 8039497,
+      "duration_s": 7.5,
+      "note": "s09a real-voice derived clip; 2027-01-01 v14 removed redundant reply-leading wake word at 2.9–4.22s and pulled clean reply to 2.92s (7.5s slot kept); user wake word in 0–2.9s kept, user voice 1.12x source (+1.08x in builder = ~1.21x cumulative); ZaoLing reply original pitch 1.0x"
     },
     "video/shots/10_voice_patrol_mode.mp4": {
       "sha256": "893488662e68c0968091b5af93e2f1ad649e40bcdac576d4a8ad0cc3a2682dba",
@@ -149,6 +149,11 @@
       "date": "2027-01-01",
       "record": "data/audio_privacy_fix_v7_20270101.json",
       "note": "current final film audio privacy fix v7: removed actual family chatter in s05a narration gap (2.10–2.72s), retained s05c ack-voice removal and s03a clean room tone; v6 record remains historical"
+    },
+    {
+      "date": "2027-01-01",
+      "record": "data/showcase_xiaoling_trim_v14_20270101.json",
+      "note": "current final film v14: s09a redundant reply-leading 「小灵」 audio trimmed; v13 s02b wording and v7 audio privacy retained"
     }
   ]
 }

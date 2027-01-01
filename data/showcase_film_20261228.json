@@ -110,7 +110,7 @@
     "bed_target_lufs": -20.5,
     "voice_target_lufs": -16.0,
     "final_lufs": -14.6,
-    "final_true_peak_db": -2.1,
+    "final_true_peak_db": -2.2,
     "final_master": "loudnorm=I=-14.1:TP=-2.2:LRA=9 (pre-AAC; extra headroom holds muxed AAC true peak to -1.9 dBFS)",
     "gain_vo_db": 2.2,
     "gain_bed_db": -3.7,
@@ -118,8 +118,8 @@
   },
   "contact_sheet": "video/storyboard_showcase_contact_sheet_20261228.png",
   "subtitles": "video/zaoling_showcase_20261228.zh.srt",
-  "sha256": "fb5cf972c0fadcc49cf9d4829f4498c38e485791fbfa2682990970b759c937c0",
-  "size_bytes": 38409567,
+  "sha256": "18073313d9b839a7d256aa9c819a7e5860e332d4a5f31bf2d4cec91fc0ff21b6",
+  "size_bytes": 38417633,
   "cro_review": "docs/CRO-SHOWCASE-VIDEO-2026-12-28.md",
   "vxo_audit": "docs/VXO-AUDIT-SHOWCASE-2026-12-28.md",
   "vxo_plan_manifest": ".vxo/optimize/optimized_manifest.json",
@@ -1266,12 +1266,12 @@
       "kicker": "语音 · 饮食记忆",
       "mimic": false,
       "layout": "board_video_bottom",
-      "material": "real board hardware clip with voice interaction from raw d7cb (2026-12-27, 29.0-31.9s user + 42.0-46.6s ZaoLing reply; user voice anonymized ~1.21x cumulative, app reply original pitch 1.0x); cropped from raw portrait video",
+      "material": "real board hardware clip with voice interaction from raw d7cb (2026-12-27, 29.0-31.9s user + 43.3-46.6s ZaoLing reply; redundant reply-leading wake word at raw 42.0-43.2s removed 2027-01-01, user wake word kept; user voice anonymized ~1.21x cumulative, app reply original pitch 1.0x); cropped from raw portrait video",
       "vo": "用户：小灵你好，今天该吃什么了？ → 小灵：今天刚做好一盘菜，可以去热吃哦。（用户语音已匿名化；小灵回答保留原声）",
       "tts_text": null,
       "on_screen_text": "用户：今天该吃什么了？ → 小灵：今天刚做好一盘菜，可以去热吃哦",
       "takeaway": "语音不只答菜谱，还会按饮食记忆回答今天吃什么",
-      "notes": "10_voice_meal_memory.mp4：源 d7cb 29.0–31.9s 用户「小灵你好今天该吃什么了」+ 42.0–46.6s 小灵饮食记忆回答；真板硬件实拍裁切 1920×1080；用户 1.12x + 成片 1.08x，小灵原调 1.0x",
+      "notes": "10_voice_meal_memory.mp4：源 d7cb 29.0–31.9s 用户「小灵你好今天该吃什么了」+ 42.0–46.6s 小灵饮食记忆回答；2027-01-01 去掉回答开头多余的「小灵」唤醒词（素材 4.22s 起保留「今天刚做好…可以去热吃哦」并前移到 2.92s，尾部留静音保持 7.5s 槽位），用户「小灵你好」保留；真板硬件实拍裁切 1920×1080；用户 1.12x + 成片 1.08x，小灵原调 1.0x",
       "vo_voice": "real-clip-speaker-aware",
       "vo_speed": null,
       "vo_start_s": null,
@@ -1699,6 +1699,7 @@
     "2027-01-01 audio v3 real-voice expansion (historical baseline, superseded by the v4 s09 real-voice replacement below): 12 real-audio beats carried genuine user↔ZaoLing interactions (s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s10a) vs 5 in audio v2.1; 20 beats used Edge-TTS narration; the v3 cut was 174.703s / 36,004,876B / SHA-256 16dc9620de94234722efa34eba00a303a155623e689d53ac6a17455bfe8ee19d. All user-voice segments are anonymized (~1.21x cumulative pitch/formant), ZaoLing app/board replies stay at original pitch/formant 1.0x; s10a audio/video are cut from the same phone recording but are not frame-synced. Multiple voices are sequenced, never played in parallel, so each user request and app reply stays intelligible. VXO/audit packages final/ and attic/ stay local-only (gitignored), not pushed to GitHub.",
     "2027-01-01 audio v4 s09 real-voice replacement (historical baseline; superseded by the v6 audio privacy fix below): 15 real-audio beats (s03a/s04a/s04b/s05a/s05b/s05c/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a) + 17 Edge-TTS narration beats, zero MOTION MIMIC segments. s09a 7.5s = real meal-memory Q&A audio from raw d7cb (user 29.0-31.9s + ZaoLing reply 42.0-46.6s) with real board-screen B-roll from the same raw clip 61.0-68.5s (screen shows 饭团刚做好…趁热吃); s09b 3.65s = raw 223344 巡检模式 -> 好嘞，回到巡检模式 with board patrol screen; s09c 5.7s = raw 234535 continuous 换到醋溜白菜 -> 换到玉米炒虾仁 -> 开始教学 with board screen; s09d 3.8s = real board voice-mode screenshot + honest built-in-mic barge-in failure cards (no mimic dialogue). User voice anonymized ~1.21x cumulative; ZaoLing replies original pitch/formant 1.0x. Current rendered cut metadata (duration/size/hash) is measured from the output file at export time and mirrored in README/docs/data records.",
     "2027-01-01 audio privacy fix v6 (historical, superseded by v7): s03a ambient fill changed from 02.mp4 7.95-10.25s to clean same-clip room tone 12.0-14.3s (a precaution; that 7.95-10.25s segment was later found to be low-level user-range voice, not the family speaker the user flagged); s05c user voice-ack audio fully removed (both repeats inside 05_danger_ack.mp4 3.7-5.2s) and replaced with clean room tone 5.2-6.7s + 7.0-11.8s, while the danger red screen -> 已确认在场 green visual stays unchanged. v6 was not the intended family-voice fix; see v7 below.",
-    "2027-01-01 audio privacy fix v7 (current): the other-family-member speech the user identified at ~00:50 is in s05a narration source 10_danger_voice.m4a around 2.10-2.72s (raw 222659 ~4.95-5.52s; sustained ~260-294 Hz voice in the pause between 离开厨房模式 and 灶台还热的话). s05a now splices user narration 0-2.10s + clean room tone 05_danger_ack.mp4 5.20-5.82s (0.62s) + user narration 2.72-3.10s; s05b 3.1-6.9s unchanged. Current cut: 14 real-audio voice beats + 1 real-screen ambient-only beat (s05c) + 17 Edge-TTS beats; only user voices anonymized ~1.21x, ZaoLing/board replies original pitch 1.0x; no family chatter or duplicate un-anonymized ack voice in final mix."
+    "2027-01-01 audio privacy fix v7 (current): the other-family-member speech the user identified at ~00:50 is in s05a narration source 10_danger_voice.m4a around 2.10-2.72s (raw 222659 ~4.95-5.52s; sustained ~260-294 Hz voice in the pause between 离开厨房模式 and 灶台还热的话). s05a now splices user narration 0-2.10s + clean room tone 05_danger_ack.mp4 5.20-5.82s (0.62s) + user narration 2.72-3.10s; s05b 3.1-6.9s unchanged. Current cut: 14 real-audio voice beats + 1 real-screen ambient-only beat (s05c) + 17 Edge-TTS beats; only user voices anonymized ~1.21x, ZaoLing/board replies original pitch 1.0x; no family chatter or duplicate un-anonymized ack voice in final mix.",
+    "2027-01-01 v14 s09a redundant wake-word audio trim (current): removed the extra reply-leading 「小灵」 prefix from s09a's ZaoLing answer (source shot 10_voice_meal_memory.mp4 2.9-4.22s, raw d7cb ~42.0-43.2s) and pulled the real reply 「今天刚做好…可以去热吃哦」 forward to start at 2.92s; trailing ~1.27s is a quiet hold inside the unchanged 7.5s slot. User wake word 「小灵你好」 kept; ZaoLing reply remains original pitch 1.0x, user voice anonymized ~1.21x; total film stays 178.403s."
   ]
 }
