@@ -3,7 +3,7 @@
   "date": "2026-12-30",
   "scope": "submission materials + legacy drafts tracked in repo",
   "method": {
-    "audio": "legacy shots: pitch/formant 1.12x; 2027-01-01 speaker-aware rebuild: only user-voice segments 1.12x; ZaoLing app/board replies keep original pitch/formant (1.0x); gain/loudnorm only",
+    "audio": "legacy shots: pitch/formant 1.12x; 2027-01-01 speaker-aware rebuild: only user-voice segments 1.12x (source shots) + 1.08x extra in final beat (~1.21x cumulative); ZaoLing app/board replies keep original pitch/formant (1.0x); gain/loudnorm only",
     "video": "old 05.mp4 bottom strip y=820..1080 gblur sigma=18 to hide hand; new danger candidates use screen-only crop (no hand/face)"
   },
   "files": {
@@ -59,18 +59,21 @@
       "note": "still from 04b danger push (phone screen only)"
     },
     "video/zaoling_showcase_20261230_final.mp4": {
-      "sha256": "30f7981b69ed72e3875f6029767751abf51fcc78e91c3274207a1a685f872e25",
-      "size_bytes": 35324883,
+      "sha256": "419dd2710d8a6781825b5df4ee5947abde4e52c037a45a9fd6cfdefc7b2325b1",
+      "size_bytes": 35375007,
       "duration_s": 175.875,
-      "note": "final speaker-aware rebuild 2027-01-01: 30 Edge-TTS narration beats + real clip audio on s05c/s05d/s07b/s07c where ONLY user voice is pitch/formant anonymized (~1.21x cumulative) and ZaoLing app/board replies keep original pitch/formant (1.0x); s05c user ack + green confirmation (1.8s silent wait trimmed, no app reply); s05b silent/cropped screen only; s12a/s12b CTA + animated logo retained; details in data/audio_anonymization_audiov2_20270101.json and data/audio_speaker_split_revision_20270101.json"
+      "note": "final speaker-aware rebuild 2027-01-01: 29 Edge-TTS narration beats + real clip audio on s03a/s05c/s05d/s07b/s07c where ONLY user voice is pitch/formant anonymized (~1.21x cumulative) and ZaoLing app/board replies keep original pitch/formant (1.0x); s03a includes real voice interaction (user 自动巡检 → 小灵 好，马上开始巡检; user laugh omitted from film); s05c user ack + green confirmation (no app reply); s05b silent/cropped screen only; s12a/s12b CTA + animated logo retained; details in data/audio_anonymization_audiov2_20270101.json, data/audio_speaker_split_revision_20270101.json, data/audio_s03a_voice_revision_20270101.json"
     },
     "video/shots/09_manual_patrol_merge.mp4": {
       "sha256": "a4ed0f559333c18de80f7c74e926af6788c65fa93225ea2edbd89a4abff1ef4c",
       "note": "phone message-screen crop (no hand/avatar/token); human narration pitch 1.12x; 8.7s 1080x1920"
+    },
+    "video/shots/02.mp4": {
+      "sha256": "dc5b62e07d71cb0879f4e7b4d460d796858713829aa46648604f7898c6f7ead7",
+      "note": "speaker-aware 2027-01-01 rebuild: only user-voice segments 1.92–3.38s (自动巡检) and 4.90–5.60s (laugh) shifted 1.12x; ZaoLing board reply 好，马上开始巡检 (5.60–15.5s area) original pitch; video stream unchanged packet-for-packet"
     }
   },
   "not_modified_explained": {
-    "video/shots/02.mp4": "板端巡检屏与板端合成语音（自动巡检/马上开始巡检），无真人语音；如后续证实有真人声需同样变调。",
     "video/shots/08_a.mp4": "管理台屏幕录屏（并发会话 21:58 处理）；音轨 -91dB 静音，无真人。",
     "video/shots/01.mp4、07.mp4、09.mp4": "无音轨的生成/展示素材。",
     "video/zaoling_demo_animatic_draft.mp4": "TTS 合成旁白，无真人声。",

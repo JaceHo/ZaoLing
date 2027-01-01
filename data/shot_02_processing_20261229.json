@@ -18,13 +18,35 @@
     "video_denoise": "hqdn3d=1.1:1.1:2.2:2.2",
     "sharpen": "unsharp=5:5:0.35:5:5:0.0",
     "slowdown": "setpts=1.11*PTS (13.97s → 15.5s)",
-    "audio": "highpass=f=80, afftdn=nr=14:nf=-40:tn=1, atempo=0.9009, loudnorm=I=-20:TP=-2:LRA=11",
-    "note": "真实镜头不放宽：仅裁切放大/去抖/轻降噪/轻微慢放以达 15s 门槛；未改画面内 UI 或文字"
+    "audio": "base: highpass=f=80, afftdn=nr=14:nf=-40:tn=1, atempo=0.9009, loudnorm=I=-20:TP=-2:LRA=11; speaker-aware rebuild 2027-01-01: only user-voice segments 1.92–3.38s (自动巡检) and 4.90–5.60s (laugh) get 1.12x via highpass/afftdn/asetrate=48000*1.12/atempo=0.892857; ZaoLing board reply 5.60–15.5s keeps original pitch/formant (1.0x); 10ms boundary fades; AAC 192k",
+    "note": "真实镜头不放宽：仅裁切放大/去抖/轻降噪/轻微慢放以达 15s 门槛；未改画面内 UI 或文字",
+    "audio_base": "highpass=f=80, afftdn=nr=14:nf=-40:tn=1, atempo=0.9009, loudnorm=I=-20:TP=-2:LRA=11",
+    "audio_speaker_aware": {
+      "date": "2027-01-01",
+      "reason": "User asked to show the real voice interaction in s03a; audit of 02.mp4 audio found real user voice (自动巡检 ~2.0–3.25s, laugh ~4.9–5.6s) plus board TTS reply 好，马上开始巡检 (~5.7–7.8s). Public source shot must not keep raw user voice.",
+      "user_segments_shift_1_12x": [
+        [
+          1.92,
+          3.38
+        ],
+        [
+          4.9,
+          5.6
+        ]
+      ],
+      "zaoling_app_reply_unchanged": [
+        [
+          5.6,
+          15.5
+        ]
+      ],
+      "video_stream": "unchanged packet-for-packet (video md5 684bad982b84657eddc15a368399d17f)"
+    }
   },
   "output": {
     "path": "video/shots/02.mp4",
-    "sha256": "93da6fa9b6cb22a3e565357e8e32099aa5ce99fcec1c946922736c4b336aaa66",
-    "size_bytes": 12801604,
+    "sha256": "dc5b62e07d71cb0879f4e7b4d460d796858713829aa46648604f7898c6f7ead7",
+    "size_bytes": 12927399,
     "width": 1920,
     "height": 1080,
     "fps": 30,
@@ -63,17 +85,35 @@
     ]
   },
   "wired_into": {
-    "film": "video/zaoling_showcase_hybrid_draft_20261228.mp4",
+    "film": "video/zaoling_showcase_20261230_final.mp4",
     "beats": [
-      "s03a (18.0-25.0s)",
-      "s03b (25.0-28.4s)",
-      "s03c (28.4-33.0s)"
+      "s03a (18.0-25.0s, video 0.75–7.75s, real_audio with 自动巡检 → 好，马上开始巡检)",
+      "s03b (25.0-28.4s, video 7.75–11.15s)",
+      "s03c (28.4-33.0s, video 10.75–15.35s)"
     ],
     "layout": "board_video_bottom"
   },
   "caveats": [
-    "s03a-c 的画面均来自同一段真板巡检屏实拍；不再使用 live 管理台静态图冒充同帧三目标动态。",
+    "s03a–c 的画面均来自同一段真板巡检屏实拍；s03a 已接入真实语音交互（用户「自动巡检」→ 小灵「好，马上开始巡检」），用户语音匿名化、小灵应答保留原声。",
     "unknown 边界仍保留：当前帧三项 [OK] 不代表永远安全；看不清仍报 unknown，不假报 safe。",
-    "本素材仅补齐 P0 02；P0 04a/04b/05 仍缺，成片仍保留 hybrid_draft 与 F5 pending=1。"
-  ]
+    "源镜头 02.mp4 含已匿名化的用户笑声（4.9–5.6s）；成片 s03a 省略该笑声，用同片环境底填充。"
+  ],
+  "voice_interaction": {
+    "board_code_reference": "kitchen/board_ui.py: _speak(\"好，马上开始巡检。\", \"patrol\")",
+    "timeline_s": {
+      "user_command_自动巡检": [
+        1.95,
+        3.35
+      ],
+      "user_laugh_omitted_from_film": [
+        4.9,
+        5.6
+      ],
+      "board_reply_好马上开始巡检": [
+        5.7,
+        7.8
+      ]
+    },
+    "film_usage": "s03a uses video 0.75–7.75s with user command anonymized ~1.21x cumulative and board reply original pitch 1.0x; user laugh segment 4.9–5.6s is omitted from the film (same-clip room tone 7.95–10.25s fills the 2.3s gap)."
+  }
 }

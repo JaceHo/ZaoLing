@@ -7,7 +7,7 @@
 
 | 项 | 当前状态 | 证据 / 链接 | 备注 |
 |---|---|---|---|
-| 演示视频（≤3min） | ✅ 已封版 | `video/zaoling_showcase_20261230_final.mp4`（175.875s / 32 拍 / 1080p / 35,324,883B / SHA-256 `30f7981b69ed72e3875f6029767751abf51fcc78e91c3274207a1a685f872e25`） | audio v2.1 speaker-aware：30 拍含 Edge-TTS 旁白/桥接，s05c/s05d/s07b/s07c 真实原声（仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0×）+ 原创 BGM；-14.2 LUFS / -1.3 dBTP；s09a–d 4 拍 `MOTION MIMIC` 17.5s/9.9% 画面内标注；**s12b 口播改为“搜索灶灵 / 看屏幕网址”并加板载同源 App 动态图标（s12a→s12b 连续循环）**，记录 `data/showcase_cta_logo_revision_20270101.json` |
+| 演示视频（≤3min） | ✅ 已封版 | `video/zaoling_showcase_20261230_final.mp4`（175.875s / 32 拍 / 1080p / 35,375,007B / SHA-256 `419dd2710d8a6781825b5df4ee5947abde4e52c037a45a9fd6cfdefc7b2325b1`） | audio v2.1 speaker-aware：29 拍含 Edge-TTS 旁白/桥接，s03a/s05c/s05d/s07b/s07c 真实原声（s03a 真板语音交互：用户「自动巡检」→ 小灵「好，马上开始巡检」；仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0×）+ 原创 BGM；-14.4 LUFS / -1.3 dBTP；s09a–d 4 拍 `MOTION MIMIC` 17.5s/9.9% 画面内标注；**s12b 口播改为“搜索灶灵 / 看屏幕网址”并加板载同源 App 动态图标（s12a→s12b 连续循环）**，记录 `data/showcase_cta_logo_revision_20270101.json` |
 | 项目说明 | ✅ 当前口径已统一 | `README.md`、`docs/JUDGE-QUICKSTART.md`、`docs/PITCH.md`、`docs/PROJECT.md`、`docs/EVAL.md`、`docs/METRICS.md` | 旧版历史快照（R3 / GAPS）只在文末作为历史保留，不再作为当前入口 |
 | 开源仓库（提示词+Skill+配置+日志样本） | ✅ 已公开；本轮文档更新后 push | <https://github.com/JaceHo/ZaoLing> | `main` 分支含本轮清理后的文档、`scripts/submission_link_check.py`、`data/w2_steam_compromise_20261231.json` |
 | 事件日志与证据链 | ✅ | `kitchen/events.py`；`scripts/golden_path_demo.py`（chain ok, 9 事件）；`docs/REVIEW-PACKET.md` | 动作 ← 判定；断网 unknown → manual_confirm |
@@ -33,7 +33,7 @@
 2. **W6 24h soak v2**：`zaoling-soak24h-20270101-v2.service`，2027-01-01 07:40:36 CST 起，预计 2027-01-02 07:40:36 CST 结束；**RUNNING，不是 PASS**。终态验收条件：`verdict=PASS`、duration ≥ 86400s、restarts=0、console_failures=0、stale_samples=0、trace_stale_samples=0。旧 12-31 轮作废证据保留在 `data/board_soak_24h_20261231_final_fail_partial.json` / `incident_2254.json`。窗口内不部署/拍摄/重启 launcher。
 3. **省电**：12-22 基线 7.8s（背光 49.47→24.21→0，唤醒 156/267ms，CPU 32.94→20.03%）；12-30 默认 30/90s 复测 **212.87s / 2 轮**（预览 fps 3.75→1.93→0.27，CPU 34.83→27.45→17.58%，首帧唤醒 563/621ms）；12-28 新相机逻辑 10.91s 短测（非默认参数、非长稳）。**无功率传感器，不报瓦数**；外接 USB 功率计才能测瓦数。
 4. **语音打断**：**近端输入路径支持随时打断；内置麦声学打断未通过（2026-12-27 复测）**；`06_usb_barge.mp4` 仍缺，s09a–d 4 拍为画面标注 `MOTION MIMIC`。
-5. **视频剪辑披露**：s05c 剪去 5.2–7.0s 无声等待；s05d 7.4s 窗口只含板端回答 + 用户致谢，不含更早唤醒/提问；s05a 手机录像未拾取板端喊话；s07b/s07c 为 16.0s 真板挂起/恢复拆 2×8.0s（句间 jump-cut）；仅用户语音匿名化为变调（小灵/板端回答保留原声 1.0×；非 TTS 替身、非数学不可识别）。
+5. **视频剪辑披露**：s03a 用 `02.mp4` 0.75–7.75s 真实语音交互（用户「自动巡检」→ 小灵「好，马上开始巡检」；用户语音已匿名化、小灵原声保留；用户笑声 4.9–5.6s 省略、同片环境底补 2.3s）；s05c 剪去 5.2–7.0s 无声等待；s05d 7.4s 窗口只含板端回答 + 用户致谢，不含更早唤醒/提问；s05a 手机录像未拾取板端喊话；s07b/s07c 为 16.0s 真板挂起/恢复拆 2×8.0s（句间 jump-cut）；仅用户语音匿名化为变调（小灵/板端回答保留原声 1.0×；非 TTS 替身、非数学不可识别）。
 6. **能力边界**：单机位单板；窗/门扩展位仅预留；手机远程确认/门磁/地理围栏未上线；营养仅日常粗估（±30%），非医疗建议；安全助手不替代燃气报警器与法定检查。
 
 ## 4. P1 可选增强（不阻塞，当前不做/不冒充）

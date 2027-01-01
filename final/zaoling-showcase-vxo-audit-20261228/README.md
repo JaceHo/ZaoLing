@@ -1,7 +1,7 @@
 # zaoling-showcase-vxo-audit-20261228 — VXO final deliverables
 
-- exported_at: 2027-01-01T02:29:48Z
-- run_id: `20270101T022945Z-loss-309690`
+- exported_at: 2027-01-01T02:47:24Z
+- run_id: `20270101T024720Z-loss-307ee5`
 - project: `/Users/jace/code/zaoling`
 - process/audit workspace (gitignored): `.vxo/`
 - final video: `final.mp4`

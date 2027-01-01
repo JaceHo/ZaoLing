@@ -3,7 +3,7 @@
   "date": "2027-01-01",
   "reason": "Audio v2 (08:10) accidentally applied the extra 1.08x user-voice shift to whole real-audio beats, on top of source shots whose entire track had been shifted 1.12x; ZaoLing app/board replies thus reached ~1.21x cumulative pitch/formant shift. User ruled: only the user's own voice is anonymized; ZaoLing / board replies must stay at original voice.",
   "fix": {
-    "scope": "speaker-aware: rebuild 03 / 07c_suspend_resume / 05_danger_ack source shots so only user-voice segments are 1.12x; ZaoLing board replies keep original pitch/formant; in final beat mix only user-voice segments receive the extra 1.08x (cumulative ~1.21x); app/ambient segments use extra_shift=1.0; beat loudnorm changes gain only.",
+    "scope": "speaker-aware: rebuild 03 / 07c_suspend_resume / 05_danger_ack source shots so only user-voice segments are 1.12x; ZaoLing board replies keep original pitch/formant; in final beat mix only user-voice segments receive the extra 1.08x (cumulative ~1.21x); app/ambient segments use extra_shift=1.0; beat loudnorm changes gain only. 2027-01-01 follow-up: 02.mp4 rebuilt the same way (real user voice 自动巡检 + laugh anonymized 1.12x; board reply 好，马上开始巡检 kept original); s03a now plays this real dialogue in the final film.",
     "script": "scripts/build_showcase_film_microbeats.py",
     "source_shot_rebuild_script": "/tmp/zaoling_audio_v3_work/build_fixed_shots.py",
     "source_shots": {
@@ -27,25 +27,32 @@
         "size_bytes": 6366576,
         "segments": "rebuilt from raw Desktop source 88–110s; user ack 3.7–5.2s: 1.12x; ambient + board reply: 1.0x; beat s05c uses user ack 3.7–5.2s + green-frame ambient 7.0–11.8s",
         "video_stream": "unchanged packet-for-packet (video md5 7fe6aee5ebb3f7abb94554770962396e)"
+      },
+      "video/shots/02.mp4": {
+        "old_sha256": "93da6fa9b6cb22a3e565357e8e32099aa5ce99fcec1c946922736c4b336aaa66",
+        "new_sha256": "dc5b62e07d71cb0879f4e7b4d460d796858713829aa46648604f7898c6f7ead7",
+        "size_bytes": 12927399,
+        "segments": "user 1.92–3.38s (自动巡检) + 4.90–5.60s (laugh): 1.12x; ZaoLing board reply 5.60–15.5s: 1.0x",
+        "video_stream": "unchanged packet-for-packet (video md5 684bad982b84657eddc15a368399d17f)"
       }
     }
   },
   "final_video": {
     "path": "video/zaoling_showcase_20261230_final.mp4",
-    "sha256": "30f7981b69ed72e3875f6029767751abf51fcc78e91c3274207a1a685f872e25",
-    "size_bytes": 35324883,
+    "sha256": "419dd2710d8a6781825b5df4ee5947abde4e52c037a45a9fd6cfdefc7b2325b1",
+    "size_bytes": 35375007,
     "duration_s": 175.875,
     "frames": 4221,
     "resolution": "1920x1080",
     "fps": 24,
-    "lufs": -14.24,
-    "true_peak_dbtp": -1.17,
+    "lufs": -14.4,
+    "true_peak_dbtp": -1.3,
     "supersedes": {
       "sha256": "58fa7665d506e9d49d5bb069e93875ec94f0167cb45499d1ff10fa12d5c98a55",
       "size_bytes": 35313577,
       "duration_s": 175.794
     },
-    "same_timeline": "32 beats / picture timeline unchanged; only real-audio beat audio rebuilt (container duration 175.875s, +0.081s vs old audio mux; still under 180s; final SRT cue unchanged 170.560–175.336s)"
+    "same_timeline": "32 beats / picture timeline unchanged (175.875s, 4221 frames); s03a now real_audio with 02.mp4 0.75–7.75s; s03b video window 7.75–11.15s; s03c 10.75–15.35s; 29 TTS narration beats + 5 real-audio beats"
   },
   "beat_audio_parts": {
     "policy": "speaker-aware segments recorded in data/showcase_film_20261228.json; only speaker=user has extra_shift 1.08 (cumulative 1.21x); speaker=zaoling_app/ambient has extra_shift 1.0",
@@ -128,6 +135,44 @@
         "vox_extra_shift": 1.0,
         "cumulative": 1.0
       }
+    ],
+    "s03a": [
+      {
+        "speaker": "ambient",
+        "source_range_s": [
+          0.75,
+          1.95
+        ],
+        "vox_extra_shift": 1.0,
+        "cumulative": 1.0
+      },
+      {
+        "speaker": "user",
+        "source_range_s": [
+          1.95,
+          3.35
+        ],
+        "vox_extra_shift": 1.08,
+        "cumulative": 1.21
+      },
+      {
+        "speaker": "ambient",
+        "source_range_s": [
+          7.95,
+          10.25
+        ],
+        "vox_extra_shift": 1.0,
+        "cumulative": 1.0
+      },
+      {
+        "speaker": "zaoling_app",
+        "source_range_s": [
+          5.7,
+          7.8
+        ],
+        "vox_extra_shift": 1.0,
+        "cumulative": 1.0
+      }
     ]
   },
   "verification": {
@@ -166,6 +211,18 @@
           -19.5
         ],
         "note": "level essentially unchanged by pitch restoration; loudnorm gain only"
+      },
+      "s03a_user_command_orig_vs_film": {
+        "orig_peak_hz": 511.7,
+        "film_peak_hz": 421.9,
+        "ratio": 1.213,
+        "target": 1.21
+      },
+      "s03a_board_reply_orig_vs_film": {
+        "orig_peak_hz": 1785.2,
+        "film_peak_hz": 1785.2,
+        "ratio": 1.0,
+        "target": 1.0
       }
     },
     "asr_qc_new_final": {
@@ -173,14 +230,16 @@
       "s05c_54.7_61.0": "謝忍在床! (confirmation speech audible; machine misrecognition)",
       "s05d_61.0_68.4": "今天家裡切整場 / 不過做台電線有點亂 / 記得收拾一下喔 / 好的 謝謝你 (ZaoLing reply + user thanks audible)",
       "s07b_91.4_99.4": "再停一下 / 真版立即掛起原步驟 (user + TTS bridge); isolated app window 95.4–99.3s (+12dB): 好 先大起给你吵下人 / 第五分之一 (board reply audible, homophones expected)",
-      "s07c_99.4_107.4": "回来继续 原步骤和继续继续走 (user + TTS bridge); isolated app window 102.6–107.3s (+12dB): 本部即使按现在重新击10分钟 (board reply audible, homophones expected)"
+      "s07c_99.4_107.4": "回来继续 原步骤和继续继续走 (user + TTS bridge); isolated app window 102.6–107.3s (+12dB): 本部即使按现在重新击10分钟 (board reply audible, homophones expected)",
+      "s03a_18.0_25.0": "isolated user window: 自動勤捷 (homophone for 自动巡检); isolated reply window: 馬上開始訓練 (homophone for 好，马上开始巡检)"
     }
   },
   "gates": {
-    "vxo": "L_VXO=0.0782 / L_top=0.0540 / L_bottom=0.1024 / grade=healthy / gate=PASS / coverage=0.9955 / E1-measured (re-run ingest+loss+export on new final 30f7981b...)",
+    "vxo": "L_VXO=0.0782 / L_top=0.0540 / L_bottom=0.1024 / grade=healthy / gate=PASS / coverage=0.9955 / E1-measured (re-run ingest+loss+export on new final 419dd271...)",
     "review_packet": "PASS tests=2312 pending=0 fail=0",
     "claims_lint": "PASS 19 files / 0 violations",
-    "pytest": "2241 passed / 71 skipped / 0 failed (200.75s)",
-    "submission_link_check": "PASS (19 docs / 38 local links / 8 external URLs / 0 broken)"
+    "pytest": "2241 passed / 71 skipped / 0 failed (202.24s)",
+    "submission_link_check": "PASS (19 docs / 38 local links / 8 external URLs / 0 broken)",
+    "note": "gates re-run after s03a voice interaction revision; see data/audio_s03a_voice_revision_20270101.json"
   }
 }

@@ -1,6 +1,6 @@
 # VXO 审计 — 灶灵 ZaoLing 竞赛投稿展示视频（2026-12-28 初版；2027-01-01 audio v2 终稿复测）
 
-> **2027-01-01 audio v2.1 speaker-aware 复审（当前最新，优先）**：当前终稿是 `video/zaoling_showcase_20261230_final.mp4`（35,324,883B / 175.875s / 1920×1080 / SHA-256 `30f7981b69ed72e3875f6029767751abf51fcc78e91c3274207a1a685f872e25`；2027-01-01 audio v2.1 speaker-aware：30 条 Edge-TTS 旁白 + s05c/s05d/s07b/s07c 真实交互原声（仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0×）+ 原创 BGM；-14.2 LUFS / -1.3 dBTP）。已对当前终稿重新跑 `vxo.py ingest + loss + export`：**L_VXO=0.0782 / L_top=0.0540 / L_bottom=0.1024 / grade=healthy / gate=PASS / coverage=0.9955 / E1-measured**；`final/zaoling-showcase-vxo-audit-20261228/final.mp4` 与主成片同 SHA，`provenance.json` / `report.md` / `after_loss.json` / `README.md` 已指向当前终稿。说明：VXO 优化 manifest 的 s05 文本仍是 12-30 版（warn 口径），本次是成片技术/结构复测留档，不作为投稿主材料；比赛投稿以终稿视频 + `review_packet.py --strict` 为准。`storyboard.md` / `blueprint.md` 中的旧文本仅作历史留档。下文旧编号、07cb3b40 / 1e047adf / ecaf20c8 / 37.1MB / 175.9s / 175.875s 都是历史口径。
+> **2027-01-01 audio v2.1 speaker-aware 复审（当前最新，优先）**：当前终稿是 `video/zaoling_showcase_20261230_final.mp4`（35,375,007B / 175.875s / 1920×1080 / SHA-256 `419dd2710d8a6781825b5df4ee5947abde4e52c037a45a9fd6cfdefc7b2325b1`；2027-01-01 audio v2.1 speaker-aware：29 条 Edge-TTS 旁白 + s03a/s05c/s05d/s07b/s07c 真实交互原声（s03a：用户「自动巡检」→ 小灵「好，马上开始巡检」；仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0×）+ 原创 BGM；-14.4 LUFS / -1.3 dBTP；VXO ingest 实测 -14.49 LUFS / -1.17 dBTP）。已对当前终稿重新跑 `vxo.py ingest + loss + export`：**L_VXO=0.0782 / L_top=0.0540 / L_bottom=0.1024 / grade=healthy / gate=PASS / coverage=0.9955 / E1-measured**；`final/zaoling-showcase-vxo-audit-20261228/final.mp4` 与主成片同 SHA，`provenance.json` / `report.md` / `after_loss.json` / `README.md` 已指向当前终稿。说明：VXO 优化 manifest 的 s05 文本仍是 12-30 版（warn 口径），本次是成片技术/结构复测留档，不作为投稿主材料；比赛投稿以终稿视频 + `review_packet.py --strict` 为准。`storyboard.md` / `blueprint.md` 中的旧文本仅作历史留档。下文旧编号、07cb3b40 / 1e047adf / ecaf20c8 / 37.1MB / 175.9s / 175.875s 都是历史口径。
 
 > 历史说明（2026-12-30/31，仅存档）：2026-12-31 22:45 复审的 `ecaf20c8…`（175.875s / 35,253,994B）已被 2027-01-01 audio v2 终稿覆盖；更早的 2026-12-30 复测对应 32 拍 hybrid 候选 `07cb3b40…`（37,126,975B / 175.875s），旧 30 拍读数 0.0757 对应 `e27204ab…` / `vxo-loss/1.1`。这些只作历史，不与当前终稿读数混用。
 
@@ -35,10 +35,10 @@
 |---|---|
 | 时长 / 分辨率 / 帧率 | 175.875s / 4221 帧 / 1920×1080 / 24fps |
 | 编码 | h264 + aac 48k stereo |
-| 文件大小 / SHA-256 | 35,324,883 bytes / `30f7981b69ed72e3875f6029767751abf51fcc78e91c3274207a1a685f872e25` |
-| Loudness / True Peak / LRA | -14.2 LUFS / -1.3 dBTP（VXO ingest 报 -14.24 LUFS / -1.17 dBTP）/ master `loudnorm=I=-14.1:TP=-1.3:LRA=9` |
+| 文件大小 / SHA-256 | 35,375,007 bytes / `419dd2710d8a6781825b5df4ee5947abde4e52c037a45a9fd6cfdefc7b2325b1` |
+| Loudness / True Peak / LRA | -14.4 LUFS / -1.3 dBTP（VXO ingest 报 -14.4 LUFS / -1.17 dBTP）/ master `loudnorm=I=-14.1:TP=-1.3:LRA=9` |
 | 字幕 | 外挂 SRT 32 条；`captions_burned=false`；`caption_safe_zone=true` |
-| 音频轨 | 30 条 Edge-TTS `zf_xiaoxiao` 旁白/桥接 + s05c/s05d/s07b/s07c 真实交互原声（仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0×）+ 原创 BGM/ducking；详见 `data/audio_anonymization_audiov2_20270101.json` / `data/audio_speaker_split_revision_20270101.json` |
+| 音频轨 | 29 条 Edge-TTS `zf_xiaoxiao` 旁白/桥接 + s03a/s05c/s05d/s07b/s07c 真实交互原声（s03a：用户「自动巡检」→ 小灵「好，马上开始巡检」；仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0×）+ 原创 BGM/ducking；详见 `data/audio_anonymization_audiov2_20270101.json` / `data/audio_speaker_split_revision_20270101.json` |
 | av_offset_ms | 未提供（未知） |
 | 场景检测 | 自动场景检测仍仅识别 2 大段；按 `data/showcase_film_20261228.json` 重建 32 拍 manifest 并 re-ingest；抽 32 张 beat 中点帧人工评审（`.vxo/ingest/beat_frames_32/contact_sheet_32.jpg`） |
 
@@ -112,7 +112,7 @@
 **问题根因**：旧构建 `make_tts_micro()` 调 macOS `say -v Tingting`（系统 TTS，机械感/语境不合）且 `base.make_music_bed()` 只有峰值约 -30dBFS 的 ambient pad，`volume=1.0` 混合后几乎听不到 BGM。
 
 **修复内容**：
-1. **神经旁白**：全部 30 句改用本机 `edge-tts-local`（`http://127.0.0.1:8882`）音色 `zf_xiaoxiao`（`zh-CN-XiaoxiaoNeural`, speed 1.10），经 `vxo_tts.py --strict-fit` 逐句合成，`tts_manifest.json` 记录 `provider=edge-tts-local`、30 句、`overflow_count=0`；VO 起始 `+0.06s`、句尾余量 `0.03s`。不再调用、也不回退到系统 TTS。
+1. **神经旁白**：全部 29 句改用本机 `edge-tts-local`（`http://127.0.0.1:8882`）音色 `zf_xiaoxiao`（`zh-CN-XiaoxiaoNeural`, speed 1.10），经 `vxo_tts.py --strict-fit` 逐句合成，`tts_manifest.json` 记录 `provider=edge-tts-local`、29 句、`overflow_count=0`；VO 起始 `+0.06s`、句尾余量 `0.03s`。不再调用、也不回退到系统 TTS。
 2. **口语文案压短（6 句）**：s01a「一个 Agent，帮你打理厨房。」2.62s；s01b「巡检、烹饪、语音，都会。」3.07s；s04c「补图页把巡检补拍和补充食材分开。」3.60s；s09b「顺着当前上下文答。」2.23s；s10a「每个动作都有验证和带图事件，写进 SHA-256 哈希链，能回看、复核、导出。」7.20s；s12a「灶灵，三技能厨房 Agent。」2.86s。s01 时长由 2.9+3.1 调为 2.8+3.2（总长仍 160.5s，hook 仍 ≤3s）。
 3. **原创分层 BGM**：新增 `scripts/showcase_music.py` 确定性生成 160.5s、96 BPM、D 大调 8 小节循环配乐（warm pad + felt keys + 八分 arp pluck + round bass + soft kick + shaker + 轻 rim + bell + reverb/delay），开头 6s 轻入、结尾 9s 淡出；试听 bed 实测 -16.9 LUFS / -4.0 dBFS。
 4. **混音**：VO 拉到 -16 LUFS（+3.7dB）、BGM 预混 -20.5 LUFS（-3.6dB），`sidechaincompress`（threshold=0.022, ratio=4, attack=18ms, release=420ms）在旁白下压低 BGM，再静态校准并 limiter（`level=false`）到目标 -14 LUFS / ≤-1 dBTP。成片实测 **-14.12 LUFS / -1.27 dBTP**；旁白间隙实测 BGM 约 -19.2 dB mean volume（可闻但不抢话）。
@@ -121,7 +121,7 @@
 **音频产物**：
 - 构建脚本：`scripts/build_showcase_film_microbeats.py`（Edge-TTS 客户端调用 + TTS manifest 校验/复用 + `mix_audio_master()`）
 - BGM 生成器：`scripts/showcase_music.py`
-- 正式 TTS run：`.vxo/tools/tts/zaoling-microbeats-edge-zf-xiaoxiao/`（30 个 wav + `tts_manifest.json`），输入 `.vxo/tools/tts/lines_microbeats_zaoling.json`
+- 正式 TTS run：`.vxo/tools/tts/zaoling-microbeats-edge-zf-xiaoxiao/`（29 个 wav + `tts_manifest.json`），输入 `.vxo/tools/tts/lines_microbeats_zaoling.json`
 - 字幕：`video/zaoling_showcase_20261228.zh.srt`（按新 VO 时长与 +0.06s 起点重写）
 - 接触表：`video/storyboard_showcase_contact_sheet_20261228.png`（重渲后重新生成）
 

@@ -8,7 +8,7 @@
 
 当前已自动检测到的整段替换：`01.mp4`、`07.mp4`、`09.mp4`。
 
-2026-12-29 新增 `02.mp4`：真板巡检屏实拍（15.5s / 1920×1080，裁切放大+去抖+视频/音频降噪，20:46→20:47 刷新三项全 [OK]），已接入 32 拍成片 s03a–c；处理记录 `data/shot_02_processing_20261229.json`。
+2026-12-29 新增 `02.mp4`：真板巡检屏实拍（15.5s / 1920×1080，裁切放大+去抖+视频/音频降噪，20:46→20:47 刷新三项全 [OK]），已接入 32 拍成片 s03a–c；2027-01-01 音轨重建为 speaker-aware（用户「自动巡检」与笑声 1.12×；小灵「好，马上开始巡检」保留原声；视频流未动；SHA `dc5b62e0…`），成片 s03a 接入真实语音交互（用户声累计 ~1.21×、小灵原声 1.0×、用户笑声省略）；处理记录 `data/shot_02_processing_20261229.json`、`data/audio_s03a_voice_revision_20270101.json`。
 2026-12-29 再新增同一源片拆出的三段真拍，已接入 s05a–c（处理记录 `data/shot_04_05_processing_20261229.json`）：
 - `04a_alert_board.mp4`：真板「警告（中）· 灶台电源表面有水渍」，15.3s / 1920×1080（**warn 级，不是 danger 红屏**）；
 - `04b_phone_push.mp4`：真机飞书「灶灵·巡检告警」单向推送，8.6s / 1080×1512（无手机号/头像/token；不出现手机确认）；
@@ -26,7 +26,7 @@
 - 新 `04b_danger_push.mp4`（8.0s / 1080×1544 / 30fps，源自 `Weixin Videos2026-12-30_222659_518.mp4` 40.0–43.85s）：近景手机飞书 **danger** 消息（灶灵·巡检告警 / 位置：厨房 / 隐患：风险danger：离开厨房期间无人看管，灶台仍热（视觉判断，非实测温度）/ 置信度：高 / 请及时查看 + 现场图 / 10:19 PM）；crop=720:1030:0:200 + 去抖/降噪/锐化 + 慢放 2.078×；无声静音轨，无手、无个人头像、无手机号/token；已接 s05b。
 - `04a_danger_board.mp4` / `05_danger_ack.mp4` 已分别接 s05a / s05c（板端日志有 `voice_callout` 与 `source=voice` 确认；手机录像音轨未拾取喊话）。
 - 新 P1 候选 `09_manual_patrol_merge.mp4`（8.7s / 1080×1920，源自 `Weixin Videos2026-12-30_223344_636.mp4` 220.0–228.7s）：手机飞书「手动巡检补拍 + 巡检告警全文 + 水槽现场图」全屏消息近景；crop=350:640:25:170 避开顶部头像与右侧手，去抖/降噪/锐化，真人解说变调 1.12×；无手/无头像/无手机号/token；未接入主成片（可选加分，单独材料可直接用）。
-- 终稿 `video/zaoling_showcase_20261230_final.mp4`（32 拍 / 175.875s / 1920×1080 / 35,324,883B / SHA `30f7981b…`），`review_packet.py --strict` PASS（pending=0）；2027-01-01 audio v2.1 speaker-aware 已恢复 s05c/s05d/s07b/s07c 真实交互原声：仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；源镜头 SHA 与逐拍窗口见 `data/audio_anonymization_audiov2_20270101.json` 与 `data/audio_speaker_split_revision_20270101.json`。
+- 终稿 `video/zaoling_showcase_20261230_final.mp4`（32 拍 / 175.875s / 1920×1080 / 35,375,007B / SHA `419dd271…`），`review_packet.py --strict` PASS（pending=0）；2027-01-01 audio v2.1 speaker-aware 已恢复 s03a/s05c/s05d/s07b/s07c 真实交互原声：仅用户语音匿名化 ~1.21×，小灵/板端回答保留原声 1.0×；源镜头 SHA 与逐拍窗口见 `data/audio_anonymization_audiov2_20270101.json` 与 `data/audio_speaker_split_revision_20270101.json`。
 - 未用：`316a90cb…`（warn 水渍推送）、`222647_692`（手机 danger 仅 0–2s 可读后入镜手）。仍缺：`06_usb_barge`；W2 严格 6 场景原图、W6 24h soak、长时省电见 `docs/SUBMISSION-GAPS-AUDIT-2026-12-30.md`。
 未放入的段继续使用 `video/slides/` 的自动分镜卡。
 08 默认分段：前 8s 管理台事件链 + 后 10s 自动生成的架构一页图（`assets/demo/architecture_one_pager.png`，无需提供）；放入 `08_a.mp4` 可只替换前 8s 证据镜头，放入 `08.mp4` 可整段 18s 替换。

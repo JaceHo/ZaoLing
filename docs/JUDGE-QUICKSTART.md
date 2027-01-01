@@ -2,7 +2,7 @@
 
 > **一句话**：一块松果 CAM 上的三模式厨房智能体——**巡检・灶台哨兵 / 烹饪・灶台私厨 / 语音・自由问答**；MiniCPM 看画面与问答，确定性状态机做决策，语音/屏幕/推送执行，SHA-256 哈希链留痕。看不清或断网报 `unknown` 转人工，不假报 `safe`。
 >
-> **当前可交材料**：终稿视频 `video/zaoling_showcase_20261230_final.mp4`（175.875s / 32 拍 / 1920×1080 / 35,324,883B / SHA-256 `30f7981b69ed72e3875f6029767751abf51fcc78e91c3274207a1a685f872e25`）；公开仓库 <https://github.com/JaceHo/ZaoLing>；`review_packet.py --strict` PASS（tests=2312 / pending=0 / fail=0）；`claims_lint.py` PASS（19 files / 0 violations）；`pytest tests -q` PASS（2241 passed / 71 skipped）；片尾 s12a/s12b 含板载同源 App 动态图标，s12b 口播为“搜索灶灵 / 看屏幕网址”（不再拼读用户名）。**投稿问卷尚未提交**，个人姓名/联系方式与授权/传播选项须本人填写（见 `docs/SUBMISSION.md`）。
+> **当前可交材料**：终稿视频 `video/zaoling_showcase_20261230_final.mp4`（175.875s / 32 拍 / 1920×1080 / 35,375,007B / SHA-256 `419dd2710d8a6781825b5df4ee5947abde4e52c037a45a9fd6cfdefc7b2325b1`）；公开仓库 <https://github.com/JaceHo/ZaoLing>；`review_packet.py --strict` PASS（tests=2312 / pending=0 / fail=0）；`claims_lint.py` PASS（19 files / 0 violations）；`pytest tests -q` PASS（2241 passed / 71 skipped）；片尾 s12a/s12b 含板载同源 App 动态图标，s12b 口播为“搜索灶灵 / 看屏幕网址”（不再拼读用户名）。**投稿问卷尚未提交**，个人姓名/联系方式与授权/传播选项须本人填写（见 `docs/SUBMISSION.md`）。
 
 ## 1. 3 分钟评审路径
 
@@ -16,11 +16,11 @@
 
 | 段落 | 素材口径 |
 |---|---|
-| s03a–c 巡检自动三目标 | 真板巡检实拍 `video/shots/02.mp4`（三项 `[OK]`，真实数据） |
+| s03a–c 巡检自动三目标 | 真板巡检实拍 `video/shots/02.mp4`（三项 `[OK]`，真实数据）；s03a 真板原声：用户「自动巡检」→ 小灵「好，马上开始巡检」（用户语音已匿名化、小灵回答保留原声） |
 | s05a–c danger 闭环 | 真板 danger 红屏 `04a_danger_board.mp4` → 真手机飞书推送 `04b_danger_push.mp4` → 设备旁语音确认/绿框 `05_danger_ack.mp4`；**s05c 用真实原声（仅用户确认语音匿名化；本拍无小灵语音回答）**，剪去 5.2–7.0s 无声等待；s05a 手机录像未拾取板端喊话（由字幕/状态卡交代） |
 | s05d 语音模式 | 真板 `03.mp4` 16.5–23.9s：小灵回答保留原声 + 用户致谢（已匿名化）；**该窗口不含更早的小灵唤醒与提问**（由画面/状态卡表达）；最近话题上下文来自板端状态 |
 | s07b/s07c 任务挂起/恢复 | 真板 `07c_suspend_resume.mp4` 16.0s 拆 2×8.0s（真人「先停一下 / 回来继续」原声；句间 jump-cut 剪辑，画面/字幕标注） |
-| s05c/s05d/s07b/s07c 音频 | 真实交互原声，**仅用户语音匿名化**：源镜头 1.12× + 成片追加 1.08× = 累计约 **1.21× 音高/共振峰变调**（时长不变）；**小灵/板端回答保留原声（1.0×，不变调；仅增益/loudnorm）**；30 拍含 Edge-TTS `zf_xiaoxiao` 旁白/桥接（s07b/s07c 叠短桥接，s05c/s05d 无 TTS）+ 原创 BGM；母带 -14.2 LUFS / -1.3 dBTP。记录：`data/audio_anonymization_audiov2_20270101.json`、`data/audio_speaker_split_revision_20270101.json` |
+| s03a/s05c/s05d/s07b/s07c 音频 | 真实交互原声（s03a：用户「自动巡检」→ 小灵「好，马上开始巡检」；s05c 用户确认；s05d 小灵回答+用户致谢；s07b/s07c 暂停/继续），**仅用户语音匿名化**：源镜头 1.12× + 成片追加 1.08× = 累计约 **1.21× 音高/共振峰变调**（时长不变）；**小灵/板端回答保留原声（1.0×，不变调；仅增益/loudnorm）**；29 拍含 Edge-TTS `zf_xiaoxiao` 旁白/桥接（s07b/s07c 叠短桥接，s03a/s05c/s05d 无 TTS）+ 原创 BGM；母带 -14.4 LUFS / -1.3 dBTP。记录：`data/audio_anonymization_audiov2_20270101.json`、`data/audio_speaker_split_revision_20270101.json`、`data/audio_s03a_voice_revision_20270101.json` |
 | s09a–d 语音多轮/边界 | **4 拍 `MOTION MIMIC` 共 17.5s（9.9%）**，画面内明确标注；其中已验证：顺序多轮 + QA USB 近端打断；**内置麦声学打断 2026-12-27 复测未通过** |
 | 其余 | 真板截图/管理台/手机页面/实拍与流程卡；未做真板动态的图卡在片中如实标注；补充素材见 `video/shots/README.md` |
 
