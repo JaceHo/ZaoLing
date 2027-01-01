@@ -2,7 +2,7 @@
 
 > **一句话**：**多功能厨房 Agent，巡检、烹饪、语音助理。安全巡检，烹饪教学，语音问答。灶灵，您的家庭厨房智能助理。** 松果 CAM 上的厨房 Agent——**安全巡检（巡检・灶台哨兵）/ 烹饪教学（烹饪・灶台私厨）/ 语音问答（语音・自由问答，问完自动回到进入前的模式）**；电磁炉也适用，不绑定燃气灶；MiniCPM 看画面与问答，确定性状态机做决策，语音/屏幕/推送执行，SHA-256 哈希链留痕。看不清或断网报 `unknown` 转人工，不假报 `safe`。
 >
-> **当前可交材料**：终稿视频 `video/zaoling_showcase_20261230_final.mp4`（178.383s / 31 拍 / 1920×1080 / 39,518,197B / SHA-256 `9e6ea366…`；-14.5 LUFS / -2.1 dBTP；v21 s01a 4.98s 利益钩子 + s01b 5.9s 真板三卡）；`review_packet.py --strict` PASS；公开仓库 <https://github.com/JaceHo/ZaoLing>。片尾 s12a/s12b 为居中品牌片尾：居中 App 动态图标（入场辉光 + 呼吸）+ 唯一 CTA 卡 `github.com/JaceHo/ZaoLing`；s12b 口播为“开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。”。**投稿问卷尚未提交**，个人姓名/联系方式与授权/传播选项须本人填写（见 `docs/SUBMISSION.md`）。
+> **当前可交材料**：终稿视频 `video/zaoling_showcase_20261230_final.mp4`（177.983s / 31 拍 / 1920×1080 / 39,390,382B / SHA-256 `40070684…`；-14.6 LUFS / -2.1 dBTP；v21 s01a 4.58s 利益钩子 + s01b 5.9s 真板三卡）；`review_packet.py --strict` PASS；公开仓库 <https://github.com/JaceHo/ZaoLing>。片尾 s12a/s12b 为居中品牌片尾：居中 App 动态图标（入场辉光 + 呼吸）+ 唯一 CTA 卡 `github.com/JaceHo/ZaoLing`；s12b 口播为“开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。”。**投稿问卷尚未提交**，个人姓名/联系方式与授权/传播选项须本人填写（见 `docs/SUBMISSION.md`）。
 
 ## 1. 3 分钟评审路径
 

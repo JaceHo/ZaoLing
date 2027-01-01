@@ -6,67 +6,68 @@
   "user_feedback": "用 sota skill 审计整支视频蓝图并重新设计前两张 slide；当前开头旁白/音频/脚本不自然、不吸引人；左标题与卡片字不能一模一样，播完停顿要自然。",
   "changes": {
     "s01a": {
-      "duration_s": 4.98,
-      "vo": "多功能厨房 Agent，盯火、教做菜、随时搭把手。",
-      "vo_duration_s": 4.87,
-      "visual": "真实厨房全幅海报式构图：右侧去手机支架厨房实拍（左缘羽化融入暗场），左侧超大两行标题「多功能厨房 / Agent」+「巡检 · 烹饪 · 语音助理」+ 两个小标签「真实厨房实拍」「电磁炉也能用」；去掉与下一拍重复的副句"
+      "duration_s": 4.58,
+      "vo": "多功能厨房 Agent，巡检、烹饪、语音问答。",
+      "vo_duration_s": 4.39,
+      "visual": "真实厨房全幅海报式构图：右侧去手机支架厨房实拍（左缘羽化融入暗场），左侧超大两行标题「多功能厨房 / Agent」+「巡检 · 烹饪 · 语音问答」（去掉「助理」）+ 两个小标签「真实厨房实拍」「电磁炉也能用」；旁白直接读出标题，不再用只适合明火的「盯火」；页脚「真实厨房实拍 · 电磁炉也能用 · 语音问完自动回原模式」"
     },
     "s01b": {
       "duration_s": 5.9,
-      "vo": "巡检盯安全，烹饪管一餐；语音随时问，问完就回原模式。",
+      "vo": "巡检看安全，烹饪管一餐；语音随时问，问完就回原模式。",
       "vo_duration_s": 5.69,
-      "visual": "三张纵向真板证据卡替代重复厨房图：巡检安全屏 / 琥珀核桃仁 / 语音记忆界面；每卡独立色条、编号、动作大字「盯安全 / 管一餐 / 随时问」和 3 条能力细目；左栏「三样本事，各管一件事」+「盯火 · 教做菜 / 随时搭把手」"
+      "visual": "三张纵向真板证据卡替代重复厨房图：巡检安全屏 / 琥珀核桃仁 / 语音记忆界面；每卡独立色条、编号、动作大字「看安全 / 管一餐 / 随时问」和 3 条能力细目；左栏「三样本事，各管一件事」+「看安全 · 教做菜 / 随时搭把手」；巡检卡副句「灶台没关、线太乱，替你盯着」（去掉火没关/盯火，电磁炉也适用）；页脚「真实板端画面 · 电磁炉也能用 · 语音问完自动回原模式」"
     }
   },
   "copy": {
-    "opening_headline": "多功能厨房 Agent / 巡检 · 烹饪 · 语音助理",
-    "opening_vo": "多功能厨房 Agent，盯火、教做菜、随时搭把手。",
+    "opening_headline": "多功能厨房 Agent / 巡检 · 烹饪 · 语音问答",
+    "opening_vo": "多功能厨房 Agent，巡检、烹饪、语音问答。",
     "opening_kicker": "厨房里的新帮手",
     "opening_pills": [
       "真实厨房实拍",
       "电磁炉也能用"
     ],
     "skills_headline": "三样本事，各管一件事",
-    "skills_vo": "巡检盯安全，烹饪管一餐；语音随时问，问完就回原模式。",
+    "skills_vo": "巡检看安全，烹饪管一餐；语音随时问，问完就回原模式。",
     "skills_cards": [
-      "巡检 · 盯安全：自动巡检 · 离厨告警 / 手机多图补拍 / 看不清会直说，不瞎猜",
-      "烹饪 · 管一餐：食材池 · 分步教学 / 计时、暂停、继续 / 忌口和份量，它记得",
-      "语音 · 随时问：带厨房上下文 / 问完自动回原模式 / 接着刚才的话问"
+      "巡检 · 看安全：灶台没关、线太乱，替你盯着 / 自动巡检 · 离厨告警 / 手机多图补拍 / 看不清会直说，不瞎猜",
+      "烹饪 · 管一餐：看你有什么，推荐一道菜 / 食材池 · 分步教学 / 计时、暂停、继续 / 忌口和份量，它记得",
+      "语音 · 随时问：随口问，它接得住 / 带厨房上下文 / 问完自动回原模式 / 接着刚才的话问"
     ],
     "closing_slogan": "灶灵，您的家庭厨房智能助理。（未改）"
   },
   "video": {
     "output": "video/zaoling_showcase_20261230_final.mp4",
-    "duration_s": 178.383,
-    "timeline_target_s": 178.58,
-    "frames": 4280,
+    "duration_s": 177.983,
+    "timeline_target_s": 178.18,
+    "frames": 4270,
     "resolution": "1920x1080",
     "fps": 24,
-    "size_bytes": 39518197,
-    "sha256": "9e6ea366b5672cc536f03e6a8dda5297d09d9a33212e20f673219eb4e13ec940",
-    "loudness_lufs": -14.5,
+    "size_bytes": 39390382,
+    "sha256": "400706847bf0e6b2179f06ee60ac952db45d0bfdd3e5e05842ed1ab321f1b27d",
+    "loudness_lufs": -14.6,
     "true_peak_dbtp": -2.1,
     "beats": 31,
     "motion_mimic_beats": 0,
-    "tts_run_dir": ".vxo/tools/tts/zaoling-microbeats-edge-zf-xiaoxiao-redesign-v21b",
+    "tts_run_dir": ".vxo/tools/tts/zaoling-microbeats-edge-zf-xiaoxiao-redesign-v21c",
     "tts_voice": "zf_xiaoxiao",
     "tts_speed": 1.1,
     "vxo": {
       "engine": "vxo-loss/1.2",
       "L_VXO": 0.0824,
-      "L_top": 0.0513,
-      "L_bottom": 0.1135,
+      "L_top": 0.0505,
+      "L_bottom": 0.1142,
       "grade": "healthy",
       "gate": "PASS",
       "coverage": 0.9955,
       "main_blueprint": "explicit",
-      "idea_strength": 0.935,
+      "idea_strength": 0.941,
       "promise_clarity": 0.955,
       "hook_strength": 0.929,
       "pacing_retention": 0.896,
       "s01a_loss": 0.054,
-      "s01b_loss": 0.077
+      "s01b_loss": 0.096
     }
   },
-  "notes": "v21 开头两拍重设计：4.98s 全幅钩子 + 5.9s 真板三卡；总时长 178.383s (<3min)；31 拍、0 拍 MOTION MIMIC；VXO 显式主蓝图 L_VXO=0.0824（v20=0.1006）/ healthy / gate PASS；其余 29 拍时间整体前移 1.245s，内容未改。"
+  "notes": "v21c 修订：开头两拍重设计——4.58s 全幅标题钩子（旁白直接读出「巡检、烹饪、语音问答」，去掉「助理」与「盯火」）+ 5.9s 真板三卡（看安全 / 管一餐 / 随时问，电磁炉也适用）；总时长 177.983s (<3min)；31 拍、0 拍 MOTION MIMIC；VXO 显式主蓝图 L_VXO=0.0824 / healthy / gate PASS；其余 29 拍随开头缩短相对 v21b 整体前移 0.40s，内容未改。",
+  "revision": "v21c"
 }
