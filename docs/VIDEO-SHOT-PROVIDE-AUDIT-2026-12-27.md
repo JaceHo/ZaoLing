@@ -1,6 +1,6 @@
 # 灶灵 ZaoLing · 视频与素材缺口审计（需你提供什么）
 
-> 日期：2026-12-27（**2027-01-01 最新**：终稿 `video/zaoling_showcase_20261230_final.mp4` 已更新为 32 拍 / 178.403s / 14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）（audio v4，0 拍 MOTION MIMIC）/ SHA `75d4eb9e…`；手动巡检语音+合并报告、推荐菜、暂停计时、管理台恢复原声均已接入；余 P1 `06_usb_barge.mp4` 仍缺、W6 v2 24h soak 运行中）。
+> 日期：2026-12-27（**2027-01-01 最新**：终稿 `video/zaoling_showcase_20261230_final.mp4` 已更新为 32 拍 / 178.403s / 14 拍真实交互人声 + 1 拍真板画面/环境声（s05c）（audio v4，0 拍 MOTION MIMIC）/ SHA `266bea99…`；手动巡检语音+合并报告、推荐菜、暂停计时、管理台恢复原声均已接入；余 P1 `06_usb_barge.mp4` 仍缺、W6 v2 24h soak 运行中）。
 > 结论先说：**架构一页图不用你提供**——我已从 `docs/MODEL-CONTRIBUTION.md` + `docs/LOCAL-MODEL.md` 生成 `assets/demo/architecture_one_pager.png`，并插入 **08 后半段（10s）**；你只需要补下面表中带有具体文件名的真拍镜头/真实截图 + W2 真实厨房动态帧集。
 
 ## 0. 一页看懂（最小动作集）

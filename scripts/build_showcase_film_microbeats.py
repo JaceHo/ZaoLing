@@ -439,7 +439,7 @@ BEATS = [
     },
     {
         "id": "s09a", "parent": "s09_voice", "title": "语音 · 饮食记忆真板原声", "duration": 7.5,
-        "role": "proof", "kicker": "语音 · 饮食记忆", "accent": ACCENT, "layout": "board_video_bottom",
+        "role": "proof", "kicker": "语音 · 饮食记忆", "accent": ACCENT, "layout": "board_video_bottom", "hide_kicker_pill": True, "hide_subline": True,
         "headline": "今天该吃什么？\n它记得刚做好的菜", "vo": "用户：小灵你好，今天该吃什么了？ → 小灵：今天刚做好一盘菜，可以去热吃哦。（用户语音已匿名化；小灵回答保留原声）", "tts_text": None,
         "on_screen_text": "用户：今天该吃什么了？ → 小灵：今天刚做好一盘菜，可以去热吃哦",
         "bg": A("board_voice_memory_20261229.jpg"), "images": [A("board_voice_memory_20261229.jpg")],
@@ -631,7 +631,8 @@ def draw_left_text(canvas: Image.Image, beat: dict) -> None:
     d = ImageDraw.Draw(canvas)
     accent = beat.get("accent", ACCENT)
     x = 84
-    base.draw_pill(d, x, 142, beat["kicker"], size=19, fg=accent, fill=(16, 42, 41), bold=True)
+    if not beat.get("hide_kicker_pill"):
+        base.draw_pill(d, x, 142, beat["kicker"], size=19, fg=accent, fill=(16, 42, 41), bold=True)
     headline = beat["headline"]
     paras = headline.split("\n")
     chars = max(len(line) for line in paras)
@@ -653,14 +654,14 @@ def draw_left_text(canvas: Image.Image, beat: dict) -> None:
     lines = []
     for para in paras:
         lines.extend(base.wrap(d, para, f, 760))
-    y = 244
+    y = 184 if beat.get("hide_kicker_pill") else 244
     for line in lines[:5]:
         d.text((x, y), line, font=f, fill=FG)
         y += int(size * 1.24)
     y += 16
     d.rounded_rectangle((x + 2, y, x + 190, y + 8), radius=4, fill=accent)
     y += 34
-    sub = beat.get("subline")
+    sub = None if beat.get("hide_subline") else beat.get("subline")
     if sub:
         for part in sub.split("\n"):
             y = draw_wrapped_lines(d, part, x, y, base.font(25), MUTED, 700, 35) + 3

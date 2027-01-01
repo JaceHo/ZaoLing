@@ -37,7 +37,7 @@
 |---|---|
 | 时长 / 分辨率 / 帧率 | 178.403s / 4267 帧 / 1920×1080 / 24fps |
 | 编码 | h264 + aac 48k stereo |
-| 文件大小 / SHA-256 | 38,718,297 bytes / `75d4eb9ecc2ddffc5a92aa94159bf1e5f9c8757b404d29b01dc0fb23a97959b9` |
+| 文件大小 / SHA-256 | 38,714,623 bytes / `266bea9915cd53a836b95eeaf4e6259a3a1f3d116c5c16cd178f7543946e9d9a` |
 | Loudness / True Peak / LRA | -14.6 LUFS / -2.0 dBTP（VXO ingest 实测 -14.67 LUFS / -1.94 dBTP / LRA 3.5）/ master `loudnorm=I=-14.1:TP=-2.2:LRA=9`（pre-AAC headroom；AAC 后真峰值 -1.9 dBFS） |
 | 字幕 | 外挂 SRT 32 条；`captions_burned=false`；`caption_safe_zone=true` |
 | 音频轨 | 17 条 Edge-TTS `zf_xiaoxiao` 旁白 + 14 拍真实交互人声（s03a/s04a/s04b/s05a/s05b/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 1 拍真板画面/环境声（s05c），所有真声拍零 TTS 桥接、无叠音；仅用户语音匿名化 ~1.21×；小灵/板端回答保留原声 1.0× + 原创 BGM/ducking；详见 `data/audio_real_voice_replacement_s09_v4_20270101.json`（v3 为历史基线） |

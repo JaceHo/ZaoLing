@@ -1,6 +1,6 @@
 # 3 技能 32 拍终稿演示脚本（2027-01-01 当前版）
 
-> 对应终稿：`video/zaoling_showcase_20261230_final.mp4`（178.403s / 32 拍 / 1920×1080 / 38,718,297B / SHA-256 `75d4eb9ecc2ddffc5a92aa94159bf1e5f9c8757b404d29b01dc0fb23a97959b9`；-14.6 LUFS / -2.0 dBTP）。
+> 对应终稿：`video/zaoling_showcase_20261230_final.mp4`（178.403s / 32 拍 / 1920×1080 / 38,714,623B / SHA-256 `266bea9915cd53a836b95eeaf4e6259a3a1f3d116c5c16cd178f7543946e9d9a`；-14.6 LUFS / -2.0 dBTP）。
 > 逐拍真源：`data/showcase_film_20261228.json`；时间线技术细节：`docs/SHOWCASE-VIDEO-2026-12-28.md`；硬数字与边界：`docs/METRICS.md` / `docs/EVAL.md`；当前投稿状态：`docs/SUBMISSION-READINESS-2027-01-01.md`。
 > 音频（audio v7）：14 拍真实交互人声（s03a/s04a/s04b/s05a/s05b/s05d/s06b/s07a/s07b/s07c/s09a/s09b/s09c/s10a）+ 1 拍真板画面/环境声（s05c）+ 17 拍 Edge-TTS `zf_xiaoxiao` 旁白；所有真声拍零 TTS 桥接、无叠音；**仅用户语音匿名化**（累计 ~1.21×，时长不变），**小灵/板端回答保留原声（1.0×）**；原创 BGM + ducking。
 > CTA/动态图标（2027-01-01 v5 重设计）：s12a/s12b 改为 `brand_outro` 居中品牌片尾；深青黑底 + 青绿 halo/vignette，居中大号 App 动态图标（板载同源 60 帧 GIF，2.4s 循环，0.55s 入场辉光 + 呼吸，同中心跨两拍连续），无左侧重复标题/URL。s12b 旁白为「开源仓库在 GitHub：JaceHo 斜杠 ZaoLing，搜灶灵也能找到。」（5.23s；不再说“或看屏幕上的网址”；屏幕保留完整 URL + GitHub 搜索「灶灵」也能找到）。记录 `data/showcase_cta_brand_outro_v5_20270101.json`（历史 `data/showcase_cta_logo_revision_20270101.json` 仅留旧版）。

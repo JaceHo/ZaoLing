@@ -1,0 +1,69 @@
+{
+  "schema": "zaoling.showcase_voice_dup_fix.v10",
+  "date": "2027-01-01",
+  "title": "终稿 v10：s09a 去掉重复语音标签与重复 voice 小灵副标题",
+  "changes_vs": "v9（ops clarity，s02b/s01b/无支架厨房图）",
+  "user_request": "截图 23/32 饮食记忆拍里有个重复多余的 voice 小灵，可以删掉",
+  "change": {
+    "beat": "s09a",
+    "layout": "board_video_bottom",
+    "removed": [
+      "左上与右上章节 pill 重复的 kicker pill「语音 · 饮食记忆」",
+      "与底部 provenance 重复的 subline「真板原声：用户问吃什么，小灵按饮食记忆回答」"
+    ],
+    "kept": [
+      "右上章节 pill「23/32 · 语音 · 饮食记忆」",
+      "底部完整 provenance「真板实拍原声：用户问『今天该吃什么』→ 小灵按饮食记忆答『今天刚做好一盘菜，可以去热吃哦』（用户语音已匿名化；小灵回答保留原声）」"
+    ],
+    "implementation": "scripts/build_showcase_film_microbeats.py: s09a 增加 hide_kicker_pill + hide_subline 字段；draw_left_text 按字段跳过 pill/subline，隐藏 pill 时标题上移 (y 244→184)",
+    "scope": "仅 s09a 文字层；其余 31 拍布局、字幕、音轨主体未改"
+  },
+  "final_video": {
+    "path": "video/zaoling_showcase_20261230_final.mp4",
+    "duration_s": 178.403,
+    "bytes": 38714623,
+    "sha256": "266bea9915cd53a836b95eeaf4e6259a3a1f3d116c5c16cd178f7543946e9d9a",
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "frames": 4281,
+    "cdn_url": "https://aka.doubaocdn.com/s/p5fDJyPf0c",
+    "audio_note": "未改旁白/原声文本与匿名化；仅全量重渲后 s12b 尾音约 0.13s 尾部混音余量略短于 v9（响度仍 -14.6 LUFS / -2.0 dBTP），主体音频与内容不变"
+  },
+  "evidence": {
+    "frame_s09a": "scratch/ops_clarity/v10/t125_final.png",
+    "old_v9": "scratch/ops_clarity/v10/old_v9.mp4",
+    "build_log": "scratch/ops_clarity/build_v10.log"
+  },
+  "gates": {
+    "claims_lint": {
+      "result": "PASS",
+      "detail": "19 files, 0 violations"
+    },
+    "review_packet_strict": {
+      "result": "PASS",
+      "detail": "tests=2312, chain ok count=9, pending=0, fail=0"
+    },
+    "submission_link_check_online": {
+      "result": "PASS",
+      "detail": "external broken=0"
+    },
+    "vxo_loss": {
+      "result": "healthy / gate PASS",
+      "L_VXO": 0.0861,
+      "coverage": 0.9955,
+      "evidence_grade": "E1-measured",
+      "loudness_lufs": -14.63,
+      "true_peak_db": -1.96,
+      "base_manifest": ".vxo/ingest/base_manifest_v10.json"
+    },
+    "render": {
+      "result": "PASS",
+      "detail": "build rc=0, ffprobe 178.403s / 4281 frames / 1920x1080@24fps; frame t=125s visually verified"
+    },
+    "pytest": {
+      "result": "PASS with 1 flaky rerun",
+      "detail": "tests/ full suite: 2240 passed, 1 failed (test_power_sleep.py::test_realtime_camera_eco_slows_preview_and_wake_publishes_fast, normal_frames=0 thread-starvation timing), 71 skipped in 199.48s; isolated rerun of the failed test PASSED (1 passed in 1.58s). No kitchen/board code changed in v10."
+    }
+  }
+}

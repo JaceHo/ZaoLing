@@ -59,10 +59,10 @@
       "note": "still from 04b danger push (phone screen only)"
     },
     "video/zaoling_showcase_20261230_final.mp4": {
-      "sha256": "75d4eb9ecc2ddffc5a92aa94159bf1e5f9c8757b404d29b01dc0fb23a97959b9",
-      "size_bytes": 38718297,
+      "sha256": "266bea9915cd53a836b95eeaf4e6259a3a1f3d116c5c16cd178f7543946e9d9a",
+      "size_bytes": 38714623,
       "duration_s": 178.403,
-      "note": "v9 final (2027-01-01): v7 audio privacy treatment unchanged; only s02b narration re-generated (6.768s) + s01b/s02b visual clarity edits. v7 detail: actual other-family-member speech at ~00:50 in s05a narration source 10_danger_voice.m4a 2.10–2.72s removed by splicing user narration 0–2.10s + clean room tone 05_danger_ack.mp4 5.20–5.82s + user narration 2.72–3.10s; s05c user voice-ack audio remains fully removed (clean room 5.2–6.7s + 7.0–11.8s); s03a environment fill remains clean same-clip room tone 12.0–14.3s from v6; 14 real-audio voice beats + 1 real-screen ambient-only beat (s05c) + 17 Edge-TTS beats, 0 MOTION MIMIC; only user voice pitch/formant anonymized (~1.21x cumulative), ZaoLing app/board replies original 1.0x; s12a/s12b centered brand_outro unchanged; details in data/audio_privacy_fix_v7_20270101.json"
+      "note": "v10 final (2027-01-01): s09a duplicate voice-label/subline cleanup; v7 audio privacy unchanged; s02b narration re-generated (6.768s) + s01b/s02b visual clarity edits. v7 detail: actual other-family-member speech at ~00:50 in s05a narration source 10_danger_voice.m4a 2.10–2.72s removed by splicing user narration 0–2.10s + clean room tone 05_danger_ack.mp4 5.20–5.82s + user narration 2.72–3.10s; s05c user voice-ack audio remains fully removed (clean room 5.2–6.7s + 7.0–11.8s); s03a environment fill remains clean same-clip room tone 12.0–14.3s from v6; 14 real-audio voice beats + 1 real-screen ambient-only beat (s05c) + 17 Edge-TTS beats, 0 MOTION MIMIC; only user voice pitch/formant anonymized (~1.21x cumulative), ZaoLing app/board replies original 1.0x; s12a/s12b centered brand_outro unchanged; details in data/audio_privacy_fix_v7_20270101.json"
     },
     "video/shots/09_manual_patrol_merge.mp4": {
       "sha256": "a4ed0f559333c18de80f7c74e926af6788c65fa93225ea2edbd89a4abff1ef4c",
